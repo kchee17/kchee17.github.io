@@ -328,6 +328,31 @@ aside.clues.expanded .more{display:none}
 .foot small{margin-left:auto;font:600 14px "Pixelify Sans",sans-serif;color:#24361a}
 .faq{margin:0}.faq dt{font:700 16px "Pixelify Sans",sans-serif;margin-top:10px}.faq dd{margin:2px 0 0;font-size:15px}
 .linkbtn{background:none;border:0;padding:0;color:#2c6a41;text-decoration:underline;cursor:pointer;font:inherit}
+.faq a{color:#2c6a41}
+/* contact box: one cat naps on top, another hangs off the bottom */
+.cozy{position:relative;max-width:470px;width:100%;margin:64px 0 118px}
+.cozy .card{max-height:calc(100vh - 214px);position:relative}
+.napcat,.hangcat{position:absolute;image-rendering:pixelated;pointer-events:none;z-index:2}
+.napcat{width:144px;right:26px;top:-60px;transform-origin:50% 60px;animation:breathe 1.8s ease-in-out infinite alternate}
+.hangcat{width:88px;left:40px;top:calc(100% - 8px);transform-origin:50% 0;animation:sway 2.6s ease-in-out infinite alternate}
+@keyframes breathe{to{transform:scale(1.02,1.06)}}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.zz{position:absolute;right:118px;top:-66px;width:40px;height:40px;pointer-events:none;z-index:2}
+.zz i{position:absolute;left:0;bottom:0;font:9px "Press Start 2P",monospace;font-style:normal;color:#fffaf0;text-shadow:2px 2px 0 var(--ink);opacity:0;animation:zz 3.6s linear infinite}
+.zz i:nth-child(2){animation-delay:1.2s}.zz i:nth-child(3){animation-delay:2.4s;font-size:12px}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(-22px,-34px)}}
+.cnote{margin:0 0 4px;font-size:15px}
+.cf{display:block;font:700 15px "Pixelify Sans",sans-serif;margin:10px 0 0}
+.cf small{font-weight:600;font-size:13px;color:#7a6258}
+.cf input,.cf textarea{display:block;width:100%;margin-top:4px;padding:8px 10px;font:15px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);background:#fffaf0;border:3px solid var(--ink);border-radius:8px;box-shadow:inset 0 3px 0 rgba(58,42,38,.1)}
+.cf textarea{resize:vertical;min-height:110px}
+.cf input:focus,.cf textarea:focus{outline:3px solid var(--gold);outline-offset:1px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.cerr{margin:10px 0 0;font-weight:700;color:var(--red)}.cerr:empty{display:none}
+.cthanks p{font:700 18px/1.45 "Pixelify Sans",sans-serif;margin:4px 0 0}
+.coffee{display:inline-flex;align-items:center;gap:6px;font:600 14px "Pixelify Sans",sans-serif;color:#24361a;text-decoration:none;opacity:.8}
+.coffee:hover,.coffee:focus-visible{opacity:1;text-decoration:underline}
+.coffee img{width:26px;image-rendering:pixelated}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -374,26 +399,45 @@ aside.clues.expanded .more{display:none}
 <footer class="foot">
   <button class="btn" id="faqBtn">FAQ</button>
   <button class="btn" id="contactBtn">Contact</button>
+  <a class="coffee" id="coffeeLink" target="_blank" rel="noopener" hidden><img id="coffeeImg" alt=""> Buy me a coffee</a>
   <small>Logixels · Every pixel has its place.</small>
 </footer>
 
 <div class="modal" id="faqModal"><div class="card">
   <h3>FAQ</h3>
   <dl class="faq">
+    <dt>What is Logixels?</dt><dd>I've loved logic puzzles since I was a kid. They're methodical, satisfying, and oddly comforting. But with so many clues in play, I always struggled to picture them all at once. So I made a cozy little game that paints my favorite logic puzzles in tiny pixels.</dd>
     <dt>How do I play?</dt><dd>Use the clues to work out where everyone and everything goes, then press Submit. Every puzzle has exactly one answer. <button class="linkbtn" data-how>See How to play</button></dd>
     <dt>What do the penalties cost?</dt><dd>Your first wrong answer adds 1 minute, and each wrong answer after that adds 2 minutes. A Mini hint adds 30 seconds and a Mega hint adds 1 minute.</dd>
     <dt>What happens on a wrong answer?</dt><dd>The pieces you have right get a green ✓, so you know what to keep.</dd>
     <dt>When is the next daily puzzle?</dt><dd>Logixels is still being built, and new dailies are on the way. Day 2 is today's puzzle. Past puzzles, starting with Day 1, are in the <b>Archive</b>.</dd>
     <dt>Are the other players' times real?</dt><dd>Not yet. They're simulated until real results come in.</dd>
     <dt>Is my progress saved?</dt><dd>Your daily result is saved in this browser.</dd>
+    <dt class="bmc" hidden>How can I support Logixels?</dt><dd class="bmc" hidden>Logixels is free to play. If it brightens your day, you can <a class="bmclink" target="_blank" rel="noopener">buy me a coffee</a>. Thank you!</dd>
   </dl>
   <div class="btns"><button class="btn" data-close>Close</button></div>
 </div></div>
 
-<div class="modal" id="contactModal"><div class="card">
-  <h3>Contact</h3>
-  <p>Logixels is still being built, so a contact form is on the way. Thanks for playing!</p>
-  <div class="btns"><button class="btn" data-close>Close</button></div>
+<div class="modal" id="contactModal"><div class="cozy">
+  <img class="napcat" id="napCat" alt="">
+  <span class="zz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>
+  <div class="card ccard">
+    <h3>Contact</h3>
+    <form id="contactForm" novalidate>
+      <p class="cnote">Questions, ideas, or a bug to report? Leave me a note. Your name and email are optional, so you can stay anonymous.</p>
+      <label class="cf">Name <small>(optional)</small><input name="name" maxlength="80" autocomplete="name"></label>
+      <label class="cf">Email <small>(optional, if you'd like a reply)</small><input name="email" type="email" maxlength="120" autocomplete="email"></label>
+      <label class="cf">Message<textarea name="message" rows="5" maxlength="4000" required></textarea></label>
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="cerr" id="contactErr" role="alert"></p>
+      <div class="btns"><button class="btn primary" type="submit" id="contactSend">Send</button><button class="btn" type="button" data-close>Close</button></div>
+    </form>
+    <div class="cthanks" id="contactThanks" hidden>
+      <p>Thank you for your message! I'll do my best to get back to you shortly.</p>
+      <div class="btns"><button class="btn" data-close>Close</button></div>
+    </div>
+  </div>
+  <img class="hangcat" id="hangCat" alt="">
 </div></div>
 
 <div class="modal" id="startModal"><div class="card">
@@ -1186,6 +1230,46 @@ function drawCatBed(){const W=32,H=24,g=grid(W,H),P=g.p;
   [[25,0],[26,0],[27,0],[28,0],[29,0],[28,1],[27,2],[26,3],[25,4],[26,4],[27,4],[28,4],[29,4]].forEach(([x,y])=>P(x,y,'#9cc8ff'));
   return g}
 const catLogo=()=>spr('catlogo',()=>toImg(drawCatBed()));
+/* shape helpers for the contact-box cats: rounded box, row spans, union */
+const pxKit=g=>{const{w:W,h:H,p:P}=g,SE=(cx,cy,rx,ry,k=2.4)=>(x,y)=>Math.abs((x-cx)/rx)**k+Math.abs((y-cy)/ry)**k<=1,Rw=o=>(x,y)=>!!o[y]&&x>=o[y][0]&&x<=o[y][1],U=(...ms)=>(x,y)=>ms.some(m=>m(x,y));
+  const fill=(m,c,f=()=>true)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(m(x,y)&&f(x,y))P(x,y,c)};
+  const ring=(m,c)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!m(x,y)&&g.at(x,y)&&(m(x-1,y)||m(x+1,y)||m(x,y-1)||m(x,y+1)))P(x,y,c)};
+  return{P,SE,Rw,U,fill,ring}};
+/* grey tabby asleep on top of the box, tail draped over the edge (body rests on row 13) */
+function drawNapCat(){const g=grid(34,22),{P,SE,Rw,U,fill,ring}=pxKit(g);
+  const gy='#a8b1bc',gL='#d6dce3',gD='#808a97',ln='#5a6270',pk='#ffaec0',ink='#3a2a3a';
+  const tail=Rw({10:[31,32],11:[31,33],12:[31,33],13:[31,33],14:[31,32],15:[31,32],16:[31,32],17:[31,32],18:[30,32],19:[29,31],20:[28,30]});
+  fill(tail,gy);[15,17,19].forEach(y=>fill(tail,gD,(x,yy)=>yy===y));
+  const body=(x,y)=>y<=13&&SE(20,9.5,11.5,4.9,2.6)(x,y);ring(body,ln);fill(body,gy);
+  [[16,5],[20,5],[24,5]].forEach(([x,y])=>{P(x,y,gD);P(x,y+1,gD);P(x+1,y+2,gD)});fill(body,gL,(x,y)=>y>=12&&x>=13&&x<=27);
+  const head=U((x,y)=>y<=13&&SE(8,9,5.6,4.6,2.2)(x,y),Rw({2:[4,4],3:[4,5],4:[3,6]}),Rw({2:[12,12],3:[11,12],4:[10,13]}));
+  ring(head,ln);fill(head,gy);P(4,4,pk);P(12,4,pk);P(7,6,gD);P(9,6,gD);P(8,7,gD);
+  fill(Rw({11:[5,11],12:[5,11],13:[6,10]}),gL);
+  P(4,9,ink);P(5,10,ink);P(6,9,ink);P(10,9,ink);P(11,10,ink);P(12,9,ink);  /* closed, content eyes */
+  P(8,11,'#ff7f9a');P(7,12,ink);P(9,12,ink);P(3,11,pk);P(13,11,pk);
+  const paws=U(Rw({12:[0,3],13:[0,3]}),Rw({12:[13,16],13:[13,16]}));ring(paws,ln);fill(paws,gL);P(2,13,gy);P(15,13,gy);
+  return g}
+/* ginger cat hanging by its front paws from the bottom edge (paws are rows 0-2) */
+function drawHangCat(){const g=grid(20,30),{P,SE,Rw,U,fill,ring}=pxKit(g);
+  const o='#f4a35b',oL='#ffd6a6',oD='#d97c3a',ln='#a85a2c',pk='#ffaec0',ink='#3a2a3a';
+  const tail=Rw({19:[15,16],20:[16,17],21:[16,17],22:[17,18],23:[17,18],24:[17,18],25:[16,17],26:[15,16]});fill(tail,o);fill(tail,oD,(x,y)=>y===21||y===24);
+  const legs=U(Rw({24:[6,8],25:[6,8],26:[6,8],27:[6,8]}),Rw({24:[11,13],25:[11,13],26:[11,13],27:[11,13]}));fill(legs,o);fill(legs,oL,(x,y)=>y>=26);
+  const body=SE(9.5,20,4.6,5,2.2);ring(body,ln);fill(body,o);fill(SE(9.5,21,2.4,3.4,2),oL);P(6,17,oD);P(13,17,oD);P(5,20,oD);P(14,20,oD);
+  const arms=U(Rw({3:[2,4],4:[2,4],5:[2,4],6:[2,4],7:[3,5]}),Rw({3:[15,17],4:[15,17],5:[15,17],6:[15,17],7:[14,16]}));fill(arms,o);
+  const paws=U(Rw({0:[2,4],1:[1,5],2:[1,5]}),Rw({0:[15,17],1:[14,18],2:[14,18]}));ring(paws,ln);fill(paws,oL);[2,4,15,17].forEach(x=>P(x,1,'#ff9fb4'));
+  const head=U(SE(9.5,10.5,6.6,4.8,2.3),Rw({1:[6,6],2:[6,7],3:[6,8],4:[6,9]}),Rw({1:[13,13],2:[12,13],3:[11,13],4:[10,13]}));ring(head,ln);fill(head,o);P(7,3,pk);P(7,4,pk);P(12,3,pk);P(12,4,pk);
+  P(9,6,oD);P(10,6,oD);P(8,7,oD);P(11,7,oD);
+  fill(Rw({12:[7,12],13:[6,13],14:[7,12]}),oL);
+  [[6,9],[7,9],[6,10],[7,10],[12,9],[13,9],[12,10],[13,10]].forEach(([x,y])=>P(x,y,ink));P(6,9,'#fff');P(12,9,'#fff');  /* wide, determined eyes */
+  P(9,11,'#ff7f9a');P(10,11,'#ff7f9a');P(8,12,ink);P(9,13,ink);P(10,13,ink);P(11,12,ink);P(4,12,pk);P(5,12,pk);P(14,12,pk);P(15,12,pk);
+  return g}
+/* tiny cup of coffee with a heart, for the support link */
+function drawCoffee(){const g=grid(11,7),{P,Rw,fill}=pxKit(g);
+  fill(Rw({0:[1,7]}),'#7a4a2a');fill(Rw({1:[1,7],2:[1,7],3:[1,7],4:[1,7],5:[2,6]}),'#fff3e4');
+  [[8,1],[9,1],[9,2],[9,3],[8,4]].forEach(([x,y])=>P(x,y,'#fff3e4'));
+  [[3,1],[5,1],[2,2],[3,2],[4,2],[5,2],[6,2],[3,3],[4,3],[5,3],[4,4]].forEach(([x,y])=>P(x,y,'#ee7d97'));
+  fill(Rw({6:[0,9]}),'#e9d0b4');
+  return g}
 const LOGO={lab:()=>organSpr(ORGANS[0]),shop:()=>subSpr(SUBS[0]),potion:()=>potionSpr(POTIONS[0]),tree:()=>animalSpr(ANIMALS[0]),vet:()=>petSpr(PETS[0]),space:()=>planetSpr(PLANETS[4])};
 
 /* ---------- game state ---------- */
@@ -1645,7 +1729,29 @@ function setExpanded(on){const a=document.querySelector('aside.clues'),b=$('expa
   b.textContent=on?'Collapse ▴':'Expand ▾';b.setAttribute('aria-expanded',on);store.set('pixellogic:expandClues',on);moreClues()}
 $('expandClues').onclick=()=>setExpanded(!document.querySelector('aside.clues').classList.contains('expanded'));
 $('moreClues').onclick=()=>setExpanded(true);setExpanded(!!store.get('pixellogic:expandClues'));
-$('faqBtn').onclick=()=>open('faqModal');$('contactBtn').onclick=()=>open('contactModal');
+$('faqBtn').onclick=()=>open('faqModal');
+
+/* contact form: sends through Web3Forms, which emails the message on to the owner.
+   The access key is public by design: it can only deliver to the inbox it was made for. */
+const CONTACT_KEY='';
+const BMC_URL='';  /* Buy Me a Coffee page, e.g. https://buymeacoffee.com/yourname; the links stay hidden while it is empty */
+$('napCat').src=spr('napcat',()=>toImg(drawNapCat(),4,'#3a2a3a'));$('hangCat').src=spr('hangcat',()=>toImg(drawHangCat(),4,'#3a2a3a'));
+$('contactBtn').onclick=()=>{$('contactForm').hidden=false;$('contactThanks').hidden=true;$('contactErr').textContent='';open('contactModal');$('contactForm').elements.namedItem('message').focus({preventScroll:true})};
+$('contactForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('contactErr'),btn=$('contactSend');
+  const F=k=>f.elements.namedItem(k),name=F('name').value.trim(),email=F('email').value.trim(),message=F('message').value.trim();
+  if(!message){err.textContent='Please write a message first.';F('message').focus();return}
+  if(email&&!F('email').checkValidity()){err.textContent='That email looks off. Fix it, or leave it blank to stay anonymous.';F('email').focus();return}
+  if(F('botcheck').checked)return;
+  if(!CONTACT_KEY){err.textContent="The contact form isn't connected yet. Please check back soon!";return}
+  err.textContent='';btn.disabled=true;btn.textContent='Sending…';
+  const data={access_key:CONTACT_KEY,subject:'New Logixels message',from_name:'Logixels',name:name||'Anonymous',message};if(email)data.email=email;
+  try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
+    const j=await r.json().catch(()=>({}));if(!r.ok||!j.success)throw new Error(j.message||r.status);
+    f.reset();f.hidden=true;$('contactThanks').hidden=false;$('contactThanks').querySelector('.btn').focus({preventScroll:true})}
+  catch{err.textContent="Hmm, that didn't send. Please check your connection and try again."}
+  finally{btn.disabled=false;btn.textContent='Send'}};
+$('coffeeImg').src=spr('coffee',()=>toImg(drawCoffee(),2));
+if(BMC_URL){$('coffeeLink').href=BMC_URL;$('coffeeLink').hidden=false;document.querySelectorAll('.bmc').forEach(el=>el.hidden=false);document.querySelectorAll('.bmclink').forEach(a=>a.href=BMC_URL)}
 const HW={person:()=>personSpr(PEOPLE[0]),hat:()=>hatSpr(HATS[0]),potion:()=>potionSpr(POTIONS[0]),mini:()=>dragonSpr('mini'),mega:()=>dragonSpr('mega')};
 document.querySelectorAll('[data-hw]').forEach(i=>i.src=HW[i.dataset.hw]());document.querySelectorAll('[data-dragon]').forEach(i=>i.src=dragonSpr(i.dataset.dragon));
 if(location.hash==='#sub-shop')practice('hard');else daily();
