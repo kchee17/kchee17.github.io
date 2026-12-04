@@ -1880,7 +1880,7 @@ $('acctBtn').onclick=()=>{saveProg();renderAcct();open('acctModal')};
 
 /* ---------- music: an original, cozy farm-town style loop played live with Web Audio (no audio files) ----------
    D major, 100 bpm with a gentle swing, 24 bars (about a minute): a soft flute-like lead with vibrato,
-   a bouncy "oom-pah" bass, wooden mallet chords, a warm pad, little bell sparkles and a light shaker. */
+   a bouncy "oom-pah" bass, wooden mallet chords, a warm pad, a few soft bells and a light shaker. */
 const MUSIC=(()=>{const BPM=100,Q=60/BPM,SW=.58,LOOK=.3;
   const nf=n=>{const m=/^([A-G])([b#]?)(\d)$/.exec(n),pc={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='b'?-1:m[2]==='#'?1:0);return 440*2**((12*(+m[3]+1)+pc-69)/12)};
   const MEL=[ /* durations in eighth notes, 8 per bar */
@@ -1894,34 +1894,39 @@ const MUSIC=(()=>{const BPM=100,Q=60/BPM,SW=.58,LOOK=.3;
   const BASS={D:['D2','A2'],G:['G2','D3'],Bm:['B1','F#2'],A:['A1','E2'],Em7:['E2','B2'],A7:['A1','E2'],'F#m':['F#2','C#3']};
   const PROG='D G Bm A D G Em7 A7 D G Bm F#m G A D D G A F#m Bm Em7 A D A7'.split(' '),LEN=MEL.length*8,mel={};
   MEL.forEach((bar,b)=>{let t=b*8;bar.split(' ').forEach(tok=>{const[n,d]=tok.split(':');if(n!=='-')mel[t]={f:nf(n),d:+d};t+=+d})});
-  let ctx,out,echo,pul,noise,timer,next=0,i=0,on=false;
+  let ctx,out,room,noise,timer,next=0,i=0,on=false;
   function setup(){ctx=new(window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=0;
-    const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3400;out.connect(lp);lp.connect(ctx.destination);
-    echo=ctx.createDelay(1);echo.delayTime.value=Q*.75;const fb=ctx.createGain(),wet=ctx.createGain();fb.gain.value=.25;wet.gain.value=.2;echo.connect(fb);fb.connect(echo);echo.connect(wet);wet.connect(out);
-    const re=new Float32Array(40),im=new Float32Array(40);for(let k=1;k<40;k++)re[k]=2*Math.sin(Math.PI*k*.25)/(Math.PI*k);pul=ctx.createPeriodicWave(re,im);
+    /* a clean, warm mix: gentle high cut and a soft compressor, plus a small dark room (no echo repeats) */
+    const lp=ctx.createBiquadFilter(),comp=ctx.createDynamicsCompressor();lp.type='lowpass';lp.frequency.value=2600;lp.Q.value=.5;
+    comp.threshold.value=-20;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.25;out.connect(lp);lp.connect(comp);comp.connect(ctx.destination);
+    room=ctx.createConvolver();const n=Math.floor(ctx.sampleRate*.6),ir=ctx.createBuffer(2,n,ctx.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/n,3)}
+    room.buffer=ir;const rf=ctx.createBiquadFilter(),wet=ctx.createGain();rf.type='lowpass';rf.frequency.value=1800;wet.gain.value=.1;room.connect(rf);rf.connect(wet);wet.connect(out);
     noise=ctx.createBuffer(1,ctx.sampleRate*.2,ctx.sampleRate);const nd=noise.getChannelData(0);for(let k=0;k<nd.length;k++)nd[k]=Math.random()*2-1}
-  const osc=(wave,f,t,end)=>{const o=ctx.createOscillator();typeof wave==='string'?o.type=wave:o.setPeriodicWave(wave);o.frequency.value=f;o.start(t);o.stop(end);return o};
+  const osc=(wave,f,t,end)=>{const o=ctx.createOscillator();o.type=wave;o.frequency.value=f;o.start(t);o.stop(end);return o};
   const amp=(t,vol,a,hold,rel)=>{const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.setTargetAtTime(vol*.7,t+a,.15);g.gain.setTargetAtTime(0,t+hold,rel);return g};
-  function lead(f,t,dur){const g=amp(t,.16,.02,t+dur*.88,.07),end=t+dur+.6;g.connect(out);g.connect(echo);  /* soft triangle "flute" with a faint pulse edge */
-    const a=osc('triangle',f,t,end),b=osc(pul,f,t,end),bg=ctx.createGain();bg.gain.value=.18;a.connect(g);b.connect(bg);bg.connect(g);
-    if(dur>.4){const l=osc('sine',5.5,t,end),lg=ctx.createGain();lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.007,t+.35);l.connect(lg);lg.connect(a.frequency);lg.connect(b.frequency)}}
-  function mallet(f,t,vol){const g=ctx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+.4);g.connect(out);osc('sine',f,t,t+.45).connect(g);
-    const c=ctx.createGain();c.gain.setValueAtTime(vol*.35,t);c.gain.exponentialRampToValueAtTime(.0008,t+.05);c.connect(out);osc('sine',f*4,t,t+.06).connect(c)}
-  function bell(f,t,vol){const g=ctx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+.7);g.connect(out);g.connect(echo);osc('sine',f,t,t+.75).connect(g)}
-  function pad(fs,t,dur){fs.forEach(f=>{const g=amp(t,.022,.3,t+dur-.15,.2);g.connect(out);osc('triangle',f,t,t+dur+.8).connect(g)})}
+  const send=(node,amt)=>{const g=ctx.createGain();g.gain.value=amt;node.connect(g);g.connect(room)};
+  function lead(f,t,dur){const g=amp(t,.2,.03,t+dur*.9,.08),end=t+dur+.6,lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=Math.min(2200,f*3);
+    g.connect(lf);lf.connect(out);send(lf,.5);  /* soft "flute": a triangle blended with a sine, lightly filtered */
+    const a=osc('triangle',f,t,end),b=osc('sine',f,t,end),bg=ctx.createGain();bg.gain.value=.6;a.connect(g);b.connect(bg);bg.connect(g);
+    if(dur>.4){const l=osc('sine',5.2,t,end),lg=ctx.createGain();lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.005,t+.35);l.connect(lg);lg.connect(a.frequency);lg.connect(b.frequency)}}
+  function mallet(f,t,vol){const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+.38);g.connect(out);
+    osc('sine',f,t,t+.42).connect(g);const h=ctx.createGain();h.gain.value=.25;h.connect(g);osc('triangle',f,t,t+.42).connect(h)}
+  function bell(f,t,vol){const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+.6);g.connect(out);send(g,.6);osc('sine',f,t,t+.65).connect(g)}
+  function pad(fs,t,dur){fs.forEach(f=>{const g=amp(t,.02,.3,t+dur-.15,.2);g.connect(out);send(g,.4);osc('triangle',f,t,t+dur+.8).connect(g)})}
   function bass(f,t,dur,vol){const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.setTargetAtTime(0,t+dur*.55,.07);g.connect(out);osc('triangle',f,t,t+dur+.4).connect(g)}
-  function kick(t,vol){const o=osc('sine',130,t,t+.22),g=ctx.createGain();o.frequency.exponentialRampToValueAtTime(48,t+.1);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(out)}
-  function shaker(t,vol){const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;f.type='bandpass';f.frequency.value=6000;f.Q.value=.8;
-    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.045);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+.06)}
+  function kick(t,vol){const o=osc('sine',130,t,t+.22),g=ctx.createGain();o.frequency.exponentialRampToValueAtTime(48,t+.1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(out)}
+  function shaker(t,vol){const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;f.type='bandpass';f.frequency.value=4500;f.Q.value=1.2;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+.04);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+.06)}
   function step(k,t){const bar=Math.floor(k/8),s=k%8,c=PROG[bar],tn=CH[c].split(' '),b=BASS[c];
-    if(mel[k])lead(mel[k].f,t,mel[k].d*Q/2);
-    if(s===0){pad(tn.slice(0,3).map(n=>nf(n+'4')),t,Q*4);bass(nf(b[0]),t,Q,.26);kick(t,.08)}
+    if(mel[k])lead(mel[k].f/2,t,mel[k].d*Q/2);  /* melody sits an octave down, in a warmer range */
+    if(s===0){pad(tn.slice(0,3).map(n=>nf(n+'3')),t,Q*4);bass(nf(b[0]),t,Q,.26);kick(t,.08)}
     if(s===4){bass(nf(b[1]),t,Q,.2);kick(t,.045)}
     if(s===2||s===6)tn.slice(0,3).forEach(n=>mallet(nf(n+'4'),t,.045));
-    if(s%2){const up=tn.map(n=>nf(n+'5')).sort((x,y)=>x-y);bell(up[(s-1)/2%up.length]*2,t,.016)}
-    shaker(t,s%2?.014:.008)}
+    if(s===3||s===7){const up=tn.map(n=>nf(n+'5')).sort((x,y)=>x-y);bell(up[s===3?0:up.length-1],t,.012)}
+    shaker(t,s%2?.009:.005)}
   function pump(){while(next<ctx.currentTime+LOOK){step(i,next);next+=i%2?Q*(1-SW):Q*SW;i=(i+1)%LEN}}
-  function start(){if(!ctx)setup();ctx.resume();next=Math.max(next,ctx.currentTime+.08);if(i%2){i=(i+1)%LEN}out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(.65,ctx.currentTime,.4);
+  function start(){if(!ctx)setup();ctx.resume();next=Math.max(next,ctx.currentTime+.08);if(i%2){i=(i+1)%LEN}out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(.35,ctx.currentTime,.4);
     clearInterval(timer);timer=setInterval(pump,50);pump()}
   function stop(){if(!ctx)return;out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(0,ctx.currentTime,.15);setTimeout(()=>{if(!on){clearInterval(timer);ctx.suspend()}},700)}
   document.addEventListener('visibilitychange',()=>{if(!ctx||!on)return;document.hidden?ctx.suspend():ctx.resume()});
