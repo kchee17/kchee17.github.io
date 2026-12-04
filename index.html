@@ -328,7 +328,6 @@ aside.clues.expanded .more{display:none}
 .foot small{margin-left:auto;font:600 14px "Pixelify Sans",sans-serif;color:#24361a}
 .faq{margin:0}.faq dt{font:700 16px "Pixelify Sans",sans-serif;margin-top:10px}.faq dd{margin:2px 0 0;font-size:15px}
 .linkbtn{background:none;border:0;padding:0;color:#2c6a41;text-decoration:underline;cursor:pointer;font:inherit}
-.faq a{color:#2c6a41}
 /* contact box: one cat naps on top, another hangs off the bottom */
 .cozy{position:relative;max-width:470px;width:100%;margin:64px 0 118px}
 .cozy .card{max-height:calc(100vh - 214px);position:relative}
@@ -350,9 +349,6 @@ aside.clues.expanded .more{display:none}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .cerr{margin:10px 0 0;font-weight:700;color:var(--red)}.cerr:empty{display:none}
 .cthanks p{font:700 18px/1.45 "Pixelify Sans",sans-serif;margin:4px 0 0}
-.coffee{display:inline-flex;align-items:center;gap:6px;font:600 14px "Pixelify Sans",sans-serif;color:#24361a;text-decoration:none;opacity:.8}
-.coffee:hover,.coffee:focus-visible{opacity:1;text-decoration:underline}
-.coffee img{width:26px;image-rendering:pixelated}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -399,7 +395,6 @@ aside.clues.expanded .more{display:none}
 <footer class="foot">
   <button class="btn" id="faqBtn">FAQ</button>
   <button class="btn" id="contactBtn">Contact</button>
-  <a class="coffee" id="coffeeLink" target="_blank" rel="noopener" hidden><img id="coffeeImg" alt=""> Buy me a coffee</a>
   <small>Logixels · Every pixel has its place.</small>
 </footer>
 
@@ -413,7 +408,6 @@ aside.clues.expanded .more{display:none}
     <dt>When is the next daily puzzle?</dt><dd>Logixels is still being built, and new dailies are on the way. Day 2 is today's puzzle. Past puzzles, starting with Day 1, are in the <b>Archive</b>.</dd>
     <dt>Are the other players' times real?</dt><dd>Not yet. They're simulated until real results come in.</dd>
     <dt>Is my progress saved?</dt><dd>Your daily result is saved in this browser.</dd>
-    <dt class="bmc" hidden>How can I support Logixels?</dt><dd class="bmc" hidden>Logixels is free to play. If it brightens your day, you can <a class="bmclink" target="_blank" rel="noopener">buy me a coffee</a>. Thank you!</dd>
   </dl>
   <div class="btns"><button class="btn" data-close>Close</button></div>
 </div></div>
@@ -1263,13 +1257,6 @@ function drawHangCat(){const g=grid(20,30),{P,SE,Rw,U,fill,ring}=pxKit(g);
   [[6,9],[7,9],[6,10],[7,10],[12,9],[13,9],[12,10],[13,10]].forEach(([x,y])=>P(x,y,ink));P(6,9,'#fff');P(12,9,'#fff');  /* wide, determined eyes */
   P(9,11,'#ff7f9a');P(10,11,'#ff7f9a');P(8,12,ink);P(9,13,ink);P(10,13,ink);P(11,12,ink);P(4,12,pk);P(5,12,pk);P(14,12,pk);P(15,12,pk);
   return g}
-/* tiny cup of coffee with a heart, for the support link */
-function drawCoffee(){const g=grid(11,7),{P,Rw,fill}=pxKit(g);
-  fill(Rw({0:[1,7]}),'#7a4a2a');fill(Rw({1:[1,7],2:[1,7],3:[1,7],4:[1,7],5:[2,6]}),'#fff3e4');
-  [[8,1],[9,1],[9,2],[9,3],[8,4]].forEach(([x,y])=>P(x,y,'#fff3e4'));
-  [[3,1],[5,1],[2,2],[3,2],[4,2],[5,2],[6,2],[3,3],[4,3],[5,3],[4,4]].forEach(([x,y])=>P(x,y,'#ee7d97'));
-  fill(Rw({6:[0,9]}),'#e9d0b4');
-  return g}
 const LOGO={lab:()=>organSpr(ORGANS[0]),shop:()=>subSpr(SUBS[0]),potion:()=>potionSpr(POTIONS[0]),tree:()=>animalSpr(ANIMALS[0]),vet:()=>petSpr(PETS[0]),space:()=>planetSpr(PLANETS[4])};
 
 /* ---------- game state ---------- */
@@ -1734,7 +1721,6 @@ $('faqBtn').onclick=()=>open('faqModal');
 /* contact form: sends through Web3Forms, which emails the message on to the owner.
    The access key is public by design: it can only deliver to the inbox it was made for. */
 const CONTACT_KEY='a401f02b-e11c-4ca7-8595-031d59de7f24';
-const BMC_URL='';  /* Buy Me a Coffee page, e.g. https://buymeacoffee.com/yourname; the links stay hidden while it is empty */
 $('napCat').src=spr('napcat',()=>toImg(drawNapCat(),4,'#3a2a3a'));$('hangCat').src=spr('hangcat',()=>toImg(drawHangCat(),4,'#3a2a3a'));
 $('contactBtn').onclick=()=>{$('contactForm').hidden=false;$('contactThanks').hidden=true;$('contactErr').textContent='';open('contactModal');$('contactForm').elements.namedItem('message').focus({preventScroll:true})};
 $('contactForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('contactErr'),btn=$('contactSend');
@@ -1750,8 +1736,6 @@ $('contactForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('c
     f.reset();f.hidden=true;$('contactThanks').hidden=false;$('contactThanks').querySelector('.btn').focus({preventScroll:true})}
   catch{err.textContent="Hmm, that didn't send. Please check your connection and try again."}
   finally{btn.disabled=false;btn.textContent='Send'}};
-$('coffeeImg').src=spr('coffee',()=>toImg(drawCoffee(),2));
-if(BMC_URL){$('coffeeLink').href=BMC_URL;$('coffeeLink').hidden=false;document.querySelectorAll('.bmc').forEach(el=>el.hidden=false);document.querySelectorAll('.bmclink').forEach(a=>a.href=BMC_URL)}
 const HW={person:()=>personSpr(PEOPLE[0]),hat:()=>hatSpr(HATS[0]),potion:()=>potionSpr(POTIONS[0]),mini:()=>dragonSpr('mini'),mega:()=>dragonSpr('mega')};
 document.querySelectorAll('[data-hw]').forEach(i=>i.src=HW[i.dataset.hw]());document.querySelectorAll('[data-dragon]').forEach(i=>i.src=dragonSpr(i.dataset.dragon));
 if(location.hash==='#sub-shop')practice('hard');else daily();
