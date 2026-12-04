@@ -462,6 +462,46 @@ aside.clues.expanded .more{display:none}
 .cerr{margin:10px 0 0;font-weight:700;color:var(--red)}.cerr:empty{display:none}
 .cthanks p{font:700 18px/1.45 "Logixels C","Pixelify Sans",sans-serif;margin:4px 0 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* ---------- phones: the board, the items and the clues on one screen ---------- */
+/* one-column layouts: the clue panel keeps a set height and scrolls inside, its heading pinned; Expand shows everything at full length */
+@media(max-width:1100px){
+ aside.clues:not(.expanded){max-height:var(--clueMax,60svh);overflow-y:auto;overscroll-behavior:contain}
+ aside.clues:not(.expanded) h2{position:sticky;top:0;z-index:3;background:var(--paper);border-radius:9px 9px 0 0;box-shadow:0 2px 0 #eadcbc}
+}
+@media(max-width:600px){
+ /* header: logo and icons on one line, the four buttons on the next, then a slim timer */
+ .top{padding:8px 10px 0;row-gap:8px;column-gap:8px}
+ .top .brand{gap:8px}.top .brand img{width:42px}.top .brand h1{font-size:16px;text-shadow:2px 2px 0 var(--ink)}
+ .top .brand p{font-size:11.5px;margin-top:3px;line-height:1.2}
+ .navrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;margin:0}
+ .navrow .btn{font-size:12.5px;min-height:34px;padding:4px 6px;border-width:2px;border-radius:7px;box-shadow:0 3px 0 var(--ink);white-space:nowrap}
+ .iconbtn{width:38px!important;height:38px!important}.iconbtn img{width:26px!important}
+ .top .timer{height:40px;padding:0 6px 0 12px;border-width:2px;box-shadow:0 3px 0 var(--ink)}
+ .top .timer b{font-size:16px}.pausebtn{height:28px;font-size:13px;padding:0 9px}
+ .timer.napping{min-width:0}.timer.napping .timercat{width:60px;bottom:1px}.timer.napping .napnote{font-size:16px}
+ /* the scene shrinks to fit the screen instead of scrolling sideways */
+ .layout{padding-left:10px;padding-right:10px;row-gap:12px}
+ .scroll{border-width:2px;box-shadow:0 3px 0 var(--ink)}
+ .scene{min-width:0}
+ .scene .badge{font-size:max(8px,1.45cqw);padding:1px 3px}.scene .tag{font-size:max(8px,1.45cqw)}  /* labels can shrink a little more, so neighbours don't run together */
+ .stage{gap:10px}
+ /* items: each group on one line, its name beside it, smaller cards */
+ .tray h2{display:none}  /* How to play explains drag or tap; the room goes to the clues */
+ #trayRows{display:grid;gap:4px;padding:6px 8px 7px}
+ .row{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:5px;padding:0}
+ .row>b{font-size:10.5px;line-height:1.1}
+ .tokens{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+ .token{min-width:0;min-height:46px;padding:2px 1px 2px;gap:1px;border-width:2px;border-radius:7px;box-shadow:0 2px 0 var(--ink)}
+ .token img{height:24px;max-width:34px}.token[data-kind="buddy"] img{height:26px;margin:-1px 0}
+ .token span{font-size:10.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ .token .ptag{font-size:10px;padding:3px 4px;border-width:2px;margin:3px 0}
+ /* clues: a little smaller, so more fit in the box */
+ aside.clues h2{padding:10px 12px 6px}
+ .clues .rules{margin:0 10px 6px;padding:7px 9px;font-size:13px;line-height:1.4}
+ .clues ol{padding:0 4px 6px}.clue{font-size:15px;line-height:1.4;padding:8px 6px;gap:8px}
+ .clues .hint{padding:0 12px 10px}
+}
 </style>
 </head>
 <body>
@@ -1560,6 +1600,7 @@ document.addEventListener('click',e=>{
     if(S.sel){if(S.sel.kind===kind&&S.sel.idx===occ){S.sel=null;render()}else place(S.sel.kind,S.sel.idx,k)}
     else if(occ!=null){S.sel={kind,idx:occ};render()}
     document.querySelector(`.zone[data-slot="${k}"][data-kind="${kind}"]`)?.focus();return}
+  const slot=e.target.closest('.slot');if(slot&&S.sel){place(S.sel.kind,S.sel.idx,+slot.dataset.slot);return}  /* with an item picked up, a tap anywhere in its column places it (big targets on phones) */
   if(tok){const kind=tok.dataset.kind,idx=+tok.dataset.idx;S.sel=isSel(kind,idx)?null:{kind,idx};render();document.querySelector(`.token[data-kind="${kind}"][data-idx="${idx}"]`)?.focus();return}
   if(tray&&S.sel&&where(S.sel.kind,S.sel.idx)>=0)toTray(S.sel.kind,S.sel.idx);
 });
@@ -1595,7 +1636,8 @@ function pause(){if(!S||!S.started||S.solved)return;tick();saveProg();S.started=
   $('resumeNote').textContent=S.cozy?'Paused! Your pieces are where you left them.':`Paused! Your pieces are where you left them, and the clock picks up at ${fmt(total())} when you press Resume.`;
   render();tick();open('startModal')}
 $('pauseBtn').onclick=pause;
-$('startBtn').onclick=()=>{$('startModal').classList.remove('open');S.started=true;S.t0=performance.now()-S.raw*1000;$('layout').classList.remove('locked');render()};
+$('startBtn').onclick=()=>{$('startModal').classList.remove('open');S.started=true;S.t0=performance.now()-S.raw*1000;$('layout').classList.remove('locked');render();
+  if(innerWidth<=600)scrollTo({top:Math.max(0,document.querySelector('.top .timer').getBoundingClientRect().top+scrollY-6),behavior:'smooth'})};  /* phones: timer, board, items and clues fill the screen */
 $('resetBtn').onclick=()=>{S.slots.forEach(s=>{for(const k in s)s[k]=null});S.sel=null;$('msg').textContent='';render()};
 $('submitBtn').onclick=()=>{
   const ok=S.slots.every((s,k)=>S.pz.cats.every(c=>s[c.key]===S.pz.sol[k][c.key]));
@@ -1856,7 +1898,8 @@ function flushOutbox(){if(!DB_ON)return Promise.resolve();if(flushing)return flu
       if(!r.ok&&r.status>=500)left.push(it)}catch(e){left.push(it)}}  /* offline or a server hiccup: try again next visit */
     store.set(OUTBOX,left.concat((store.get(OUTBOX)||[]).filter(x=>!box.some(y=>y.id===x.id))))})().finally(()=>{flushing=null});
   return flushing}
-function sendTime(id,t){if(!DB_ON)return;const box=store.get(OUTBOX)||[];if(box.some(x=>x.id===id))return;box.push({id,k:bucketOf(t)});store.set(OUTBOX,box);
+const DEV_HOST=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|.+\.localhost)$/.test(location.hostname);  /* test copies on this computer never add to the real tally */
+function sendTime(id,t){if(!DB_ON||DEV_HOST)return;const box=store.get(OUTBOX)||[];if(box.some(x=>x.id===id))return;box.push({id,k:bucketOf(t)});store.set(OUTBOX,box);
   flushOutbox().then(()=>pullTally(id))}
 /* Compare against real times, blended with the estimate until there are plenty: the estimate counts as PRIOR players,
    so with 12 real times it's half and half, and by 100 it barely matters. Your own time is left out of the comparison. */
@@ -1989,7 +2032,10 @@ function fitHeader(){const H=document.querySelector('.hleft'),wide=innerWidth>11
 function fitStage(){const L=$('layout'),top=L.getBoundingClientRect().top+scrollY,short=innerHeight<=760,wide=innerWidth>1100;
   const below=wide?$('actions').offsetHeight+5+(parseFloat(getComputedStyle(L).rowGap)||18):0,avail=Math.max(380,innerHeight-top-(short?20:28)-below);
   document.documentElement.style.setProperty('--avail',avail+'px');
-  if(!wide){document.documentElement.style.removeProperty('--stage');document.querySelector('aside.clues').style.height='';return}
+  if(!wide){document.documentElement.style.removeProperty('--stage');document.querySelector('aside.clues').style.height='';
+    /* one column: the clue panel ends at the bottom of the screen when the page is scrolled to the timer */
+    const tt=document.querySelector('.top .timer').getBoundingClientRect().top,ct=document.querySelector('aside.clues').getBoundingClientRect().top;
+    document.documentElement.style.setProperty('--clueMax',Math.max(200,Math.round(innerHeight-(ct-tt)-16))+'px');return}
   /* the scene keeps the full width of its column; the column narrows until scene + tray fit above the Submit row, and the clue panel takes the rest */
   const gap=parseFloat(getComputedStyle($('stage')).rowGap)||12,most=Math.min(L.clientWidth-32-18-340,1000);let W=most,fitW=0,near=null;
   for(;W>=480;W-=8){document.documentElement.style.setProperty('--stage',W+'px');const over=(W-6)*170/360+6+$('tray').offsetHeight+gap+5-avail;
