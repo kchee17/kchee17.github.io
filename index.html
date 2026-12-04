@@ -146,7 +146,7 @@ button{font:inherit;color:inherit}
 .zone.astro img{width:6.4cqw}
 .zone.find,.zone.buddy{width:6.6cqw;height:6.4cqw}
 .zone.find img{width:4.4cqw;margin-bottom:.8cqw}
-.zone.buddy img{width:4.8cqw;margin-bottom:.6cqw}
+.zone.buddy img{width:5.33cqw;margin-bottom:.6cqw}
 .space .zone{border-color:rgba(230,225,255,.55);background:rgba(255,255,255,.08)}
 .space .zone.full{border-color:transparent;background:transparent}
 .space .zone .q{color:rgba(230,225,255,.75)}
@@ -158,6 +158,7 @@ button{font:inherit;color:inherit}
 .tokens{display:flex;gap:6px;flex-wrap:wrap}
 .token{min-width:60px;min-height:66px;padding:4px 5px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#fff8e6;border:3px solid var(--ink);border-radius:9px;box-shadow:0 3px 0 var(--ink);cursor:grab;touch-action:none;user-select:none}
 .token img{height:36px;max-width:48px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.token[data-kind="buddy"] img{height:40px;margin:-2px 0}
 .token span{font:700 13px/1.1 "Pixelify Sans",sans-serif;text-align:center;white-space:nowrap}
 .token .ptag{font-size:12px;padding:6px 7px;border-width:3px;margin:5px 0}
 .token.used{opacity:.28;border-style:dashed;box-shadow:none;cursor:default}
@@ -256,7 +257,7 @@ button{font:inherit;color:inherit}
 .orbitwrap{position:absolute;inset:0;transform-origin:50% 50%}
 .orb{display:flex;flex-direction:column;align-items:center}
 .orb .rider{display:flex;align-items:flex-end;justify-content:center;width:100%;margin-bottom:-18%;position:relative;z-index:1}
-.orb .rider img{width:46%}.orb .rider img+img{width:36%}
+.orb .rider img{width:46%}.orb .rider img+img{width:40%}
 .orb>img{width:80%}
 @keyframes walk{to{transform:translateY(-.45cqw)}}
 .scene.inside .zones{visibility:hidden}
@@ -320,7 +321,7 @@ aside.clues.expanded .more{display:none}
  .top{padding-top:8px}.brand img{width:52px}.brand h1{font-size:21px}.timer{padding:5px 12px}
  .layout{padding-top:10px;padding-bottom:10px}.stage{gap:8px}
  .tray h2{padding:5px 12px 0}.tray h2>span:last-child{display:none}
- .row{padding:2px 8px 5px}.token{min-height:60px}.token img{height:30px}
+ .row{padding:2px 8px 5px}.token{min-height:60px}.token img{height:30px}.token[data-kind="buddy"] img{height:33px;margin:-1.5px 0}
  .layout{row-gap:10px}
  .clues .rules{padding:7px 10px;margin-bottom:6px}.clue{padding:8px 8px}
 }
@@ -695,6 +696,16 @@ const witchSpr=w=>spr('w'+w.name,()=>drawPerson({...w,shirt:w.robe,pants:w.robe,
 const astroSpr=a=>spr('x'+a.name,()=>drawPerson({...a,shirt:'#eef1f7',pants:'#dfe4ee',shoes:'#7d879b'},{top:4,suit:a.trim}));
 const potionSpr=p=>spr('o'+p.id,()=>drawPotion(p.c));
 const counterSpr=()=>spr('counter',drawCounter);
+/* space buddies wear tiny bubble helmets: the pet sits 2px lower in an 18x18 grid, under a glass dome
+   [centre x, centre y, radius x, radius y] in the pet's own 16x16 coordinates */
+const HELMET={dog:[12.2,5.3,4.4,4.4],cat:[11.3,5.1,4.3,4.3],bunny:[11.3,4.4,3.9,5.7],frog:[7.5,5,6.6,4.6],chicken:[11.5,2.6,4,4]};
+const buddySpr=a=>spr('b'+a.id,()=>{const p=grid(16,16);PET_DRAW[a.id](p);const g=grid(18,18),[cx,cy,rx,ry]=HELMET[a.id],rim=1-1.1/Math.min(rx,ry);
+  const tint=c=>{const n=parseInt(c.slice(1),16),t=[207,236,255];return'#'+[n>>16,n>>8&255,n&255].map((v,i)=>Math.round(v*.72+t[i]*.28).toString(16).padStart(2,'0')).join('')};
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){const c=p.at(x,y);if(c)g.p(x,y+2,c)}
+  for(let y=0;y<18;y++)for(let x=0;x<18;x++){const k=Math.hypot((x-cx)/rx,(y-2-cy)/ry),c=g.at(x,y);if(k>1)continue;
+    g.p(x,y,k>rim?(y-2>cy+ry*.55?'#9aa6b8':'#e3f4ff'):c?tint(c):'rgba(190,228,255,.38)')}
+  const hx=Math.round(cx-rx*.55),hy=Math.round(cy-ry*.5)+2;[[hx,hy],[hx,hy+1],[hx+1,hy-1]].forEach(([x,y])=>g.p(x,y,'#ffffff'));
+  return toImg(g)});
 const animalSpr=a=>spr('n'+a.id,()=>{const g=grid(16,16);ANIMAL_DRAW[a.id](g);return toImg(g)});
 const doorSpr=d=>spr('d'+d.id,()=>drawDoor(d.c));
 const decoSpr=d=>spr('e'+d.id,()=>{const g=grid(12,14);DECO_DRAW[d.id](g);return toImg(g)});
@@ -1293,7 +1304,7 @@ document.querySelectorAll('[data-hint]').forEach(b=>b.onclick=()=>useHint(b.data
 
 const isSel=(kind,idx)=>S.sel&&S.sel.kind===kind&&S.sel.idx===idx;
 const cat=key=>S.pz.cats.find(c=>c.key===key);
-const SPRITE={student:studentSpr,organ:organSpr,tool:toolSpr,person:personSpr,pet:petSpr,buddy:petSpr,familiar:petSpr,sub:subSpr,potion:potionSpr,animal:animalSpr,door:doorSpr,deco:decoSpr,hat:hatSpr,astro:astroSpr,planet:planetSpr,find:findSpr};
+const SPRITE={student:studentSpr,organ:organSpr,tool:toolSpr,person:personSpr,pet:petSpr,buddy:buddySpr,familiar:petSpr,sub:subSpr,potion:potionSpr,animal:animalSpr,door:doorSpr,deco:decoSpr,hat:hatSpr,astro:astroSpr,planet:planetSpr,find:findSpr};
 const sprite=(kind,it)=>SPRITE[kind]?SPRITE[kind](it):null;
 const EMPTY={organ:'organ?',tool:'tool?',price:'$?',sub:'sub?',coin:'coins?',hat:'hat?',door:'door?',potion:'potion?',planet:'planet?',find:'find?',buddy:'pet?',familiar:'pet?',deco:'decor?'};
 const ptagHtml=(kind,it)=>kind==='coin'?`<span class="ptag coin">${it.short}</span>`:`<span class="ptag">${it.name}</span>`;
@@ -1592,7 +1603,7 @@ space({layer}){
   const place=(d,px,py,s,z)=>{d.style.left=px/W*100+'%';d.style.top=py/H*100+'%';d.style.transform=`translate(-50%,-100%) scale(${s.toFixed(3)})`;d.style.zIndex=z};
   const sun=actorIn(`<img src="${sunSpr()}" alt="">`,30);place(sun,CX,CY+15,1,200);
   const ps=S.slots.map((s,k)=>{const pl=cat('planet').items[s.planet],as=cat('astro').items[s.astro],bu=cat('buddy').items[s.buddy];
-    return{k,d:actorIn(`<div class="orb"><div class="rider"><img src="${astroSpr(as)}" alt=""><img src="${petSpr(bu)}" alt=""></div><img src="${planetSpr(pl)}" alt=""></div>`,22),
+    return{k,d:actorIn(`<div class="orb"><div class="rider"><img src="${astroSpr(as)}" alt=""><img src="${buddySpr(bu)}" alt=""></div><img src="${planetSpr(pl)}" alt=""></div>`,22),
       a0:1.2+k*2.1,w:1.25/Math.pow(k+1,1.1)}});
   const bg=$('bg'),ln=$('line');bg.style.transformOrigin=ln.style.transformOrigin='50% 50%';
   return{msg:'Zooming out to watch the planets orbit the sun!',dur:5.2,loop:true,step(t){
