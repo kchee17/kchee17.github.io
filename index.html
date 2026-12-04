@@ -1837,7 +1837,7 @@ function simPace(theme){const m=PACE[theme]||180;
    Nothing else is sent: no name, no account, no device id. Each puzzle has its own tally, so every new day (midnight
    Central) starts from zero, and past days keep theirs for the Archive. The database rules (firestore.rules) only
    allow adding one time at a time. Leave projectId empty to use the estimate only. */
-const RESULTS_DB={projectId:'',apiKey:''};
+const RESULTS_DB={projectId:'logixels-d58c0',apiKey:'AIzaSyBTVu1UHzQeKcasg16Ds5EfaGFHh2divRw'};  /* public by design: the database rules are what protect it */
 const DB_ON=!!(RESULTS_DB.projectId&&RESULTS_DB.apiKey);
 const dbPath=id=>`projects/${RESULTS_DB.projectId}/databases/(default)/documents/days/${id}`;
 const dbURL=path=>`https://firestore.googleapis.com/v1/${path}?key=${encodeURIComponent(RESULTS_DB.apiKey)}`;
