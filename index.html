@@ -1882,7 +1882,7 @@ $('acctBtn').onclick=()=>{saveProg();renderAcct();open('acctModal')};
    D major, 88 bpm, 24 bars (about 65 seconds): a flute-like lead, a warm electric piano rocking on the off-beats,
    soft ringing guitar strums on beats 1 and 3, a round bass that walks without gaps, a string pad and a quiet woodblock.
    From bar 9 a soft harmony joins a third under the melody. Every voice starts from silence and fades in, so nothing clicks. */
-const MUSIC=(()=>{const BPM=88,Q=60/BPM,E=Q/2,LOOK=.3;  /* straight eighths, right on the beat */
+const MUSIC=(()=>{const BPM=88,Q=60/BPM,E=Q/2,LOOK=.8;  /* straight eighths, booked up to 0.8s ahead so a busy page can't make them late */
   const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11},mid=n=>{const m=/^([A-G])([b#]?)(\d)$/.exec(n);return 12*(+m[3]+1)+PC[m[1]]+(m[2]==='b'?-1:m[2]==='#'?1:0)};
   const hz=m=>440*2**((m-69)/12),nf=n=>hz(mid(n));
   const MEL=[ /* durations in eighth notes, 8 per bar */
@@ -1901,12 +1901,12 @@ const MUSIC=(()=>{const BPM=88,Q=60/BPM,E=Q/2,LOOK=.3;  /* straight eighths, rig
   const voicing=c=>{const ns=CH[c].split(' ');let prev=mid(ns[0]+'3');const out=[prev];ns.slice(1).forEach(n=>{let m=mid(n+'3');while(m<=prev)m+=12;out.push(m);prev=m});out.push(out[0]+12);return out};
   let ctx,out,room,gtr,pul,timer,next=0,i=0,on=false;const plucks={};
   function setup(){ctx=new(window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=0;
-    /* clear but gentle: only the very top is trimmed, a slow, light compressor glues it, and a small warm room (no echo repeats) */
+    /* clear but gentle: only the very top is trimmed, a safety limiter that never touches normal playing (so nothing pumps or breathes), and a small warm room */
     const lp=ctx.createBiquadFilter(),comp=ctx.createDynamicsCompressor();lp.type='lowpass';lp.frequency.value=9000;lp.Q.value=.5;
-    comp.threshold.value=-14;comp.ratio.value=2;comp.attack.value=.03;comp.release.value=.25;out.connect(lp);lp.connect(comp);comp.connect(ctx.destination);
+    comp.threshold.value=-3;comp.knee.value=3;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.2;out.connect(lp);lp.connect(comp);comp.connect(ctx.destination);
     room=ctx.createConvolver();const n=Math.floor(ctx.sampleRate*.9),ir=ctx.createBuffer(2,n,ctx.sampleRate);
     for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/n,4)}
-    room.buffer=ir;const rf=ctx.createBiquadFilter(),wet=ctx.createGain();rf.type='lowpass';rf.frequency.value=4000;wet.gain.value=.14;room.connect(rf);rf.connect(wet);wet.connect(out);
+    room.buffer=ir;const rf=ctx.createBiquadFilter(),wet=ctx.createGain();rf.type='lowpass';rf.frequency.value=2800;wet.gain.value=.11;room.connect(rf);rf.connect(wet);wet.connect(out);
     /* guitar bus: the strings' bright pick noise is rounded off so the strums sit softly in the mix */
     gtr=ctx.createBiquadFilter();gtr.type='lowpass';gtr.frequency.value=2600;gtr.Q.value=.5;gtr.connect(out);send(gtr,.4);
     const re=new Float32Array(40),im=new Float32Array(40);for(let k=1;k<40;k++)re[k]=2*Math.sin(Math.PI*k*.25)/(Math.PI*k);pul=ctx.createPeriodicWave(re,im)}  /* 25% pulse, the classic handheld tone */
@@ -1920,22 +1920,24 @@ const MUSIC=(()=>{const BPM=88,Q=60/BPM,E=Q/2,LOOK=.3;  /* straight eighths, rig
     for(let k=0;k<N;k++)r[k]=Math.random()*2-1;for(let p=0;p<6;p++)for(let k=1;k<N;k++)r[k]=(r[k]+r[k-1])/2;
     let j=0,mx=0;for(let k=0;k<len;k++){const nx=(j+1)%N,v=r[j];d[k]=v;r[j]=.996*.5*(v+r[nx]);j=nx;if(k<N*3)mx=Math.max(mx,Math.abs(v))}
     if(mx)for(let k=0;k<len;k++)d[k]/=mx;return plucks[key]=b}
-  function pluck(f,t,vol,len){const s=ctx.createBufferSource(),g=vca();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.setTargetAtTime(0,t+len,.12);
+  function pluck(f,t,vol,len){const s=ctx.createBufferSource(),g=vca();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.setTargetAtTime(0,t+len,.08);
     s.buffer=pluckBuf(f);s.connect(g);g.connect(gtr);s.start(t);s.stop(t+len+.8)}
-  /* an unhurried strum: strings 18ms apart, each a touch quieter, left to ring into the next */
-  function strum(c,t,vol,len){voicing(c).forEach((m,j)=>pluck(hz(m),t+j*.018,vol*(1-j*.08),len))}
+  /* a soft strum: strings 10ms apart (close enough to sound like one chord, not repeated notes), each a touch quieter, left to ring into the next */
+  function strum(c,t,vol,len){voicing(c).forEach((m,j)=>pluck(hz(m),t+j*.01,vol*(1-j*.08),len))}
   /* flute-like lead with a faint pulse-wave edge for the pixel feel; short notes are played detached, so it bounces */
   function lead(f,t,dur){const end=t+dur+.5,g=amp(t,.13,.012,t+dur,.05),lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=Math.min(4000,f*4);g.connect(lf);lf.connect(out);send(lf,.35);
     const a=osc('triangle',f,t,end),b=osc('sine',f,t,end),c=osc('sine',f/2,t,end),p=osc(pul,f,t,end),bg=gain(.6),cg=gain(.2),pg=gain(.1);a.connect(g);b.connect(bg);bg.connect(g);c.connect(cg);cg.connect(g);p.connect(pg);pg.connect(g);
     if(dur>.5){const l=osc('sine',5.2,t,end),lg=gain(0);lg.gain.setValueAtTime(0,t+.15);lg.gain.linearRampToValueAtTime(f*.006,t+.45);l.connect(lg);[a,b,p].forEach(o=>lg.connect(o.frequency))}}
   function harmony(f,t,dur){const g=amp(t,.045,.015,t+dur,.06);g.connect(out);send(g,.5);osc('triangle',f,t,t+dur+.6).connect(g)}
-  /* string pad: two slightly detuned triangles per note, slow swell */
-  function pad(c,t,dur){CH[c].split(' ').slice(0,3).forEach(n=>{const f=nf(n+'4'),g=amp(t,.012,.45,t+dur-.1,.25),lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=2200;g.connect(lf);lf.connect(out);send(lf,.6);
-    [-4,4].forEach(ct=>{const o=osc('triangle',f,t,t+dur+1);o.detune.value=ct;o.connect(g)})})}
+  /* string pad: a main triangle plus a quieter, slightly sharp twin for width (too quiet to cancel it out, so no wobble);
+     each chord holds until the next has faded in, so the pad never dips or swells at the bar line */
+  function pad(c,t,dur){CH[c].split(' ').slice(0,3).forEach(n=>{const f=nf(n+'4'),g=vca(),lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=2200;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.011,t+.2);g.gain.setTargetAtTime(0,t+dur+.15,.12);g.connect(lf);lf.connect(out);send(lf,.6);
+    [[0,1],[5,.3]].forEach(([ct,v])=>{const o=osc('triangle',f,t,t+dur+1.2),og=gain(v);o.detune.value=ct;o.connect(og);og.connect(g)})})}
   /* warm electric piano (a gentle FM tine), rocking on the off-beats like a little music box in the corner of the room */
   function keys(f,t,dur,vol){const end=t+dur+1,g=vca(),lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=2600;
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.setTargetAtTime(vol*.35,t+.006,.3);g.gain.setTargetAtTime(0,t+dur,.15);g.connect(lf);lf.connect(out);send(lf,.4);
-    const c=osc('sine',f,t,end),m=osc('sine',f,t,end),mg=gain(0);mg.gain.setValueAtTime(f*.9,t);mg.gain.setTargetAtTime(f*.12,t,.15);m.connect(mg);mg.connect(c.frequency);c.connect(g)}
+    const c=osc('sine',f,t,end),m=osc('sine',f,t,end),mg=gain(0);mg.gain.setValueAtTime(f*.5,t);mg.gain.setTargetAtTime(f*.15,t,.3);m.connect(mg);mg.connect(c.frequency);c.connect(g)}
   /* round bass: one note per beat, each held until the next begins, so the line never breaks */
   function bass(f,t,dur,vol){const end=t+dur+.3,g=vca(),lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=Math.min(1100,f*6);lf.Q.value=.6;
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.setTargetAtTime(vol*.8,t+.02,.3);g.gain.setTargetAtTime(0,t+dur-.005,.03);lf.connect(g);g.connect(out);
@@ -1951,7 +1953,8 @@ const MUSIC=(()=>{const BPM=88,Q=60/BPM,E=Q/2,LOOK=.3;  /* straight eighths, rig
     if(s===0){pad(c,t,Q*4);kick(t,.04);strum(c,t,.03,Q*2)}
     if(s===4){kick(t,.025);strum(c,t,.024,Q*2)}
     if(s===2||s===6)block(t,.025)}
-  function pump(){while(next<ctx.currentTime+LOOK){step(i,next);next+=E;i=(i+1)%LEN}}
+  /* if the page ever falls behind, skip the missed steps instead of playing them all at once, so nothing stutters */
+  function pump(){while(next<ctx.currentTime+.02){next+=E;i=(i+1)%LEN}while(next<ctx.currentTime+LOOK){step(i,next);next+=E;i=(i+1)%LEN}}
   function start(){if(!ctx)setup();ctx.resume();next=Math.max(next,ctx.currentTime+.08);if(i%2){i=(i+1)%LEN}out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(.42,ctx.currentTime,.4);
     clearInterval(timer);timer=setInterval(pump,50);pump()}
   function stop(){if(!ctx)return;out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(0,ctx.currentTime,.15);setTimeout(()=>{if(!on){clearInterval(timer);ctx.suspend()}},700)}
