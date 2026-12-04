@@ -21,7 +21,7 @@ html,body{margin:0}
 body{background:#8fc46c;background-image:radial-gradient(#7db35b 1.5px,transparent 1.7px);background-size:18px 18px;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px dashed #1f5fd1;outline-offset:2px}
-.top{max-width:1240px;margin:0 auto;padding:16px 16px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top{max-width:1400px;margin:0 auto;padding:16px 16px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}  /* same width and side padding as the boxes below, so it lines up with their edges */
 .brand{display:flex;align-items:center;gap:12px;margin-right:auto}
 .brand img{width:66px;image-rendering:pixelated}
 .brand h1{font:24px/1.1 "Press Start 2P",monospace;margin:0;color:#fffaf0;text-shadow:3px 3px 0 var(--ink)}
@@ -328,10 +328,29 @@ aside.clues.expanded .more{display:none}
 }
 .foot{max-width:1400px;margin:28px auto 0;padding:18px 16px 28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:3px dashed rgba(58,42,38,.35)}
 .foot small{margin-left:auto;font:600 14px "Pixelify Sans",sans-serif;color:#24361a}
-.top{flex-wrap:nowrap;align-items:flex-start}  /* the music and account buttons stay in the top-right corner; the rest wraps beside them */
-.topmain{flex:1;min-width:0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.iconbtns{display:flex;gap:8px;flex:none;margin-top:8px}
-@media(max-width:700px){.top{flex-wrap:wrap;align-items:center}.topmain{display:contents}.top .brand{order:-2;flex:1 1 calc(100% - 130px);min-width:0;margin-right:0}.iconbtns{order:-1;margin-top:0}}
+/* header: on wide screens it uses the same two columns as the boxes below. Over the puzzle box: the logo flush left and the four buttons
+   ending at the box's right edge. Over the clues box: a timer stretched to fill it, then the music and account buttons (the timer matches their height).
+   Narrower: logo with timer and icons on top, the buttons in a right-aligned row under them; on phones the timer gets its own full-width row. */
+.top{display:grid;grid-template-columns:var(--stage,minmax(0,1fr)) 340px;column-gap:18px;justify-content:center;align-items:center}
+.hleft{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;min-width:0}
+.top .brand{margin-right:0;min-width:0}
+.navrow{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:14px}
+.hright{display:flex;align-items:center;gap:8px;min-width:0}
+.iconbtns{display:flex;gap:8px;flex:none}
+.top .timer{flex:1;height:50px;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:0 14px}
+.top .timer small{font-size:11px;line-height:1.15;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tclock{display:flex;flex-direction:column;justify-content:center;min-width:0}.tclock small:empty{display:none}
+/* pause: stops the clock, saves your place and brings back the start card with Resume */
+.pausebtn{flex:none;display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;font:700 14px "Pixelify Sans",sans-serif;color:#ffe58a;background:#3d3247;border:2px solid #6b5a7c;border-radius:7px;cursor:pointer}
+.pausebtn i{width:9px;height:11px;border-left:3px solid currentColor;border-right:3px solid currentColor}
+.pausebtn:hover:not(:disabled){background:#4b3e57}.pausebtn:disabled{opacity:.35;cursor:default}
+@media(max-width:1100px){
+ .top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand right" "nav nav";row-gap:12px;column-gap:12px}
+ .hleft{display:contents}.top .brand{grid-area:brand}.navrow{grid-area:nav}.hright{grid-area:right}
+ .top .timer{flex:none;min-width:112px;gap:12px}}
+@media(max-width:600px){
+ .top{grid-template-areas:"brand right" "nav nav" "timer timer"}.hright{display:contents}.iconbtns{grid-area:right}
+ .top .timer{grid-area:timer;justify-self:stretch}}
 @media(max-width:480px){.iconbtns{gap:6px}.iconbtn{width:42px!important;height:42px!important}.iconbtn img{width:28px!important}}
 .iconbtn{width:50px;height:50px;padding:0;display:grid;place-items:center;border:3px solid var(--ink);border-radius:10px;background:#fff8e6;box-shadow:0 4px 0 var(--ink);cursor:pointer}
 .iconbtn:hover{background:var(--paper2)}
@@ -343,6 +362,21 @@ aside.clues.expanded .more{display:none}
 .acct h4{font:11px "Press Start 2P",monospace;margin:4px 0 8px}
 .guest{display:flex;gap:12px;align-items:center;background:var(--paper2);border-radius:10px;padding:10px 12px;margin:0 0 14px}
 .guest img{width:40px;image-rendering:pixelated;flex:none}
+.guest .btn{flex:none;min-height:40px;padding:6px 12px;font-size:14px}
+@media(max-width:520px){.guest{flex-wrap:wrap}.guest p{flex:1 1 calc(100% - 60px)}.guest .btn{margin-left:52px}}
+/* avatar picker */
+.aved{display:flex;gap:16px;align-items:center;background:#fff8e6;border:2px solid var(--ink);border-radius:10px;padding:12px;margin:0 0 14px}
+.aved[hidden]{display:none}
+.avprev{flex:none;width:104px;height:104px;display:grid;place-items:center;background:var(--paper2);border:2px solid var(--ink);border-radius:12px}
+.avprev img{width:80px;image-rendering:pixelated}
+.avopts{flex:1;min-width:0;display:grid;gap:8px}
+.avrow{display:flex;align-items:center;gap:10px}.avrow>b{width:42px;flex:none;font:700 14px "Pixelify Sans",sans-serif}
+.avchoices{display:flex;gap:7px;flex-wrap:wrap}
+.avc{width:34px;height:34px;padding:0;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--c,#fff8e6);cursor:pointer}
+.avc.on{outline:3px solid var(--accent);outline-offset:2px}
+#avHair .avc{width:40px;height:40px;border-radius:8px;background:var(--paper2)}#avHair .avc img{width:30px;image-rendering:pixelated}
+.avbtns{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:4px}.avbtns .btn{min-height:40px;padding:6px 14px;font-size:15px}
+@media(max-width:520px){.aved{flex-direction:column;align-items:stretch}.avprev{align-self:center}}
 .guest p{margin:0;font-size:14px;line-height:1.4}.guest b{display:block;font:700 16px "Pixelify Sans",sans-serif}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
 .tab{font:700 15px "Pixelify Sans",sans-serif;padding:8px 2px;border:3px solid var(--ink);border-radius:8px;background:#fff8e6;box-shadow:0 3px 0 var(--ink);cursor:pointer;color:var(--ink)}
@@ -402,18 +436,21 @@ aside.clues.expanded .more{display:none}
 </style>
 </head>
 <body>
-<header class="top"><div class="topmain">
+<header class="top">
+  <div class="hleft">
   <div class="brand"><img id="logo" alt=""><div><h1>Logixels</h1><p id="sub">Daily logic puzzle</p></div></div>
+  <div class="navrow">
   <button class="btn" data-how>How to play</button>
   <button class="btn" id="todayBtn">Today's Puzzle</button>
   <button class="btn" id="practiceBtn">Practice</button>
   <button class="btn" id="archiveBtn">Archive</button>
-  <div class="timer"><b id="clock">0:00</b><small id="pen"></small></div>
-  </div>
+  </div></div>
+  <div class="hright">
+  <div class="timer"><div class="tclock"><b id="clock">0:00</b><small id="pen"></small></div><button class="pausebtn" id="pauseBtn" type="button" disabled aria-label="Pause the puzzle" title="Pause"><i aria-hidden="true"></i>Pause</button></div>
   <div class="iconbtns">
     <button class="iconbtn" id="musicBtn" aria-pressed="false" aria-label="Music" title="Music: off"><img id="musicImg" alt=""></button>
     <button class="iconbtn" id="acctBtn" aria-label="My Logixels: streaks, scores, stats and badges" title="My Logixels"><img id="acctImg" alt=""></button>
-  </div>
+  </div></div>
 </header>
 
 <main class="layout locked" id="layout">
@@ -469,7 +506,17 @@ aside.clues.expanded .more{display:none}
 <div class="modal" id="acctModal"><div class="card acct">
   <button class="xclose" data-close aria-label="Close">&#10005;</button>
   <h3>My Logixels</h3>
-  <div class="guest"><img id="guestImg" alt=""><p><b>Playing as a guest</b>Your streaks, scores and badges are saved in this browser on this device. Accounts that sync across devices are coming soon!</p></div>
+  <div class="guest"><img id="guestImg" alt=""><p><b>Playing as a guest</b>Your streaks, scores and badges are saved in this browser on this device. Accounts that sync across devices are coming soon!</p>
+    <button class="btn" id="avBtn" type="button">Create avatar</button></div>
+  <div class="aved" id="avEd" hidden>
+    <div class="avprev"><img id="avPrev" alt="Your avatar"></div>
+    <div class="avopts">
+      <div class="avrow"><b>Skin</b><div class="avchoices" id="avSkin"></div></div>
+      <div class="avrow"><b>Hair</b><div class="avchoices" id="avHair"></div></div>
+      <div class="avrow"><b>Shirt</b><div class="avchoices" id="avShirt"></div></div>
+      <div class="avbtns"><button class="btn primary" id="avSave" type="button">Save avatar</button><button class="btn" id="avCancel" type="button">Cancel</button><button class="linkbtn" id="avReset" type="button">Use the plain icon</button></div>
+    </div>
+  </div>
   <div class="tabs" id="acctTabs" role="tablist"><button class="tab" role="tab" data-tab="streak">Streaks</button><button class="tab" role="tab" data-tab="scores">Scores</button><button class="tab" role="tab" data-tab="stats">Stats</button><button class="tab" role="tab" data-tab="badges">Badges</button></div>
   <div id="acctBody" role="tabpanel"></div>
 </div></div>
@@ -1403,7 +1450,7 @@ function render(){
   $('submitBtn').disabled=!full||!S.started||S.solved;
   $('resetBtn').disabled=!S.started||S.solved;$('replayBtn').hidden=!S.solved;$('replayBtn').disabled=FX.active;
   const parts=[];if(S.mistakes)parts.push(`${S.mistakes} wrong`);const nh=Object.values(S.hints).filter(Boolean).length;if(nh)parts.push(`${nh} hint${nh>1?'s':''}`);
-  $('pen').textContent=parts.length?`+${fmt(wrongPen(S.mistakes)+hintPen())} penalty (${parts.join(', ')})`:'';
+  $('pen').textContent=parts.length?`+${fmt(wrongPen(S.mistakes)+hintPen())} penalty`:'';$('pen').title=parts.length?`Penalty: ${parts.join(', ')}`:'';$('pauseBtn').disabled=!S.started||S.solved;
   document.querySelectorAll('[data-hint]').forEach(b=>{const h=b.dataset.hint;b.disabled=!S.started||S.solved||S.hints[h];b.querySelector('[data-left]').textContent=S.hints[h]?'Used':'1 available'});
 }
 
@@ -1457,6 +1504,11 @@ document.addEventListener('pointercancel',e=>endDrag(e,true));
 const total=()=>S.raw+wrongPen(S.mistakes)+hintPen();
 function tick(){if(!S)return;if(S.started&&!S.solved)S.raw=(performance.now()-S.t0)/1000;$('clock').textContent=fmt(total())}
 setInterval(tick,250);
+function pause(){if(!S||!S.started||S.solved)return;tick();saveProg();S.started=false;S.sel=null;
+  $('layout').classList.add('locked');$('startBtn').textContent='Resume';$('resumeNote').hidden=false;
+  $('resumeNote').textContent=`Paused! Your pieces are where you left them, and the clock picks up at ${fmt(total())} when you press Resume.`;
+  render();tick();open('startModal')}
+$('pauseBtn').onclick=pause;
 $('startBtn').onclick=()=>{$('startModal').classList.remove('open');S.started=true;S.t0=performance.now()-S.raw*1000;$('layout').classList.remove('locked');render()};
 $('resetBtn').onclick=()=>{S.slots.forEach(s=>{for(const k in s)s[k]=null});S.sel=null;$('msg').textContent='';render()};
 $('submitBtn').onclick=()=>{
@@ -1780,12 +1832,12 @@ function moreClues(){const c=$('clues');if(document.querySelector('aside.clues')
 function fit(){const L=$('layout'),top=L.getBoundingClientRect().top+scrollY,short=innerHeight<=760,wide=innerWidth>1100;
   const below=wide?$('actions').offsetHeight+5+(parseFloat(getComputedStyle(L).rowGap)||18):0,avail=Math.max(380,innerHeight-top-(short?20:28)-below);
   document.documentElement.style.setProperty('--avail',avail+'px');
-  if(!wide){L.style.removeProperty('--stage');document.querySelector('aside.clues').style.height='';return moreClues()}
+  if(!wide){document.documentElement.style.removeProperty('--stage');document.querySelector('aside.clues').style.height='';return moreClues()}
   /* the scene keeps the full width of its column; the column narrows until scene + tray fit above the Submit row, and the clue panel takes the rest */
   const gap=parseFloat(getComputedStyle($('stage')).rowGap)||12,most=Math.min(L.clientWidth-32-18-340,1000);let W=most,fitW=0,near=null;
-  for(;W>=480;W-=8){L.style.setProperty('--stage',W+'px');const over=(W-6)*170/360+6+$('tray').offsetHeight+gap+5-avail;
+  for(;W>=480;W-=8){document.documentElement.style.setProperty('--stage',W+'px');const over=(W-6)*170/360+6+$('tray').offsetHeight+gap+5-avail;
     if(over<=0){fitW=W;break}if(!near||over<near.over-2)near={W,over}}
-  L.style.setProperty('--stage',(fitW||near.W)+'px');
+  document.documentElement.style.setProperty('--stage',(fitW||near.W)+'px');
   document.querySelector('aside.clues').style.height=$('stage').offsetHeight+'px';moreClues()}  /* clue panel matches the board + tray height */
 addEventListener('resize',fit);$('clues').addEventListener('scroll',moreClues);if(document.fonts)document.fonts.ready.then(fit);
 /* expand: show every clue at full length (the page scrolls instead of the clue list) */
@@ -1829,10 +1881,23 @@ function flameSpr(blue){return spr('flame'+(blue?'b':''),()=>{const g=grid(12,14
 const bookSpr=()=>spr('book',()=>{const g=grid(14,12),{Rw,fill}=pxKit(g);fill(Rw({0:[1,12],1:[1,12],2:[1,12],3:[1,12],4:[1,12],5:[1,12],6:[1,12],7:[1,12],8:[1,12],9:[1,12]}),'#c4553f');
   fill(Rw({0:[1,2],1:[1,2],2:[1,2],3:[1,2],4:[1,2],5:[1,2],6:[1,2],7:[1,2],8:[1,2],9:[1,2]}),'#94392a');fill(Rw({10:[2,13],11:[2,13]}),'#fffaf0');g.r(13,1,1,9,'#fffaf0');
   g.r(5,3,6,2,'#f2c14e');g.r(6,6,4,1,'#e88a6f');return toImg(g)});
-const userSpr=()=>spr('user',()=>{const g=grid(14,14),{SE,Rw,fill}=pxKit(g);
-  fill((x,y)=>y>=9&&SE(7,14.5,6.2,5.6,2.2)(x,y),'#3f8f5a');fill(Rw({9:[5,8],10:[6,7]}),'#fffaf0');
-  fill(SE(7,5,3.8,4,2.2),'#f6cfa8');fill((x,y)=>y<=3&&SE(7,4.6,4,4.2,2.2)(x,y),'#5a3825');g.p(3,4,'#5a3825');g.p(10,4,'#5a3825');
-  g.p(5,6,K);g.p(9,6,K);g.p(4,7,'#f29bb0');g.p(10,7,'#f29bb0');g.p(6,8,'#c97a6a');g.p(7,8,'#c97a6a');g.p(8,8,'#c97a6a');return toImg(g)});
+/* the default account icon: a plain head-and-shoulders silhouette, no hair or face, so it suits anyone */
+const userSpr=()=>spr('user',()=>{const g=grid(14,14),{SE,fill}=pxKit(g);
+  fill((x,y)=>y>=9&&SE(7,14.5,6.2,5.6,2.2)(x,y),'#5c9e6c');fill((x,y)=>y>=10&&SE(7,14.8,4.6,4,2.2)(x,y),'#6fb07e');
+  fill(SE(7,4.8,3.4,3.6,2.2),'#7dbb8a');g.p(5,3,'#a6d8b0');g.p(6,2,'#a6d8b0');return toImg(g)});
+/* a player's own avatar: 4 skin tones, 4 hairstyles (short, curly, long, pigtails) and 4 shirt colours */
+const AV={skin:['#f6d2b0','#e3ad84','#b97a52','#865330'],skinName:['Light','Medium','Tan','Deep'],
+  hair:['Short hair','Curly hair','Long hair','Pigtails'],shirt:['#3f8f5a','#4f8fe8','#d8607a','#f2c14e'],shirtName:['Green','Blue','Pink','Yellow']};
+function avatarSpr(a){return spr(`av${a.skin}${a.hair}${a.shirt}`,()=>{const g=grid(14,14),{SE,Rw,fill}=pxKit(g),sk=AV.skin[a.skin],sh=AV.shirt[a.shirt],h='#33221c';
+  if(a.hair===3){fill(SE(1.6,5.6,1.7,2.3,2),h);fill(SE(12.4,5.6,1.7,2.3,2),h)}  /* pigtails sit behind the head */
+  fill((x,y)=>y>=9&&SE(7,14.5,6.2,5.6,2.2)(x,y),sh);fill(Rw({9:[5,8],10:[6,7]}),'#fffaf0');
+  if(a.hair===2){fill(Rw({3:[2,3],4:[2,3],5:[2,3],6:[2,3],7:[2,3],8:[2,3],9:[2,3],10:[2,3]}),h);fill(Rw({3:[11,12],4:[11,12],5:[11,12],6:[11,12],7:[11,12],8:[11,12],9:[11,12],10:[11,12]}),h)}
+  fill(SE(7,5,3.8,4,2.2),sk);
+  fill((x,y)=>y<=3&&SE(7,4.6,4,4.2,2.2)(x,y),h);
+  if(a.hair===0){g.p(3,4,h);g.p(10,4,h)}
+  if(a.hair===1)fill((x,y)=>y<=5&&(y<=3||x<=3||x>=11)&&SE(7,3.4,5.3,3.9,2)(x,y),h);  /* a round, fluffy curly puff */
+  if(a.hair===3){g.p(3,4,h);g.p(10,4,h);g.p(2,4,sh);g.p(11,4,sh)}  /* little hair ties in the shirt colour */
+  g.p(5,6,K);g.p(9,6,K);const bl=mix(sk,'#ff6f8a',.4);g.p(4,7,bl);g.p(10,7,bl);const mo=mix(sk,'#b8483e',.5);g.p(6,8,mo);g.p(7,8,mo);return toImg(g)})}
 const speakerSpr=on=>spr('spk'+on,()=>{const g=grid(15,12),{Rw,fill}=pxKit(g);
   fill(Rw({1:[7,7],2:[6,7],3:[5,7],4:[1,7],5:[1,7],6:[1,7],7:[1,7],8:[5,7],9:[6,7],10:[7,7]}),'#6a5a7c');g.r(1,4,3,4,'#9a8aac');
   if(on){[[9,4],[10,5],[10,6],[9,7],[11,2],[12,3],[13,4],[13,5],[13,6],[13,7],[12,8],[11,9]].forEach(([x,y])=>g.p(x,y,'#3f8f5a'))}
@@ -1887,8 +1952,22 @@ const ACCT={
    ${medal(b)}<b>${b.name}</b><small>${b.desc}</small></div>`).join('')}</div>`}};
 function renderAcct(){const st=stats();document.querySelectorAll('#acctTabs [data-tab]').forEach(b=>{const on=b.dataset.tab===acctTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$('acctBody').innerHTML=ACCT[acctTab](st)}
 document.querySelectorAll('#acctTabs [data-tab]').forEach(b=>b.onclick=()=>{acctTab=b.dataset.tab;renderAcct()});
-$('acctImg').src=userSpr();$('guestImg').src=userSpr();
-$('acctBtn').onclick=()=>{saveProg();renderAcct();open('acctModal')};
+/* avatar: saved in this browser like everything else; the plain icon shows until one is made */
+const avKey='pixellogic:avatar';
+const myAvatar=()=>{const a=store.get(avKey);return a&&['skin','hair','shirt'].every(k=>Number.isInteger(a[k])&&a[k]>=0&&a[k]<4)?a:null};
+function paintAvatar(){const a=myAvatar(),src=a?avatarSpr(a):userSpr();$('acctImg').src=src;$('guestImg').src=src;$('avBtn').textContent=a?'Edit avatar':'Create avatar'}
+let avDraft=null;
+function renderAvEd(){$('avPrev').src=avatarSpr(avDraft);
+  const row=(id,key,label,face)=>$(id).innerHTML=[0,1,2,3].map(i=>{const on=avDraft[key]===i;
+    return`<button type="button" class="avc${on?' on':''}" data-k="${key}" data-i="${i}" aria-pressed="${on}" aria-label="${label(i)}" title="${label(i)}"${face?'':` style="--c:${AV[key][i]}"`}>${face?`<img src="${avatarSpr({...avDraft,hair:i})}" alt="">`:''}</button>`}).join('');
+  row('avSkin','skin',i=>AV.skinName[i]+' skin');row('avHair','hair',i=>AV.hair[i],1);row('avShirt','shirt',i=>AV.shirtName[i]+' shirt')}
+$('avEd').onclick=e=>{const b=e.target.closest('.avc');if(!b)return;const row=b.parentNode.id,i=b.dataset.i;avDraft[b.dataset.k]=+i;renderAvEd();$(row).querySelector(`[data-i="${i}"]`).focus()};  /* keep focus on the choice after the row redraws */
+$('avBtn').onclick=()=>{avDraft={...(myAvatar()||{skin:0,hair:0,shirt:0})};renderAvEd();$('avEd').hidden=false};
+$('avSave').onclick=()=>{store.set(avKey,avDraft);$('avEd').hidden=true;paintAvatar()};
+$('avCancel').onclick=()=>{$('avEd').hidden=true};
+$('avReset').onclick=()=>{try{localStorage.removeItem(avKey)}catch(e){}$('avEd').hidden=true;paintAvatar()};
+paintAvatar();
+$('acctBtn').onclick=()=>{saveProg();$('avEd').hidden=true;renderAcct();open('acctModal')};
 
 /* ---------- music: an original, cozy farm-town style loop played live with Web Audio (no audio files) ----------
    D major, 88 bpm, 24 bars (about 65 seconds): a flute-like lead, a warm electric piano rocking on the off-beats,
