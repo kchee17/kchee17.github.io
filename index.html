@@ -1733,7 +1733,7 @@ $('faqBtn').onclick=()=>open('faqModal');
 
 /* contact form: sends through Web3Forms, which emails the message on to the owner.
    The access key is public by design: it can only deliver to the inbox it was made for. */
-const CONTACT_KEY='';
+const CONTACT_KEY='a401f02b-e11c-4ca7-8595-031d59de7f24';
 const BMC_URL='';  /* Buy Me a Coffee page, e.g. https://buymeacoffee.com/yourname; the links stay hidden while it is empty */
 $('napCat').src=spr('napcat',()=>toImg(drawNapCat(),4,'#3a2a3a'));$('hangCat').src=spr('hangcat',()=>toImg(drawHangCat(),4,'#3a2a3a'));
 $('contactBtn').onclick=()=>{$('contactForm').hidden=false;$('contactThanks').hidden=true;$('contactErr').textContent='';open('contactModal');$('contactForm').elements.namedItem('message').focus({preventScroll:true})};
