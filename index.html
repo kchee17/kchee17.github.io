@@ -587,7 +587,7 @@ aside.clues.expanded .more{display:none}
     </div>
   </div>
   <div class="modes">
-    <div class="mode"><div><b>Cozy mode</b><small>No clock and no time penalties, plus an extra mini and mega hint on every puzzle. Cozy solves count toward your streak, but not your times or speed badges.</small><em id="cozyNote" hidden></em></div>
+    <div class="mode"><div><b>Cozy mode</b><small>No clock and no time penalties, plus an extra mini and mega hint on every puzzle. Cozy solves count toward your streak, but not your times or speed badges. Once a daily puzzle is started in cozy mode, it stays cozy until you finish it.</small><em id="cozyNote" hidden></em></div>
       <button class="switch" id="cozyToggle" type="button" role="switch" aria-checked="false" aria-label="Cozy mode"><i></i></button></div>
     <div class="mode"><div><b>Puzzler mode</b><small>Wrong answers aren't marked, so you won't see which pieces are right. Every solve is a blind solve.</small></div>
       <button class="switch" id="puzzlerToggle" type="button" role="switch" aria-checked="false" aria-label="Puzzler mode"><i></i></button></div>
@@ -1514,7 +1514,7 @@ function init(pz,mode){
   renderClues();
   const done=(mode==='daily'||mode==='archive')&&store.get('pixellogic:'+pz.id);S.already=!!done;
   const prog=!done&&loadProg(pz);$('startBtn').textContent=prog?'Resume':'Start';$('resumeNote').hidden=!prog;
-  if(prog){S.slots=prog.slots;S.mistakes=prog.mistakes;S.hints=prog.hints;S.raw=prog.raw;S.struck=new Set(prog.struck);S.freeHints=prog.freeHints||null;if(prog.cozy&&!S.cozy)cozyOff();  /* cozy mode was switched off since: start the clock fresh */renderClues();
+  if(prog){S.slots=prog.slots;S.mistakes=prog.mistakes;S.hints=prog.hints;S.raw=prog.raw;S.struck=new Set(prog.struck);S.freeHints=prog.freeHints||null;if(prog.cozy&&!S.cozy){if(mode==='daily')S.cozy=true;else cozyOff()}  /* cozy switched off since: today's daily stays cozy; practice and archive restart the clock */renderClues();
     $('resumeNote').textContent=S.cozy?'Welcome back! Your pieces are where you left them.':`Welcome back! Your pieces are where you left them, and the clock picks up at ${fmt(total())}.`}
   setRules();
   if(done){S.slots=pz.sol.map(s=>({...s}));S.started=S.solved=true;S.mistakes=done.mistakes;S.raw=done.raw;S.hints=done.hints||S.hints;S.cozy=!!done.cozy;
@@ -2250,16 +2250,18 @@ new MutationObserver(()=>{if($('acctModal').classList.contains('open')||!S||!S.a
   S.acctPaused=false;if(S.solved||$('startModal').classList.contains('open'))return;S.started=true;S.t0=performance.now()-S.raw*1000;$('layout').classList.remove('locked');render()})
   .observe($('acctModal'),{attributes:true,attributeFilter:['class']});
 function paintModes(){const st=settings();$('cozyToggle').setAttribute('aria-checked',st.cozy);$('puzzlerToggle').setAttribute('aria-checked',st.puzzler);
-  const keep=S&&S.cozy&&!st.cozy&&!S.solved;$('cozyNote').hidden=!keep;$('cozyNote').textContent=keep?'Cozy mode stays on until you finish this puzzle.':'';
+  const keep=S&&S.cozy&&!st.cozy&&!S.solved;$('cozyNote').hidden=!keep;$('cozyNote').textContent=keep?"Today's puzzle stays in cozy mode until you finish it.":'';
   const nap=!!(S&&S.cozy);$('layout')&&document.querySelector('.timer').classList.toggle('napping',nap);$('timerCat').hidden=!nap;
   const on=!!$('timerCat').dataset.on;if(nap!==on){$('timerCat').dataset.on=nap?'1':'';playYarn(nap)}}  /* start or stop the yarn loop */
 /* honor system: turning cozy mode off mid-puzzle switches it off at once and the clock starts again from 0:00.
    Wrong answers and hints from the cozy stretch stay free; everything after counts as normal. */
 function setRules(){$('startRules').innerHTML=S.cozy?'<b>Cozy mode is on:</b> no clock, no time penalties, and two of each hint. Take your time!':'The clock starts when you press Start. A wrong submission adds <b>1 minute</b>, and <b>2 minutes</b> for each one after that.'}
+/* a daily puzzle played in cozy mode stays cozy until it's finished (no switching back to the timed version once it's begun) */
+const cozyLocked=()=>!!(S&&S.cozy&&S.mode==='daily'&&!S.solved&&(S.started||S.acctPaused||S.raw>0));
 function cozyOff(){S.cozy=false;S.mistakes=0;S.freeHints={mini:used('mini'),mega:used('mega')};S.raw=0;S.t0=performance.now();setRules()}
 function setMode(k,v){const st=settings();st[k]=v;store.set('pixellogic:settings',st);
   if(S&&!S.solved){if(k==='cozy'&&v&&!S.cozy){S.cozy=true;setRules();saveProg()}
-    if(k==='cozy'&&!v&&S.cozy){cozyOff();saveProg()}
+    if(k==='cozy'&&!v&&S.cozy&&!cozyLocked()){cozyOff();saveProg()}
     if(k==='puzzler'&&v){S.marks={}}renderClues();render();tick()}
   paintModes()}
 $('cozyToggle').onclick=()=>setMode('cozy',!settings().cozy);
