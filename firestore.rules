@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// Logixels: shared tally of daily-puzzle finish times.
+// Paste this into Firebase console > Firestore Database > Rules, then Publish.
+//
+// One document per daily puzzle, days/<day id> (for example days/day-3-shop):
+//   n         how many players have finished it
+//   s<secs>   how many finished in that 5-second step (s185 = about 3:05)
+//   last      the step the most recent time went into
+// Anyone can read a day's tally. A visitor can only add one finish time at a time:
+// n goes up by exactly 1 and one step goes up by exactly 1. Nothing can be edited or deleted.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isStep(k) {
+      return k is string && k.matches('s[0-9]{1,4}');
+    }
+
+    match /days/{day} {
+      allow get: if true;
+      allow list: if false;
+
+      allow create: if day.matches('day-[0-9]+-[a-z0-9-]+')
+        && isStep(request.resource.data.last)
+        && request.resource.data.keys().hasOnly(['n', 'last', request.resource.data.last])
+        && request.resource.data.n == 1
+        && request.resource.data[request.resource.data.last] == 1;
+
+      allow update: if isStep(request.resource.data.last)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['n', 'last', request.resource.data.last])
+        && request.resource.data.n == resource.data.n + 1
+        && request.resource.data[request.resource.data.last]
+             == resource.data.get(request.resource.data.last, 0) + 1;
+
+      allow delete: if false;
+    }
+  }
+}

@@ -526,7 +526,7 @@ aside.clues.expanded .more{display:none}
     <dt>What do the penalties cost?</dt><dd>Your first wrong answer adds 1 minute, and each wrong answer after that adds 2 minutes. A Mini hint adds 30 seconds and a Mega hint adds 1 minute.</dd>
     <dt>What happens on a wrong answer?</dt><dd>The pieces you have right get a green ✓, so you know what to keep.</dd>
     <dt>When is the next daily puzzle?</dt><dd>Logixels is still being built, and new dailies are on the way. Day 2 is today's puzzle. Past puzzles, starting with Day 1, are in the <b>Archive</b>.</dd>
-    <dt>Are the other players' times real?</dt><dd>Not yet. They're simulated until real results come in.</dd>
+    <dt>Are the other players' times real?</dt><dd id="faqReal">Not yet. They're simulated until real results come in.</dd>
     <dt>Is my progress saved?</dt><dd>Your daily result is saved in this browser.</dd>
   </dl>
   <div class="btns"><button class="btn" data-close>Close</button></div>
@@ -1458,7 +1458,7 @@ const curWrongPen=()=>S.cozy?0:wrongPen(S.mistakes);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* one-time fresh start: when DATA_V goes up, every player's old results, streaks, progress and practice
    records are cleared once (music, avatar, settings and layout choices are kept); stats then record as normal */
-const DATA_V=2;
+const DATA_V=2;  /* DO NOT CHANGE when adding puzzles: raising it erases every player's saved stats, streaks and badges */
 try{if(store.get('pixellogic:datav')!==DATA_V){const keep=new Set(['pixellogic:music','pixellogic:avatar','pixellogic:settings','pixellogic:expandClues']);
   Object.keys(localStorage).forEach(k=>{if(k.startsWith('pixellogic:')&&!keep.has(k))localStorage.removeItem(k)});store.set('pixellogic:datav',DATA_V)}}catch(e){}
 let S;
@@ -1466,6 +1466,7 @@ let S;
 function init(pz,mode){
   S={pz,mode,slots:pz.slots.map(()=>Object.fromEntries(pz.cats.map(c=>[c.key,null]))),sel:null,started:false,solved:false,mistakes:0,t0:0,raw:0,struck:new Set(),hints:{mini:0,mega:0},marks:{},cozy:settings().cozy};
   restoreBoard(true);$('scene').className='scene '+pz.theme;SCENE[pz.theme]();
+  if(mode!=='practice')pullTally(pz.id);  /* fetch other players' times now, so they're ready when you finish */
   $('sub').textContent=`${pz.label}${pz.level?' · '+pz.level:''} · ${pz.place}`;
   $('startTitle').textContent=`${pz.label}: ${pz.place}`;$('startText').innerHTML=(pz.level?`<p class="lvl">${pz.level}</p>`:'')+pz.intro;$('rules').innerHTML=pz.rules;$('trayTitle').textContent=pz.tray;
   $('clueCount').textContent=`${pz.clues.length} clues`;
@@ -1827,8 +1828,51 @@ function celebrate(done){const f=CELEBRATE[S.pz.theme];
 const PACE={lab:180,potion:80,tree:170,vet:180,shop:390,space:660},SIG=.5;
 const erf=v=>{const sg=Math.sign(v),a=Math.abs(v),t=1/(1+.3275911*a);return sg*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a))};
 const nice=s=>s<120?Math.round(s/5)*5:Math.round(s/15)*15;
-function paceOf(theme){const m=PACE[theme]||180;
-  return{med:m,lo:nice(m*.25),hi:nice(m*3.5),pdf:t=>Math.exp(-(Math.log(t/m)**2)/(2*SIG*SIG))/t,cdf:t=>.5*(1+erf(Math.log(t/m)/(SIG*Math.SQRT2)))}}
+function simPace(theme){const m=PACE[theme]||180;
+  return{med:m,lo:nice(m*.25),hi:nice(m*3.5),pdf:t=>Math.exp(-(Math.log(t/m)**2)/(2*SIG*SIG))/(t*SIG*Math.sqrt(2*Math.PI)),cdf:t=>.5*(1+erf(Math.log(t/m)/(SIG*Math.SQRT2))),n:0}}
+
+/* ---------- real player times ----------
+   When a timed daily puzzle is solved on its day, its total time (rounded to 5 seconds) is added to a shared tally for
+   that puzzle: one Firestore document per day, days/<day id>, holding how many players finished in each 5-second step.
+   Nothing else is sent: no name, no account, no device id. Each puzzle has its own tally, so every new day (midnight
+   Central) starts from zero, and past days keep theirs for the Archive. The database rules (firestore.rules) only
+   allow adding one time at a time. Leave projectId empty to use the estimate only. */
+const RESULTS_DB={projectId:'',apiKey:''};
+const DB_ON=!!(RESULTS_DB.projectId&&RESULTS_DB.apiKey);
+const dbPath=id=>`projects/${RESULTS_DB.projectId}/databases/(default)/documents/days/${id}`;
+const dbURL=path=>`https://firestore.googleapis.com/v1/${path}?key=${encodeURIComponent(RESULTS_DB.apiKey)}`;
+const bucketOf=t=>'s'+Math.min(7200,Math.max(5,Math.round(t/5)*5));
+const TALLY={};  /* day id -> {n, b:{seconds:count}} */
+async function pullTally(id){if(!DB_ON)return;try{const r=await fetch(dbURL(dbPath(id)),{cache:'no-store'});
+    if(r.status===404)TALLY[id]={n:0,b:{}};
+    else if(r.ok){const f=(await r.json()).fields||{},b={};for(const k in f)if(/^s\d+$/.test(k))b[+k.slice(1)]=+f[k].integerValue||0;TALLY[id]={n:+(f.n&&f.n.integerValue)||0,b}}
+    else return;onTally(id)}catch(e){}}  /* unreachable: TALLY stays empty and the estimate is used */
+const OUTBOX='pixellogic:outbox';let flushing=null;
+function flushOutbox(){if(!DB_ON)return Promise.resolve();if(flushing)return flushing;
+  flushing=(async()=>{const box=store.get(OUTBOX)||[],left=[];
+    for(const it of box){try{const r=await fetch(dbURL(`projects/${RESULTS_DB.projectId}/databases/(default)/documents:commit`),{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({writes:[{update:{name:dbPath(it.id),fields:{last:{stringValue:it.k}}},updateMask:{fieldPaths:['last']},
+          updateTransforms:[{fieldPath:'n',increment:{integerValue:'1'}},{fieldPath:it.k,increment:{integerValue:'1'}}]}]})});
+      if(!r.ok&&r.status>=500)left.push(it)}catch(e){left.push(it)}}  /* offline or a server hiccup: try again next visit */
+    store.set(OUTBOX,left.concat((store.get(OUTBOX)||[]).filter(x=>!box.some(y=>y.id===x.id))))})().finally(()=>{flushing=null});
+  return flushing}
+function sendTime(id,t){if(!DB_ON)return;const box=store.get(OUTBOX)||[];if(box.some(x=>x.id===id))return;box.push({id,k:bucketOf(t)});store.set(OUTBOX,box);
+  flushOutbox().then(()=>pullTally(id))}
+/* Compare against real times, blended with the estimate until there are plenty: the estimate counts as PRIOR players,
+   so with 12 real times it's half and half, and by 100 it barely matters. Your own time is left out of the comparison. */
+const PRIOR=12;
+function paceOf(theme,id){const sim=simPace(theme),T=id&&TALLY[id];if(!T||!T.n)return sim;
+  const b={...T.b},mine=store.get('pixellogic:'+id);if(mine&&mine.sent){const k=+mine.sent.slice(1);if(b[k]>0)b[k]--}
+  const keys=Object.keys(b).map(Number).filter(k=>b[k]>0).sort((x,y)=>x-y),n=keys.reduce((t,k)=>t+b[k],0);if(!n)return sim;
+  const w=n/(n+PRIOR),bw=Math.max(6,sim.med*.12);
+  const ecdf=t=>{let c=0;for(const k of keys){if(k+2.5<=t)c+=b[k];else if(k-2.5<t)c+=b[k]*(t-(k-2.5))/5;else break}return c/n};
+  const epdf=t=>{let p=0;for(const k of keys){const z=(t-k)/bw;if(z>-4&&z<4)p+=b[k]*Math.exp(-z*z/2)}return p/(n*bw*Math.sqrt(2*Math.PI))};
+  const cdf=t=>(1-w)*sim.cdf(t)+w*ecdf(t),pdf=t=>(1-w)*sim.pdf(t)+w*epdf(t);
+  const q=p=>{let a=1,z=36000;for(let i=0;i<40;i++){const m=(a+z)/2;if(cdf(m)<p)a=m;else z=m}return(a+z)/2};
+  const lo=nice(Math.max(5,q(.02))),hi=Math.max(lo+30,nice(q(.98)));
+  return{med:Math.round(q(.5)),lo,hi,pdf,cdf,n}}
+/* a new tally arrived: if its results box is open, redraw the comparison (the badge you earned stays as it was) */
+function onTally(id){if(S&&S.pz.id===id&&S.solved&&$('winModal').classList.contains('open'))paintRank(result())}
 function bunnySpr(){return spr('bunny',()=>{const g=grid(13,11),w='#fffaf0',p='#ff9ab0',sd='#e6dccb';
   g.r(7,0,2,4,w);g.r(9,1,2,3,w);g.p(7,1,p);g.p(7,2,p);g.r(6,4,6,4,w);g.p(10,5,K);g.p(12,6,p);g.p(11,7,p);
   g.r(1,6,7,4,w);g.r(2,5,4,1,w);g.r(1,9,7,1,sd);g.r(0,6,1,2,w);g.r(6,10,3,1,w);g.r(1,10,2,1,w);return toImg(g)})}
@@ -1850,7 +1894,7 @@ const TIER={
  flawless:{title:'Flawless Solve!',sub:'No hints and no wrong tries.',icon:'gem'},
  solved:{title:'Puzzle Solved!',sub:'Everything is in its place.',icon:'trophy'},
  cozy:{title:'Cozy Solve!',sub:'Everything is in its place. No clock, no rush.',icon:'trophy'}};
-function result(){const pc=paceOf(S.pz.theme),tot=total(),faster=Math.round(Math.min(99,Math.max(1,(1-pc.cdf(tot))*100))),
+function result(){const pc=paceOf(S.pz.theme,S.mode==='practice'?null:S.pz.id),tot=total(),faster=Math.round(Math.min(99,Math.max(1,(1-pc.cdf(tot))*100))),
   flawless=!S.mistakes&&!used('mini')&&!used('mega');
   return{pc,tot,faster,flawless,tier:S.cozy?'cozy':faster>=90?'lightning':faster>=75?'speedy':flawless?'flawless':'solved'}}
 /* the hill is the player-time curve drawn as pixel grass; the bunny sits where your time falls */
@@ -1874,16 +1918,23 @@ function showWin(already){const pz=S.pz,res=result(),T=TIER[res.tier],pc=res.pc,
   const chips=[];if(res.flawless&&res.tier!=='flawless')chips.push('Flawless');if(settings().puzzler&&!S.sawMarks)chips.push('Blind solve');if(already)chips.push('Already solved');
   if(!already&&S.newBadges)S.newBadges.forEach(b=>chips.push('New badge: '+b.name));
   $('winChips').innerHTML=chips.map(c=>`<span class="chip">${c}</span>`).join('');
-  $('sTotal').textContent=fmt(res.tot);$('sRank').textContent=`Faster than ${res.faster}% of players`;
-  $('sRaw').textContent=fmt(S.raw);$('sAvg').textContent=fmt(pc.med);
+  $('sTotal').textContent=fmt(res.tot);$('sRaw').textContent=fmt(S.raw);
   const why=[];if(S.mistakes)why.push(`${S.mistakes} wrong`);if(used('mini'))why.push('mini');if(used('mega'))why.push('mega');
   $('sPen').innerHTML=pen?`+${fmt(pen)}<i>${why.join(', ')}</i>`:'none';
   $('sMini').textContent=`${used('mini')} / ${hintMax('mini')}`;$('sMega').textContent=`${used('mega')} / ${hintMax('mega')}`;$('sMiss').textContent=S.mistakes;
+  paintRank(res);$('copyBtn').textContent='Copy result';open('winModal')}
+function paintRank(res){const pc=res.pc,n=pc.n||0;
+  $('sRank').textContent=`Faster than ${res.faster}% of players`;$('sAvg').textContent=fmt(pc.med);
   const h=drawHill($('hill'),pc),f=h.at(res.tot),fc=Math.max(.07,Math.min(.93,f));
   $('hillBun').src=bunnySpr();$('hillMe').style.left=fc*100+'%';$('hillMe').style.top=h.y(fc)*100+'%';
   $('axLo').textContent=fmt(pc.lo);$('axHi').textContent=fmt(pc.hi);
   $('axAvg').textContent=`Avg ${fmt(pc.med)}`;$('axAvg').style.left=h.at(pc.med)*100+'%';
-  $('copyBtn').textContent='Copy result';open('winModal')}
+  $('winNote').textContent=!DB_ON?"Other players' times are simulated for now."
+    :S.mode==='practice'?'Practice puzzles compare against an estimate.'
+    :!TALLY[S.pz.id]?"Couldn't reach other players' times just now, so this compares against an estimate."
+    :!n?"You're one of the first to finish! This is an estimate until more times come in."
+    :n<100?`Based on ${n} other player${n>1?'s':''} so far, filled out with an estimate until more times come in.`
+    :`Based on ${n.toLocaleString()} other players' times for this puzzle.`}
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(shareText());$('copyBtn').textContent='Copied!'}catch(e){$('copyBtn').textContent='Copy blocked'}};
 const closeAll=()=>{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));restoreBoard()};
 function load(make,mode,msg){closeAll();$('loadText').textContent=msg;open('loadModal');
@@ -1895,11 +1946,22 @@ const LOADMSG={easy:'Brewing potions…',medium:'Building the treehouse…',hard
 const practice=lv=>load(()=>gridPuzzle(lv,PRACTICE[lv],'practice-'+lv,'Practice'),'practice',LOADMSG[lv]);
 $('practiceBtn').onclick=()=>open('practiceModal');$('winArchive').onclick=()=>{closeAll();openArchive()};
 document.querySelectorAll('[data-practice]').forEach(b=>b.onclick=()=>practice(b.dataset.practice));
-/* The dailies so far, oldest first. The last one is today's puzzle; the rest are in the Archive. Each keeps its own fixed seed. */
-const DAYS=[
- {label:'Day 1',lv:'daily',seed:'daily-15',id:'day-1-vet-v2',diff:'Medium',size:'4×3',msg:'Lining everyone up…'},
- {label:'Day 2',lv:'lab',seed:'lab-17',id:'day-2-lab',diff:'Medium',size:'4×3',msg:'Prepping the lab…'}];
-const TODAY=DAYS[DAYS.length-1];
+/* The daily puzzles, oldest first, each with the date it goes live (midnight US Central time) and its own fixed seed.
+   To add tomorrow's puzzle, add one line at the end with the next date: it stays hidden until midnight Central,
+   so it can be uploaded early. Never change or remove an existing line's id: players' saved results, streaks and
+   badges are stored under it. */
+const SCHEDULE=[
+ {date:'2026-12-03',label:'Day 1',lv:'daily',seed:'daily-15',id:'day-1-vet-v2',diff:'Medium',size:'4×3',msg:'Lining everyone up…'},
+ {date:'2026-12-04',label:'Day 2',lv:'lab',seed:'lab-17',id:'day-2-lab',diff:'Medium',size:'4×3',msg:'Prepping the lab…'}];
+/* today's date in US Central time, as YYYY-MM-DD (handles daylight saving) */
+const ctDate=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
+/* DAYS = the puzzles released so far; the last one is today's, the rest are in the Archive */
+const released=()=>{const t=ctDate(),r=SCHEDULE.filter(d=>d.date<=t);return r.length?r:SCHEDULE.slice(0,1)};
+let DAYS=released(),TODAY=DAYS[DAYS.length-1];
+/* a tab left open past midnight Central moves to the new puzzle if it's just sitting on the old daily */
+function checkNewDay(){const d=released();if(d[d.length-1].id===TODAY.id)return;DAYS=d;TODAY=d[d.length-1];
+  if(!S||S.mode!=='daily'||(S.started&&!S.solved)||document.querySelector('.modal.open:not(#startModal)'))return;daily()}  /* practice, archive, mid-puzzle or a dialog open: leave it; Today's Puzzle has the new one */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDay()});setInterval(checkNewDay,60000);
 const dayPuzzle=d=>{const pz=gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;return pz};  /* difficulty and size, shown like the practice levels */
 const daily=()=>load(()=>dayPuzzle(TODAY),'daily',TODAY.msg);
 function openArchive(){const past=DAYS.slice(0,-1).reverse();
@@ -1957,7 +2019,8 @@ setInterval(saveProg,2000);addEventListener('pagehide',saveProg);document.addEve
 const recTotal=r=>r.raw+wrongPen(r.mistakes)+Object.keys(HINT).reduce((t,h)=>t+(r.hints?+r.hints[h]||0:0)*HINT[h].pen,0);
 const noHint=r=>!(r.hints&&(r.hints.mini||r.hints.mega));
 function saveSolve(){const before=new Set(earned(stats()).map(b=>b.id)),lv=S.pz.id.startsWith('practice-')&&S.pz.id.slice(9);
-  if(S.mode==='daily'||S.mode==='archive'){store.set('pixellogic:'+S.pz.id,{raw:S.raw,mistakes:S.mistakes,hints:S.cozy?S.hints:{mini:paid('mini'),mega:paid('mega')},mode:S.mode,at:Date.now(),tier:result().tier,...(S.cozy?{cozy:true}:{}),...(settings().puzzler?{puzzler:true}:{})});
+  if(S.mode==='daily'||S.mode==='archive'){store.set('pixellogic:'+S.pz.id,{raw:S.raw,mistakes:S.mistakes,hints:S.cozy?S.hints:{mini:paid('mini'),mega:paid('mega')},mode:S.mode,at:Date.now(),tier:result().tier,...(S.cozy?{cozy:true}:{}),...(settings().puzzler?{puzzler:true}:{}),...(DB_ON&&S.mode==='daily'&&!S.cozy?{sent:bucketOf(total())}:{})});
+    if(S.mode==='daily'&&!S.cozy)sendTime(S.pz.id,total());  /* only on-the-day, timed solves go into the tally */
     try{localStorage.removeItem(progKey(S.pz.id))}catch(e){}}
   else if(lv&&PRACTICE[lv]){const P=store.get('pixellogic:practice')||{},q=P[lv]||{n:0,best:null},t=total();q.n++;if(!S.cozy)q.best=q.best==null?t:Math.min(q.best,t);if(S.cozy)q.cozy=(q.cozy||0)+1;if(settings().puzzler)q.puzzler=(q.puzzler||0)+1;P[lv]=q;store.set('pixellogic:practice',P)}
   S.newBadges=earned(stats()).filter(b=>!before.has(b.id));
@@ -2269,6 +2332,8 @@ $('contactForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('c
 const HW={person:()=>personSpr(PEOPLE[0]),hat:()=>hatSpr(HATS[0]),potion:()=>potionSpr(POTIONS[0]),mini:()=>dragonSpr('mini'),mega:()=>dragonSpr('mega')};
 document.querySelectorAll('[data-hw]').forEach(i=>i.src=HW[i.dataset.hw]());document.querySelectorAll('[data-dragon]').forEach(i=>i.src=dragonSpr(i.dataset.dragon));
 if(location.hash==='#sub-shop')practice('hard');else daily();
+flushOutbox();  /* times saved while offline go out now */
+if(DB_ON)$('faqReal').textContent="Yes. When you finish a timed daily puzzle on its day, your total time (and nothing else: no name or account) is added to that puzzle's tally, and everyone's results compare against it. Until enough people have finished, the chart is filled out with an estimate. Each new puzzle starts fresh at midnight Central time. Cozy-mode solves aren't timed, so they aren't counted.";
 window.PixelLogic={gridPuzzle,gridGen,THEMES,LEVELS,PRACTICE};
 }
 </script>
