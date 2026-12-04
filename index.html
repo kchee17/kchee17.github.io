@@ -165,7 +165,8 @@ button{font:inherit;color:inherit}
 .token.used{opacity:.28;border-style:dashed;box-shadow:none;cursor:default}
 .token.used img{filter:grayscale(1)}
 .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;grid-column:1/-1}
-#submitBtn{font-size:18px;padding:10px 24px}
+.actions>.btn{height:50px;min-height:0;padding-top:0;padding-bottom:0;line-height:1;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+#submitBtn{font-size:18px;padding-left:24px;padding-right:24px}
 #submitBtn:not(:disabled){animation:ready 1s ease-in-out infinite alternate}
 @keyframes ready{to{box-shadow:0 4px 0 var(--ink),0 0 0 5px rgba(242,193,78,.85)}}
 .btn.replay{background:var(--gold)}
@@ -336,6 +337,8 @@ aside.clues.expanded .more{display:none}
 .top .brand{margin-right:0;min-width:0}
 .navrow{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:14px}
 .hright{display:flex;align-items:center;gap:8px;min-width:0}
+@media(min-width:1101px){.hleft{flex-wrap:nowrap}.hleft .navrow{flex-wrap:nowrap}.top .brand p{white-space:nowrap}
+ .hleft.hwrap,.hleft.hwrap .navrow{flex-wrap:wrap}.hleft.hmeasure{width:max-content}.hleft.subwrap .brand p{white-space:normal;max-width:12.5em;line-height:1.2}}
 .iconbtns{display:flex;gap:8px;flex:none}
 .top .timer{flex:1;height:50px;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:0 14px}
 .top .timer small{font-size:11px;line-height:1.15;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -344,6 +347,25 @@ aside.clues.expanded .more{display:none}
 .pausebtn{flex:none;display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;font:700 14px "Pixelify Sans",sans-serif;color:#ffe58a;background:#3d3247;border:2px solid #6b5a7c;border-radius:7px;cursor:pointer}
 .pausebtn i{width:9px;height:11px;border-left:3px solid currentColor;border-right:3px solid currentColor}
 .pausebtn:hover:not(:disabled){background:#4b3e57}.pausebtn:disabled{opacity:.35;cursor:default}
+/* cozy mode: the clock is tucked under a knitted blanket with a napping cat on top */
+.timer{position:relative}.timercat{display:none}.napnote{display:none}
+.timer.napping{background:#f7c9d6;background-image:repeating-linear-gradient(90deg,transparent 0 10px,rgba(255,255,255,.35) 10px 12px),repeating-linear-gradient(0deg,transparent 0 10px,rgba(201,92,120,.18) 10px 12px)}
+.timer.napping .tclock,.timer.napping .pausebtn{visibility:hidden}
+.timer.napping .timercat{display:block;position:absolute;left:6px;bottom:1px;width:72px;image-rendering:pixelated;pointer-events:none}  /* curled up right where the clock was */
+.timer.napping .napnote{display:block;position:absolute;right:12px;top:50%;transform:translateY(-50%);font:700 14px "Pixelify Sans",sans-serif;color:#7a3550;white-space:nowrap}
+.napnote i{font-style:normal;display:inline-block;margin-left:2px;animation:zz 2.4s infinite}.napnote i+i{animation-delay:.6s;font-size:11px}
+@media(max-width:1100px){.timer.napping{min-width:190px}}
+/* settings switches in My Logixels */
+.modes{display:grid;gap:8px;margin:0 0 14px}
+.mode{display:flex;align-items:center;gap:12px;background:var(--paper2);border-radius:10px;padding:10px 12px}
+.mode>div{flex:1;min-width:0}.mode b{display:block;font:700 16px "Pixelify Sans",sans-serif}.mode small{display:block;font-size:13px;line-height:1.35;color:#6b5a48}
+.mode em{display:block;margin-top:4px;font:600 13px "Pixelify Sans",sans-serif;font-style:normal;color:#8a4a2a}
+.switch{flex:none;width:56px;height:30px;padding:0;border:3px solid var(--ink);border-radius:16px;background:#d8ccb4;cursor:pointer;position:relative;box-shadow:0 3px 0 var(--ink)}
+.switch i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff8e6;border:2px solid var(--ink);transition:left .15s}
+.switch[aria-checked=true]{background:var(--accent)}.switch[aria-checked=true] i{left:28px}
+.switch:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wincard.cozywin #winFinal,.wincard.cozywin #winHill,.wincard.cozywin #winAxis,.wincard.cozywin #winNote,.wincard.cozywin .rows .timed{display:none}
+.wincard[data-tier=cozy] h3{color:#c95c78;text-shadow:2px 2px 0 #ffe3ec}
 @media(max-width:1100px){
  .top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand right" "nav nav";row-gap:12px;column-gap:12px}
  .hleft{display:contents}.top .brand{grid-area:brand}.navrow{grid-area:nav}.hright{grid-area:right}
@@ -446,7 +468,7 @@ aside.clues.expanded .more{display:none}
   <button class="btn" id="archiveBtn">Archive</button>
   </div></div>
   <div class="hright">
-  <div class="timer"><div class="tclock"><b id="clock">0:00</b><small id="pen"></small></div><button class="pausebtn" id="pauseBtn" type="button" disabled aria-label="Pause the puzzle" title="Pause"><i aria-hidden="true"></i>Pause</button></div>
+  <div class="timer"><img class="timercat" id="timerCat" alt="" hidden><span class="napnote" aria-hidden="true">Cozy mode <i>z</i><i>z</i></span><div class="tclock"><b id="clock">0:00</b><small id="pen"></small></div><button class="pausebtn" id="pauseBtn" type="button" disabled aria-label="Pause the puzzle" title="Pause"><i aria-hidden="true"></i>Pause</button></div>
   <div class="iconbtns">
     <button class="iconbtn" id="musicBtn" aria-pressed="false" aria-label="Music" title="Music: off"><img id="musicImg" alt=""></button>
     <button class="iconbtn" id="acctBtn" aria-label="My Logixels: streaks, scores, stats and badges" title="My Logixels"><img id="acctImg" alt=""></button>
@@ -470,8 +492,8 @@ aside.clues.expanded .more{display:none}
     <div class="stuck">
       <h3>Feeling stuck? Use a hint!</h3>
       <div class="hintbtns">
-        <button class="hintbtn" data-hint="mini"><img data-dragon="mini" alt=""><b>Mini Hint</b><small>+30 SEC PENALTY</small><span data-left="mini">1 available</span></button>
-        <button class="hintbtn" data-hint="mega"><img data-dragon="mega" alt=""><b>Mega Hint</b><small>+60 SEC PENALTY</small><span data-left="mega">1 available</span></button>
+        <button class="hintbtn" data-hint="mini"><img data-dragon="mini" alt=""><b>Mini Hint</b><small data-pen="mini">+30 SEC PENALTY</small><span data-left="mini">1 available</span></button>
+        <button class="hintbtn" data-hint="mega"><img data-dragon="mega" alt=""><b>Mega Hint</b><small data-pen="mega">+60 SEC PENALTY</small><span data-left="mega">1 available</span></button>
       </div>
     </div>
   </aside>
@@ -517,6 +539,12 @@ aside.clues.expanded .more{display:none}
       <div class="avbtns"><button class="btn primary" id="avSave" type="button">Save avatar</button><button class="btn" id="avCancel" type="button">Cancel</button><button class="linkbtn" id="avReset" type="button">Use the plain icon</button></div>
     </div>
   </div>
+  <div class="modes">
+    <div class="mode"><div><b>Cozy mode</b><small>No clock and no time penalties, plus an extra mini and mega hint on every puzzle. Cozy solves count toward your streak, but not your times or speed badges.</small><em id="cozyNote" hidden></em></div>
+      <button class="switch" id="cozyToggle" type="button" role="switch" aria-checked="false" aria-label="Cozy mode"><i></i></button></div>
+    <div class="mode"><div><b>Puzzler mode</b><small>Wrong answers aren't marked, so you won't see which pieces are right. Every solve is a blind solve.</small></div>
+      <button class="switch" id="puzzlerToggle" type="button" role="switch" aria-checked="false" aria-label="Puzzler mode"><i></i></button></div>
+  </div>
   <div class="tabs" id="acctTabs" role="tablist"><button class="tab" role="tab" data-tab="streak">Streaks</button><button class="tab" role="tab" data-tab="scores">Scores</button><button class="tab" role="tab" data-tab="stats">Stats</button><button class="tab" role="tab" data-tab="badges">Badges</button></div>
   <div id="acctBody" role="tabpanel"></div>
 </div></div>
@@ -546,7 +574,7 @@ aside.clues.expanded .more{display:none}
 <div class="modal" id="startModal"><div class="card">
   <h3 id="startTitle">Daily puzzle</h3>
   <div id="startText"></div>
-  <p>The clock starts when you press Start. A wrong submission adds <b>1 minute</b>, and <b>2 minutes</b> for each one after that.</p>
+  <p id="startRules">The clock starts when you press Start. A wrong submission adds <b>1 minute</b>, and <b>2 minutes</b> for each one after that.</p>
   <p class="resume" id="resumeNote" hidden></p>
   <div class="btns"><button class="btn primary" id="startBtn">Start</button><button class="btn" data-how>How to play</button></div>
 </div></div>
@@ -597,14 +625,14 @@ aside.clues.expanded .more{display:none}
   <p class="winsub" id="winText">Everything is in its place.</p>
   <p class="winpz" id="winPz"></p>
   <div class="chips" id="winChips"></div>
-  <div class="final"><small>FINAL TIME</small><b id="sTotal">0:00</b><span id="sRank"></span></div>
-  <div class="hill"><canvas id="hill" width="160" height="64" aria-hidden="true"></canvas><div class="me" id="hillMe"><b>YOU</b><img id="hillBun" alt=""></div></div>
-  <div class="hillaxis"><span id="axLo" style="left:0"></span><span class="avg" id="axAvg"></span><span id="axHi" style="right:0"></span></div>
-  <p class="hillnote">Other players' times are simulated for now.</p>
+  <div class="final" id="winFinal"><small>FINAL TIME</small><b id="sTotal">0:00</b><span id="sRank"></span></div>
+  <div class="hill" id="winHill"><canvas id="hill" width="160" height="64" aria-hidden="true"></canvas><div class="me" id="hillMe"><b>YOU</b><img id="hillBun" alt=""></div></div>
+  <div class="hillaxis" id="winAxis"><span id="axLo" style="left:0"></span><span class="avg" id="axAvg"></span><span id="axHi" style="right:0"></span></div>
+  <p class="hillnote" id="winNote">Other players' times are simulated for now.</p>
   <dl class="rows">
-    <div><dt>Solve time</dt><dd id="sRaw">0:00</dd></div>
-    <div><dt>Average player time</dt><dd id="sAvg">0:00</dd></div>
-    <div><dt>Time penalties</dt><dd id="sPen">none</dd></div>
+    <div class="timed"><dt>Solve time</dt><dd id="sRaw">0:00</dd></div>
+    <div class="timed"><dt>Average player time</dt><dd id="sAvg">0:00</dd></div>
+    <div class="timed"><dt>Time penalties</dt><dd id="sPen">none</dd></div>
     <div><dt>Mini hints used</dt><dd id="sMini">0 / 1</dd></div>
     <div><dt>Mega hints used</dt><dd id="sMega">0 / 1</dd></div>
     <div><dt>Incorrect submissions</dt><dd id="sMiss">0</dd></div>
@@ -1317,7 +1345,13 @@ function makeHints(A,X0,n,sa,seed,clues){const r=rngFrom(seed+'-hints'),used={};
   let mega=null;for(let e=0;e<n;e++){const sc=u('0:'+e)+u(bMega+':'+X0.P[bMega][e])+r()*.5;if(!mega||sc<mega.sc)mega={sc,e}}
   let mini=null;for(let e=0;e<n;e++){if(e===mega.e)continue;for(const b of miniAttrs){const tv=X0.P[b][e];for(let w=0;w<n;w++){if(w===tv)continue;
     const sc=u('0:'+e)+u(b+':'+tv)+u(b+':'+w)+r()*.5;if(!mini||sc<mini.sc)mini={sc,e,b,x:Math.min(tv,w),y:Math.max(tv,w)}}}}
-  return{mini:capFirst(`${A[0].ref(mini.e)} ${A[mini.b].either(mini.x,mini.y)}.`),mega:capFirst(`${A[0].ref(mega.e)} ${A[bMega].has(X0.P[bMega][mega.e])}.`)}}
+  /* cozy mode's extra hints: the next-best picks, about different characters */
+  let mega2=null;for(let e=0;e<n;e++){if(e===mega.e||e===mini.e)continue;const sc=u('0:'+e)+u(bMega+':'+X0.P[bMega][e])+r()*.5;if(!mega2||sc<mega2.sc)mega2={sc,e}}
+  let mini2=null;for(let e=0;e<n;e++){if(e===mega.e||e===mini.e||(mega2&&e===mega2.e))continue;for(const b of miniAttrs){const tv=X0.P[b][e];for(let w=0;w<n;w++){if(w===tv)continue;
+    const sc=u('0:'+e)+u(b+':'+tv)+u(b+':'+w)+r()*.5;if(!mini2||sc<mini2.sc)mini2={sc,e,b,x:Math.min(tv,w),y:Math.max(tv,w)}}}}
+  if(!mega2)mega2=mega;if(!mini2)mini2=mini;
+  const mi=m=>capFirst(`${A[0].ref(m.e)} ${A[m.b].either(m.x,m.y)}.`),me=m=>capFirst(`${A[0].ref(m.e)} ${A[bMega].has(X0.P[bMega][m.e])}.`);
+  return{mini:[mi(mini),mi(mini2)],mega:[me(mega),me(mega2)]}}
 /* ---------- the Logixels logo: a grey cat napping in a pink cat bed ---------- */
 function drawCatBed(){const W=32,H=24,g=grid(W,H),P=g.p;
   const gy='#a8b1bc',gL='#d6dce3',gD='#808a97',ln='#5a6270',pk='#ffaec0',ink='#3a2a3a',rim='#ee7d97',rimL='#ffadc0',rimD='#c95c78',cr='#fff3e4',crD='#f1dcc6';
@@ -1385,11 +1419,12 @@ const pad=n=>String(n).padStart(2,'0');
 const fmt=s=>{s=Math.floor(s);return`${Math.floor(s/60)}:${pad(s%60)}`};
 /* wrong answers: the first costs 1 minute, every one after that 2 minutes, so guessing with the check marks never beats thinking */
 const wrongPen=m=>m>0?60+(m-1)*120:0;
+const curWrongPen=()=>S.cozy?0:wrongPen(S.mistakes);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let S;
 
 function init(pz,mode){
-  S={pz,mode,slots:pz.slots.map(()=>Object.fromEntries(pz.cats.map(c=>[c.key,null]))),sel:null,started:false,solved:false,mistakes:0,t0:0,raw:0,struck:new Set(),hints:{mini:false,mega:false},marks:{}};
+  S={pz,mode,slots:pz.slots.map(()=>Object.fromEntries(pz.cats.map(c=>[c.key,null]))),sel:null,started:false,solved:false,mistakes:0,t0:0,raw:0,struck:new Set(),hints:{mini:0,mega:0},marks:{},cozy:settings().cozy};
   restoreBoard(true);$('scene').className='scene '+pz.theme;SCENE[pz.theme]();
   $('sub').textContent=`${pz.label}${pz.level?' · '+pz.level:''} · ${pz.place}`;
   $('startTitle').textContent=`${pz.label}: ${pz.place}`;$('startText').innerHTML=(pz.level?`<p class="lvl">${pz.level}</p>`:'')+pz.intro;$('rules').innerHTML=pz.rules;$('trayTitle').textContent=pz.tray;
@@ -1398,20 +1433,26 @@ function init(pz,mode){
   renderClues();
   const done=(mode==='daily'||mode==='archive')&&store.get('pixellogic:'+pz.id);S.already=!!done;
   const prog=!done&&loadProg(pz);$('startBtn').textContent=prog?'Resume':'Start';$('resumeNote').hidden=!prog;
-  if(prog){S.slots=prog.slots;S.mistakes=prog.mistakes;S.hints=prog.hints;S.raw=prog.raw;S.struck=new Set(prog.struck);renderClues();
-    $('resumeNote').textContent=`Welcome back! Your pieces are where you left them, and the clock picks up at ${fmt(total())}.`}
-  if(done){S.slots=pz.sol.map(s=>({...s}));S.started=S.solved=true;S.mistakes=done.mistakes;S.raw=done.raw;S.hints=done.hints||S.hints;
+  if(prog){S.slots=prog.slots;S.mistakes=prog.mistakes;S.hints=prog.hints;S.raw=prog.raw;S.struck=new Set(prog.struck);S.cozy=S.cozy||prog.cozy;renderClues();
+    $('resumeNote').textContent=S.cozy?'Welcome back! Your pieces are where you left them.':`Welcome back! Your pieces are where you left them, and the clock picks up at ${fmt(total())}.`}
+  $('startRules').innerHTML=S.cozy?'<b>Cozy mode is on:</b> no clock, no time penalties, and two of each hint. Take your time!':'The clock starts when you press Start. A wrong submission adds <b>1 minute</b>, and <b>2 minutes</b> for each one after that.';
+  if(done){S.slots=pz.sol.map(s=>({...s}));S.started=S.solved=true;S.mistakes=done.mistakes;S.raw=done.raw;S.hints=done.hints||S.hints;S.cozy=!!done.cozy;
     $('layout').classList.remove('locked');$('layout').classList.add('solved');render();tick();showWin(true)}
   else{render();tick();open('startModal')}
   fit()
 }
 
 const HINT={mini:{name:'Mini hint',pen:30},mega:{name:'Mega hint',pen:60}};
-const hintPen=()=>Object.keys(HINT).reduce((t,h)=>t+(S.hints[h]?HINT[h].pen:0),0);
+/* settings, saved in this browser. Cozy mode is decided per puzzle: switching it on mid-puzzle takes effect at once,
+   switching it off waits for the next puzzle (so a cozy start can't turn into a timed result). Puzzler mode applies at once. */
+const settings=()=>({cozy:false,puzzler:false,...(store.get('pixellogic:settings')||{})});
+const hintMax=()=>S&&S.cozy?2:1;
+const used=h=>Math.min(2,+S.hints[h]||0);
+const hintPen=()=>S.cozy?0:Object.keys(HINT).reduce((t,h)=>t+used(h)*HINT[h].pen,0);
 function renderClues(){$('clues').innerHTML=S.pz.clues.map((c,i)=>`<li><button class="clue${S.struck.has(i)?' done':''}" data-clue="${i}" aria-pressed="${S.struck.has(i)}"><i>${i+1}.</i><span>${c}</span></button></li>`).join('')
-  +Object.keys(HINT).filter(h=>S.hints[h]).map(h=>`<li><div class="clue hinted" id="hint-${h}"><img src="${dragonSpr(h)}" alt=""><span><b>${HINT[h].name}:</b> ${S.pz.hints[h]}</span></div></li>`).join('');moreClues()}
-function useHint(h){if(!S||!S.started||S.solved||S.hints[h])return;S.hints[h]=true;renderClues();render();tick();
-  $('msg').textContent=`${HINT[h].name} added to the clues. +${HINT[h].pen}s added to your time.`;$('hint-'+h).scrollIntoView({block:'nearest',behavior:'smooth'})}
+  +Object.keys(HINT).flatMap(h=>[...Array(used(h)).keys()].map(i=>`<li><div class="clue hinted" id="hint-${h}-${i}"><img src="${dragonSpr(h)}" alt=""><span><b>${HINT[h].name}${used(h)>1?' '+(i+1):''}:</b> ${S.pz.hints[h][i]}</span></div></li>`)).join('');moreClues()}
+function useHint(h){if(!S||!S.started||S.solved||used(h)>=hintMax())return;S.hints[h]=used(h)+1;renderClues();render();tick();
+  $('msg').textContent=S.cozy?`${HINT[h].name} added to the clues.`:`${HINT[h].name} added to the clues. +${HINT[h].pen}s added to your time.`;$('hint-'+h+'-'+(used(h)-1)).scrollIntoView({block:'nearest',behavior:'smooth'})}
 document.querySelectorAll('[data-hint]').forEach(b=>b.onclick=()=>useHint(b.dataset.hint));
 
 const isSel=(kind,idx)=>S.sel&&S.sel.kind===kind&&S.sel.idx===idx;
@@ -1449,9 +1490,12 @@ function render(){
   const full=slots.every(s=>pz.cats.every(c=>s[c.key]!=null));
   $('submitBtn').disabled=!full||!S.started||S.solved;
   $('resetBtn').disabled=!S.started||S.solved;$('replayBtn').hidden=!S.solved;$('replayBtn').disabled=FX.active;
-  const parts=[];if(S.mistakes)parts.push(`${S.mistakes} wrong`);const nh=Object.values(S.hints).filter(Boolean).length;if(nh)parts.push(`${nh} hint${nh>1?'s':''}`);
-  $('pen').textContent=parts.length?`+${fmt(wrongPen(S.mistakes)+hintPen())} penalty`:'';$('pen').title=parts.length?`Penalty: ${parts.join(', ')}`:'';$('pauseBtn').disabled=!S.started||S.solved;
-  document.querySelectorAll('[data-hint]').forEach(b=>{const h=b.dataset.hint;b.disabled=!S.started||S.solved||S.hints[h];b.querySelector('[data-left]').textContent=S.hints[h]?'Used':'1 available'});
+  const parts=[];if(S.mistakes)parts.push(`${S.mistakes} wrong`);const nh=used('mini')+used('mega');if(nh)parts.push(`${nh} hint${nh>1?'s':''}`);
+  if(S.cozy)parts.length=0;
+  $('pen').textContent=parts.length?`+${fmt(curWrongPen()+hintPen())} penalty`:'';$('pen').title=parts.length?`Penalty: ${parts.join(', ')}`:'';$('pauseBtn').disabled=!S.started||S.solved;
+  document.querySelectorAll('[data-hint]').forEach(b=>{const h=b.dataset.hint,left=hintMax()-used(h);b.disabled=!S.started||S.solved||left<=0;b.querySelector('[data-left]').textContent=left>0?`${left} available`:'Used';
+    b.querySelector('[data-pen]').textContent=S.cozy?'NO PENALTY':`+${HINT[h].pen} SEC PENALTY`});
+  paintModes();
 }
 
 /* moves: the anchor (the people, animals or astronauts) carries the whole row with it */
@@ -1501,12 +1545,12 @@ document.addEventListener('pointerup',e=>endDrag(e,false));
 document.addEventListener('pointercancel',e=>endDrag(e,true));
 
 /* timer + submit */
-const total=()=>S.raw+wrongPen(S.mistakes)+hintPen();
+const total=()=>S.raw+curWrongPen()+hintPen();
 function tick(){if(!S)return;if(S.started&&!S.solved)S.raw=(performance.now()-S.t0)/1000;$('clock').textContent=fmt(total())}
 setInterval(tick,250);
 function pause(){if(!S||!S.started||S.solved)return;tick();saveProg();S.started=false;S.sel=null;
   $('layout').classList.add('locked');$('startBtn').textContent='Resume';$('resumeNote').hidden=false;
-  $('resumeNote').textContent=`Paused! Your pieces are where you left them, and the clock picks up at ${fmt(total())} when you press Resume.`;
+  $('resumeNote').textContent=S.cozy?'Paused! Your pieces are where you left them.':`Paused! Your pieces are where you left them, and the clock picks up at ${fmt(total())} when you press Resume.`;
   render();tick();open('startModal')}
 $('pauseBtn').onclick=pause;
 $('startBtn').onclick=()=>{$('startModal').classList.remove('open');S.started=true;S.t0=performance.now()-S.raw*1000;$('layout').classList.remove('locked');render()};
@@ -1518,10 +1562,11 @@ $('submitBtn').onclick=()=>{
     celebrate(()=>showWin(false))}
   else{S.mistakes++;S.marks={};let right=0,all=0;
     S.slots.forEach((s,k)=>S.pz.cats.forEach(c=>{all++;if(s[c.key]!=null&&s[c.key]===S.pz.sol[k][c.key]){S.marks[k+':'+c.key]=s[c.key];right++}}));
-    tick();render();$('msg').textContent=`Not quite. +${S.mistakes>1?'2 minutes':'1 minute'} added to your time. ${right} of ${all} pieces are right and marked with a ✓.`;
+    const blind=settings().puzzler;if(blind)S.marks={};else if(right)S.sawMarks=true;  /* a solve only counts as blind if no ✓ marks were ever shown */
+    tick();render();$('msg').textContent=`Not quite. ${S.cozy?'':`+${S.mistakes>1?'2 minutes':'1 minute'} added to your time. `}${blind?'Something is still out of place. Keep going!':`${right} of ${all} pieces are right and marked with a ✓.`}`;
     const l=$('line');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake')}};
-const hintNames=()=>Object.keys(HINT).filter(h=>S.hints[h]).map(h=>HINT[h].name.split(' ')[0]);
-const shareText=()=>{const res=result();return`Logixels · ${S.pz.label} · ${S.pz.place}\n${TIER[res.tier].title} ${fmt(total())}, faster than ${res.faster}% of players\n${S.mistakes?`${S.mistakes} wrong`:'No wrong tries'}${hintNames().length?`, hints: ${hintNames().join(' + ')}`:', no hints'}`};
+const hintNames=()=>Object.keys(HINT).filter(h=>used(h)).map(h=>HINT[h].name.split(' ')[0]+(used(h)>1?' ×'+used(h):''));
+const shareText=()=>{const res=result();return`Logixels · ${S.pz.label} · ${S.pz.place}\n${S.cozy?'Cozy solve, no clock':`${TIER[res.tier].title} ${fmt(total())}, faster than ${res.faster}% of players`}\n${S.mistakes?`${S.mistakes} wrong`:'No wrong tries'}${hintNames().length?`, hints: ${hintNames().join(' + ')}`:', no hints'}`};
 /* ---------- solved celebrations: a short scene for each puzzle before the results box ----------
    Every step(t) is a pure function of time, so a tap can jump straight to the end. Scene units: 360 x 170. */
 const cl01=v=>Math.max(0,Math.min(1,v)),lerp=(a,b,u)=>a+(b-a)*u,ease=u=>u<.5?2*u*u:1-2*(1-u)*(1-u),arc=(u,h)=>Math.sin(Math.PI*cl01(u))*h;
@@ -1762,10 +1807,11 @@ const TIER={
  lightning:{title:'Lightning Fast!',sub:'Top 10% of players. Blink and you missed it!',icon:'bolt'},
  speedy:{title:'Speedy Fast!',sub:'Top 25% of players. That was quick!',icon:'watch'},
  flawless:{title:'Flawless Solve!',sub:'No hints and no wrong tries.',icon:'gem'},
- solved:{title:'Puzzle Solved!',sub:'Everything is in its place.',icon:'trophy'}};
+ solved:{title:'Puzzle Solved!',sub:'Everything is in its place.',icon:'trophy'},
+ cozy:{title:'Cozy Solve!',sub:'Everything is in its place. No clock, no rush.',icon:'trophy'}};
 function result(){const pc=paceOf(S.pz.theme),tot=total(),faster=Math.round(Math.min(99,Math.max(1,(1-pc.cdf(tot))*100))),
-  flawless=!S.mistakes&&!S.hints.mini&&!S.hints.mega;
-  return{pc,tot,faster,flawless,tier:faster>=90?'lightning':faster>=75?'speedy':flawless?'flawless':'solved'}}
+  flawless=!S.mistakes&&!used('mini')&&!used('mega');
+  return{pc,tot,faster,flawless,tier:S.cozy?'cozy':faster>=90?'lightning':faster>=75?'speedy':flawless?'flawless':'solved'}}
 /* the hill is the player-time curve drawn as pixel grass; the bunny sits where your time falls */
 function drawHill(cv,pc){const W=160,H=64,B=56,x=cv.getContext('2d'),R=(a,b,c,d,f)=>{x.fillStyle=f;x.fillRect(a,b,c,d)},r=rngFrom('hill');
   ['#a9dcf5','#b6e2f7','#c4e8f9','#d2eefb'].forEach((c,i)=>R(0,i*14,W,14,c));
@@ -1780,18 +1826,18 @@ function drawHill(cv,pc){const W=160,H=64,B=56,x=cv.getContext('2d'),R=(a,b,c,d,
   const at=t=>Math.max(0,Math.min(1,(t-pc.lo)/(pc.hi-pc.lo))),col=f=>Math.round(f*(W-1));
   const mi=col(at(pc.med)),mt=top[mi];R(mi,mt-9,1,9,'#7a4b2a');R(mi+1,mt-9,5,3,'#d9473b');R(mi+1,mt-6,3,1,'#d9473b');
   return{at,y:f=>top[col(f)]/H}}
-function showWin(already){const pz=S.pz,res=result(),T=TIER[res.tier],pc=res.pc,pen=wrongPen(S.mistakes)+hintPen();
+function showWin(already){const pz=S.pz,res=result(),T=TIER[res.tier],pc=res.pc,pen=curWrongPen()+hintPen();$('winCard').classList.toggle('cozywin',!!S.cozy);
   $('winCard').dataset.tier=res.tier;$('winIcon').src=winIcon(T.icon);$('winTitle').textContent=T.title;
   $('winText').textContent=already?`You've already solved ${pz.label}. A new puzzle is on the way!`:T.sub;
   $('winPz').textContent=`${pz.label} · ${pz.place}${pz.level?' · '+pz.level.split(' · ')[0]:''}`;
-  const chips=[];if(res.flawless&&res.tier!=='flawless')chips.push('Flawless');if(already)chips.push('Already solved');
+  const chips=[];if(res.flawless&&res.tier!=='flawless')chips.push('Flawless');if(settings().puzzler&&!S.sawMarks)chips.push('Blind solve');if(already)chips.push('Already solved');
   if(!already&&S.newBadges)S.newBadges.forEach(b=>chips.push('New badge: '+b.name));
   $('winChips').innerHTML=chips.map(c=>`<span class="chip">${c}</span>`).join('');
   $('sTotal').textContent=fmt(res.tot);$('sRank').textContent=`Faster than ${res.faster}% of players`;
   $('sRaw').textContent=fmt(S.raw);$('sAvg').textContent=fmt(pc.med);
-  const why=[];if(S.mistakes)why.push(`${S.mistakes} wrong`);if(S.hints.mini)why.push('mini');if(S.hints.mega)why.push('mega');
+  const why=[];if(S.mistakes)why.push(`${S.mistakes} wrong`);if(used('mini'))why.push('mini');if(used('mega'))why.push('mega');
   $('sPen').innerHTML=pen?`+${fmt(pen)}<i>${why.join(', ')}</i>`:'none';
-  $('sMini').textContent=`${S.hints.mini?1:0} / 1`;$('sMega').textContent=`${S.hints.mega?1:0} / 1`;$('sMiss').textContent=S.mistakes;
+  $('sMini').textContent=`${used('mini')} / ${hintMax()}`;$('sMega').textContent=`${used('mega')} / ${hintMax()}`;$('sMiss').textContent=S.mistakes;
   const h=drawHill($('hill'),pc),f=h.at(res.tot),fc=Math.max(.07,Math.min(.93,f));
   $('hillBun').src=bunnySpr();$('hillMe').style.left=fc*100+'%';$('hillMe').style.top=h.y(fc)*100+'%';
   $('axLo').textContent=fmt(pc.lo);$('axHi').textContent=fmt(pc.hi);
@@ -1829,16 +1875,27 @@ function open(id){$(id).classList.add('open');$(id).querySelector('.btn')?.focus
 $('logo').src=catLogo();{const l=document.createElement('link');l.rel='icon';l.href=catLogo();document.head.append(l)}
 /* fit the board to the window on laptops: the scene shrinks so the tray and the Submit row stay on screen */
 function moreClues(){const c=$('clues');if(document.querySelector('aside.clues').classList.contains('expanded'))return $('moreClues').classList.remove('on');$('moreClues').classList.toggle('on',c.scrollHeight>c.clientHeight+c.scrollTop+4)}
-function fit(){const L=$('layout'),top=L.getBoundingClientRect().top+scrollY,short=innerHeight<=760,wide=innerWidth>1100;
+/* the header's left group (logo, title and the four buttons) stays on one row over the puzzle box, flush with both of its edges:
+   it is measured at full size, then scaled down (never below 70%) to the box's width, so every puzzle gets the same layout */
+function fitHeader(){const H=document.querySelector('.hleft'),wide=innerWidth>1100;H.style.zoom='';H.classList.remove('hwrap','subwrap');if(!wide)return;
+  const room=$('stage').getBoundingClientRect().width,need=()=>{H.classList.add('hmeasure');const n=H.scrollWidth;H.classList.remove('hmeasure');return n};
+  let z=Math.min(1,room/need());
+  if(z<.8){H.classList.add('subwrap');z=Math.min(1,room/need())}  /* tight: the long subtitle wraps under the title before anything shrinks further */
+  if(z<.7){z=.7;H.classList.add('hwrap')}                          /* very tight (short screens): the buttons drop to a second row */
+  if(z<.999)H.style.zoom=z.toFixed(3)}
+function fitStage(){const L=$('layout'),top=L.getBoundingClientRect().top+scrollY,short=innerHeight<=760,wide=innerWidth>1100;
   const below=wide?$('actions').offsetHeight+5+(parseFloat(getComputedStyle(L).rowGap)||18):0,avail=Math.max(380,innerHeight-top-(short?20:28)-below);
   document.documentElement.style.setProperty('--avail',avail+'px');
-  if(!wide){document.documentElement.style.removeProperty('--stage');document.querySelector('aside.clues').style.height='';return moreClues()}
+  if(!wide){document.documentElement.style.removeProperty('--stage');document.querySelector('aside.clues').style.height='';return}
   /* the scene keeps the full width of its column; the column narrows until scene + tray fit above the Submit row, and the clue panel takes the rest */
   const gap=parseFloat(getComputedStyle($('stage')).rowGap)||12,most=Math.min(L.clientWidth-32-18-340,1000);let W=most,fitW=0,near=null;
   for(;W>=480;W-=8){document.documentElement.style.setProperty('--stage',W+'px');const over=(W-6)*170/360+6+$('tray').offsetHeight+gap+5-avail;
     if(over<=0){fitW=W;break}if(!near||over<near.over-2)near={W,over}}
   document.documentElement.style.setProperty('--stage',(fitW||near.W)+'px');
-  document.querySelector('aside.clues').style.height=$('stage').offsetHeight+'px';moreClues()}  /* clue panel matches the board + tray height */
+  document.querySelector('aside.clues').style.height=$('stage').offsetHeight+'px'}  /* clue panel matches the board + tray height */
+/* the header's height depends on the box's width and the box's width on the header's height, so settle them in two rounds */
+function fit(){fitStage();fitHeader();const t=$('layout').getBoundingClientRect().top;fitStage();fitHeader();
+  if(Math.abs($('layout').getBoundingClientRect().top-t)>1){fitStage();fitHeader()}moreClues()}
 addEventListener('resize',fit);$('clues').addEventListener('scroll',moreClues);if(document.fonts)document.fonts.ready.then(fit);
 /* expand: show every clue at full length (the page scrolls instead of the clue list) */
 function setExpanded(on){const a=document.querySelector('aside.clues'),b=$('expandClues');a.classList.toggle('expanded',on);$('layout').classList.toggle('cluesOpen',on);
@@ -1852,25 +1909,25 @@ const progKey=id=>'pixellogic:prog:'+id;
 function loadProg(pz){if(S.mode!=='daily'&&S.mode!=='archive')return null;const p=store.get(progKey(pz.id));
   const ok=p&&Array.isArray(p.slots)&&p.slots.length===pz.slots.length&&p.slots.every(s=>s&&pz.cats.every(c=>s[c.key]===null||(Number.isInteger(s[c.key])&&s[c.key]>=0&&s[c.key]<c.items.length)));
   return ok?{slots:p.slots.map(s=>Object.fromEntries(pz.cats.map(c=>[c.key,s[c.key]]))),mistakes:Math.max(0,+p.mistakes||0),
-    hints:{mini:!!(p.hints&&p.hints.mini),mega:!!(p.hints&&p.hints.mega)},raw:Math.max(0,+p.raw||0),struck:(p.struck||[]).filter(Number.isInteger)}:null}
+    hints:{mini:Math.min(2,+(p.hints&&p.hints.mini)||0),mega:Math.min(2,+(p.hints&&p.hints.mega)||0)},raw:Math.max(0,+p.raw||0),struck:(p.struck||[]).filter(Number.isInteger),cozy:!!p.cozy}:null}
 function saveProg(){if(!S||!S.started||S.solved||(S.mode!=='daily'&&S.mode!=='archive'))return;tick();
-  store.set(progKey(S.pz.id),{slots:S.slots,mistakes:S.mistakes,hints:S.hints,raw:S.raw,struck:[...S.struck]})}
+  store.set(progKey(S.pz.id),{slots:S.slots,mistakes:S.mistakes,hints:S.hints,raw:S.raw,struck:[...S.struck],cozy:!!S.cozy})}
 setInterval(saveProg,2000);addEventListener('pagehide',saveProg);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProg()});
-const recTotal=r=>r.raw+wrongPen(r.mistakes)+Object.keys(HINT).reduce((t,h)=>t+(r.hints&&r.hints[h]?HINT[h].pen:0),0);
+const recTotal=r=>r.raw+wrongPen(r.mistakes)+Object.keys(HINT).reduce((t,h)=>t+(r.hints?+r.hints[h]||0:0)*HINT[h].pen,0);
 const noHint=r=>!(r.hints&&(r.hints.mini||r.hints.mega));
 function saveSolve(){const before=new Set(earned(stats()).map(b=>b.id)),lv=S.pz.id.startsWith('practice-')&&S.pz.id.slice(9);
-  if(S.mode==='daily'||S.mode==='archive'){store.set('pixellogic:'+S.pz.id,{raw:S.raw,mistakes:S.mistakes,hints:S.hints,mode:S.mode,at:Date.now(),tier:result().tier});
+  if(S.mode==='daily'||S.mode==='archive'){store.set('pixellogic:'+S.pz.id,{raw:S.raw,mistakes:S.mistakes,hints:S.hints,mode:S.mode,at:Date.now(),tier:result().tier,...(S.cozy?{cozy:true}:{})});
     try{localStorage.removeItem(progKey(S.pz.id))}catch(e){}}
-  else if(lv&&PRACTICE[lv]){const P=store.get('pixellogic:practice')||{},q=P[lv]||{n:0,best:null},t=total();q.n++;q.best=q.best==null?t:Math.min(q.best,t);P[lv]=q;store.set('pixellogic:practice',P)}
+  else if(lv&&PRACTICE[lv]){const P=store.get('pixellogic:practice')||{},q=P[lv]||{n:0,best:null},t=total();q.n++;if(!S.cozy)q.best=q.best==null?t:Math.min(q.best,t);P[lv]=q;store.set('pixellogic:practice',P)}
   S.newBadges=earned(stats()).filter(b=>!before.has(b.id));
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}  /* ask the browser not to clear our data */
 function stats(){const rec=DAYS.map(d=>store.get('pixellogic:'+d.id)),got=rec.filter(Boolean),onDay=r=>r&&r.mode!=='archive';
   let run=0,max=0;rec.forEach(r=>{run=onDay(r)?run+1:0;max=Math.max(max,run)});
   let i=rec.length-1,cur=0;if(!rec[i])i--;while(i>=0&&onDay(rec[i])){cur++;i--}  /* today's puzzle not solved yet doesn't break the streak */
-  const tots=got.map(recTotal),P=store.get('pixellogic:practice')||{},lvls=Object.keys(PRACTICE);
+  const tots=got.filter(r=>!r.cozy).map(recTotal),P=store.get('pixellogic:practice')||{},lvls=Object.keys(PRACTICE);  /* cozy solves have no time */
   return{rec,cur,max,solved:got.length,best:tots.length?Math.min(...tots):null,avg:tots.length?tots.reduce((a,b)=>a+b,0)/tots.length:null,
     flawless:got.filter(r=>!r.mistakes&&noHint(r)).length,noHint:got.filter(noHint).length,wrong:got.reduce((t,r)=>t+(r.mistakes||0),0),
-    hints:got.reduce((t,r)=>t+(r.hints&&r.hints.mini?1:0)+(r.hints&&r.hints.mega?1:0),0),
+    hints:got.reduce((t,r)=>t+(r.hints?(+r.hints.mini||0)+(+r.hints.mega||0):0),0),cozy:got.filter(r=>r.cozy).length,
     speedy:got.filter(r=>r.tier==='speedy'||r.tier==='lightning').length,lightning:got.filter(r=>r.tier==='lightning').length,
     archiveAll:DAYS.length>1&&rec.slice(0,-1).every(Boolean),P,practice:lvls.reduce((t,l)=>t+(P[l]?P[l].n:0),0),practiceAll:lvls.every(l=>P[l]&&P[l].n),extreme:!!(P.extreme&&P.extreme.n)}}
 
@@ -1885,18 +1942,18 @@ const bookSpr=()=>spr('book',()=>{const g=grid(14,12),{Rw,fill}=pxKit(g);fill(Rw
 const userSpr=()=>spr('user',()=>{const g=grid(14,14),{SE,fill}=pxKit(g);
   fill((x,y)=>y>=9&&SE(7,14.5,6.2,5.6,2.2)(x,y),'#5c9e6c');fill((x,y)=>y>=10&&SE(7,14.8,4.6,4,2.2)(x,y),'#6fb07e');
   fill(SE(7,4.8,3.4,3.6,2.2),'#7dbb8a');g.p(5,3,'#a6d8b0');g.p(6,2,'#a6d8b0');return toImg(g)});
-/* a player's own avatar: 4 skin tones, 4 hairstyles (short, curly, long, pigtails) and 4 shirt colours */
+/* a player's own avatar: 4 skin tones, 4 hairstyles (short, curly, long, ponytail) and 4 shirt colours */
 const AV={skin:['#f6d2b0','#e3ad84','#b97a52','#865330'],skinName:['Light','Medium','Tan','Deep'],
-  hair:['Short hair','Curly hair','Long hair','Pigtails'],shirt:['#3f8f5a','#4f8fe8','#d8607a','#f2c14e'],shirtName:['Green','Blue','Pink','Yellow']};
+  hair:['Short hair','Curly hair','Long hair','Ponytail'],shirt:['#3f8f5a','#4f8fe8','#d8607a','#f2c14e'],shirtName:['Green','Blue','Pink','Yellow']};
 function avatarSpr(a){return spr(`av${a.skin}${a.hair}${a.shirt}`,()=>{const g=grid(14,14),{SE,Rw,fill}=pxKit(g),sk=AV.skin[a.skin],sh=AV.shirt[a.shirt],h='#33221c';
-  if(a.hair===3){fill(SE(1.6,5.6,1.7,2.3,2),h);fill(SE(12.4,5.6,1.7,2.3,2),h)}  /* pigtails sit behind the head */
+  if(a.hair===3)fill(SE(12.3,6.4,1.4,3.5,2),h);  /* a ponytail peeking out behind the head */
   fill((x,y)=>y>=9&&SE(7,14.5,6.2,5.6,2.2)(x,y),sh);fill(Rw({9:[5,8],10:[6,7]}),'#fffaf0');
-  if(a.hair===2){fill(Rw({3:[2,3],4:[2,3],5:[2,3],6:[2,3],7:[2,3],8:[2,3],9:[2,3],10:[2,3]}),h);fill(Rw({3:[11,12],4:[11,12],5:[11,12],6:[11,12],7:[11,12],8:[11,12],9:[11,12],10:[11,12]}),h)}
+  if(a.hair===2){fill(Rw({3:[3,3],4:[3,3],5:[3,3],6:[3,3],7:[3,3],8:[3,3],9:[3,3],10:[3,3]}),h);fill(Rw({3:[11,11],4:[11,11],5:[11,11],6:[11,11],7:[11,11],8:[11,11],9:[11,11],10:[11,11]}),h)}  /* hangs close to the face */
   fill(SE(7,5,3.8,4,2.2),sk);
   fill((x,y)=>y<=3&&SE(7,4.6,4,4.2,2.2)(x,y),h);
   if(a.hair===0){g.p(3,4,h);g.p(10,4,h)}
   if(a.hair===1)fill((x,y)=>y<=5&&(y<=3||x<=3||x>=11)&&SE(7,3.4,5.3,3.9,2)(x,y),h);  /* a round, fluffy curly puff */
-  if(a.hair===3){g.p(3,4,h);g.p(10,4,h);g.p(2,4,sh);g.p(11,4,sh)}  /* little hair ties in the shirt colour */
+  if(a.hair===3){g.p(3,4,h);g.p(10,4,h);g.p(11,3,sh)}  /* hair tie in the shirt colour */
   g.p(5,6,K);g.p(9,6,K);const bl=mix(sk,'#ff6f8a',.4);g.p(4,7,bl);g.p(10,7,bl);const mo=mix(sk,'#b8483e',.5);g.p(6,8,mo);g.p(7,8,mo);return toImg(g)})}
 const speakerSpr=on=>spr('spk'+on,()=>{const g=grid(15,12),{Rw,fill}=pxKit(g);
   fill(Rw({1:[7,7],2:[6,7],3:[5,7],4:[1,7],5:[1,7],6:[1,7],7:[1,7],8:[5,7],9:[6,7],10:[7,7]}),'#6a5a7c');g.r(1,4,3,4,'#9a8aac');
@@ -1933,7 +1990,7 @@ const earned=st=>BADGES.filter(b=>b.test(st));
 let acctTab='streak';
 const dayTheme=d=>THEMES[LEVELS[d.lv].theme];
 function scoreNote(r){const b=[];if(!r.mistakes&&noHint(r))b.push('Flawless');else{if(r.mistakes)b.push(`${r.mistakes} wrong`);if(r.hints&&r.hints.mini)b.push('mini hint');if(r.hints&&r.hints.mega)b.push('mega hint')}
-  b.push(r.mode==='archive'?'from the Archive':'on the day');return b.join(' · ')}
+  if(r.cozy)b.push('cozy mode');b.push(r.mode==='archive'?'from the Archive':'on the day');return b.join(' · ')}
 const ACCT={
  streak:st=>`<div class="bigstreak"><img src="${flameSpr(st.cur>=7)}" alt=""><div><b>${st.cur}</b><small>day streak</small></div></div>
   <div class="tiles"><div><b>${st.cur}</b><small>Current streak</small></div><div><b>${st.max}</b><small>Longest streak</small></div></div>
@@ -1942,12 +1999,12 @@ const ACCT={
   <p class="legend"><span><span class="day on"></span>Solved on the day</span><span><span class="day late"></span>Solved later</span><span><span class="day miss"></span>Not solved</span></p>
   <p class="note">Solve each day's puzzle on its day to grow your streak. Puzzles you catch up on in the Archive count toward your stats, but not your streak.</p>`,
  scores:st=>`<h4>Daily puzzles</h4><ul class="scores">${DAYS.map((d,i)=>({d,r:st.rec[i]})).reverse().map(({d,r})=>`<li><img src="${LOGO[dayTheme(d).theme]()}" alt="">
-   <div><b>${d.label}</b><small>${dayTheme(d).place} · ${d.diff} · ${d.size}</small></div><span>${r?`<b>${fmt(recTotal(r))}</b><small>${scoreNote(r)}</small>`:'<small>Not played yet</small>'}</span></li>`).join('')}</ul>
+   <div><b>${d.label}</b><small>${dayTheme(d).place} · ${d.diff} · ${d.size}</small></div><span>${r?`<b>${r.cozy?'Cozy solve':fmt(recTotal(r))}</b><small>${scoreNote(r)}</small>`:'<small>Not played yet</small>'}</span></li>`).join('')}</ul>
   <h4>Practice</h4><ul class="scores">${Object.keys(PRACTICE).map(l=>{const q=st.P[l],L=LEVELS[l];return`<li><img src="${LOGO[L.theme]()}" alt="">
-   <div><b>${L.label}</b><small>${THEMES[L.theme].place} · ${L.size}</small></div><span>${q?`<b>${fmt(q.best)}</b><small>best of ${q.n} ${q.n>1?'solves':'solve'}</small>`:'<small>Not solved yet</small>'}</span></li>`}).join('')}</ul>`,
+   <div><b>${L.label}</b><small>${THEMES[L.theme].place} · ${L.size}</small></div><span>${q?`<b>${q.best==null?'Solved':fmt(q.best)}</b><small>${q.best==null?`${q.n} cozy ${q.n>1?'solves':'solve'}`:`best of ${q.n} ${q.n>1?'solves':'solve'}`}</small>`:'<small>Not solved yet</small>'}</span></li>`}).join('')}</ul>`,
  stats:st=>`<div class="tiles">${[[st.solved,'Dailies solved'],[st.cur,'Current streak'],[st.max,'Longest streak'],[st.best==null?'–':fmt(st.best),'Best time'],[st.avg==null?'–':fmt(st.avg),'Average time'],
    [st.flawless,'Flawless solves'],[st.wrong,'Wrong tries'],[st.hints,'Hints used'],[st.practice,'Practice solves']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
-  <p class="note">Times include penalties. Stats count daily puzzles, whether you solved them on the day or later from the Archive.</p>`,
+  <p class="note">Times include penalties. Stats count daily puzzles, whether you solved them on the day or later from the Archive.${st.cozy?` Best and average times leave out your ${st.cozy} cozy ${st.cozy>1?'solves':'solve'}.`:''}</p>`,
  badges:st=>{const got=new Set(earned(st).map(b=>b.id));return`<p class="note" style="margin:0 0 10px">${got.size} of ${BADGES.length} badges earned</p><div class="bdgs">${BADGES.map(b=>`<div class="bdg${got.has(b.id)?' got':''}">
    ${medal(b)}<b>${b.name}</b><small>${b.desc}</small></div>`).join('')}</div>`}};
 function renderAcct(){const st=stats();document.querySelectorAll('#acctTabs [data-tab]').forEach(b=>{const on=b.dataset.tab===acctTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$('acctBody').innerHTML=ACCT[acctTab](st)}
@@ -1967,7 +2024,22 @@ $('avSave').onclick=()=>{store.set(avKey,avDraft);$('avEd').hidden=true;paintAva
 $('avCancel').onclick=()=>{$('avEd').hidden=true};
 $('avReset').onclick=()=>{try{localStorage.removeItem(avKey)}catch(e){}$('avEd').hidden=true;paintAvatar()};
 paintAvatar();
-$('acctBtn').onclick=()=>{saveProg();$('avEd').hidden=true;renderAcct();open('acctModal')};
+$('acctBtn').onclick=()=>{saveProg();$('avEd').hidden=true;
+  if(S&&S.started&&!S.solved){tick();S.started=false;S.acctPaused=true;S.sel=null;$('layout').classList.add('locked');render();tick()}  /* the clock waits while you look at your account */
+  renderAcct();open('acctModal')};
+new MutationObserver(()=>{if($('acctModal').classList.contains('open')||!S||!S.acctPaused)return;
+  S.acctPaused=false;if(S.solved||$('startModal').classList.contains('open'))return;S.started=true;S.t0=performance.now()-S.raw*1000;$('layout').classList.remove('locked');render()})
+  .observe($('acctModal'),{attributes:true,attributeFilter:['class']});
+function paintModes(){const st=settings();$('cozyToggle').setAttribute('aria-checked',st.cozy);$('puzzlerToggle').setAttribute('aria-checked',st.puzzler);
+  const keep=S&&S.cozy&&!st.cozy&&!S.solved;$('cozyNote').hidden=!keep;$('cozyNote').textContent=keep?'Cozy mode stays on until you finish this puzzle.':'';
+  const nap=!!(S&&S.cozy);$('layout')&&document.querySelector('.timer').classList.toggle('napping',nap);$('timerCat').hidden=!nap;
+  if(nap&&!$('timerCat').src)$('timerCat').src=spr('napcat2',()=>toImg(drawNapCat(),2,'#3a2a3a'))}
+function setMode(k,v){const st=settings();st[k]=v;store.set('pixellogic:settings',st);
+  if(S&&!S.solved){if(k==='cozy'&&v&&!S.cozy){S.cozy=true;$('startRules').innerHTML='<b>Cozy mode is on:</b> no clock, no time penalties, and two of each hint. Take your time!';saveProg()}
+    if(k==='puzzler'&&v){S.marks={}}renderClues();render();tick()}
+  paintModes()}
+$('cozyToggle').onclick=()=>setMode('cozy',!settings().cozy);
+$('puzzlerToggle').onclick=()=>setMode('puzzler',!settings().puzzler);
 
 /* ---------- music: an original, cozy farm-town style loop played live with Web Audio (no audio files) ----------
    D major, 88 bpm, 24 bars (about 65 seconds): a flute-like lead, a warm electric piano rocking on the off-beats,
