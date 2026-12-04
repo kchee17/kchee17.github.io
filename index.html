@@ -6,7 +6,7 @@
 <title>Logixels</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Press+Start+2P&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: cozy farm-town game, warm and playful, but clues stay plainly readable.
@@ -48,7 +48,8 @@ button{font:inherit;color:inherit}
 .shop .line{left:2%;right:2%;bottom:1.6%;gap:1.4cqw}
 .slot{flex:1;display:flex;flex-direction:column;align-items:center;gap:.4cqw;border-radius:1cqw;padding:.3cqw 0;transition:background .1s}
 .slot.hover{background:rgba(255,229,138,.45)}
-.badge{font:max(9px,1.25cqw) "Press Start 2P",monospace;background:#fff8e6;border:.25cqw solid var(--ink);border-radius:.5cqw;padding:.45cqw .6cqw;white-space:nowrap}
+/* in-scene labels: a rounder pixel font, warm off-white card, soft border and a faint shadow, so they sit in each picture instead of popping off it */
+.badge{font:600 max(10px,1.45cqw)/1.15 "Pixelify Sans",sans-serif;letter-spacing:.02em;color:#4a3a33;background:#f7eedb;border:.2cqw solid rgba(58,42,38,.55);border-radius:.6cqw;padding:.3cqw .7cqw;white-space:nowrap;box-shadow:0 .25cqw 0 rgba(58,42,38,.18)}
 .vet .slot:first-child .badge{background:var(--gold)}
 .zones{display:flex;align-items:flex-end;gap:.3cqw}
 .zone{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0;border:.25cqw dashed rgba(58,42,38,.6);background:rgba(255,250,235,.5);border-radius:.8cqw;cursor:pointer;touch-action:none}
@@ -60,7 +61,7 @@ button{font:inherit;color:inherit}
 .zone.person img{width:6.4cqw}
 .zone.pet img{width:4.9cqw}
 .zone .q{font:700 3cqw "Pixelify Sans",sans-serif;color:rgba(58,42,38,.6);margin:auto}
-.tag{position:relative;z-index:2;font:600 max(10px,1.45cqw)/1.2 "Pixelify Sans",sans-serif;background:#fff8e6;border:.22cqw solid var(--ink);border-radius:.4cqw;padding:0 .45cqw;margin-bottom:.3cqw;white-space:nowrap}
+.tag{position:relative;z-index:2;font:500 max(10px,1.45cqw)/1.2 "Pixelify Sans",sans-serif;color:#4a3a33;background:#f7eedb;border:.18cqw solid rgba(58,42,38,.5);border-radius:.5cqw;padding:0 .45cqw;margin-bottom:.3cqw;white-space:nowrap;box-shadow:0 .2cqw 0 rgba(58,42,38,.15)}
 .zone.pet .tag{font-size:max(9px,1.2cqw)}
 /* sub shop tables */
 .seat{display:flex;flex-direction:column;align-items:center}
@@ -127,7 +128,7 @@ button{font:inherit;color:inherit}
 .zone.student img{width:5.8cqw}
 .ltbl{position:relative;z-index:2;width:100%;margin-top:-2.4cqw;pointer-events:none}
 .ltbl>img{width:100%;display:block;image-rendering:pixelated}
-.lab .badge{position:absolute;left:50%;bottom:.9cqw;transform:translateX(-50%);z-index:3;font-size:max(8px,1.05cqw);padding:.35cqw .5cqw}
+.lab .badge{position:absolute;left:50%;bottom:.9cqw;transform:translateX(-50%);z-index:3;font-size:max(9px,1.3cqw);padding:.2cqw .55cqw}
 .zone.organ,.zone.tool{position:absolute;bottom:calc(100% - 2.6cqw);width:7.6cqw;pointer-events:auto}
 .zone.organ{left:-.4cqw;height:7.4cqw}.zone.tool{right:-.4cqw;height:6cqw}
 .zone.organ img{width:6.4cqw;margin-bottom:.4cqw}
@@ -536,7 +537,7 @@ aside.clues.expanded .more{display:none}
     <li><div class="pic"><i class="n">4</i><span class="fake">Submit</span><span class="okmark">✓</span></div>
       <b>Submit when it's full</b><small>A wrong try marks what's right</small></li>
     <li class="wide"><div class="pic"><i class="n">5</i><span class="mini dk"><img data-hw="mini" alt=""><em>+30s</em></span><span class="mini dk"><img data-hw="mega" alt=""><em>+60s</em></span></div>
-      <b>Stuck? Use a hint</b><small>Mini gives a nudge. Mega gives a big clue.</small></li>
+      <b>Stuck? Use a hint!</b><small>Mini gives a nudge. Mega gives a big clue.</small></li>
   </ol>
   <p class="hwnote">Every puzzle has exactly one answer, so you never need to guess.<br><b>Time penalties:</b> first wrong answer +1 min, then +2 min each · Mini hint +30s · Mega hint +60s</p>
   <div class="btns"><button class="btn primary" data-close>Got it</button></div>
