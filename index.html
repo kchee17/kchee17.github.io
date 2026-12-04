@@ -8,6 +8,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
 <style>
+/* Pixelify Sans draws C and c almost closed, so they read as O and o. "Logixels C" is a tiny font with just
+   those two letters, traced from Pixelify Sans and opened up; it sits in front of Pixelify Sans everywhere. */
+@font-face{font-family:"Logixels C";src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmkFWPQAAACsAAAAYGNtYXAAlQBgAAABDAAAADRnbHlmEyYSBwAAAUAAAAEgaGVhZGFoQ1EAAAJgAAAANmhoZWEF4wFzAAACmAAAACRobXR4BbkAeAAAArwAAAAMbG9jYQAAAcYAAALIAAAAEG1heHAACwAeAAAC2AAAACBuYW1lEDkoWAAAAvgAAADwcG9zdP+4ADIAAAPoAAAAIAAEAkoBkAAFAAACigJYAAAASwKKAlgAAAFeADIA+gAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAABMR1hMAEAAQwBjA5j+6AAAA5gBGAAAAAEAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEACgAAAAGAAQAAQACAEMAY///AAAAQwBj////vv+fAAEAAAAAAAAABwA8//QCDQJ3AAMABwALAA8AEwAXABsAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAlwAAARoAAP6LAAAB0QAA/i8AAABlAAABBgAAAGYAAP+aAAAAZgAA/i8AAAHRAAD+igAAARoAAAIcAFsAAP+l//YACgAA//b+RgG6AAD+RgFoAFIAAP+u/pgAUgAA/67/9gAKAAD/9v+mAFoAAP+mAAUAPP/0Ag0BwgADAAcACwAPABMAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAJcAAAF2AAD+LwAAAdEAAP4vAAAAZQAA/5sAAAHRAAD+igAAAXYAAAFnAFsAAP+l//cACQAA//f++gEGAAD++v/2AAoAAP/2/6YAWgAA/6YAAQAAAAEAALIW3JtfDzz1AAsD6AAAAAAAAAAAAAAAAAAAAAAAPP/0Ag0CdwAAAAgAAgABAAAAAAABAAADmP7oAAACSgA8AD0CDQABAAAAAAAAAAAAAAAAAAAAAwElAAACSgA8AkoAPAAAAAAAAAAAAAAApgAAASAAAQAAAAMAHAAHAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAYATgADAAEECQABABQAAAADAAEECQACAA4AFAADAAEECQADACQAIgADAAEECQAEACQARgADAAEECQAFABYAagADAAEECQAGACIAgABMAG8AZwBpAHgAZQBsAHMAIABDAFIAZQBnAHUAbABhAHIATABvAGcAaQB4AGUAbABzACAAQwAgAFIAZQBnAHUAbABhAHIATABvAGcAaQB4AGUAbABzACAAQwAgAFIAZQBnAHUAbABhAHIAVgBlAHIAcwBpAG8AbgAgADEALgAwAEwAbwBnAGkAeABlAGwAcwBDAC0AUgBlAGcAdQBsAGEAcgADAAAAAAAA/7UAMgAAAAAAAAAAAAAAAAAAAAAAAAAA) format("truetype");font-weight:400;unicode-range:U+0043,U+0063;font-display:block}
+@font-face{font-family:"Logixels C";src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmlpWLoAAACsAAAAYGNtYXAAlQBgAAABDAAAADRnbHlmEzQSGgAAAUAAAAEgaGVhZGFuQ1MAAAJgAAAANmhoZWEF6QF5AAACmAAAACRobXR4BcgAeAAAArwAAAAMbG9jYQAAAcYAAALIAAAAEG1heHAACwAeAAAC2AAAACBuYW1lD6snCAAAAvgAAADocG9zdP+4ADIAAAPgAAAAIAAEAlAB9AAFAAACigJYAAAASwKKAlgAAAFeADIA+gAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAABMR1hMAAAAQwBjA5j+6AAAA5gBGAAAAAEAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEACgAAAAGAAQAAQACAEMAY///AAAAQwBj////vv+fAAEAAAAAAAAABwA8//QCEwJ5AAMABwALAA8AEwAXABsAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAlgAAASIAAP6EAAAB1wAA/ikAAABuAAAA+gAAAG8AAP+RAAAAbwAA/ikAAAHXAAD+gwAAASIAAAIgAFkAAP+n/+gAGAAA/+j+XAGkAAD+XAFgAEQAAP+8/qAARQAA/7v/6QAXAAD/6f+nAFkAAP+nAAUAPP/0AhMByAADAAcACwAPABMAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAJYAAAF9AAD+KQAAAdcAAP4pAAAAbgAA/5IAAAHXAAD+gwAAAX0AAAFuAFoAAP+m/+oAFgAA/+r/DAD0AAD/DP/pABcAAP/p/6cAWQAA/6cAAQAAAAEAALIY34lfDzz1AAsD6AAAAAAAAAAAAAAAAAAAAAAAPP/0AhMCeQAAAAgAAgABAAAAAAABAAADmP7oAAACUAA8AD0CEwABAAAAAAAAAAAAAAAAAAAAAwEoAAACUAA8AlAAPAAAAAAAAAAAAAAApgAAASAAAQAAAAMAHAAHAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAYATgADAAEECQABABQAAAADAAEECQACAAwAFAADAAEECQADACIAIAADAAEECQAEACIAQgADAAEECQAFABYAZAADAAEECQAGACAAegBMAG8AZwBpAHgAZQBsAHMAIABDAE0AZQBkAGkAdQBtAEwAbwBnAGkAeABlAGwAcwAgAEMAIABNAGUAZABpAHUAbQBMAG8AZwBpAHgAZQBsAHMAIABDACAATQBlAGQAaQB1AG0AVgBlAHIAcwBpAG8AbgAgADEALgAwAEwAbwBnAGkAeABlAGwAcwBDAC0ATQBlAGQAaQB1AG0AAwAAAAAAAP+1ADIAAAAAAAAAAAAAAAAAAAAAAAAAAA==) format("truetype");font-weight:500;unicode-range:U+0043,U+0063;font-display:block}
+@font-face{font-family:"Logixels C";src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmnNWL8AAACsAAAAYGNtYXAAlQBgAAABDAAAADRnbHlmE0QSLQAAAUAAAAEgaGVhZGF0Q1cAAAJgAAAANmhoZWEF7wF+AAACmAAAACRobXR4BdQAegAAArwAAAAMbG9jYQAAAcYAAALIAAAAEG1heHAACwAeAAAC2AAAACBuYW1lESsodAAAAvgAAAD4cG9zdP+4ADIAAAPwAAAAIAAEAlUCWAAFAAACigJYAAAASwKKAlgAAAFeADIA+gAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAABMR1hMAAAAQwBjA5j+6AAAA5gBGAAAAAEAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEACgAAAAGAAQAAQACAEMAY///AAAAQwBj////vv+fAAEAAAAAAAAABwA9//UCGAJ8AAMABwALAA8AEwAXABsAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAlgAAASgAAP5/AAAB2wAA/iUAAAB2AAAA7gAAAHcAAP+JAAAAdwAA/iUAAAHbAAD+fgAAASgAAAIkAFgAAP+o/9sAJQAA/9v+cgGOAAD+cgFXADcAAP/J/qkANgAA/8r/2gAmAAD/2v+qAFYAAP+qAAUAPf/1AhgBzQADAAcACwAPABMAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAJYAAAGCAAD+JQAAAdsAAP4lAAAAdgAA/4oAAAHbAAD+fgAAAYIAAAF2AFcAAP+p/9sAJQAA/9v/IADgAAD/IP/aACYAAP/a/6oAVgAA/6oAAQAAAAEAAK4A3EtfDzz1AAsD6AAAAAAAAAAAAAAAAAAAAAAAPf/1AhgCfAAAAAgAAgABAAAAAAABAAADmP7oAAACVQA9AD0CGAABAAAAAAAAAAAAAAAAAAAAAwEqAAACVQA9AlUAPQAAAAAAAAAAAAAApgAAASAAAQAAAAMAHAAHAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAYATgADAAEECQABABQAAAADAAEECQACABAAFAADAAEECQADACYAJAADAAEECQAEACYASgADAAEECQAFABYAcAADAAEECQAGACQAhgBMAG8AZwBpAHgAZQBsAHMAIABDAFMAZQBtAGkAQgBvAGwAZABMAG8AZwBpAHgAZQBsAHMAIABDACAAUwBlAG0AaQBCAG8AbABkAEwAbwBnAGkAeABlAGwAcwAgAEMAIABTAGUAbQBpAEIAbwBsAGQAVgBlAHIAcwBpAG8AbgAgADEALgAwAEwAbwBnAGkAeABlAGwAcwBDAC0AUwBlAG0AaQBCAG8AbABkAAMAAAAAAAD/tQAyAAAAAAAAAAAAAAAAAAAAAAAAAAA=) format("truetype");font-weight:600;unicode-range:U+0043,U+0063;font-display:block}
+@font-face{font-family:"Logixels C";src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmoxWOUAAACsAAAAYGNtYXAAlQBgAAABDAAAADRnbHlmE1ISQAAAAUAAAAEgaGVhZGF7Q1kAAAJgAAAANmhoZWEF9QGEAAACmAAAACRobXR4BeMAegAAArwAAAAMbG9jYQAAAcYAAALIAAAAEG1heHAACwAeAAAC2AAAACBuYW1lDcclOAAAAvgAAADYcG9zdP+4ADIAAAPQAAAAIAAEAlsCvAAFAAACigJYAAAASwKKAlgAAAFeADIA+gAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAABMR1hMACAAQwBjA5j+6AAAA5gBGAAAAAEAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEACgAAAAGAAQAAQACAEMAY///AAAAQwBj////vv+fAAEAAAAAAAAABwA9//UCHgJ+AAMABwALAA8AEwAXABsAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAlQAAATAAAP54AAAB4QAA/h8AAAB/AAAA4gAAAIAAAP+AAAAAgAAA/h8AAAHhAAD+dwAAATAAAAIoAFYAAP+q/80AMwAA/83+iAF4AAD+iAFOACoAAP/W/rIAKgAA/9b/zQAzAAD/zf+rAFUAAP+rAAUAPf/1Ah4B0wADAAcACwAPABMAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAJUAAAGJAAD+HwAAAeEAAP4fAAAAfwAA/4EAAAHhAAD+dwAAAYkAAAF9AFYAAP+q/84AMgAA/87/MgDOAAD/Mv/NADMAAP/N/6sAVQAA/6sAAQAAAAEAALOs4oFfDzz1AAsD6AAAAAAAAAAAAAAAAAAAAAAAPf/1Ah4CfgABAAgAAgABAAAAAAABAAADmP7oAAACWwA9AD0CHgABAAAAAAAAAAAAAAAAAAAAAwEtAAACWwA9AlsAPQAAAAAAAAAAAAAApgAAASAAAQAAAAMAHAAHAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAYATgADAAEECQABABQAAAADAAEECQACAAgAFAADAAEECQADAB4AHAADAAEECQAEAB4AOgADAAEECQAFABYAWAADAAEECQAGABwAbgBMAG8AZwBpAHgAZQBsAHMAIABDAEIAbwBsAGQATABvAGcAaQB4AGUAbABzACAAQwAgAEIAbwBsAGQATABvAGcAaQB4AGUAbABzACAAQwAgAEIAbwBsAGQAVgBlAHIAcwBpAG8AbgAgADEALgAwAEwAbwBnAGkAeABlAGwAcwBDAC0AQgBvAGwAZAADAAAAAAAA/7UAMgAAAAAAAAAAAAAAAAAAAAAAAAAA) format("truetype");font-weight:700;unicode-range:U+0043,U+0063;font-display:block}
 /*
 VOICE: cozy farm-town game, warm and playful, but clues stay plainly readable.
 IDEA: each puzzle is a little pixel-art place in town (the vet's waiting line, the sub shop's tables).
@@ -25,11 +31,11 @@ button{font:inherit;color:inherit}
 .brand{display:flex;align-items:center;gap:12px;margin-right:auto}
 .brand img{width:66px;image-rendering:pixelated}
 .brand h1{font:24px/1.1 "Press Start 2P",monospace;margin:0;color:#fffaf0;text-shadow:3px 3px 0 var(--ink)}
-.brand p{margin:4px 0 0;font:600 15px "Pixelify Sans",sans-serif;color:#24361a}
+.brand p{margin:4px 0 0;font:600 15px "Logixels C","Pixelify Sans",sans-serif;color:#24361a}
 .timer{display:flex;flex-direction:column;align-items:flex-end;background:#2b2233;border:3px solid var(--ink);border-radius:10px;padding:8px 14px;box-shadow:0 4px 0 var(--ink)}
 .timer b{font:20px "Press Start 2P",monospace;color:#ffe58a;font-variant-numeric:tabular-nums}
-.timer small{font:600 13px "Pixelify Sans",sans-serif;color:#ffb3a3;min-height:18px}
-.btn{font:700 16px "Pixelify Sans",sans-serif;padding:10px 16px;min-height:44px;border:3px solid var(--ink);border-radius:9px;background:#fff8e6;box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .05s}
+.timer small{font:600 13px "Logixels C","Pixelify Sans",sans-serif;color:#ffb3a3;min-height:18px}
+.btn{font:700 16px "Logixels C","Pixelify Sans",sans-serif;padding:10px 16px;min-height:44px;border:3px solid var(--ink);border-radius:9px;background:#fff8e6;box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .05s}
 .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .btn.primary{background:var(--accent);color:#fff}
 .btn:disabled{opacity:.5;cursor:not-allowed}
@@ -39,7 +45,7 @@ button{font:inherit;color:inherit}
 @media(min-width:1101px){.layout{grid-template-columns:var(--stage,minmax(0,1fr)) 340px;justify-content:center}}
 .panel{background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:0 5px 0 var(--ink),inset 0 0 0 3px #fffaf0}
 .panel h2{font:13px "Press Start 2P",monospace;margin:0;padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.panel h2 span{font:600 14px "Pixelify Sans",sans-serif}
+.panel h2 span{font:600 14px "Logixels C","Pixelify Sans",sans-serif}
 .scroll{overflow-x:auto;border:3px solid var(--ink);border-radius:12px;box-shadow:0 5px 0 var(--ink);background:#2b2233}
 .scene{position:relative;min-width:460px;aspect-ratio:360/170;container-type:inline-size;user-select:none}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
@@ -49,7 +55,7 @@ button{font:inherit;color:inherit}
 .slot{flex:1;display:flex;flex-direction:column;align-items:center;gap:.4cqw;border-radius:1cqw;padding:.3cqw 0;transition:background .1s}
 .slot.hover{background:rgba(255,229,138,.45)}
 /* in-scene labels: a rounder pixel font, warm off-white card, soft border and a faint shadow, so they sit in each picture instead of popping off it */
-.badge{font:600 max(10px,1.45cqw)/1.15 "Pixelify Sans",sans-serif;letter-spacing:.02em;color:#4a3a33;background:#f7eedb;border:.2cqw solid rgba(58,42,38,.55);border-radius:.6cqw;padding:.3cqw .7cqw;white-space:nowrap;box-shadow:0 .25cqw 0 rgba(58,42,38,.18)}
+.badge{font:600 max(10px,1.45cqw)/1.15 "Logixels C","Pixelify Sans",sans-serif;letter-spacing:.02em;color:#4a3a33;background:#f7eedb;border:.2cqw solid rgba(58,42,38,.55);border-radius:.6cqw;padding:.3cqw .7cqw;white-space:nowrap;box-shadow:0 .25cqw 0 rgba(58,42,38,.18)}
 .vet .slot:first-child .badge{background:var(--gold)}
 .zones{display:flex;align-items:flex-end;gap:.3cqw}
 .zone{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0;border:.25cqw dashed rgba(58,42,38,.6);background:rgba(255,250,235,.5);border-radius:.8cqw;cursor:pointer;touch-action:none}
@@ -60,8 +66,8 @@ button{font:inherit;color:inherit}
 .zone img{position:relative;z-index:1;image-rendering:pixelated;pointer-events:none}
 .zone.person img{width:6.4cqw}
 .zone.pet img{width:4.9cqw}
-.zone .q{font:700 3cqw "Pixelify Sans",sans-serif;color:rgba(58,42,38,.6);margin:auto}
-.tag{position:relative;z-index:2;font:500 max(10px,1.45cqw)/1.2 "Pixelify Sans",sans-serif;color:#4a3a33;background:#f7eedb;border:.18cqw solid rgba(58,42,38,.5);border-radius:.5cqw;padding:0 .45cqw;margin-bottom:.3cqw;white-space:nowrap;box-shadow:0 .2cqw 0 rgba(58,42,38,.15)}
+.zone .q{font:700 3cqw "Logixels C","Pixelify Sans",sans-serif;color:rgba(58,42,38,.6);margin:auto}
+.tag{position:relative;z-index:2;font:500 max(10px,1.45cqw)/1.2 "Logixels C","Pixelify Sans",sans-serif;color:#4a3a33;background:#f7eedb;border:.18cqw solid rgba(58,42,38,.5);border-radius:.5cqw;padding:0 .45cqw;margin-bottom:.3cqw;white-space:nowrap;box-shadow:0 .2cqw 0 rgba(58,42,38,.15)}
 .zone.pet .tag{font-size:max(9px,1.2cqw)}
 /* sub shop tables */
 .seat{display:flex;flex-direction:column;align-items:center}
@@ -155,28 +161,29 @@ button{font:inherit;color:inherit}
 .tray h2{padding:7px 12px 0}
 #trayRows{display:flex;flex-wrap:wrap;column-gap:6px;padding:0 4px}
 .row{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:3px 8px 7px;flex:0 1 auto}
-.row>b{font:700 14px "Pixelify Sans",sans-serif}
+.row>b{font:700 14px "Logixels C","Pixelify Sans",sans-serif}
 .tokens{display:flex;gap:6px;flex-wrap:wrap}
 .token{min-width:60px;min-height:66px;padding:4px 5px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#fff8e6;border:3px solid var(--ink);border-radius:9px;box-shadow:0 3px 0 var(--ink);cursor:grab;touch-action:none;user-select:none}
 .token img{height:36px;max-width:48px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
 .token[data-kind="buddy"] img{height:40px;margin:-2px 0}
-.token span{font:700 13px/1.1 "Pixelify Sans",sans-serif;text-align:center;white-space:nowrap}
+.token span{font:700 13px/1.1 "Logixels C","Pixelify Sans",sans-serif;text-align:center;white-space:nowrap}
 .token .ptag{font-size:12px;padding:6px 7px;border-width:3px;margin:5px 0}
 .token.used{opacity:.28;border-style:dashed;box-shadow:none;cursor:default}
 .token.used img{filter:grayscale(1)}
 .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;grid-column:1/-1}
 .actions>.btn{height:50px;min-height:0;padding-top:0;padding-bottom:0;line-height:1;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+.actions>.btn[hidden]{display:none}
 #submitBtn{font-size:18px;padding-left:24px;padding-right:24px}
 #submitBtn:not(:disabled){animation:ready 1s ease-in-out infinite alternate}
 @keyframes ready{to{box-shadow:0 4px 0 var(--ink),0 0 0 5px rgba(242,193,78,.85)}}
 .btn.replay{background:var(--gold)}
-.actions .msg{font:600 16px "Pixelify Sans",sans-serif;color:#1d2e14;background:rgba(255,250,235,.8);border-radius:8px;padding:6px 10px;min-height:36px;flex:1 1 220px}
+.actions .msg{font:600 16px "Logixels C","Pixelify Sans",sans-serif;color:#1d2e14;background:rgba(255,250,235,.8);border-radius:8px;padding:6px 10px;min-height:36px;flex:1 1 220px}
 .actions .msg:empty{background:none}
 .clues .rules{margin:0 16px 8px;padding:10px 12px;background:var(--paper2);border-radius:8px;font-size:14px;line-height:1.45}
 .clues ol{list-style:none;margin:0;padding:0 8px 10px}
 .clue{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:2px dashed #e2d2ab;padding:10px 8px;font:500 16.5px/1.45 Nunito,system-ui,sans-serif;cursor:pointer;border-radius:6px}
 .clue:hover{background:#fff8e6}
-.clue i{font:700 15px "Pixelify Sans",sans-serif;font-style:normal;color:var(--wood);min-width:22px}
+.clue i{font:700 15px "Logixels C","Pixelify Sans",sans-serif;font-style:normal;color:var(--wood);min-width:22px}
 .clue.done span{text-decoration:line-through;opacity:.45}
 .clue b{font-weight:700;color:#24361a}
 .clues .hint{margin:0;padding:0 16px 14px;font-size:13px;color:#6b5a48}
@@ -191,18 +198,18 @@ button{font:inherit;color:inherit}
 .hw li{list-style:none;background:#fff8e6;border:3px solid var(--ink);border-radius:10px;padding:8px 8px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.25}
 .hw .pic{position:relative;width:100%;height:92px;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:7px;background:var(--paper2);border-radius:6px}
 .hw .n{position:absolute;top:5px;left:5px;font:10px "Press Start 2P",monospace;font-style:normal;background:var(--gold);border:2px solid var(--ink);border-radius:5px;padding:3px 4px 2px}
-.hw b{font:700 16px "Pixelify Sans",sans-serif}
+.hw b{font:700 16px "Logixels C","Pixelify Sans",sans-serif}
 .hw small{font-size:13px;color:#7a6258;margin-top:2px}
 .hw .mini{background:#fff8e6;border:2px solid var(--ink);border-radius:6px;box-shadow:0 2px 0 var(--ink);padding:3px 4px;display:flex;flex-direction:column;align-items:center}
 .hw .mini img{width:30px;image-rendering:pixelated}
-.hw .mini em{font:600 11px "Pixelify Sans",sans-serif;font-style:normal}
+.hw .mini em{font:600 11px "Logixels C","Pixelify Sans",sans-serif;font-style:normal}
 .hw .drop{width:40px;height:66px;border:2px dashed rgba(58,42,38,.6);border-radius:6px;background:rgba(255,250,235,.7);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .hw .drop img{width:36px;image-rendering:pixelated}
 .hw .arr{font:13px "Press Start 2P",monospace;color:var(--wood);animation:nudge .5s steps(2) infinite alternate}
 @keyframes nudge{to{transform:translateX(3px)}}
 .hwclue{font-size:12px;line-height:1.6;text-align:left;background:#fffaf0;border:2px solid var(--ink);border-radius:6px;padding:4px 9px;margin-left:14px}
 .hwclue s{opacity:.45}
-.hw .fake{font:700 14px "Pixelify Sans",sans-serif;color:#fff;background:var(--accent);border:2px solid var(--ink);border-radius:7px;box-shadow:0 3px 0 var(--ink);padding:6px 12px}
+.hw .fake{font:700 14px "Logixels C","Pixelify Sans",sans-serif;color:#fff;background:var(--accent);border:2px solid var(--ink);border-radius:7px;box-shadow:0 3px 0 var(--ink);padding:6px 12px}
 .hw .pen{font:9px/1.5 "Press Start 2P",monospace;color:#fff;background:var(--red);border:2px solid var(--ink);border-radius:5px;padding:3px 5px}
 .stuck{margin:4px 12px 14px;padding:12px 9px;background:#2b2233;border:3px solid var(--ink);border-radius:10px;color:#fffaf0}
 .stuck h3{font:11px/1.5 "Press Start 2P",monospace;letter-spacing:-.4px;margin:0 0 10px;color:#ffe58a}
@@ -212,9 +219,9 @@ button{font:inherit;color:inherit}
 .hintbtn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #15101c}
 .hintbtn:disabled{opacity:.45;cursor:not-allowed}
 .hintbtn img{height:46px;image-rendering:pixelated}
-.hintbtn b{font:700 16px "Pixelify Sans",sans-serif}
+.hintbtn b{font:700 16px "Logixels C","Pixelify Sans",sans-serif}
 .hintbtn small{font:8px/1.4 "Press Start 2P",monospace;color:#ffb3a3}
-.hintbtn span{font:600 13px "Pixelify Sans",sans-serif;color:#d8cfe6}
+.hintbtn span{font:600 13px "Logixels C","Pixelify Sans",sans-serif;color:#d8cfe6}
 .clue.hinted{background:#fff3c4;border:2px solid #e8c45a;border-radius:8px;margin:6px 0;cursor:default;align-items:center}
 .clue.hinted:hover{background:#fff3c4}
 .clue.hinted img{width:30px;image-rendering:pixelated;flex:none}
@@ -225,7 +232,7 @@ button{font:inherit;color:inherit}
 .levels{display:grid;gap:10px}
 .lvlbtn{display:flex;align-items:center;gap:12px;text-align:left;width:100%}
 .lvlbtn b{font:12px "Press Start 2P",monospace;min-width:92px}
-.lvlbtn small{font:600 15px "Pixelify Sans",sans-serif}
+.lvlbtn small{font:600 15px "Logixels C","Pixelify Sans",sans-serif}
 .lvlbtn img{width:34px;image-rendering:pixelated}
 .lvlbtn em{font-style:normal;font-size:13px;color:#2c6a41}
 .lvlbtn i{font-style:normal;font:11px "Press Start 2P",monospace;background:var(--paper2);border-radius:5px;padding:4px 6px}
@@ -274,7 +281,7 @@ button{font:inherit;color:inherit}
 .wincard[data-tier=speedy] h3{color:#2f78c4;text-shadow:2px 2px 0 #dff1ff}
 .wincard[data-tier=flawless] h3{color:#2c8fb0;text-shadow:2px 2px 0 #dff7ff}
 .wincard[data-tier=solved] h3{color:#2c6a41;text-shadow:2px 2px 0 #e3f4d8}
-.winsub{margin:0;font:700 16px "Pixelify Sans",sans-serif}
+.winsub{margin:0;font:700 16px "Logixels C","Pixelify Sans",sans-serif}
 .winpz{margin:2px 0 0;font-size:14px;color:#7a6258}
 .chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 .chips:empty{display:none}
@@ -282,22 +289,22 @@ button{font:inherit;color:inherit}
 .final{margin:14px 0 0;padding-top:12px;border-top:3px dashed #d8c4a0}
 .final small{display:block;font:10px "Press Start 2P",monospace;color:#7a6258;letter-spacing:1px}
 .final b{display:block;font:34px/1.3 "Press Start 2P",monospace;margin:8px 0 2px;font-variant-numeric:tabular-nums}
-.final span{font:700 16px "Pixelify Sans",sans-serif;color:#2c6a41}
+.final span{font:700 16px "Logixels C","Pixelify Sans",sans-serif;color:#2c6a41}
 .hill{position:relative;margin:10px 0 0;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:#a9dcf5;container-type:inline-size}
 .hill canvas{display:block;width:100%;image-rendering:pixelated}
 .hill .me{position:absolute;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);pointer-events:none}
 .hill .me b{font:8px/1.3 "Press Start 2P",monospace;background:#fff8e6;border:2px solid var(--ink);border-radius:4px;padding:2px 4px 1px;white-space:nowrap;margin-bottom:1px}
 .hill .me img{width:9cqw;image-rendering:pixelated;margin-bottom:-.6cqw;animation:bob .45s steps(2) infinite alternate}
-.hillaxis{position:relative;height:20px;margin:4px 3px 0;font:600 13px "Pixelify Sans",sans-serif;color:#5b4a40}
+.hillaxis{position:relative;height:20px;margin:4px 3px 0;font:600 13px "Logixels C","Pixelify Sans",sans-serif;color:#5b4a40}
 .hillaxis span{position:absolute;top:0;white-space:nowrap}
 .hillaxis .avg{transform:translateX(-50%);color:#c4553f}
 .hillnote{margin:2px 0 0;font-size:12px;color:#8a7466}
 .rows{margin:14px 0 0;padding:0;text-align:left}
 .rows div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 2px;border-bottom:2px dashed #e6d2ab}
 .rows div:first-child{border-top:3px dashed #d8c4a0}
-.rows dt{font:600 16px "Pixelify Sans",sans-serif}
+.rows dt{font:600 16px "Logixels C","Pixelify Sans",sans-serif}
 .rows dd{margin:0;font:12px "Press Start 2P",monospace;white-space:nowrap}
-.rows dd i{font:600 13px "Pixelify Sans",sans-serif;font-style:normal;color:#c4553f;margin-left:6px}
+.rows dd i{font:600 13px "Logixels C","Pixelify Sans",sans-serif;font-style:normal;color:#c4553f;margin-left:6px}
 .wincard .btns{justify-content:center}
 #winReplay{background:#ffcc9a}#winReplay:hover{background:#ffbd85}
 #winArchive{background:#c2dcff}#winArchive:hover{background:#abcdf9}
@@ -309,14 +316,14 @@ button{font:inherit;color:inherit}
 }
 .clues #clues::-webkit-scrollbar{width:10px}.clues #clues::-webkit-scrollbar-thumb{background:#d8c4a0;border-radius:6px;border:2px solid var(--paper)}
 .cluehead{display:flex;align-items:center;gap:8px}
-.expbtn{font:700 13px "Pixelify Sans",sans-serif;padding:3px 9px;background:#fff8e6;border:2px solid var(--ink);border-radius:6px;box-shadow:0 2px 0 var(--ink);cursor:pointer}
+.expbtn{font:700 13px "Logixels C","Pixelify Sans",sans-serif;padding:3px 9px;background:#fff8e6;border:2px solid var(--ink);border-radius:6px;box-shadow:0 2px 0 var(--ink);cursor:pointer}
 .expbtn:hover{background:var(--gold)}
 .expbtn:active{transform:translateY(2px);box-shadow:none}
 aside.clues.expanded{height:auto!important;overflow:visible}
 @media(min-width:1101px){.layout.cluesOpen{grid-template-rows:auto 1fr}.layout.cluesOpen aside.clues{grid-row:1/span 2;grid-column:2}.layout.cluesOpen #actions{grid-column:1;grid-row:2;align-self:start}}
 aside.clues.expanded #clues{overflow:visible;flex:none}
 aside.clues.expanded .more{display:none}
-.more{display:none;cursor:pointer;margin:0 16px 6px;text-align:center;font:600 13px "Pixelify Sans",sans-serif;color:#7a6258;background:var(--paper2);border-radius:6px;padding:2px 0}
+.more{display:none;cursor:pointer;margin:0 16px 6px;text-align:center;font:600 13px "Logixels C","Pixelify Sans",sans-serif;color:#7a6258;background:var(--paper2);border-radius:6px;padding:2px 0}
 .more.on{display:block}
  /* short laptop screens: tighter header, tray and hint box (clue text keeps its size) */
 @media(min-width:1101px) and (max-height:760px){
@@ -328,7 +335,7 @@ aside.clues.expanded .more{display:none}
  .clues .rules{padding:7px 10px;margin-bottom:6px}.clue{padding:8px 8px}
 }
 .foot{max-width:1400px;margin:28px auto 0;padding:18px 16px 28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:3px dashed rgba(58,42,38,.35)}
-.foot small{margin-left:auto;font:600 14px "Pixelify Sans",sans-serif;color:#24361a}
+.foot small{margin-left:auto;font:600 14px "Logixels C","Pixelify Sans",sans-serif;color:#24361a}
 /* header: on wide screens it uses the same two columns as the boxes below. Over the puzzle box: the logo flush left and the four buttons
    ending at the box's right edge. Over the clues box: a timer stretched to fill it, then the music and account buttons (the timer matches their height).
    Narrower: logo with timer and icons on top, the buttons in a right-aligned row under them; on phones the timer gets its own full-width row. */
@@ -344,22 +351,22 @@ aside.clues.expanded .more{display:none}
 .top .timer small{font-size:11px;line-height:1.15;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tclock{display:flex;flex-direction:column;justify-content:center;min-width:0}.tclock small:empty{display:none}
 /* pause: stops the clock, saves your place and brings back the start card with Resume */
-.pausebtn{flex:none;display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;font:700 14px "Pixelify Sans",sans-serif;color:#ffe58a;background:#3d3247;border:2px solid #6b5a7c;border-radius:7px;cursor:pointer}
+.pausebtn{flex:none;display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;font:700 14px "Logixels C","Pixelify Sans",sans-serif;color:#ffe58a;background:#3d3247;border:2px solid #6b5a7c;border-radius:7px;cursor:pointer}
 .pausebtn i{width:9px;height:11px;border-left:3px solid currentColor;border-right:3px solid currentColor}
 .pausebtn:hover:not(:disabled){background:#4b3e57}.pausebtn:disabled{opacity:.35;cursor:default}
 /* cozy mode: the clock is tucked under a knitted blanket with a napping cat on top */
 .timer{position:relative}.timercat{display:none}.napnote{display:none}
 .timer.napping{background:#f7c9d6;background-image:repeating-linear-gradient(90deg,transparent 0 10px,rgba(255,255,255,.35) 10px 12px),repeating-linear-gradient(0deg,transparent 0 10px,rgba(201,92,120,.18) 10px 12px)}
 .timer.napping .tclock,.timer.napping .pausebtn{visibility:hidden}
-.timer.napping .timercat{display:block;position:absolute;left:6px;bottom:1px;width:72px;image-rendering:pixelated;pointer-events:none}  /* curled up right where the clock was */
-.timer.napping .napnote{display:block;position:absolute;right:12px;top:50%;transform:translateY(-50%);font:700 14px "Pixelify Sans",sans-serif;color:#7a3550;white-space:nowrap}
+.timer.napping .timercat{display:block;position:absolute;left:6px;bottom:2px;width:72px;image-rendering:pixelated;pointer-events:none}  /* playing with yarn right where the clock was */
+.timer.napping .napnote{display:block;position:absolute;right:14px;top:50%;transform:translateY(-50%);font:700 19px "Logixels C","Pixelify Sans",sans-serif;color:#7a3550;white-space:nowrap}
 .napnote i{font-style:normal;display:inline-block;margin-left:2px;animation:zz 2.4s infinite}.napnote i+i{animation-delay:.6s;font-size:11px}
 @media(max-width:1100px){.timer.napping{min-width:190px}}
 /* settings switches in My Logixels */
 .modes{display:grid;gap:8px;margin:0 0 14px}
 .mode{display:flex;align-items:center;gap:12px;background:var(--paper2);border-radius:10px;padding:10px 12px}
-.mode>div{flex:1;min-width:0}.mode b{display:block;font:700 16px "Pixelify Sans",sans-serif}.mode small{display:block;font-size:13px;line-height:1.35;color:#6b5a48}
-.mode em{display:block;margin-top:4px;font:600 13px "Pixelify Sans",sans-serif;font-style:normal;color:#8a4a2a}
+.mode>div{flex:1;min-width:0}.mode b{display:block;font:700 16px "Logixels C","Pixelify Sans",sans-serif}.mode small{display:block;font-size:13px;line-height:1.35;color:#6b5a48}
+.mode em{display:block;margin-top:4px;font:600 13px "Logixels C","Pixelify Sans",sans-serif;font-style:normal;color:#8a4a2a}
 .switch{flex:none;width:56px;height:30px;padding:0;border:3px solid var(--ink);border-radius:16px;background:#d8ccb4;cursor:pointer;position:relative;box-shadow:0 3px 0 var(--ink)}
 .switch i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff8e6;border:2px solid var(--ink);transition:left .15s}
 .switch[aria-checked=true]{background:var(--accent)}.switch[aria-checked=true] i{left:28px}
@@ -392,26 +399,26 @@ aside.clues.expanded .more{display:none}
 .avprev{flex:none;width:104px;height:104px;display:grid;place-items:center;background:var(--paper2);border:2px solid var(--ink);border-radius:12px}
 .avprev img{width:80px;image-rendering:pixelated}
 .avopts{flex:1;min-width:0;display:grid;gap:8px}
-.avrow{display:flex;align-items:center;gap:10px}.avrow>b{width:42px;flex:none;font:700 14px "Pixelify Sans",sans-serif}
+.avrow{display:flex;align-items:center;gap:10px}.avrow>b{width:42px;flex:none;font:700 14px "Logixels C","Pixelify Sans",sans-serif}
 .avchoices{display:flex;gap:7px;flex-wrap:wrap}
 .avc{width:34px;height:34px;padding:0;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--c,#fff8e6);cursor:pointer}
 .avc.on{outline:3px solid var(--accent);outline-offset:2px}
 #avHair .avc{width:40px;height:40px;border-radius:8px;background:var(--paper2)}#avHair .avc img{width:30px;image-rendering:pixelated}
 .avbtns{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:4px}.avbtns .btn{min-height:40px;padding:6px 14px;font-size:15px}
 @media(max-width:520px){.aved{flex-direction:column;align-items:stretch}.avprev{align-self:center}}
-.guest p{margin:0;font-size:14px;line-height:1.4}.guest b{display:block;font:700 16px "Pixelify Sans",sans-serif}
+.guest p{margin:0;font-size:14px;line-height:1.4}.guest b{display:block;font:700 16px "Logixels C","Pixelify Sans",sans-serif}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
-.tab{font:700 15px "Pixelify Sans",sans-serif;padding:8px 2px;border:3px solid var(--ink);border-radius:8px;background:#fff8e6;box-shadow:0 3px 0 var(--ink);cursor:pointer;color:var(--ink)}
+.tab{font:700 15px "Logixels C","Pixelify Sans",sans-serif;padding:8px 2px;border:3px solid var(--ink);border-radius:8px;background:#fff8e6;box-shadow:0 3px 0 var(--ink);cursor:pointer;color:var(--ink)}
 .tab.on{background:var(--gold)}
 .tab:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .bigstreak{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}
 .bigstreak img{width:52px;image-rendering:pixelated}
 .bigstreak b{display:block;font:32px/1.1 "Press Start 2P",monospace}
-.bigstreak small{font:700 15px "Pixelify Sans",sans-serif;color:#7a6258}
+.bigstreak small{font:700 15px "Logixels C","Pixelify Sans",sans-serif;color:#7a6258}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
 .tiles div{background:#fff8e6;border:3px solid var(--ink);border-radius:9px;padding:8px 6px;text-align:center}
 .tiles b{display:block;font:15px/1.5 "Press Start 2P",monospace}
-.tiles small{font:600 13px "Pixelify Sans",sans-serif;color:#7a6258}
+.tiles small{font:600 13px "Logixels C","Pixelify Sans",sans-serif;color:#7a6258}
 .days{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
 .day{display:inline-grid;place-items:center;width:30px;height:30px;border:3px solid var(--ink);border-radius:6px;font:10px "Press Start 2P",monospace;background:#e9dcc0;color:#7a6258}
 .day.on{background:#7cc05a;color:#fff}.day.late{background:#f2c14e;color:var(--ink)}.day.today{background:#fffaf0;border-style:dashed}
@@ -422,16 +429,16 @@ aside.clues.expanded .more{display:none}
 .scores li{display:flex;align-items:center;gap:10px;background:#fff8e6;border:2px solid var(--ink);border-radius:8px;padding:6px 10px}
 .scores img{width:30px;image-rendering:pixelated;flex:none}
 .scores div{flex:1;min-width:0}
-.scores b{display:block;font:700 15px "Pixelify Sans",sans-serif}
+.scores b{display:block;font:700 15px "Logixels C","Pixelify Sans",sans-serif}
 .scores small{font-size:12.5px;color:#7a6258}
 .scores span{text-align:right;max-width:45%}
 .bdgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 .bdg{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;background:#fff8e6;border:2px solid var(--ink);border-radius:9px;padding:8px 6px}
 .medal{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;background:var(--m,#ffe9a8);border:3px solid var(--ink);box-shadow:inset 0 -4px 0 var(--md,#e8c45a)}
 .medal img{max-width:32px;max-height:32px;image-rendering:pixelated}
-.bdg b{font:700 14px "Pixelify Sans",sans-serif}.bdg small{font-size:12px;line-height:1.3;color:#7a6258}
+.bdg b{font:700 14px "Logixels C","Pixelify Sans",sans-serif}.bdg small{font-size:12px;line-height:1.3;color:#7a6258}
 .bdg:not(.got){opacity:.6}.bdg:not(.got) .medal{background:#e6dccb;box-shadow:inset 0 -4px 0 #cbbfa8}.bdg:not(.got) img{filter:grayscale(1)}
-.faq{margin:0}.faq dt{font:700 16px "Pixelify Sans",sans-serif;margin-top:10px}.faq dd{margin:2px 0 0;font-size:15px}
+.faq{margin:0}.faq dt{font:700 16px "Logixels C","Pixelify Sans",sans-serif;margin-top:10px}.faq dd{margin:2px 0 0;font-size:15px}
 .linkbtn{background:none;border:0;padding:0;color:#2c6a41;text-decoration:underline;cursor:pointer;font:inherit}
 /* contact box: one cat naps on top, another hangs off the bottom */
 .cozy{position:relative;max-width:470px;width:100%;margin:64px 0 118px}
@@ -446,14 +453,14 @@ aside.clues.expanded .more{display:none}
 .zz i:nth-child(2){animation-delay:1.2s}.zz i:nth-child(3){animation-delay:2.4s;font-size:12px}
 @keyframes zz{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(-22px,-34px)}}
 .cnote{margin:0 0 4px;font-size:15px}
-.cf{display:block;font:700 15px "Pixelify Sans",sans-serif;margin:10px 0 0}
+.cf{display:block;font:700 15px "Logixels C","Pixelify Sans",sans-serif;margin:10px 0 0}
 .cf small{font-weight:600;font-size:13px;color:#7a6258}
 .cf input,.cf textarea{display:block;width:100%;margin-top:4px;padding:8px 10px;font:15px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);background:#fffaf0;border:3px solid var(--ink);border-radius:8px;box-shadow:inset 0 3px 0 rgba(58,42,38,.1)}
 .cf textarea{resize:vertical;min-height:110px}
 .cf input:focus,.cf textarea:focus{outline:3px solid var(--gold);outline-offset:1px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .cerr{margin:10px 0 0;font-weight:700;color:var(--red)}.cerr:empty{display:none}
-.cthanks p{font:700 18px/1.45 "Pixelify Sans",sans-serif;margin:4px 0 0}
+.cthanks p{font:700 18px/1.45 "Logixels C","Pixelify Sans",sans-serif;margin:4px 0 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -468,7 +475,7 @@ aside.clues.expanded .more{display:none}
   <button class="btn" id="archiveBtn">Archive</button>
   </div></div>
   <div class="hright">
-  <div class="timer"><img class="timercat" id="timerCat" alt="" hidden><span class="napnote" aria-hidden="true">Cozy mode <i>z</i><i>z</i></span><div class="tclock"><b id="clock">0:00</b><small id="pen"></small></div><button class="pausebtn" id="pauseBtn" type="button" disabled aria-label="Pause the puzzle" title="Pause"><i aria-hidden="true"></i>Pause</button></div>
+  <div class="timer"><img class="timercat" id="timerCat" alt="" hidden><span class="napnote" aria-hidden="true">Cozy mode</span><div class="tclock"><b id="clock">0:00</b><small id="pen"></small></div><button class="pausebtn" id="pauseBtn" type="button" disabled aria-label="Pause the puzzle" title="Pause"><i aria-hidden="true"></i>Pause</button></div>
   <div class="iconbtns">
     <button class="iconbtn" id="musicBtn" aria-pressed="false" aria-label="Music" title="Music: off"><img id="musicImg" alt=""></button>
     <button class="iconbtn" id="acctBtn" aria-label="My Logixels: streaks, scores, stats and badges" title="My Logixels"><img id="acctImg" alt=""></button>
@@ -1397,19 +1404,47 @@ function drawNapCat(){const g=grid(34,22),{P,SE,Rw,U,fill,ring}=pxKit(g);
   P(8,11,'#ff7f9a');P(7,12,ink);P(9,12,ink);P(3,11,pk);P(13,11,pk);
   const paws=U(Rw({12:[0,3],13:[0,3]}),Rw({12:[13,16],13:[13,16]}));ring(paws,ln);fill(paws,gL);P(2,13,gy);P(15,13,gy);
   return g}
+/* grey tabby sitting up and batting a ball of yarn back and forth (cozy-mode timer); frame f of YARN */
+const YARN=[[21,'out',140],[24,'down',110],[27,'down',120],[29,'down',160],[30,'down',420],[29,'down',170],[27,'down',140],[24,'up',150],[22,'up',220]];
+function drawYarnCat(f){const g=grid(34,21),{P,SE,Rw,U,fill,ring}=pxKit(g),[bx,paw]=YARN[f];
+  const gy='#a8b1bc',gL='#d6dce3',gD='#808a97',ln='#5a6270',pk='#ffaec0',ink='#3a2a3a',yn='#e8607f',yL='#f7a1b5',yD='#b8405e';
+  const tail=U(Rw({19:[1,5],20:[1,6]}),Rw({16:[1,1],17:[0,1],18:[0,1]}));fill(tail,gy);[2,4].forEach(x=>{P(x,19,gD);P(x,20,gD)});P(0,17,gD);
+  const body=(x,y)=>y<=20&&SE(8,15.2,6,5.8,2.4)(x,y);ring(body,ln);fill(body,gy);fill(body,gL,(x,y)=>x>=11&&y>=11&&y<=18);
+  [[5,11],[4,13],[5,15]].forEach(([x,y])=>{P(x,y,gD);P(x+1,y,gD)});
+  fill(Rw({19:[4,7],20:[4,8]}),gL);
+  /* the standing front leg, and the batting one */
+  fill(Rw({15:[11,12],16:[11,12],17:[11,12],18:[11,12],19:[11,13],20:[11,13]}),gy);fill(Rw({19:[11,13],20:[11,13]}),gL);
+  const ball=SE(bx,17.4,3.2,3.2,2);const ph=f*(f<=4?1:-1);
+  fill(ball,yn);fill(ball,yD,(x,y)=>((x+y+ph)%3+3)%3===0);P(bx-1,15,yL);P(bx-2,16,yL);
+  const back=f<=4?-1:1;[1,2,3].forEach(i=>P(bx+back*(2+i),20,yD));  /* loose strand trailing behind */
+  if(paw==='out'){const a=Rw({16:[13,18],17:[13,18]});ring(a,ln);fill(a,gy);fill(Rw({16:[17,18],17:[17,18]}),gL)}
+  else if(paw==='up'){const a=Rw({12:[14,16],13:[13,16],14:[13,15]});ring(a,ln);fill(a,gy);P(15,12,gL);P(16,12,gL);P(16,13,gL)}
+  else{const a=Rw({15:[13,14],16:[13,14],17:[13,14],18:[13,14],19:[13,15],20:[13,15]});fill(a,gy);fill(Rw({19:[13,15],20:[13,15]}),gL)}
+  const head=U((x,y)=>SE(12,6.8,5.4,3.9,2.4)(x,y),Rw({1:[8,8],2:[8,9],3:[8,10]}),Rw({1:[16,16],2:[15,16],3:[14,16]}));
+  ring(head,ln);fill(head,gy);P(8,2,pk);P(16,2,pk);P(11,4,gD);P(13,4,gD);P(12,5,gD);
+  fill(Rw({8:[10,14],9:[10,14],10:[11,13]}),gL);
+  const e=bx>=27?1:0;[[9+e,6],[9+e,7],[14+e,6],[14+e,7]].forEach(([x,y])=>P(x,y,ink));P(9+e,6,'#fff');P(14+e,6,'#fff');  /* eyes follow the ball */
+  P(12,8,'#ff7f9a');P(11,9,ink);P(13,9,ink);P(8,8,pk);P(16,8,pk);P(7,8,pk);P(17,8,pk);
+  return g}
+let yarnT=0,yarnF=0;
+function playYarn(on){clearTimeout(yarnT);if(!on)return;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step=()=>{$('timerCat').src=spr('yarn'+yarnF,()=>toImg(drawYarnCat(yarnF),2,'#3a2a3a'));if(still)return;const d=YARN[yarnF][2];yarnF=(yarnF+1)%YARN.length;yarnT=setTimeout(step,d)};
+  if(still)yarnF=4;step()}
 /* ginger cat hanging by its front paws from the bottom edge (paws are rows 0-2) */
-function drawHangCat(){const g=grid(20,30),{P,SE,Rw,U,fill,ring}=pxKit(g);
+function drawHangCat(){const g=grid(20,33),{P,SE,Rw,U,fill,ring}=pxKit(g);
   const o='#f4a35b',oL='#ffd6a6',oD='#d97c3a',ln='#a85a2c',pk='#ffaec0',ink='#3a2a3a';
-  const tail=Rw({19:[15,16],20:[16,17],21:[16,17],22:[17,18],23:[17,18],24:[17,18],25:[16,17],26:[15,16]});fill(tail,o);fill(tail,oD,(x,y)=>y===21||y===24);
-  const legs=U(Rw({24:[6,8],25:[6,8],26:[6,8],27:[6,8]}),Rw({24:[11,13],25:[11,13],26:[11,13],27:[11,13]}));fill(legs,o);fill(legs,oL,(x,y)=>y>=26);
-  const body=SE(9.5,20,4.6,5,2.2);ring(body,ln);fill(body,o);fill(SE(9.5,21,2.4,3.4,2),oL);P(6,17,oD);P(13,17,oD);P(5,20,oD);P(14,20,oD);
-  const arms=U(Rw({3:[2,4],4:[2,4],5:[2,4],6:[2,4],7:[3,5]}),Rw({3:[15,17],4:[15,17],5:[15,17],6:[15,17],7:[14,16]}));fill(arms,o);
+  const tail=Rw({22:[15,16],23:[16,17],24:[16,17],25:[17,18],26:[17,18],27:[17,18],28:[16,17],29:[15,16]});fill(tail,o);fill(tail,oD,(x,y)=>y===24||y===27);
+  const legs=U(Rw({27:[6,8],28:[6,8],29:[6,8],30:[6,8]}),Rw({27:[11,13],28:[11,13],29:[11,13],30:[11,13]}));fill(legs,o);fill(legs,oL,(x,y)=>y>=29);
+  const body=SE(9.5,23,4.6,5,2.2);ring(body,ln);fill(body,o);fill(SE(9.5,24,2.4,3.4,2),oL);P(6,20,oD);P(13,20,oD);P(5,23,oD);P(14,23,oD);
+  /* long outstretched arms, so the paws grip the edge well above the head */
+  const arms=U(Rw({3:[2,4],4:[2,4],5:[2,4],6:[2,4],7:[2,4],8:[2,4],9:[2,4],10:[3,5]}),Rw({3:[15,17],4:[15,17],5:[15,17],6:[15,17],7:[15,17],8:[15,17],9:[15,17],10:[14,16]}));fill(arms,o);
   const paws=U(Rw({0:[2,4],1:[1,5],2:[1,5]}),Rw({0:[15,17],1:[14,18],2:[14,18]}));ring(paws,ln);fill(paws,oL);[2,4,15,17].forEach(x=>P(x,1,'#ff9fb4'));
-  const head=U(SE(9.5,10.5,6.6,4.8,2.3),Rw({1:[6,6],2:[6,7],3:[6,8],4:[6,9]}),Rw({1:[13,13],2:[12,13],3:[11,13],4:[10,13]}));ring(head,ln);fill(head,o);P(7,3,pk);P(7,4,pk);P(12,3,pk);P(12,4,pk);
-  P(9,6,oD);P(10,6,oD);P(8,7,oD);P(11,7,oD);
-  fill(Rw({12:[7,12],13:[6,13],14:[7,12]}),oL);
-  [[6,9],[7,9],[6,10],[7,10],[12,9],[13,9],[12,10],[13,10]].forEach(([x,y])=>P(x,y,ink));P(6,9,'#fff');P(12,9,'#fff');  /* wide, determined eyes */
-  P(9,11,'#ff7f9a');P(10,11,'#ff7f9a');P(8,12,ink);P(9,13,ink);P(10,13,ink);P(11,12,ink);P(4,12,pk);P(5,12,pk);P(14,12,pk);P(15,12,pk);
+  /* short rounded ears */
+  const head=U(SE(9.5,13.5,6.6,4.8,2.3),Rw({6:[6,7],7:[6,8]}),Rw({6:[12,13],7:[11,13]}));ring(head,ln);fill(head,o);P(7,7,pk);P(12,7,pk);
+  P(9,9,oD);P(10,9,oD);P(8,10,oD);P(11,10,oD);
+  fill(Rw({15:[7,12],16:[6,13],17:[7,12]}),oL);
+  [[6,12],[7,12],[6,13],[7,13],[12,12],[13,12],[12,13],[13,13]].forEach(([x,y])=>P(x,y,ink));P(6,12,'#fff');P(12,12,'#fff');  /* wide, determined eyes */
+  P(9,14,'#ff7f9a');P(10,14,'#ff7f9a');P(8,15,ink);P(9,16,ink);P(10,16,ink);P(11,15,ink);P(4,15,pk);P(5,15,pk);P(14,15,pk);P(15,15,pk);
   return g}
 const LOGO={lab:()=>organSpr(ORGANS[0]),shop:()=>subSpr(SUBS[0]),potion:()=>potionSpr(POTIONS[0]),tree:()=>animalSpr(ANIMALS[0]),vet:()=>petSpr(PETS[0]),space:()=>planetSpr(PLANETS[4])};
 
@@ -1421,6 +1456,11 @@ const fmt=s=>{s=Math.floor(s);return`${Math.floor(s/60)}:${pad(s%60)}`};
 const wrongPen=m=>m>0?60+(m-1)*120:0;
 const curWrongPen=()=>S.cozy?0:wrongPen(S.mistakes);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* one-time fresh start: when DATA_V goes up, every player's old results, streaks, progress and practice
+   records are cleared once (music, avatar, settings and layout choices are kept); stats then record as normal */
+const DATA_V=2;
+try{if(store.get('pixellogic:datav')!==DATA_V){const keep=new Set(['pixellogic:music','pixellogic:avatar','pixellogic:settings','pixellogic:expandClues']);
+  Object.keys(localStorage).forEach(k=>{if(k.startsWith('pixellogic:')&&!keep.has(k))localStorage.removeItem(k)});store.set('pixellogic:datav',DATA_V)}}catch(e){}
 let S;
 
 function init(pz,mode){
@@ -1433,9 +1473,9 @@ function init(pz,mode){
   renderClues();
   const done=(mode==='daily'||mode==='archive')&&store.get('pixellogic:'+pz.id);S.already=!!done;
   const prog=!done&&loadProg(pz);$('startBtn').textContent=prog?'Resume':'Start';$('resumeNote').hidden=!prog;
-  if(prog){S.slots=prog.slots;S.mistakes=prog.mistakes;S.hints=prog.hints;S.raw=prog.raw;S.struck=new Set(prog.struck);S.cozy=S.cozy||prog.cozy;renderClues();
+  if(prog){S.slots=prog.slots;S.mistakes=prog.mistakes;S.hints=prog.hints;S.raw=prog.raw;S.struck=new Set(prog.struck);S.freeHints=prog.freeHints||null;if(prog.cozy&&!S.cozy)cozyOff();  /* cozy mode was switched off since: start the clock fresh */renderClues();
     $('resumeNote').textContent=S.cozy?'Welcome back! Your pieces are where you left them.':`Welcome back! Your pieces are where you left them, and the clock picks up at ${fmt(total())}.`}
-  $('startRules').innerHTML=S.cozy?'<b>Cozy mode is on:</b> no clock, no time penalties, and two of each hint. Take your time!':'The clock starts when you press Start. A wrong submission adds <b>1 minute</b>, and <b>2 minutes</b> for each one after that.';
+  setRules();
   if(done){S.slots=pz.sol.map(s=>({...s}));S.started=S.solved=true;S.mistakes=done.mistakes;S.raw=done.raw;S.hints=done.hints||S.hints;S.cozy=!!done.cozy;
     $('layout').classList.remove('locked');$('layout').classList.add('solved');render();tick();showWin(true)}
   else{render();tick();open('startModal')}
@@ -1446,12 +1486,13 @@ const HINT={mini:{name:'Mini hint',pen:30},mega:{name:'Mega hint',pen:60}};
 /* settings, saved in this browser. Cozy mode is decided per puzzle: switching it on mid-puzzle takes effect at once,
    switching it off waits for the next puzzle (so a cozy start can't turn into a timed result). Puzzler mode applies at once. */
 const settings=()=>({cozy:false,puzzler:false,...(store.get('pixellogic:settings')||{})});
-const hintMax=()=>S&&S.cozy?2:1;
+const hintMax=h=>S&&S.cozy?2:Math.max(1,h?used(h):0);  /* hints already opened in cozy mode stay open if it's switched off */
 const used=h=>Math.min(2,+S.hints[h]||0);
-const hintPen=()=>S.cozy?0:Object.keys(HINT).reduce((t,h)=>t+used(h)*HINT[h].pen,0);
+const paid=h=>Math.max(0,used(h)-(S.freeHints&&S.freeHints[h]||0));  /* hints opened before cozy mode was switched off cost nothing */
+const hintPen=()=>S.cozy?0:Object.keys(HINT).reduce((t,h)=>t+paid(h)*HINT[h].pen,0);
 function renderClues(){$('clues').innerHTML=S.pz.clues.map((c,i)=>`<li><button class="clue${S.struck.has(i)?' done':''}" data-clue="${i}" aria-pressed="${S.struck.has(i)}"><i>${i+1}.</i><span>${c}</span></button></li>`).join('')
   +Object.keys(HINT).flatMap(h=>[...Array(used(h)).keys()].map(i=>`<li><div class="clue hinted" id="hint-${h}-${i}"><img src="${dragonSpr(h)}" alt=""><span><b>${HINT[h].name}${used(h)>1?' '+(i+1):''}:</b> ${S.pz.hints[h][i]}</span></div></li>`)).join('');moreClues()}
-function useHint(h){if(!S||!S.started||S.solved||used(h)>=hintMax())return;S.hints[h]=used(h)+1;renderClues();render();tick();
+function useHint(h){if(!S||!S.started||S.solved||used(h)>=hintMax(h))return;S.hints[h]=used(h)+1;renderClues();render();tick();
   $('msg').textContent=S.cozy?`${HINT[h].name} added to the clues.`:`${HINT[h].name} added to the clues. +${HINT[h].pen}s added to your time.`;$('hint-'+h+'-'+(used(h)-1)).scrollIntoView({block:'nearest',behavior:'smooth'})}
 document.querySelectorAll('[data-hint]').forEach(b=>b.onclick=()=>useHint(b.dataset.hint));
 
@@ -1490,10 +1531,10 @@ function render(){
   const full=slots.every(s=>pz.cats.every(c=>s[c.key]!=null));
   $('submitBtn').disabled=!full||!S.started||S.solved;
   $('resetBtn').disabled=!S.started||S.solved;$('replayBtn').hidden=!S.solved;$('replayBtn').disabled=FX.active;
-  const parts=[];if(S.mistakes)parts.push(`${S.mistakes} wrong`);const nh=used('mini')+used('mega');if(nh)parts.push(`${nh} hint${nh>1?'s':''}`);
+  const parts=[];if(S.mistakes)parts.push(`${S.mistakes} wrong`);const nh=paid('mini')+paid('mega');if(nh)parts.push(`${nh} hint${nh>1?'s':''}`);
   if(S.cozy)parts.length=0;
   $('pen').textContent=parts.length?`+${fmt(curWrongPen()+hintPen())} penalty`:'';$('pen').title=parts.length?`Penalty: ${parts.join(', ')}`:'';$('pauseBtn').disabled=!S.started||S.solved;
-  document.querySelectorAll('[data-hint]').forEach(b=>{const h=b.dataset.hint,left=hintMax()-used(h);b.disabled=!S.started||S.solved||left<=0;b.querySelector('[data-left]').textContent=left>0?`${left} available`:'Used';
+  document.querySelectorAll('[data-hint]').forEach(b=>{const h=b.dataset.hint,left=hintMax(h)-used(h);b.disabled=!S.started||S.solved||left<=0;b.querySelector('[data-left]').textContent=left>0?`${left} available`:'Used';
     b.querySelector('[data-pen]').textContent=S.cozy?'NO PENALTY':`+${HINT[h].pen} SEC PENALTY`});
   paintModes();
 }
@@ -1837,7 +1878,7 @@ function showWin(already){const pz=S.pz,res=result(),T=TIER[res.tier],pc=res.pc,
   $('sRaw').textContent=fmt(S.raw);$('sAvg').textContent=fmt(pc.med);
   const why=[];if(S.mistakes)why.push(`${S.mistakes} wrong`);if(used('mini'))why.push('mini');if(used('mega'))why.push('mega');
   $('sPen').innerHTML=pen?`+${fmt(pen)}<i>${why.join(', ')}</i>`:'none';
-  $('sMini').textContent=`${used('mini')} / ${hintMax()}`;$('sMega').textContent=`${used('mega')} / ${hintMax()}`;$('sMiss').textContent=S.mistakes;
+  $('sMini').textContent=`${used('mini')} / ${hintMax('mini')}`;$('sMega').textContent=`${used('mega')} / ${hintMax('mega')}`;$('sMiss').textContent=S.mistakes;
   const h=drawHill($('hill'),pc),f=h.at(res.tot),fc=Math.max(.07,Math.min(.93,f));
   $('hillBun').src=bunnySpr();$('hillMe').style.left=fc*100+'%';$('hillMe').style.top=h.y(fc)*100+'%';
   $('axLo').textContent=fmt(pc.lo);$('axHi').textContent=fmt(pc.hi);
@@ -1909,16 +1950,16 @@ const progKey=id=>'pixellogic:prog:'+id;
 function loadProg(pz){if(S.mode!=='daily'&&S.mode!=='archive')return null;const p=store.get(progKey(pz.id));
   const ok=p&&Array.isArray(p.slots)&&p.slots.length===pz.slots.length&&p.slots.every(s=>s&&pz.cats.every(c=>s[c.key]===null||(Number.isInteger(s[c.key])&&s[c.key]>=0&&s[c.key]<c.items.length)));
   return ok?{slots:p.slots.map(s=>Object.fromEntries(pz.cats.map(c=>[c.key,s[c.key]]))),mistakes:Math.max(0,+p.mistakes||0),
-    hints:{mini:Math.min(2,+(p.hints&&p.hints.mini)||0),mega:Math.min(2,+(p.hints&&p.hints.mega)||0)},raw:Math.max(0,+p.raw||0),struck:(p.struck||[]).filter(Number.isInteger),cozy:!!p.cozy}:null}
+    hints:{mini:Math.min(2,+(p.hints&&p.hints.mini)||0),mega:Math.min(2,+(p.hints&&p.hints.mega)||0)},raw:Math.max(0,+p.raw||0),struck:(p.struck||[]).filter(Number.isInteger),cozy:!!p.cozy,freeHints:p.freeHints&&{mini:Math.min(2,+p.freeHints.mini||0),mega:Math.min(2,+p.freeHints.mega||0)}}:null}
 function saveProg(){if(!S||!S.started||S.solved||(S.mode!=='daily'&&S.mode!=='archive'))return;tick();
-  store.set(progKey(S.pz.id),{slots:S.slots,mistakes:S.mistakes,hints:S.hints,raw:S.raw,struck:[...S.struck],cozy:!!S.cozy})}
+  store.set(progKey(S.pz.id),{slots:S.slots,mistakes:S.mistakes,hints:S.hints,raw:S.raw,struck:[...S.struck],cozy:!!S.cozy,...(S.freeHints?{freeHints:S.freeHints}:{})})}
 setInterval(saveProg,2000);addEventListener('pagehide',saveProg);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProg()});
 const recTotal=r=>r.raw+wrongPen(r.mistakes)+Object.keys(HINT).reduce((t,h)=>t+(r.hints?+r.hints[h]||0:0)*HINT[h].pen,0);
 const noHint=r=>!(r.hints&&(r.hints.mini||r.hints.mega));
 function saveSolve(){const before=new Set(earned(stats()).map(b=>b.id)),lv=S.pz.id.startsWith('practice-')&&S.pz.id.slice(9);
-  if(S.mode==='daily'||S.mode==='archive'){store.set('pixellogic:'+S.pz.id,{raw:S.raw,mistakes:S.mistakes,hints:S.hints,mode:S.mode,at:Date.now(),tier:result().tier,...(S.cozy?{cozy:true}:{})});
+  if(S.mode==='daily'||S.mode==='archive'){store.set('pixellogic:'+S.pz.id,{raw:S.raw,mistakes:S.mistakes,hints:S.cozy?S.hints:{mini:paid('mini'),mega:paid('mega')},mode:S.mode,at:Date.now(),tier:result().tier,...(S.cozy?{cozy:true}:{}),...(settings().puzzler?{puzzler:true}:{})});
     try{localStorage.removeItem(progKey(S.pz.id))}catch(e){}}
-  else if(lv&&PRACTICE[lv]){const P=store.get('pixellogic:practice')||{},q=P[lv]||{n:0,best:null},t=total();q.n++;if(!S.cozy)q.best=q.best==null?t:Math.min(q.best,t);P[lv]=q;store.set('pixellogic:practice',P)}
+  else if(lv&&PRACTICE[lv]){const P=store.get('pixellogic:practice')||{},q=P[lv]||{n:0,best:null},t=total();q.n++;if(!S.cozy)q.best=q.best==null?t:Math.min(q.best,t);if(S.cozy)q.cozy=(q.cozy||0)+1;if(settings().puzzler)q.puzzler=(q.puzzler||0)+1;P[lv]=q;store.set('pixellogic:practice',P)}
   S.newBadges=earned(stats()).filter(b=>!before.has(b.id));
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}  /* ask the browser not to clear our data */
 function stats(){const rec=DAYS.map(d=>store.get('pixellogic:'+d.id)),got=rec.filter(Boolean),onDay=r=>r&&r.mode!=='archive';
@@ -1927,7 +1968,8 @@ function stats(){const rec=DAYS.map(d=>store.get('pixellogic:'+d.id)),got=rec.fi
   const tots=got.filter(r=>!r.cozy).map(recTotal),P=store.get('pixellogic:practice')||{},lvls=Object.keys(PRACTICE);  /* cozy solves have no time */
   return{rec,cur,max,solved:got.length,best:tots.length?Math.min(...tots):null,avg:tots.length?tots.reduce((a,b)=>a+b,0)/tots.length:null,
     flawless:got.filter(r=>!r.mistakes&&noHint(r)).length,noHint:got.filter(noHint).length,wrong:got.reduce((t,r)=>t+(r.mistakes||0),0),
-    hints:got.reduce((t,r)=>t+(r.hints?(+r.hints.mini||0)+(+r.hints.mega||0):0),0),cozy:got.filter(r=>r.cozy).length,
+    hints:got.reduce((t,r)=>t+(r.hints?(+r.hints.mini||0)+(+r.hints.mega||0):0),0),cozy:got.filter(r=>r.cozy).length,cozyAll:got.filter(r=>r.cozy).length+lvls.reduce((t,l)=>t+(P[l]&&+P[l].cozy||0),0),
+    puzzler:got.filter(r=>r.puzzler).length+lvls.reduce((t,l)=>t+(P[l]&&+P[l].puzzler||0),0),
     speedy:got.filter(r=>r.tier==='speedy'||r.tier==='lightning').length,lightning:got.filter(r=>r.tier==='lightning').length,
     archiveAll:DAYS.length>1&&rec.slice(0,-1).every(Boolean),P,practice:lvls.reduce((t,l)=>t+(P[l]?P[l].n:0),0),practiceAll:lvls.every(l=>P[l]&&P[l].n),extreme:!!(P.extreme&&P.extreme.n)}}
 
@@ -1961,29 +2003,97 @@ const speakerSpr=on=>spr('spk'+on,()=>{const g=grid(15,12),{Rw,fill}=pxKit(g);
   else{[[9,4],[10,5],[11,6],[12,7],[12,4],[11,5],[10,6],[9,7]].forEach(([x,y])=>g.p(x,y,'#c4553f'))}
   return toImg(g)});
 
+/* ---------- badge art: each family grows bigger and fancier with every milestone ---------- */
+function bdgGem(g,ox,oy,w,c=['#bff3ff','#6fd3f0','#3fb6e0','#8fe3f7']){const t=w/4,h=w/2,P=(x,y,col)=>g.p(ox+x,oy+y,col);
+  for(let r=0;r<t;r++)for(let x=t-r;x<=w-1-(t-r);x++)P(x,r,c[0]);for(let x=0;x<w;x++)P(x,t,c[1]);
+  for(let r=1;r<=h;r++){const hw=h-r+1;for(let x=h-hw;x<h+hw;x++)P(x,t+r,x===h-hw?c[3]:c[2])}
+  for(let r=1;r<h-1;r++)P(h-1,t+r,c[1]);P(t,0,'#ffffff');if(w>8)P(t+1,0,'#ffffff')}
+function bdgSpark(g,x,y,c='#ffffff'){g.p(x,y,c);g.p(x-1,y,c);g.p(x+1,y,c);g.p(x,y-1,c);g.p(x,y+1,c)}
+const WATCH=[[3,4,6],[4,2,8],[5,1,9],[6,1,9],[7,0,10],[8,0,10],[9,0,10],[10,1,9],[11,1,9],[12,2,8],[13,4,6]];
+function bdgWatch(g,ox,oy,face='#fffaf0',rim){const inF=(x,y)=>WATCH.some(([r,a,b])=>r===y&&x>=a&&x<=b);
+  WATCH.forEach(([r,a,b])=>g.r(ox+a,oy+r,b-a+1,1,face));
+  if(rim)WATCH.forEach(([r,a,b])=>{for(let x=a;x<=b;x++)if(!inF(x-1,r)||!inF(x+1,r)||!inF(x,r-1)||!inF(x,r+1))g.p(ox+x,oy+r,rim)});
+  g.r(ox+4,oy+1,3,2,'#c4553f');g.p(ox+5,oy+3,'#7a6258');g.r(ox+5,oy+5,1,4,K);g.r(ox+5,oy+8,3,1,K);g.p(ox+8,oy+5,'#c4553f')}
+function bdgCloud(g,ox,oy,w,c){const{SE,U,fill}=pxKit(g),cx=ox+w/2;
+  const m=U(SE(ox+w*.27,oy+5.2,w*.24,3,2),SE(cx,oy+3.8,w*.27,3.8,2),SE(ox+w*.74,oy+5.4,w*.22,2.8,2),(x,y)=>y>=oy+5&&y<=oy+7&&x>=ox+1&&x<=ox+w-2);
+  fill(m,c[1]);fill(m,c[0],(x,y)=>!m(x,y-2));fill(m,c[2],(x,y)=>!m(x,y+1))}
+function bdgBolt(g,ox,oy,rows,c='#ffd23f',hi='#fff3c4'){Object.entries(rows).forEach(([r,[a,b]])=>g.r(ox+a,oy+ +r,b-a+1,1,c));const r0=Math.min(...Object.keys(rows).map(Number));g.p(ox+rows[r0][0],oy+r0,hi)}
+const BADGE_ART={
+ flame1:()=>{const g=grid(12,14),{Rw,SE,U,fill}=pxKit(g);
+  fill(U(SE(6,9.2,5,4.6,2.2),Rw({0:[6,6],1:[5,6],2:[5,7],3:[4,7],4:[3,8],5:[3,9],6:[2,10]}),Rw({2:[9,9],3:[9,9],4:[9,10]})),'#ff8a3a');
+  fill(U(SE(6,10.2,3.2,3,2),Rw({5:[6,6],6:[5,7],7:[5,7]})),'#ffc23f');fill(SE(6,11,1.6,1.7,2),'#fff3c4');return g},
+ flame2:()=>{const g=grid(14,17),{Rw,SE,U,fill}=pxKit(g);
+  fill(U(SE(7,11.5,6.2,5.3,2.2),Rw({0:[7,7],1:[6,7],2:[6,8],3:[5,8],4:[4,9],5:[4,10],6:[3,10],7:[2,11]}),Rw({1:[11,11],2:[11,11],3:[10,12],4:[10,12],5:[10,12]}),Rw({3:[2,2],4:[2,2],5:[1,3],6:[1,3]})),'#e8452c');
+  fill(U(SE(7,12,4.6,4.2,2.2),Rw({4:[7,7],5:[6,8],6:[6,8],7:[5,9],8:[5,9]})),'#ff8a3a');
+  fill(U(SE(7,12.8,3,3,2),Rw({7:[7,7],8:[6,8],9:[6,8]})),'#ffc23f');fill(SE(7,13.6,1.6,1.8,2),'#fff3c4');return g},
+ inferno:()=>{const g=grid(20,17),{Rw,SE,U,fill}=pxKit(g);
+  fill(U(SE(10,12.6,9.6,4,2.4),Rw({0:[10,10],1:[9,10],2:[9,11],3:[8,11],4:[8,12],5:[7,12],6:[7,13],7:[6,13],8:[6,14],9:[5,15]}),
+    Rw({3:[3,3],4:[3,4],5:[2,4],6:[2,5],7:[2,6],8:[1,6],9:[1,7],10:[1,7]}),Rw({2:[16,16],3:[16,17],4:[15,17],5:[15,17],6:[14,18],7:[14,18],8:[14,18],9:[13,19],10:[13,19]})),'#e8452c');
+  fill(U((x,y)=>y<=16&&SE(10,13.4,7.6,2.8,2.2)(x,y),Rw({3:[10,10],4:[9,11],5:[9,11],6:[8,12],7:[8,12],8:[7,13],9:[7,13],10:[6,14]}),
+    Rw({6:[3,4],7:[3,5],8:[3,5],9:[2,6],10:[2,6]}),Rw({5:[16,16],6:[15,17],7:[15,17],8:[15,17],9:[14,18],10:[14,18]})),'#ff8a3a');
+  fill(U(SE(10,14,5.6,2.2,2),Rw({6:[10,10],7:[9,11],8:[9,11],9:[8,12],10:[8,12],11:[7,13]})),'#ffc23f');fill(SE(10,14.4,2.8,1.4,2),'#fff3c4');
+  [[5,1],[13,1],[19,0],[0,1]].forEach(([x,y])=>g.p(x,y,'#ffc23f'));return g},
+ volcano:()=>{const g=grid(22,21),{Rw,SE,U,fill}=pxKit(g);
+  for(let y=10;y<21;y++){const hw=3+Math.round((y-10)*.75);g.r(11-hw,y,hw*2+1,1,'#6b4a3a');g.r(11-hw,y,2,1,'#8a6450');g.r(11+hw-2,y,3,1,'#4e3429')}
+  g.r(8,10,7,1,'#e8452c');g.r(9,10,5,1,'#ff8a3a');
+  [[8,11],[8,12],[7,13],[7,14],[6,15],[6,16],[5,17]].forEach(([x,y])=>{g.p(x,y,'#ff8a3a')});[[14,11],[14,12],[15,13],[15,14],[16,15]].forEach(([x,y])=>g.p(x,y,'#ff8a3a'));
+  fill(SE(11,5.6,3.6,4.8,2),'#e8452c');fill(SE(11,6.2,2.4,3.8,2),'#ff8a3a');fill(SE(11,6.8,1.2,2.6,2),'#ffd23f');
+  [[5,3],[6,2],[16,3],[17,2],[3,6],[19,7],[11,0],[8,0],[14,0]].forEach(([x,y])=>g.p(x,y,y<2?'#ffc23f':'#ff8a3a'));return g},
+ gem1:()=>{const g=grid(16,15);WIN_ICON.gem(g);return g},
+ gem3:()=>{const g=grid(22,13);bdgGem(g,0,5,8);bdgGem(g,14,5,8);bdgGem(g,5,0,12);bdgSpark(g,20,1);return g},
+ gemPile:()=>{const g=grid(24,18),ice=['#ffffff','#d8f2ff','#9fd8f0','#e8f8ff'];
+  bdgGem(g,0,11,8);bdgGem(g,8,11,8,ice);bdgGem(g,16,11,8);bdgGem(g,4,7,8,ice);bdgGem(g,12,7,8);bdgGem(g,6,1,12);
+  bdgSpark(g,2,3);bdgSpark(g,21,4);bdgSpark(g,20,9,'#bff3ff');return g},
+ watch1:()=>{const g=grid(11,15);bdgWatch(g,0,0);return g},
+ watch2:()=>{const g=grid(17,15);bdgWatch(g,6,0);[[1,4,4],[0,8,5],[1,12,4]].forEach(([x,y,l])=>{g.r(x,y,l,1,'#7ab8e8');g.p(x+l-1,y,'#bfe0f8')});return g},
+ watch3:()=>{const g=grid(25,16),{Rw,fill}=pxKit(g);
+  const wl=Rw({3:[3,6],4:[1,6],5:[0,6],6:[1,6],7:[0,6],8:[2,6],9:[4,6]}),wr=Rw({3:[18,21],4:[18,23],5:[18,24],6:[18,23],7:[18,24],8:[18,22],9:[18,20]});
+  fill(wl,'#fffaf0');fill(wr,'#fffaf0');[[2,5],[3,5],[2,7],[3,7],[4,7]].forEach(([x,y])=>{g.p(x,y,'#cfd8e6');g.p(24-x,y,'#cfd8e6')});
+  bdgWatch(g,7,1,'#fff3c4','#f2c14e');return g},
+ bolt1:()=>{const g=grid(16,15);WIN_ICON.bolt(g);return g},
+ stormCloud:()=>{const g=grid(20,18);bdgCloud(g,0,0,20,['#eef2f7','#cfd6e0','#a9b3c2']);
+  bdgBolt(g,0,0,{8:[10,12],9:[9,11],10:[8,13],11:[10,12],12:[9,11],13:[8,10],14:[8,9],15:[7,8],16:[7,7]});return g},
+ storm:()=>{const g=grid(26,20);bdgCloud(g,0,0,26,['#8a93a8','#5e6678','#454c5c']);
+  bdgBolt(g,0,0,{8:[12,14],9:[11,13],10:[10,15],11:[12,14],12:[11,13],13:[10,12],14:[10,11],15:[9,10],16:[9,9]},'#fff36a','#ffffff');
+  bdgBolt(g,0,0,{8:[5,6],9:[4,5],10:[4,7],11:[5,6],12:[4,5],13:[4,4]});bdgBolt(g,0,0,{8:[20,21],9:[20,21],10:[19,22],11:[20,21],12:[20,20],13:[19,20],14:[19,19]});
+  [[2,15],[3,17],[7,16],[8,18],[16,15],[17,17],[23,16],[24,18],[13,18]].forEach(([x,y])=>g.p(x,y,'#7ab8e8'));return g},
+ blindDragon:()=>{const g=drawBabyDragon();g.r(6,3,8,2,'#c4553f');g.r(6,3,8,1,'#e06a55');g.p(5,3,'#94392a');g.p(4,2,'#c4553f');g.p(4,4,'#c4553f');g.p(3,5,'#94392a');return g},
+ star:()=>{const g=grid(19,19),cx=9.5,cy=10.2,pts=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?3.4:7.8;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}
+  const inP=(x,y,k=1)=>{let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[xi,yi]=pts[i].map((v,n)=>(n?cy:cx)+(v-(n?cy:cx))*k),[xj,yj]=pts[j].map((v,n)=>(n?cy:cx)+(v-(n?cy:cx))*k);if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+  for(let y=0;y<19;y++)for(let x=0;x<19;x++){const px=x+.5,py=y+.5;if(inP(px,py))g.p(x,y,inP(px,py,.5)?'#fff3c4':(px>cx+1&&py>cy?'#e0a400':'#ffd23f'))}
+  bdgSpark(g,2,2);bdgSpark(g,16,15);g.p(17,3,'#ffffff');g.p(1,13,'#ffffff');return g},
+ bulb:()=>{const g=grid(19,20),{Rw,SE,U,fill}=pxKit(g);
+  const glass=U(SE(9.5,7.6,5.2,5.4,2.2),Rw({12:[7,12],13:[7,12]}));fill(glass,'#ffe066');fill(SE(8.3,6.2,2.2,2.6,2),'#fff6c4');
+  [[7,8],[8,9],[9,8],[10,9],[11,8]].forEach(([x,y])=>g.p(x,y,'#ff9a3c'));g.r(8,10,1,3,'#c9962a');g.r(11,10,1,3,'#c9962a');
+  for(let y=14;y<=17;y++)g.r(7,y,6,1,y%2?'#6f7782':'#9aa3ad');g.r(8,18,4,1,'#4a4f58');
+  [[0,7],[1,7],[18,7],[17,7],[2,2],[3,3],[17,2],[16,3],[9,0],[10,0]].forEach(([x,y])=>g.p(x,y,'#ffd23f'));return g}};
+const badgeSpr=k=>spr('bdg-'+k,()=>toImg(BADGE_ART[k]()));
 /* big milestones (50 and 100) get their own medal colours: sky blue for 50, lilac for 100 */
 const M50=['#b4d6f8','#5f97d8'],M100=['#dcc0f5','#9a70cf'];
 const BADGES=[
  {id:'first',name:'First Solve',desc:'Solve your first daily puzzle.',img:()=>winIcon('trophy'),test:s=>s.solved>=1},
- {id:'streak3',name:'On a Roll',desc:'Reach a 3-day streak.',img:()=>flameSpr(false),test:s=>s.max>=3},
- {id:'streak7',name:'Week of Logic',desc:'Reach a 7-day streak.',img:()=>flameSpr(true),test:s=>s.max>=7},
- {id:'streak50',name:'Fifty Sunrises',desc:'Reach a 50-day streak.',img:()=>flameSpr(false),m:M50,test:s=>s.max>=50},
- {id:'streak100',name:'Century Club',desc:'Reach a 100-day streak.',img:()=>flameSpr(true),m:M100,test:s=>s.max>=100},
- {id:'flawless',name:'Flawless',desc:'Solve a daily with no wrong tries and no hints.',img:()=>winIcon('gem'),test:s=>s.flawless>=1},
- {id:'flawless50',name:'Picture Perfect',desc:'Solve 50 dailies with no wrong tries and no hints.',img:()=>winIcon('gem'),m:M50,test:s=>s.flawless>=50},
- {id:'flawless100',name:'Pixel Perfect',desc:'Solve 100 dailies with no wrong tries and no hints.',img:()=>winIcon('gem'),m:M100,test:s=>s.flawless>=100},
- {id:'speedy',name:'Speedy',desc:'Finish a daily faster than 75% of players.',img:()=>winIcon('watch'),test:s=>s.speedy>=1},
- {id:'speedy50',name:'Whirlwind',desc:'Finish 50 dailies faster than 75% of players.',img:()=>winIcon('watch'),m:M50,test:s=>s.speedy>=50},
- {id:'speedy100',name:'Clockwork',desc:'Finish 100 dailies faster than 75% of players.',img:()=>winIcon('watch'),m:M100,test:s=>s.speedy>=100},
- {id:'lightning',name:'Lightning',desc:'Finish a daily faster than 90% of players.',img:()=>winIcon('bolt'),test:s=>s.lightning>=1},
- {id:'lightning50',name:'Thunderstruck',desc:'Finish 50 dailies faster than 90% of players.',img:()=>winIcon('bolt'),m:M50,test:s=>s.lightning>=50},
- {id:'lightning100',name:'Living Lightning',desc:'Finish 100 dailies faster than 90% of players.',img:()=>winIcon('bolt'),m:M100,test:s=>s.lightning>=100},
- {id:'nopeek',name:'No Peeking',desc:'Solve 3 dailies without a hint.',img:()=>dragonSpr('mini'),test:s=>s.noHint>=3},
- {id:'regular',name:'Cozy Regular',desc:'Solve 7 daily puzzles.',img:catLogo,test:s=>s.solved>=7},
+ {id:'streak3',name:'On a Roll',desc:'Reach a 3-day streak.',img:()=>badgeSpr('flame1'),t:1,test:s=>s.max>=3},
+ {id:'streak7',name:'Week of Logic',desc:'Reach a 7-day streak.',img:()=>badgeSpr('flame2'),t:2,test:s=>s.max>=7},
+ {id:'streak50',name:'Fifty Sunrises',desc:'Reach a 50-day streak.',img:()=>badgeSpr('inferno'),t:3,m:M50,test:s=>s.max>=50},
+ {id:'streak100',name:'Century Club',desc:'Reach a 100-day streak.',img:()=>badgeSpr('volcano'),t:4,m:M100,test:s=>s.max>=100},
+ {id:'flawless',name:'Flawless',desc:'Solve a daily with no wrong tries and no hints.',img:()=>badgeSpr('gem1'),t:1,test:s=>s.flawless>=1},
+ {id:'flawless50',name:'Picture Perfect',desc:'Solve 50 dailies with no wrong tries and no hints.',img:()=>badgeSpr('gem3'),t:3,m:M50,test:s=>s.flawless>=50},
+ {id:'flawless100',name:'Pixel Perfect',desc:'Solve 100 dailies with no wrong tries and no hints.',img:()=>badgeSpr('gemPile'),t:4,m:M100,test:s=>s.flawless>=100},
+ {id:'speedy',name:'Speedy',desc:'Finish a daily faster than 75% of players.',img:()=>badgeSpr('watch1'),t:1,test:s=>s.speedy>=1},
+ {id:'speedy50',name:'Whirlwind',desc:'Finish 50 dailies faster than 75% of players.',img:()=>badgeSpr('watch2'),t:3,m:M50,test:s=>s.speedy>=50},
+ {id:'speedy100',name:'Clockwork',desc:'Finish 100 dailies faster than 75% of players.',img:()=>badgeSpr('watch3'),t:4,m:M100,test:s=>s.speedy>=100},
+ {id:'lightning',name:'Lightning',desc:'Finish a daily faster than 90% of players.',img:()=>badgeSpr('bolt1'),t:1,test:s=>s.lightning>=1},
+ {id:'lightning50',name:'Thunderstruck',desc:'Finish 50 dailies faster than 90% of players.',img:()=>badgeSpr('stormCloud'),t:3,m:M50,test:s=>s.lightning>=50},
+ {id:'lightning100',name:'Living Lightning',desc:'Finish 100 dailies faster than 90% of players.',img:()=>badgeSpr('storm'),t:4,m:M100,test:s=>s.lightning>=100},
+ {id:'nopeek',name:'No Peeking',desc:'Solve 3 dailies without a hint.',img:()=>badgeSpr('blindDragon'),test:s=>s.noHint>=3},
+ {id:'puzzler',name:'Professional Puzzler',desc:'Finish 10 puzzles in puzzler mode.',img:()=>badgeSpr('bulb'),test:s=>s.puzzler>=10},
+ {id:'regular',name:'Cozy Regular',desc:'Solve 10 puzzles in cozy mode.',img:catLogo,test:s=>s.cozyAll>=10},
  {id:'archivist',name:'Archivist',desc:'Solve every puzzle in the Archive.',img:bookSpr,test:s=>s.archiveAll},
  {id:'practice',name:'Well Practiced',desc:'Solve all four practice puzzles.',img:()=>LOGO.potion(),test:s=>s.practiceAll},
- {id:'space',name:'Star Explorer',desc:'Solve the Extreme practice puzzle.',img:()=>LOGO.space(),test:s=>s.extreme}];
-const medal=b=>`<span class="medal"${b.m?` style="--m:${b.m[0]};--md:${b.m[1]}"`:''}><img src="${b.img()}" alt=""></span>`;
+ {id:'space',name:'Star Explorer',desc:'Solve the Extreme practice puzzle.',img:()=>badgeSpr('star'),test:s=>s.extreme}];
+/* icons grow with each milestone in a family: tier 1 smallest, tier 4 fills the medal */
+const TIER_PX={1:30,2:36,3:40,4:44};
+const medal=b=>`<span class="medal"${b.m?` style="--m:${b.m[0]};--md:${b.m[1]}"`:''}><img src="${b.img()}" alt=""${b.t?` style="max-width:${TIER_PX[b.t]}px;max-height:${TIER_PX[b.t]}px"`:''}></span>`;
 const earned=st=>BADGES.filter(b=>b.test(st));
 
 /* ---------- My Logixels: the account button and its tabs ---------- */
@@ -2033,9 +2143,14 @@ new MutationObserver(()=>{if($('acctModal').classList.contains('open')||!S||!S.a
 function paintModes(){const st=settings();$('cozyToggle').setAttribute('aria-checked',st.cozy);$('puzzlerToggle').setAttribute('aria-checked',st.puzzler);
   const keep=S&&S.cozy&&!st.cozy&&!S.solved;$('cozyNote').hidden=!keep;$('cozyNote').textContent=keep?'Cozy mode stays on until you finish this puzzle.':'';
   const nap=!!(S&&S.cozy);$('layout')&&document.querySelector('.timer').classList.toggle('napping',nap);$('timerCat').hidden=!nap;
-  if(nap&&!$('timerCat').src)$('timerCat').src=spr('napcat2',()=>toImg(drawNapCat(),2,'#3a2a3a'))}
+  const on=!!$('timerCat').dataset.on;if(nap!==on){$('timerCat').dataset.on=nap?'1':'';playYarn(nap)}}  /* start or stop the yarn loop */
+/* honor system: turning cozy mode off mid-puzzle switches it off at once and the clock starts again from 0:00.
+   Wrong answers and hints from the cozy stretch stay free; everything after counts as normal. */
+function setRules(){$('startRules').innerHTML=S.cozy?'<b>Cozy mode is on:</b> no clock, no time penalties, and two of each hint. Take your time!':'The clock starts when you press Start. A wrong submission adds <b>1 minute</b>, and <b>2 minutes</b> for each one after that.'}
+function cozyOff(){S.cozy=false;S.mistakes=0;S.freeHints={mini:used('mini'),mega:used('mega')};S.raw=0;S.t0=performance.now();setRules()}
 function setMode(k,v){const st=settings();st[k]=v;store.set('pixellogic:settings',st);
-  if(S&&!S.solved){if(k==='cozy'&&v&&!S.cozy){S.cozy=true;$('startRules').innerHTML='<b>Cozy mode is on:</b> no clock, no time penalties, and two of each hint. Take your time!';saveProg()}
+  if(S&&!S.solved){if(k==='cozy'&&v&&!S.cozy){S.cozy=true;setRules();saveProg()}
+    if(k==='cozy'&&!v&&S.cozy){cozyOff();saveProg()}
     if(k==='puzzler'&&v){S.marks={}}renderClues();render();tick()}
   paintModes()}
 $('cozyToggle').onclick=()=>setMode('cozy',!settings().cozy);
