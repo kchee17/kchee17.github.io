@@ -327,6 +327,53 @@ aside.clues.expanded .more{display:none}
 }
 .foot{max-width:1400px;margin:28px auto 0;padding:18px 16px 28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:3px dashed rgba(58,42,38,.35)}
 .foot small{margin-left:auto;font:600 14px "Pixelify Sans",sans-serif;color:#24361a}
+.top{flex-wrap:nowrap;align-items:flex-start}  /* the music and account buttons stay in the top-right corner; the rest wraps beside them */
+.topmain{flex:1;min-width:0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.iconbtns{display:flex;gap:8px;flex:none;margin-top:8px}
+@media(max-width:700px){.top{flex-wrap:wrap;align-items:center}.topmain{display:contents}.top .brand{order:-2;flex:1 1 calc(100% - 130px);min-width:0;margin-right:0}.iconbtns{order:-1;margin-top:0}}
+@media(max-width:480px){.iconbtns{gap:6px}.iconbtn{width:42px!important;height:42px!important}.iconbtn img{width:28px!important}}
+.iconbtn{width:50px;height:50px;padding:0;display:grid;place-items:center;border:3px solid var(--ink);border-radius:10px;background:#fff8e6;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+.iconbtn:hover{background:var(--paper2)}
+.iconbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.iconbtn img{width:32px;image-rendering:pixelated}
+.resume{background:#fff3c4;border:2px solid #e8c45a;border-radius:8px;padding:8px 10px;font-weight:700}
+.acct{max-width:540px;position:relative}
+.acct h3{padding-right:44px}
+.acct h4{font:11px "Press Start 2P",monospace;margin:4px 0 8px}
+.guest{display:flex;gap:12px;align-items:center;background:var(--paper2);border-radius:10px;padding:10px 12px;margin:0 0 14px}
+.guest img{width:40px;image-rendering:pixelated;flex:none}
+.guest p{margin:0;font-size:14px;line-height:1.4}.guest b{display:block;font:700 16px "Pixelify Sans",sans-serif}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.tab{font:700 15px "Pixelify Sans",sans-serif;padding:8px 2px;border:3px solid var(--ink);border-radius:8px;background:#fff8e6;box-shadow:0 3px 0 var(--ink);cursor:pointer;color:var(--ink)}
+.tab.on{background:var(--gold)}
+.tab:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.bigstreak{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}
+.bigstreak img{width:52px;image-rendering:pixelated}
+.bigstreak b{display:block;font:32px/1.1 "Press Start 2P",monospace}
+.bigstreak small{font:700 15px "Pixelify Sans",sans-serif;color:#7a6258}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
+.tiles div{background:#fff8e6;border:3px solid var(--ink);border-radius:9px;padding:8px 6px;text-align:center}
+.tiles b{display:block;font:15px/1.5 "Press Start 2P",monospace}
+.tiles small{font:600 13px "Pixelify Sans",sans-serif;color:#7a6258}
+.days{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.day{display:inline-grid;place-items:center;width:30px;height:30px;border:3px solid var(--ink);border-radius:6px;font:10px "Press Start 2P",monospace;background:#e9dcc0;color:#7a6258}
+.day.on{background:#7cc05a;color:#fff}.day.late{background:#f2c14e;color:var(--ink)}.day.today{background:#fffaf0;border-style:dashed}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:13px;margin:8px 0}
+.legend>span{display:inline-flex;align-items:center;gap:5px}.legend .day{width:16px;height:16px;border-width:2px}
+.note{font-size:14px;color:#6b5a48;margin:8px 0 0}
+.card ul.scores{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px}
+.scores li{display:flex;align-items:center;gap:10px;background:#fff8e6;border:2px solid var(--ink);border-radius:8px;padding:6px 10px}
+.scores img{width:30px;image-rendering:pixelated;flex:none}
+.scores div{flex:1;min-width:0}
+.scores b{display:block;font:700 15px "Pixelify Sans",sans-serif}
+.scores small{font-size:12.5px;color:#7a6258}
+.scores span{text-align:right;max-width:45%}
+.bdgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.bdg{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;background:#fff8e6;border:2px solid var(--ink);border-radius:9px;padding:8px 6px}
+.bdg .medal{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#ffe9a8;border:3px solid var(--ink);box-shadow:inset 0 -4px 0 #e8c45a}
+.bdg .medal img{max-width:32px;max-height:32px;image-rendering:pixelated}
+.bdg b{font:700 14px "Pixelify Sans",sans-serif}.bdg small{font-size:12px;line-height:1.3;color:#7a6258}
+.bdg:not(.got){opacity:.6}.bdg:not(.got) .medal{background:#e6dccb;box-shadow:inset 0 -4px 0 #cbbfa8}.bdg:not(.got) img{filter:grayscale(1)}
 .faq{margin:0}.faq dt{font:700 16px "Pixelify Sans",sans-serif;margin-top:10px}.faq dd{margin:2px 0 0;font-size:15px}
 .linkbtn{background:none;border:0;padding:0;color:#2c6a41;text-decoration:underline;cursor:pointer;font:inherit}
 /* contact box: one cat naps on top, another hangs off the bottom */
@@ -354,13 +401,18 @@ aside.clues.expanded .more{display:none}
 </style>
 </head>
 <body>
-<header class="top">
+<header class="top"><div class="topmain">
   <div class="brand"><img id="logo" alt=""><div><h1>Logixels</h1><p id="sub">Daily logic puzzle</p></div></div>
   <button class="btn" data-how>How to play</button>
   <button class="btn" id="todayBtn">Today's Puzzle</button>
   <button class="btn" id="practiceBtn">Practice</button>
   <button class="btn" id="archiveBtn">Archive</button>
   <div class="timer"><b id="clock">0:00</b><small id="pen"></small></div>
+  </div>
+  <div class="iconbtns">
+    <button class="iconbtn" id="musicBtn" aria-pressed="false" aria-label="Music" title="Music: off"><img id="musicImg" alt=""></button>
+    <button class="iconbtn" id="acctBtn" aria-label="My Logixels: streaks, scores, stats and badges" title="My Logixels"><img id="acctImg" alt=""></button>
+  </div>
 </header>
 
 <main class="layout locked" id="layout">
@@ -413,6 +465,14 @@ aside.clues.expanded .more{display:none}
   <div class="btns"><button class="btn" data-close>Close</button></div>
 </div></div>
 
+<div class="modal" id="acctModal"><div class="card acct">
+  <button class="xclose" data-close aria-label="Close">&#10005;</button>
+  <h3>My Logixels</h3>
+  <div class="guest"><img id="guestImg" alt=""><p><b>Playing as a guest</b>Your streaks, scores and badges are saved in this browser on this device. Accounts that sync across devices are coming soon!</p></div>
+  <div class="tabs" id="acctTabs" role="tablist"><button class="tab" role="tab" data-tab="streak">Streaks</button><button class="tab" role="tab" data-tab="scores">Scores</button><button class="tab" role="tab" data-tab="stats">Stats</button><button class="tab" role="tab" data-tab="badges">Badges</button></div>
+  <div id="acctBody" role="tabpanel"></div>
+</div></div>
+
 <div class="modal" id="contactModal"><div class="cozy">
   <img class="napcat" id="napCat" alt="">
   <span class="zz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>
@@ -439,6 +499,7 @@ aside.clues.expanded .more{display:none}
   <h3 id="startTitle">Daily puzzle</h3>
   <div id="startText"></div>
   <p>The clock starts when you press Start. A wrong submission adds <b>1 minute</b>, and <b>2 minutes</b> for each one after that.</p>
+  <p class="resume" id="resumeNote" hidden></p>
   <div class="btns"><button class="btn primary" id="startBtn">Start</button><button class="btn" data-how>How to play</button></div>
 </div></div>
 
@@ -1288,6 +1349,9 @@ function init(pz,mode){
   $('msg').textContent='';$('layout').classList.add('locked');$('layout').classList.remove('solved');
   renderClues();
   const done=(mode==='daily'||mode==='archive')&&store.get('pixellogic:'+pz.id);S.already=!!done;
+  const prog=!done&&loadProg(pz);$('startBtn').textContent=prog?'Resume':'Start';$('resumeNote').hidden=!prog;
+  if(prog){S.slots=prog.slots;S.mistakes=prog.mistakes;S.hints=prog.hints;S.raw=prog.raw;S.struck=new Set(prog.struck);renderClues();
+    $('resumeNote').textContent=`Welcome back! Your pieces are where you left them, and the clock picks up at ${fmt(total())}.`}
   if(done){S.slots=pz.sol.map(s=>({...s}));S.started=S.solved=true;S.mistakes=done.mistakes;S.raw=done.raw;S.hints=done.hints||S.hints;
     $('layout').classList.remove('locked');$('layout').classList.add('solved');render();tick();showWin(true)}
   else{render();tick();open('startModal')}
@@ -1392,12 +1456,12 @@ document.addEventListener('pointercancel',e=>endDrag(e,true));
 const total=()=>S.raw+wrongPen(S.mistakes)+hintPen();
 function tick(){if(!S)return;if(S.started&&!S.solved)S.raw=(performance.now()-S.t0)/1000;$('clock').textContent=fmt(total())}
 setInterval(tick,250);
-$('startBtn').onclick=()=>{$('startModal').classList.remove('open');S.started=true;S.t0=performance.now();$('layout').classList.remove('locked');render()};
+$('startBtn').onclick=()=>{$('startModal').classList.remove('open');S.started=true;S.t0=performance.now()-S.raw*1000;$('layout').classList.remove('locked');render()};
 $('resetBtn').onclick=()=>{S.slots.forEach(s=>{for(const k in s)s[k]=null});S.sel=null;$('msg').textContent='';render()};
 $('submitBtn').onclick=()=>{
   const ok=S.slots.every((s,k)=>S.pz.cats.every(c=>s[c.key]===S.pz.sol[k][c.key]));
   if(ok){tick();S.solved=true;S.sel=null;S.marks={};$('layout').classList.add('solved');$('msg').textContent='Everything is in the right place. Nice work!';
-    if(S.mode==='daily'||S.mode==='archive')store.set('pixellogic:'+S.pz.id,{raw:S.raw,mistakes:S.mistakes,hints:S.hints});render();
+    saveSolve();render();
     celebrate(()=>showWin(false))}
   else{S.mistakes++;S.marks={};let right=0,all=0;
     S.slots.forEach((s,k)=>S.pz.cats.forEach(c=>{all++;if(s[c.key]!=null&&s[c.key]===S.pz.sol[k][c.key]){S.marks[k+':'+c.key]=s[c.key];right++}}));
@@ -1668,6 +1732,7 @@ function showWin(already){const pz=S.pz,res=result(),T=TIER[res.tier],pc=res.pc,
   $('winText').textContent=already?`You've already solved ${pz.label}. A new puzzle is on the way!`:T.sub;
   $('winPz').textContent=`${pz.label} · ${pz.place}${pz.level?' · '+pz.level.split(' · ')[0]:''}`;
   const chips=[];if(res.flawless&&res.tier!=='flawless')chips.push('Flawless');if(already)chips.push('Already solved');
+  if(!already&&S.newBadges)S.newBadges.forEach(b=>chips.push('New badge: '+b.name));
   $('winChips').innerHTML=chips.map(c=>`<span class="chip">${c}</span>`).join('');
   $('sTotal').textContent=fmt(res.tot);$('sRank').textContent=`Faster than ${res.faster}% of players`;
   $('sRaw').textContent=fmt(S.raw);$('sAvg').textContent=fmt(pc.med);
@@ -1692,15 +1757,15 @@ $('practiceBtn').onclick=()=>open('practiceModal');$('winArchive').onclick=()=>{
 document.querySelectorAll('[data-practice]').forEach(b=>b.onclick=()=>practice(b.dataset.practice));
 /* The dailies so far, oldest first. The last one is today's puzzle; the rest are in the Archive. Each keeps its own fixed seed. */
 const DAYS=[
- {label:'Day 1',lv:'daily',seed:'daily-15',id:'day-1-vet-v2',msg:'Lining everyone up…'},
- {label:'Day 2',lv:'lab',seed:'lab-17',id:'day-2-lab',msg:'Prepping the lab…'}];
+ {label:'Day 1',lv:'daily',seed:'daily-15',id:'day-1-vet-v2',diff:'Medium',size:'4×3',msg:'Lining everyone up…'},
+ {label:'Day 2',lv:'lab',seed:'lab-17',id:'day-2-lab',diff:'Medium',size:'4×3',msg:'Prepping the lab…'}];
 const TODAY=DAYS[DAYS.length-1];
-const dayPuzzle=d=>gridPuzzle(d.lv,d.seed,d.id,d.label);
+const dayPuzzle=d=>{const pz=gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;return pz};  /* difficulty and size, shown like the practice levels */
 const daily=()=>load(()=>dayPuzzle(TODAY),'daily',TODAY.msg);
 function openArchive(){const past=DAYS.slice(0,-1).reverse();
   $('archiveList').innerHTML=past.length?past.map(d=>{const T=THEMES[LEVELS[d.lv].theme],res=store.get('pixellogic:'+d.id),
     tot=res?res.raw+wrongPen(res.mistakes)+Object.keys(HINT).reduce((t,h)=>t+(res.hints&&res.hints[h]?HINT[h].pen:0),0):0;
-    return`<button class="btn lvlbtn" data-day="${DAYS.indexOf(d)}"><img src="${LOGO[T.theme]()}" alt=""><b>${d.label}</b><small>${T.place}<br><em>${res?'Solved in '+fmt(tot):'Not played yet'}</em></small></button>`}).join('')
+    return`<button class="btn lvlbtn" data-day="${DAYS.indexOf(d)}"><img src="${LOGO[T.theme]()}" alt=""><b>${d.label}</b><small>${T.place} · ${d.diff} · ${d.size}<br><em>${res?'Solved in '+fmt(tot):'Not played yet'}</em></small></button>`}).join('')
     :'<p>No past puzzles yet.</p>';
   $('archiveList').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const d=DAYS[+b.dataset.day];load(()=>dayPuzzle(d),'archive',d.msg)});
   open('archiveModal')}
@@ -1727,6 +1792,135 @@ function setExpanded(on){const a=document.querySelector('aside.clues'),b=$('expa
   b.textContent=on?'Collapse ▴':'Expand ▾';b.setAttribute('aria-expanded',on);store.set('pixellogic:expandClues',on);moreClues()}
 $('expandClues').onclick=()=>setExpanded(!document.querySelector('aside.clues').classList.contains('expanded'));
 $('moreClues').onclick=()=>setExpanded(true);setExpanded(!!store.get('pixellogic:expandClues'));
+/* ---------- saved on this device: unfinished puzzles, results, streaks, stats and badges ----------
+   Everything lives in localStorage under pixellogic:* keys, so it is kept without an account (like the NYT games).
+   A daily record notes whether it was solved on its day (mode 'daily') or caught up on later (mode 'archive'). */
+const progKey=id=>'pixellogic:prog:'+id;
+function loadProg(pz){if(S.mode!=='daily'&&S.mode!=='archive')return null;const p=store.get(progKey(pz.id));
+  const ok=p&&Array.isArray(p.slots)&&p.slots.length===pz.slots.length&&p.slots.every(s=>s&&pz.cats.every(c=>s[c.key]===null||(Number.isInteger(s[c.key])&&s[c.key]>=0&&s[c.key]<c.items.length)));
+  return ok?{slots:p.slots.map(s=>Object.fromEntries(pz.cats.map(c=>[c.key,s[c.key]]))),mistakes:Math.max(0,+p.mistakes||0),
+    hints:{mini:!!(p.hints&&p.hints.mini),mega:!!(p.hints&&p.hints.mega)},raw:Math.max(0,+p.raw||0),struck:(p.struck||[]).filter(Number.isInteger)}:null}
+function saveProg(){if(!S||!S.started||S.solved||(S.mode!=='daily'&&S.mode!=='archive'))return;tick();
+  store.set(progKey(S.pz.id),{slots:S.slots,mistakes:S.mistakes,hints:S.hints,raw:S.raw,struck:[...S.struck]})}
+setInterval(saveProg,2000);addEventListener('pagehide',saveProg);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProg()});
+const recTotal=r=>r.raw+wrongPen(r.mistakes)+Object.keys(HINT).reduce((t,h)=>t+(r.hints&&r.hints[h]?HINT[h].pen:0),0);
+const noHint=r=>!(r.hints&&(r.hints.mini||r.hints.mega));
+function saveSolve(){const before=new Set(earned(stats()).map(b=>b.id)),lv=S.pz.id.startsWith('practice-')&&S.pz.id.slice(9);
+  if(S.mode==='daily'||S.mode==='archive'){store.set('pixellogic:'+S.pz.id,{raw:S.raw,mistakes:S.mistakes,hints:S.hints,mode:S.mode,at:Date.now(),tier:result().tier});
+    try{localStorage.removeItem(progKey(S.pz.id))}catch(e){}}
+  else if(lv&&PRACTICE[lv]){const P=store.get('pixellogic:practice')||{},q=P[lv]||{n:0,best:null},t=total();q.n++;q.best=q.best==null?t:Math.min(q.best,t);P[lv]=q;store.set('pixellogic:practice',P)}
+  S.newBadges=earned(stats()).filter(b=>!before.has(b.id));
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}  /* ask the browser not to clear our data */
+function stats(){const rec=DAYS.map(d=>store.get('pixellogic:'+d.id)),got=rec.filter(Boolean),onDay=r=>r&&r.mode!=='archive';
+  let run=0,max=0;rec.forEach(r=>{run=onDay(r)?run+1:0;max=Math.max(max,run)});
+  let i=rec.length-1,cur=0;if(!rec[i])i--;while(i>=0&&onDay(rec[i])){cur++;i--}  /* today's puzzle not solved yet doesn't break the streak */
+  const tots=got.map(recTotal),P=store.get('pixellogic:practice')||{},lvls=Object.keys(PRACTICE);
+  return{rec,cur,max,solved:got.length,best:tots.length?Math.min(...tots):null,avg:tots.length?tots.reduce((a,b)=>a+b,0)/tots.length:null,
+    flawless:got.filter(r=>!r.mistakes&&noHint(r)).length,noHint:got.filter(noHint).length,wrong:got.reduce((t,r)=>t+(r.mistakes||0),0),
+    hints:got.reduce((t,r)=>t+(r.hints&&r.hints.mini?1:0)+(r.hints&&r.hints.mega?1:0),0),
+    speedy:got.filter(r=>r.tier==='speedy'||r.tier==='lightning').length,lightning:got.filter(r=>r.tier==='lightning').length,
+    archiveAll:DAYS.length>1&&rec.slice(0,-1).every(Boolean),P,practice:lvls.reduce((t,l)=>t+(P[l]?P[l].n:0),0),practiceAll:lvls.every(l=>P[l]&&P[l].n),extreme:!!(P.extreme&&P.extreme.n)}}
+
+/* little pixel icons for the header buttons and badges */
+function flameSpr(blue){return spr('flame'+(blue?'b':''),()=>{const g=grid(12,14),{Rw,SE,U,fill}=pxKit(g),[o,m,c]=blue?['#4f8fe8','#8fd0ff','#e8f8ff']:['#ff8a3a','#ffc23f','#fff3c4'];
+  fill(U(SE(6,9.2,5,4.6,2.2),Rw({0:[6,6],1:[5,6],2:[5,7],3:[4,7],4:[3,8],5:[3,9],6:[2,10]}),Rw({2:[9,9],3:[9,9],4:[9,10]})),o);
+  fill(U(SE(6,10.2,3.2,3,2),Rw({5:[6,6],6:[5,7],7:[5,7]})),m);fill(SE(6,11,1.6,1.7,2),c);return toImg(g)})}
+const bookSpr=()=>spr('book',()=>{const g=grid(14,12),{Rw,fill}=pxKit(g);fill(Rw({0:[1,12],1:[1,12],2:[1,12],3:[1,12],4:[1,12],5:[1,12],6:[1,12],7:[1,12],8:[1,12],9:[1,12]}),'#c4553f');
+  fill(Rw({0:[1,2],1:[1,2],2:[1,2],3:[1,2],4:[1,2],5:[1,2],6:[1,2],7:[1,2],8:[1,2],9:[1,2]}),'#94392a');fill(Rw({10:[2,13],11:[2,13]}),'#fffaf0');g.r(13,1,1,9,'#fffaf0');
+  g.r(5,3,6,2,'#f2c14e');g.r(6,6,4,1,'#e88a6f');return toImg(g)});
+const userSpr=()=>spr('user',()=>{const g=grid(14,14),{SE,Rw,fill}=pxKit(g);
+  fill((x,y)=>y>=9&&SE(7,14.5,6.2,5.6,2.2)(x,y),'#3f8f5a');fill(Rw({9:[5,8],10:[6,7]}),'#fffaf0');
+  fill(SE(7,5,3.8,4,2.2),'#f6cfa8');fill((x,y)=>y<=3&&SE(7,4.6,4,4.2,2.2)(x,y),'#5a3825');g.p(3,4,'#5a3825');g.p(10,4,'#5a3825');
+  g.p(5,6,K);g.p(9,6,K);g.p(4,7,'#f29bb0');g.p(10,7,'#f29bb0');g.p(6,8,'#c97a6a');g.p(7,8,'#c97a6a');g.p(8,8,'#c97a6a');return toImg(g)});
+const speakerSpr=on=>spr('spk'+on,()=>{const g=grid(15,12),{Rw,fill}=pxKit(g);
+  fill(Rw({1:[7,7],2:[6,7],3:[5,7],4:[1,7],5:[1,7],6:[1,7],7:[1,7],8:[5,7],9:[6,7],10:[7,7]}),'#6a5a7c');g.r(1,4,3,4,'#9a8aac');
+  if(on){[[9,4],[10,5],[10,6],[9,7],[11,2],[12,3],[13,4],[13,5],[13,6],[13,7],[12,8],[11,9]].forEach(([x,y])=>g.p(x,y,'#3f8f5a'))}
+  else{[[9,4],[10,5],[11,6],[12,7],[12,4],[11,5],[10,6],[9,7]].forEach(([x,y])=>g.p(x,y,'#c4553f'))}
+  return toImg(g)});
+
+const BADGES=[
+ {id:'first',name:'First Solve',desc:'Solve your first daily puzzle.',img:()=>winIcon('trophy'),test:s=>s.solved>=1},
+ {id:'streak3',name:'On a Roll',desc:'Reach a 3-day streak.',img:()=>flameSpr(false),test:s=>s.max>=3},
+ {id:'streak7',name:'Week of Logic',desc:'Reach a 7-day streak.',img:()=>flameSpr(true),test:s=>s.max>=7},
+ {id:'flawless',name:'Flawless',desc:'Solve a daily with no wrong tries and no hints.',img:()=>winIcon('gem'),test:s=>s.flawless>=1},
+ {id:'speedy',name:'Speedy',desc:'Finish a daily faster than 75% of players.',img:()=>winIcon('watch'),test:s=>s.speedy>=1},
+ {id:'lightning',name:'Lightning',desc:'Finish a daily faster than 90% of players.',img:()=>winIcon('bolt'),test:s=>s.lightning>=1},
+ {id:'nopeek',name:'No Peeking',desc:'Solve 3 dailies without a hint.',img:()=>dragonSpr('mini'),test:s=>s.noHint>=3},
+ {id:'regular',name:'Cozy Regular',desc:'Solve 7 daily puzzles.',img:catLogo,test:s=>s.solved>=7},
+ {id:'archivist',name:'Archivist',desc:'Solve every puzzle in the Archive.',img:bookSpr,test:s=>s.archiveAll},
+ {id:'practice',name:'Well Practiced',desc:'Solve all four practice puzzles.',img:()=>LOGO.potion(),test:s=>s.practiceAll},
+ {id:'space',name:'Star Explorer',desc:'Solve the Extreme practice puzzle.',img:()=>LOGO.space(),test:s=>s.extreme}];
+const earned=st=>BADGES.filter(b=>b.test(st));
+
+/* ---------- My Logixels: the account button and its tabs ---------- */
+let acctTab='streak';
+const dayTheme=d=>THEMES[LEVELS[d.lv].theme];
+function scoreNote(r){const b=[];if(!r.mistakes&&noHint(r))b.push('Flawless');else{if(r.mistakes)b.push(`${r.mistakes} wrong`);if(r.hints&&r.hints.mini)b.push('mini hint');if(r.hints&&r.hints.mega)b.push('mega hint')}
+  b.push(r.mode==='archive'?'from the Archive':'on the day');return b.join(' · ')}
+const ACCT={
+ streak:st=>`<div class="bigstreak"><img src="${flameSpr(st.cur>=7)}" alt=""><div><b>${st.cur}</b><small>day streak</small></div></div>
+  <div class="tiles"><div><b>${st.cur}</b><small>Current streak</small></div><div><b>${st.max}</b><small>Longest streak</small></div></div>
+  <div class="days">${DAYS.map((d,i)=>{const r=st.rec[i],last=i===DAYS.length-1,cls=r?(r.mode==='archive'?'late':'on'):last?'today':'miss';
+    return`<span class="day ${cls}" title="${d.label}: ${r?(r.mode==='archive'?'solved later in the Archive':'solved on the day'):last?"today's puzzle":'not solved'}">${i+1}</span>`}).join('')}</div>
+  <p class="legend"><span><span class="day on"></span>Solved on the day</span><span><span class="day late"></span>Solved later</span><span><span class="day miss"></span>Not solved</span></p>
+  <p class="note">Solve each day's puzzle on its day to grow your streak. Puzzles you catch up on in the Archive count toward your stats, but not your streak.</p>`,
+ scores:st=>`<h4>Daily puzzles</h4><ul class="scores">${DAYS.map((d,i)=>({d,r:st.rec[i]})).reverse().map(({d,r})=>`<li><img src="${LOGO[dayTheme(d).theme]()}" alt="">
+   <div><b>${d.label}</b><small>${dayTheme(d).place} · ${d.diff} · ${d.size}</small></div><span>${r?`<b>${fmt(recTotal(r))}</b><small>${scoreNote(r)}</small>`:'<small>Not played yet</small>'}</span></li>`).join('')}</ul>
+  <h4>Practice</h4><ul class="scores">${Object.keys(PRACTICE).map(l=>{const q=st.P[l],L=LEVELS[l];return`<li><img src="${LOGO[L.theme]()}" alt="">
+   <div><b>${L.label}</b><small>${THEMES[L.theme].place} · ${L.size}</small></div><span>${q?`<b>${fmt(q.best)}</b><small>best of ${q.n} ${q.n>1?'solves':'solve'}</small>`:'<small>Not solved yet</small>'}</span></li>`}).join('')}</ul>`,
+ stats:st=>`<div class="tiles">${[[st.solved,'Dailies solved'],[st.cur,'Current streak'],[st.max,'Longest streak'],[st.best==null?'–':fmt(st.best),'Best time'],[st.avg==null?'–':fmt(st.avg),'Average time'],
+   [st.flawless,'Flawless solves'],[st.wrong,'Wrong tries'],[st.hints,'Hints used'],[st.practice,'Practice solves']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+  <p class="note">Times include penalties. Stats count daily puzzles, whether you solved them on the day or later from the Archive.</p>`,
+ badges:st=>{const got=new Set(earned(st).map(b=>b.id));return`<p class="note" style="margin:0 0 10px">${got.size} of ${BADGES.length} badges earned</p><div class="bdgs">${BADGES.map(b=>`<div class="bdg${got.has(b.id)?' got':''}">
+   <span class="medal"><img src="${b.img()}" alt=""></span><b>${b.name}</b><small>${b.desc}</small></div>`).join('')}</div>`}};
+function renderAcct(){const st=stats();document.querySelectorAll('#acctTabs [data-tab]').forEach(b=>{const on=b.dataset.tab===acctTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$('acctBody').innerHTML=ACCT[acctTab](st)}
+document.querySelectorAll('#acctTabs [data-tab]').forEach(b=>b.onclick=()=>{acctTab=b.dataset.tab;renderAcct()});
+$('acctImg').src=userSpr();$('guestImg').src=userSpr();
+$('acctBtn').onclick=()=>{saveProg();renderAcct();open('acctModal')};
+
+/* ---------- music: an original, cozy chiptune loop played live with Web Audio (no audio files) ----------
+   F major, 84 bpm, 16 bars: pulse-wave melody with a soft echo, a quiet arpeggio, triangle bass and a light kick and hat. */
+const MUSIC=(()=>{const BPM=84,E=60/BPM/2,LOOK=.3;
+  const nf=n=>{const m=/^([A-G])([b#]?)(\d)$/.exec(n),pc={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='b'?-1:m[2]==='#'?1:0);return 440*2**((12*(+m[3]+1)+pc-69)/12)};
+  const MEL=['C5:2 A4:1 C5:1 F5:3 E5:1','D5:2 C5:1 A4:1 F4:4','D5:2 F5:1 D5:1 C5:2 A4:2','G4:2 A4:1 Bb4:1 C5:4',
+             'C5:2 A4:1 C5:1 F5:2 G5:2','A5:3 G5:1 E5:2 C5:2','D5:2 C5:1 Bb4:1 A4:2 G4:2','C5:2 Bb4:1 A4:1 G4:4',
+             'F5:2 E5:1 D5:1 A4:2 D5:2','C5:2 E5:1 C5:1 A4:4','Bb4:2 D5:1 F5:1 A5:3 G5:1','F5:2 E5:1 C5:1 A4:4',
+             'Bb4:2 D5:1 F5:1 D5:2 Bb4:2','C5:2 E5:1 G5:1 E5:2 C5:2','D5:2 C5:1 Bb4:1 A4:2 Bb4:2','C5:6 -:2'];
+  const CH={F:['F3 A3 C4 E4','F2','C3'],Dm:['F3 A3 C4 D4','D2','A2'],Bb:['F3 A3 Bb3 D4','Bb1','F2'],C:['E3 G3 Bb3 C4','C2','G2'],Am:['E3 G3 A3 C4','A1','E2'],Gm:['F3 G3 Bb3 D4','G1','D2']};
+  const PROG='F Dm Bb C F Am Bb C Dm Am Bb F Gm Am Bb C'.split(' '),ARP=[0,1,2,3,2,1,2,1],LEN=MEL.length*8,mel={};
+  MEL.forEach((bar,b)=>{let t=b*8;bar.split(' ').forEach(tok=>{const[n,d]=tok.split(':');if(n!=='-')mel[t]={f:nf(n),d:+d};t+=+d})});
+  let ctx,out,echo,pul25,pul12,noise,timer,next=0,i=0,on=false;
+  const pulse=d=>{const n=40,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++)re[k]=2*Math.sin(Math.PI*k*d)/(Math.PI*k);return ctx.createPeriodicWave(re,im)};
+  function setup(){ctx=new(window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=0;
+    const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2800;out.connect(lp);lp.connect(ctx.destination);
+    echo=ctx.createDelay(1);echo.delayTime.value=E*3;const fb=ctx.createGain(),wet=ctx.createGain();fb.gain.value=.3;wet.gain.value=.25;echo.connect(fb);fb.connect(echo);echo.connect(wet);wet.connect(out);
+    pul25=pulse(.25);pul12=pulse(.125);noise=ctx.createBuffer(1,ctx.sampleRate*.2,ctx.sampleRate);const nd=noise.getChannelData(0);for(let k=0;k<nd.length;k++)nd[k]=Math.random()*2-1}
+  function note(wave,f,t,dur,vol,wet){const o=ctx.createOscillator(),g=ctx.createGain();typeof wave==='string'?o.type=wave:o.setPeriodicWave(wave);o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.setTargetAtTime(vol*.65,t+.03,.1);g.gain.setTargetAtTime(0,t+dur*.85,.06);
+    o.connect(g);g.connect(out);if(wet)g.connect(echo);o.start(t);o.stop(t+dur+.5)}
+  function kick(t,vol){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(out);o.start(t);o.stop(t+.25)}
+  function hat(t,vol){const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;f.type='highpass';f.frequency.value=7000;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+.06)}
+  function step(k,t){const bar=Math.floor(k/8),s=k%8,c=CH[PROG[bar]],tones=c[0].split(' ').map(nf);
+    if(mel[k])note(pul25,mel[k].f,t,mel[k].d*E*.92,.1,true);
+    note(pul12,tones[ARP[s]],t,E*.8,.03);
+    if(s===0)note('triangle',nf(c[1]),t,E*3.8,.22);if(s===4)note('triangle',nf(c[2]),t,E*3.8,.18);
+    if(s===0)kick(t,.12);if(s===4)kick(t,.07);if(s%2)hat(t,.018)}
+  function pump(){while(next<ctx.currentTime+LOOK){step(i,next);next+=E;i=(i+1)%LEN}}
+  function start(){if(!ctx)setup();ctx.resume();next=Math.max(next,ctx.currentTime+.08);out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(.8,ctx.currentTime,.4);
+    clearInterval(timer);timer=setInterval(pump,50);pump()}
+  function stop(){if(!ctx)return;out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(0,ctx.currentTime,.15);setTimeout(()=>{if(!on){clearInterval(timer);ctx.suspend()}},700)}
+  document.addEventListener('visibilitychange',()=>{if(!ctx||!on)return;document.hidden?ctx.suspend():ctx.resume()});
+  return{set(v){on=v;v?start():stop()},get on(){return on}}})();
+function setMusic(v){MUSIC.set(v);store.set('pixellogic:music',v);$('musicBtn').setAttribute('aria-pressed',v);$('musicImg').src=speakerSpr(v);$('musicBtn').title=v?'Music: on':'Music: off'}
+$('musicBtn').onclick=()=>setMusic($('musicBtn').getAttribute('aria-pressed')!=='true');
+$('musicImg').src=speakerSpr(false);
+if(store.get('pixellogic:music')){$('musicBtn').setAttribute('aria-pressed',true);$('musicImg').src=speakerSpr(true);$('musicBtn').title='Music: on';
+  /* browsers only allow sound after a tap or key press, so a returning player's music starts on their first one */
+  const go=e=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(e.target.closest&&e.target.closest('#musicBtn'))return;if(store.get('pixellogic:music')&&!MUSIC.on)setMusic(true)};
+  addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)}
+
 $('faqBtn').onclick=()=>open('faqModal');
 
 /* contact form: sends through Web3Forms, which emails the message on to the owner.
