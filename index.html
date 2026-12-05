@@ -422,6 +422,10 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .guest img{width:40px;image-rendering:pixelated;flex:none}
 .guest .btn{flex:none;min-height:40px;padding:6px 12px;font-size:14px}
 @media(max-width:520px){.guest{flex-wrap:wrap}.guest p{flex:1 1 calc(100% - 60px)}.guest .btn{margin-left:52px}}
+.guest .signrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+.guest .signrow .btn{margin:0;min-height:36px;padding:4px 12px;font-size:14px}
+.guest .signrow .btn:disabled{opacity:.7;cursor:wait}
+.guest .signrow .linkbtn{font-size:14px;font-weight:700}
 /* avatar picker */
 .aved{display:flex;gap:16px;align-items:center;background:#fff8e6;border:2px solid var(--ink);border-radius:10px;padding:12px;margin:0 0 14px}
 .aved[hidden]{display:none}
@@ -598,7 +602,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <dt>What happens on a wrong answer?</dt><dd>The pieces you have right get a green ✓, so you know what to keep.</dd>
     <dt>When is the next daily puzzle?</dt><dd>Logixels is still being built, and new dailies are on the way. Day 2 is today's puzzle. Past puzzles, starting with Day 1, are in the <b>Archive</b>.</dd>
     <dt>Are the other players' times real?</dt><dd id="faqReal">Not yet. They're simulated until real results come in.</dd>
-    <dt>Is my progress saved?</dt><dd>Your daily result is saved in this browser.</dd>
+    <dt>Is my progress saved?</dt><dd>Yes, in this browser. To keep your streaks, scores, badges and avatar in sync on all your devices, open <b>My Logixels</b> and sign in with Google. Your account holds only your game progress and settings.</dd>
   </dl>
   <div class="btns"><button class="btn" data-close>Close</button></div>
 </div></div>
@@ -606,7 +610,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 <div class="modal" id="acctModal" role="dialog" aria-modal="true" aria-labelledby="acctTitle"><div class="card acct">
   <button class="xclose" data-close aria-label="Close">&#10005;</button>
   <h3 id="acctTitle">My Logixels</h3>
-  <div class="guest"><img id="guestImg" alt=""><p><b>Playing as a guest</b>Your streaks, scores and badges are saved in this browser on this device. Accounts that sync across devices are coming soon!</p>
+  <div class="guest"><img id="guestImg" alt=""><p><b id="acctWho">Playing as a guest</b><span id="acctMsg" aria-live="polite">Your streaks, scores and badges are saved in this browser on this device. Sign in to keep them in sync on all your devices.</span><span class="signrow"><button class="btn" id="signInBtn" type="button">Sign in with Google</button><button class="linkbtn" id="signOutBtn" type="button" hidden>Sign out</button></span></p>
     <button class="btn" id="avBtn" type="button">Create avatar</button></div>
   <div class="aved" id="avEd" hidden>
     <div class="avprev"><img id="avPrev" alt="Your avatar"></div>
@@ -2275,7 +2279,7 @@ $('avEd').onclick=e=>{const b=e.target.closest('.avc');if(!b)return;const row=b.
 $('avBtn').onclick=()=>{avDraft={...(myAvatar()||{skin:0,hair:0,shirt:0})};renderAvEd();$('avEd').hidden=false};
 $('avSave').onclick=()=>{store.set(avKey,avDraft);$('avEd').hidden=true;paintAvatar()};
 $('avCancel').onclick=()=>{$('avEd').hidden=true};
-$('avReset').onclick=()=>{try{localStorage.removeItem(avKey)}catch(e){}$('avEd').hidden=true;paintAvatar()};
+$('avReset').onclick=()=>{try{localStorage.removeItem(avKey)}catch(e){}acctChanged(avKey);$('avEd').hidden=true;paintAvatar()};
 paintAvatar();
 $('acctBtn').onclick=()=>{saveProg();$('avEd').hidden=true;
   if(S&&S.started&&!S.solved){tick();S.started=false;S.acctPaused=true;S.sel=null;$('layout').classList.add('locked');render();tick()}  /* the clock waits while you look at your account */
@@ -2300,6 +2304,102 @@ function setMode(k,v){const st=settings();st[k]=v;store.set('pixellogic:settings
   paintModes()}
 $('cozyToggle').onclick=()=>setMode('cozy',!settings().cozy);
 $('puzzlerToggle').onclick=()=>setMode('puzzler',!settings().puzzler);
+
+/* ---------- accounts: sign in with Google to keep results, practice records, avatar and settings in sync across devices ----------
+   Everything is still saved in this browser exactly as before; a signed-in player's account keeps a copy at users/<uid>,
+   which only that player can read or write (see firestore.rules). Only game progress and settings go there.
+   Guests never download the sign-in code: it loads when someone presses "Sign in with Google", and on later visits
+   only if they signed in on this device. Puzzles in progress, music and layout choices stay on each device. */
+const FB_SDK='https://www.gstatic.com/firebasejs/13.4.0/';
+const ACCT_KEY='pixellogic:acct',SYNC_DIRTY='pixellogic:syncdirty';  /* this device only: who's signed in, and whether local changes still need sending */
+const SYNC_FIXED=new Set(['pixellogic:settings','pixellogic:avatar','pixellogic:practice']);
+const isSynced=k=>SYNC_FIXED.has(k)||SCHEDULE.some(d=>'pixellogic:'+d.id===k);
+const syncedKeys=()=>Object.keys(localStorage).filter(isSynced);
+const snapshot=()=>Object.fromEntries(syncedKeys().map(k=>[k,store.get(k)]).filter(([,v])=>v!=null));
+/* two devices' saves become one: every solve from either (the on-the-day one if both have it, else the first),
+   the best practice records, and settings and avatar from whichever side changed last */
+const firstSolve=(a,b)=>{const onDay=r=>r.mode!=='archive';if(onDay(a)!==onDay(b))return onDay(a)?a:b;return(a.at||0)<=(b.at||0)?a:b};
+function mergeSaves(L,C,prefer){const out={};
+  for(const k of new Set([...Object.keys(L),...Object.keys(C)])){const a=L[k],b=C[k];let v;
+    if(SYNC_FIXED.has(k)&&k!=='pixellogic:practice')v=prefer==='local'?a:(b??a);
+    else if(a==null||b==null)v=a??b;
+    else if(k==='pixellogic:practice'){v={};for(const lv of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[lv]||{},y=b[lv]||{},bs=[x.best,y.best].filter(t=>t!=null),q={n:Math.max(+x.n||0,+y.n||0),best:bs.length?Math.min(...bs):null};
+        for(const f of['cozy','puzzler'])if(x[f]||y[f])q[f]=Math.max(+x[f]||0,+y[f]||0);v[lv]=q}}
+    else v=firstSolve(a,b);
+    if(v!=null)out[k]=v}
+  return out}
+/* write a merged save into this browser; true if anything changed */
+function applySaves(M){let changed=false;
+  for(const k of new Set([...syncedKeys(),...Object.keys(M)])){const now=localStorage.getItem(k),want=M[k]==null?null:JSON.stringify(M[k]);
+    if(now===want)continue;changed=true;try{want==null?localStorage.removeItem(k):localStorage.setItem(k,want)}catch(e){}}
+  return changed}
+/* the account's copy, over the same REST API as the results tally, sent with the player's sign-in token */
+const userURL=uid=>`https://firestore.googleapis.com/v1/projects/${RESULTS_DB.projectId}/databases/(default)/documents/users/${uid}`;
+async function cloudGet(u){const r=await fetch(userURL(u.uid)+'?key='+RESULTS_DB.apiKey,{headers:{Authorization:'Bearer '+await u.getIdToken()}});
+  if(r.status===404)return{data:{},time:null};if(!r.ok)throw new Error('read '+r.status);
+  const j=await r.json();let data={};try{data=JSON.parse(j.fields&&j.fields.data&&j.fields.data.stringValue||'{}')||{}}catch(e){}return{data,time:j.updateTime||null}}
+/* replaces the copy only if nobody else wrote it since we read it (time); false means read again and retry */
+async function cloudPut(u,data,time){const name=`projects/${RESULTS_DB.projectId}/databases/(default)/documents/users/${u.uid}`;
+  const r=await fetch(`https://firestore.googleapis.com/v1/projects/${RESULTS_DB.projectId}/databases/(default)/documents:commit?key=${RESULTS_DB.apiKey}`,{method:'POST',
+    headers:{'Content-Type':'application/json',Authorization:'Bearer '+await u.getIdToken()},
+    body:JSON.stringify({writes:[{update:{name,fields:{data:{stringValue:JSON.stringify(data)},v:{integerValue:'1'}}},
+      updateTransforms:[{fieldPath:'updated',setToServerValue:'REQUEST_TIME'}],currentDocument:time?{updateTime:time}:{exists:false}}]})});
+  if(r.ok)return true;const j=await r.json().catch(()=>({})),st=j.error&&j.error.status;
+  if(['FAILED_PRECONDITION','ALREADY_EXISTS','ABORTED','NOT_FOUND'].includes(st))return false;throw new Error('write '+r.status)}
+let me=null,signedOut=false,syncState='',syncing=null,syncAgain=null,syncTimer=0;
+/* read the account's copy, merge it with this browser's, save the result in both places */
+function syncNow(prefer='cloud'){if(!me)return Promise.resolve();if(syncing){syncAgain=syncAgain==='local'?'local':prefer;return syncing}
+  const u=me;syncing=(async()=>{const dirty=!!store.get(SYNC_DIRTY);let changed=false;
+    for(let i=0;i<4;i++){const{data:C,time}=await cloudGet(u);if(me!==u)return;
+      const M=mergeSaves(snapshot(),C,dirty||prefer==='local'?'local':'cloud');if(applySaves(M))changed=true;
+      const same=Object.keys(M).length===Object.keys(C).length&&Object.keys(M).every(k=>JSON.stringify(M[k])===JSON.stringify(C[k]));
+      if(same||await cloudPut(u,M,time)){try{localStorage.removeItem(SYNC_DIRTY)}catch(e){}syncState='ok';break}}
+    if(changed)savesChanged()})()
+    .catch(()=>{syncState='err'})
+    .finally(()=>{syncing=null;paintAcct();if(syncAgain&&me){const p=syncAgain;syncAgain=null;syncNow(p)}});
+  return syncing}
+/* a synced save changed on this device: send it shortly (several quick changes go together) */
+function acctChanged(k){if(!isSynced(k)||!(me||store.get(ACCT_KEY)))return;store.set(SYNC_DIRTY,true);if(!me)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow('local'),1500)}
+{const set=store.set;store.set=(k,v)=>{set(k,v);if(k!==SYNC_DIRTY)acctChanged(k)}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)syncNow()});
+/* saves arrived from another device: redraw what shows them */
+function savesChanged(){paintAvatar();paintModes();
+  if($('acctModal').classList.contains('open'))renderAcct();
+  if($('archiveModal').classList.contains('open'))openArchive();
+  if($('acctModal').classList.contains('open'))refreshDaily=true;else showSolvedToday()}
+/* today's puzzle was solved on another device: if it's just sitting at its start screen here, show it solved */
+let refreshDaily=false;
+function showSolvedToday(){const idle=S&&S.mode==='daily'&&!S.started&&!S.solved&&!S.acctPaused&&!document.querySelector('.modal.open:not(#startModal)');
+  if(idle&&S.pz.id===TODAY.id&&store.get('pixellogic:'+TODAY.id))daily()}
+new MutationObserver(()=>{if(refreshDaily&&!$('acctModal').classList.contains('open')){refreshDaily=false;showSolvedToday()}}).observe($('acctModal'),{attributes:true,attributeFilter:['class']});
+/* the sign-in library (Firebase Auth), fetched on first use */
+let authP=null;
+const authLib=()=>authP||(authP=Promise.all([import(FB_SDK+'firebase-app.js'),import(FB_SDK+'firebase-auth.js')]).then(([A,F])=>{
+  const auth=F.getAuth(A.initializeApp({apiKey:RESULTS_DB.apiKey,authDomain:RESULTS_DB.projectId+'.firebaseapp.com',projectId:RESULTS_DB.projectId}));
+  F.onAuthStateChanged(auth,acctUser);
+  return{signIn:()=>F.signInWithPopup(auth,new F.GoogleAuthProvider()),signOut:()=>F.signOut(auth)}}).catch(e=>{authP=null;throw e}));
+const firstName=u=>((u&&u.displayName)||'').trim().split(/\s+/)[0].slice(0,24);
+function acctUser(u){if(u&&me&&u.uid===me.uid)return;me=u||null;syncState='';if(u)signedOut=false;
+  try{u?localStorage.setItem(ACCT_KEY,JSON.stringify({name:firstName(u)})):localStorage.removeItem(ACCT_KEY)}catch(e){}
+  paintAcct();if(u)syncNow()}
+function paintAcct(){const a=store.get(ACCT_KEY),inn=!!(me||a),name=me?firstName(me):a&&a.name;
+  $('acctWho').textContent=inn?(name?`Signed in as ${name}`:'Signed in'):'Playing as a guest';
+  $('acctMsg').textContent=!inn?(signedOut?"You're signed out. Your progress is still saved in this browser.":'Your streaks, scores and badges are saved in this browser on this device. Sign in to keep them in sync on all your devices.')
+    :syncState==='err'?"Couldn't reach your account just now. Everything is still saved on this device and will sync when you're back online."
+    :'Your streaks, scores, badges and avatar sync across your devices.';
+  $('signInBtn').hidden=inn;$('signOutBtn').hidden=!inn}
+const signErr=e=>{const c=e&&e.code||'';
+  if(/popup-closed-by-user|cancelled-popup-request|user-cancelled/.test(c))return'';
+  if(/popup-blocked/.test(c))return'Your browser blocked the sign-in window. Allow pop-ups for this site, then try again.';
+  if(/unauthorized-domain|operation-not-allowed/.test(c))return"Signing in isn't available on this address yet.";
+  return"Couldn't reach Google just now. Check your connection and try again."};
+$('signInBtn').onclick=async()=>{const b=$('signInBtn');b.disabled=true;b.textContent='Opening Google…';
+  try{const lib=await authLib(),r=await lib.signIn();if(r&&r.user)acctUser(r.user)}  /* usually already reported by onAuthStateChanged */
+  catch(e){const m=signErr(e);if(m)$('acctMsg').textContent=m}
+  finally{b.disabled=false;b.textContent='Sign in with Google'}};
+$('signOutBtn').onclick=async()=>{signedOut=true;acctUser(null);try{await(await authLib()).signOut()}catch(e){}};  /* this browser keeps everything; only the syncing stops */
+paintAcct();
+if(store.get(ACCT_KEY))authLib().catch(()=>{syncState='err';paintAcct()});  /* signed in here before: restore the session */
 
 /* ---------- music: an original, cozy farm-town style loop played live with Web Audio (no audio files) ----------
    D major, 88 bpm, 24 bars (about 65 seconds): a flute-like lead, a warm electric piano rocking on the off-beats,
