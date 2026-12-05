@@ -2750,7 +2750,7 @@ function acctUser(u){if(u&&me&&u.uid===me.uid)return;me=u||null;syncState='';if(
   try{u?localStorage.setItem(ACCT_KEY,JSON.stringify({name:firstName(u)})):localStorage.removeItem(ACCT_KEY)}catch(e){}
   paintAcct();if(u)syncNow()}
 function paintAcct(){const a=store.get(ACCT_KEY),inn=!!(me||a),name=me?firstName(me):a&&a.name;
-  $('acctWho').textContent=inn?(name?`Signed in as ${name}`:'Signed in'):'Playing as a guest';
+  $('acctWho').textContent=inn?(name?`Hello, ${name}!`:'Signed in'):'Playing as a guest';
   $('acctMsg').textContent=!inn?(signedOut?"You're signed out. Your progress is still saved in this browser.":'Your streaks, scores and badges are saved in this browser on this device. Sign in to keep them in sync on all your devices.')
     :syncState==='err'?"Couldn't reach your account just now. Everything is still saved on this device and will sync when you're back online."
     :'Your streaks, scores, badges and avatar sync across your devices.';
