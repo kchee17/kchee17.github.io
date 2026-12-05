@@ -428,7 +428,7 @@ button{font:inherit;color:inherit}
 .zone.item .tag.lo{bottom:-1.3cqw}
 .zone.item .q{font-size:2cqw}
 /* Part 2: the riders are the pieces, drawn at their true heights; the five cars stay put */
-.coaster2 .line{left:3%;right:3%;bottom:6%;gap:1.4cqw}
+.coaster2 .line{left:3%;right:3%;bottom:6%;gap:1.4cqw;flex-direction:row-reverse}  /* car 1, the front, on the right: the way the train goes */
 .cart{position:relative;width:15.4cqw;height:23.8cqw}
 .cart .zone.rider{position:absolute;left:calc(50% - 6.8cqw);bottom:2.2cqw;width:13.6cqw;height:21.6cqw;z-index:2}
 .zone.rider img{flex:none}
@@ -2053,7 +2053,7 @@ function toPart2(){const p1=S.pz,p2=p1.next,ride=p1.fixed.map((p,k)=>({...p,h:S.
     $('startTitle').textContent=`${p2.label}: Part 2, All aboard!`;$('startText').innerHTML=p2.intro;$('rules').innerHTML=p2.rules;
     $('startRules').innerHTML=S.cozy?'<b>Cozy mode is on:</b> no clock, so take your time!':`The clock was paused for the ride over. It picks up at <b>${fmt(total())}</b> when you press Go!`;
     $('startBtn').textContent='Go!';$('resumeNote').hidden=true;tick();openModal('startModal')};
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(go,900);else setTimeout(()=>runFx(boardFx(ride),go),450)}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(go,900);else setTimeout(()=>runFx(boardFx(ride,()=>{setScene(p2);render()}),go),450)}
 const hintNames=()=>Object.keys(HINT).filter(h=>used(h)).map(h=>HINT[h].name.split(' ')[0]+(used(h)>1?' ×'+used(h):''));
 const shareText=()=>{const res=result();return`Logixels · ${S.pz.label} · ${S.pz.place}\n${S.cozy?'Cozy solve, no clock':`${TIER[res.tier].title} ${fmt(total())}, faster than ${res.faster}% of players`}\n${S.mistakes?`${S.mistakes} wrong`:'No wrong tries'}${hintNames().length?`, hints: ${hintNames().join(' + ')}`:', no hints'}\nCan you solve it? ${playLink()}`};
 /* ---------- solved celebrations: a short scene for each puzzle before the results box ----------
@@ -2293,14 +2293,14 @@ function riderHoldGrid(p,hi,id,up){const r=riderGrid(p,hi),it=grid(8,9);RIDE_DRA
 const riderHoldSpr=(r,up)=>spr('rh'+(up?'u':'')+r.name+r.h+r.item,()=>toImg(riderHoldGrid(r,r.h,RIDE_ITEMS[r.item].id,up)));
 const seatedSpr=r=>riderHoldSpr(r,true);
 /* a coaster cart, drawn at the riders' pixel size. The front panel (with wheels) hides each rider from the waist down;
-   the seat back sits behind them. Car 1 has the rounded nose and headlight. */
+   the seat back sits behind them. They face right, the way the trains go: car 1, the front, has the nose and headlight. */
 const carSpr=front=>spr('cart'+(front?1:0),()=>{const g=grid(26,13),R='#e0533f',D='#a33a2c',L='#ff8a72',Y='#f2c14e',K2='#2b2b33';
-  g.r(1,0,25,10,R);g.r(0,0,26,1,'#ffd35a');g.r(0,1,26,1,'#c9962a');g.r(2,2,22,1,L);g.r(1,5,24,1,Y);g.r(1,9,25,1,D);g.r(25,2,1,7,D);
-  if(front){g.r(0,2,1,8,R);g.p(0,9,null);g.p(1,4,'#fff3c4');g.p(1,5,'#fff3c4')}else{g.r(0,7,1,2,'#8a95a6')}
+  g.r(0,0,25,10,R);g.r(0,0,26,1,'#ffd35a');g.r(0,1,26,1,'#c9962a');g.r(2,2,22,1,L);g.r(1,5,24,1,Y);g.r(0,9,25,1,D);g.r(0,2,1,7,D);
+  if(front){g.r(25,2,1,8,R);g.p(25,9,null);g.p(24,4,'#fff3c4');g.p(24,5,'#fff3c4')}else{g.r(25,7,1,2,'#8a95a6')}
   [6,19].forEach(x=>{g.r(x-2,10,5,3,K2);g.p(x,11,'#9aa6b8')});return toImg(g)});
 const cartBackSpr=()=>spr('cartback',()=>{const g=grid(26,21),S='#a33a2c',C='#c4473a';
   g.r(3,1,14,12,S);g.r(4,0,12,1,S);g.r(4,1,12,11,C);g.r(5,1,10,1,'#d9655a');g.r(6,3,1,8,'#b03d31');g.r(13,3,1,8,'#b03d31');
-  g.r(22,5,4,8,'#c64a38');g.r(22,5,4,1,'#ff8a72');return toImg(g)});
+  g.r(0,5,4,8,'#c64a38');g.r(0,5,4,1,'#ff8a72');return toImg(g)});
 SPRITE.item=rideItemSpr;SPRITE.rider=seatedSpr;
 EMPTY.height='height?';EMPTY.item='?';EMPTY.rider='rider?';
 LAYOUT.coaster=(k,z)=>{const p=S.pz.fixed[k],hi=S.slots[k].height;
@@ -2338,8 +2338,8 @@ function coasterPuzzle(d){const p1=gridPuzzle(d.lv,d.seed,d.id,d.label),X0=p1.ge
   const riders=RIDERS.map((p,e)=>({...p,h:X0.P[1][e],item:X0.P[2][e],sub:INCHES[X0.P[1][e]]+' in',aria:`${p.name}, ${INCHES[X0.P[1][e]]} inches, holding the ${RIDE_ITEMS[X0.P[2][e]].word}`}));
   const p2={...p1,stage:1,layout:'coaster2',scene:'coaster2',slots:rd.cars.map(c=>c.name),fixed:null,anchor:null,tray:'Boarding platform',
     cats:[{key:'rider',label:'Riders',items:riders}],sol:rd.sol,clues:rd.clues,checks:null,gen:null,hints:rd.hints,
-    intro:'<p>Everyone is tall enough to ride! <b>Part 2</b> is a lightning round: the five friends have climbed into the five cars. Work out <b>who is riding in which car</b>.</p>',
-    rules:'Car <b>1</b> is the front of the train. <b>Directly behind</b> means the very next car back. Each rider keeps the height and the item you found in Part 1.'};
+    intro:'<p>Everyone is tall enough to ride! <b>Part 2</b> is a lightning round: help the five friends into the five cars. Work out <b>who is riding in which car</b>.</p>',
+    rules:'The train is heading right, so car <b>1</b> (the front) is on the right. <b>Directly behind</b> means the very next car back, to its left. Each rider keeps the height and the item you found in Part 1.'};
   p1.stage=0;p1.next=p2;return p1}
 
 /* the coaster's track, shared by the scenes and the animations: station, lift hill, a big drop, the loop, then bunny hills.
@@ -2350,14 +2350,13 @@ function coasterPath(sx=1,sy=1,ox=0,oy=0){const pts=[],add=(x,y)=>pts.push([ox+x
   for(let u=0;u<=1;u+=.05)add(88+u*14,20-Math.sin(Math.PI*u)*2);
   for(let x=102;x<148;x++){const u=(x-102)/46;add(x,20+60*(1-Math.cos(Math.PI*u))/2)}
   for(let x=148;x<168;x++)add(x,80);
-  for(let t=0;t<=1;t+=.004){const th=t*Math.PI*2;add(168+Math.sin(th)*26+t*18,54+Math.cos(th)*26)}
+  const l0=pts.length;for(let t=0;t<=1;t+=.004){const th=t*Math.PI*2;add(168+Math.sin(th)*26+t*18,54+Math.cos(th)*26)}const l1=pts.length;
   for(let x=187;x<460;x++)add(x,80-Math.max(0,Math.sin((x-187)/58*Math.PI))*24);
   const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
   const at=s=>{let lo=0,hi=L.length-1;s=Math.max(0,Math.min(L[hi],s));while(hi-lo>1){const m=(lo+hi)>>1;L[m]<=s?lo=m:hi=m}
     const a=pts[lo],b=pts[hi],u=L[hi]>L[lo]?(s-L[lo])/(L[hi]-L[lo]):0;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,Math.atan2(b[1]-a[1],b[0]-a[0])]};
-  return{pts,L,len:L[L.length-1],at}}
+  return{pts,L,len:L[L.length-1],at,loop:[l0,l1]}}
 /* train speed at a point: slow up the lift hill, fast down the drop and round the loop */
-const trainSpeed=(P,s)=>{const[,,an]=P.at(s);return an< -.3?34:an>.3?150:105};
 function drawTrack(R,P,rail,beam,ground,every=9){let last=-99;
   P.pts.forEach(([x,y],i)=>{if(x<-2||x>362)return;if(x-last>=every&&y<ground-4&&!(i>P.pts.length*.55&&i<P.pts.length*.62)){last=x;R(Math.round(x),Math.round(y)+2,1,ground-Math.round(y)-2,beam);
     if(x%18<9)for(let yy=Math.round(y)+6;yy<ground-2;yy+=6)R(Math.round(x)-4,yy,4,1,beam)}});
@@ -2380,7 +2379,7 @@ function drawCoaster(){const{W,R,circ,ell,text,flush}=painter(),r=rngFrom('coast
   R(18,70,7,1,'#d9473b');R(24,64,1,7,'#d9473b');
     for(let i=0;i<20;i++)R(ri(r,W),100+ri(r,4),1,1,'#6fb24f');
   flush();startTrain()}
-function drawStation(){const{W,R,circ,ell,text,flush}=painter();
+function stationPaint(){const pt=painter(),{W,R,circ,ell,text}=pt;
   const bands=['#ffd59a','#ffe0ad','#ffe9c2','#fff1d6'];bands.forEach((c,i)=>R(0,i*24,W,24,c));
   for(let i=1;i<bands.length;i++)for(let a=0;a<W;a+=2){R(a,i*24-1,1,1,bands[i]);R(a+1,i*24,1,1,bands[i-1])}
   drawTrack(R,coasterPath(1,.8,0,8),'#e9a89a','#ead9c6',112,12);
@@ -2394,57 +2393,130 @@ function drawStation(){const{W,R,circ,ell,text,flush}=painter();
   R(140,24,80,14,'#3a2a26');R(141,25,78,12,'#fff3c4');text('BOARDING',148,28,1,'#e0533f');
   R(0,136,W,34,'#c9a77a');for(let a=0;a<W;a+=16)R(a,136,1,34,'#b38f62');R(0,136,W,2,'#e2c49a');
   R(0,150,W,3,'#8a95a6');R(0,158,W,3,'#8a95a6');for(let a=4;a<W;a+=10)R(a,148,4,15,'#6b4f3a');R(0,150,W,1,'#c3ccd8');R(0,158,W,1,'#c3ccd8');
-  flush()}
+  return pt}
+function drawStation(){stationPaint().flush()}
 SCENE.coaster=drawCoaster;SCENE.coaster2=drawStation;
-/* the background coaster: a train climbs, drops and loops every 30 seconds (not with reduced motion) */
+/* ---------- the coaster's moving pictures ----------
+   Drawn like the boards: every frame is painted on a 360x170 pixel canvas at whole-pixel positions (sprites at 2 canvas
+   pixels per sprite pixel, no smoothing, no blurry rotation), then scaled up pixelated. Scenes come and go with a pixel dissolve. */
+const BAYER4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+/* blocks of src appear in a dithered order as u goes 0 -> 1; where they haven't yet, whatever is underneath shows */
+function dissolve(dst,src,u,B=10){dst.clearRect(0,0,360,170);if(u<=0)return;if(u>=1){dst.drawImage(src,0,0);return}
+  for(let by=0;by*B<170;by++)for(let bx=0;bx*B<360;bx++)if((BAYER4[(bx&3)+(by&3)*4]+.5)/16<u)dst.drawImage(src,bx*B,by*B,B,B,bx*B,by*B,B,B)}
+const imgOf=src=>{const i=new Image();i.src=src;return i};
+/* a sprite image (made at 8x by toImg) drawn at sc canvas pixels per sprite pixel, snapped to that grid */
+const putSpr=(x,im,px,py,sc=2)=>{if(im.complete&&im.naturalWidth)x.drawImage(im,Math.round(px/sc)*sc,Math.round(py/sc)*sc,im.naturalWidth/8*sc,im.naturalHeight/8*sc)};
+const sprH=(im,sc=2)=>im.naturalHeight?im.naturalHeight/8*sc:0;
+/* a coaster car seen from the side, facing right (the way the trains go), with one rider: arms up, or holding on.
+   sil: everything in one flat colour, for the sunset silhouettes */
+function rideCarGrid({body='#e0533f',trim='#a33a2c',rim='#ffd35a',skin='#f1c7a0',hair='#3a2a26',shirt='#3b7ddd',sil=null,up=false,front=false}){
+  const g=grid(10,10),c=v=>sil||v;
+  g.r(4,1,3,3,c(skin));g.r(4,0,3,1,c(hair));g.p(4,1,c(hair));g.r(3,4,5,2,c(shirt));
+  if(up)[[2,3],[2,2],[1,1],[1,0],[8,3],[8,2],[9,1],[9,0]].forEach(([x,y])=>g.p(x,y,c(skin)));
+  g.r(0,6,10,3,c(body));g.r(0,6,10,1,sil?'#56346c':rim);g.r(0,8,10,1,c(trim));if(front)g.r(9,5,1,2,c(body));
+  g.p(2,9,c('#2b2b33'));g.p(7,9,c('#2b2b33'));return g}
+/* draws car grid g with its bottom middle on (cx,cy), following the track's angle an, sc canvas pixels per sprite pixel, with no
+   in-between pixels: on slopes each column of the sprite steps up or down (a pixel-art skew, riders stay upright); in the loop
+   it turns in exact quarter turns. Every sprite pixel stays a clean sc x sc block. */
+function drawCar(x,g,cx,cy,an,sc){const a=Math.atan2(Math.sin(an),Math.cos(an)),X=Math.round(cx/sc)*sc,Y=Math.round(cy/sc)*sc,hw=g.w/2;
+  if(Math.abs(a)<=.96){const tn=Math.tan(a);
+    for(let gx=0;gx<g.w;gx++){const sh=Math.round((gx-hw+.5)*tn);for(let gy=0;gy<g.h;gy++){const col=g.at(gx,gy);if(col){x.fillStyle=col;x.fillRect(X+(gx-hw)*sc,Y+(gy-g.h+sh)*sc,sc,sc)}}}
+    return}
+  const k=((Math.round(a/(Math.PI/2))%4)+4)%4;
+  for(let gy=0;gy<g.h;gy++)for(let gx=0;gx<g.w;gx++){const col=g.at(gx,gy);if(!col)continue;const u=gx-hw+.5,v=gy-g.h+.5;
+    const[ru,rv]=k===1?[-v,u]:k===2?[-u,-v]:k===3?[v,-u]:[u,v];x.fillStyle=col;x.fillRect(X+Math.floor(ru)*sc,Y+Math.floor(rv)*sc,sc,sc)}}
+/* where a train is, moment by moment: a steady chain lift up to the first crest (with an optional pause there),
+   then gravity: the lower it gets, the faster it goes. Worked out once, at 60 steps a second. */
+function rideSim(P,s0,{lift=42,g=170,boost=30,hold=0,tMax=20}={}){let sc=s0,yc=1e9;for(let s=s0;s<P.len*.45;s++){const y=P.at(s)[1];if(y<yc){yc=y;sc=s}}
+  const out=[];let s=s0,held=0;for(let t=0;t<=tMax;t+=1/60){out.push(s);if(s<sc)s+=lift/60;else if(held<hold)held+=1/60;else s+=(Math.sqrt(2*g*Math.max(0,P.at(s)[1]-yc))+boost)/60}
+  return{at:t=>out[Math.min(out.length-1,Math.max(0,Math.floor(t*60)))],tCrest:(sc-s0)/lift}}
+
+/* the background coaster in Part 1: a little train climbs, drops and loops every 30 seconds (not with reduced motion) */
 const TRAIN={raf:0,cv:null};
 function stopTrain(){cancelAnimationFrame(TRAIN.raf);TRAIN.raf=0;if(TRAIN.cv){TRAIN.cv.remove();TRAIN.cv=null}}
-function drawTrain(x,P,s,n,gap,col,heads,arms,sc=1){for(let k=0;k<n;k++){const[px,py,an]=P.at(s-k*gap);x.save();x.translate(Math.round(px),Math.round(py));x.rotate(an);x.scale(sc,sc);
-  x.fillStyle=col;x.fillRect(-4,-4,8,4);x.fillStyle='#2b2b33';x.fillRect(-3,0,2,1);x.fillRect(2,0,2,1);
-  if(heads){x.fillStyle=heads[k%heads.length];x.fillRect(-1,-7,3,3);if(arms){x.fillRect(-3,-11+(k%2),1,4);x.fillRect(3,-11+((k+1)%2),1,4)}}x.restore()}}
 function startTrain(){stopTrain();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const cv=document.createElement('canvas');cv.className='ctrain';cv.width=360;cv.height=170;$('bg').after(cv);TRAIN.cv=cv;const x=cv.getContext('2d'),P=coasterPath();
-  let next=performance.now()+2500,s=-1,last=0;const heads=['#f1c7a0','#d9a273','#f8dcc4','#a8714a','#f3cfb3'];
-  const frame=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
-    if(s<0&&now>=next)s=40;
-    if(s>=0){s+=trainSpeed(P,s)*dt;x.clearRect(0,0,360,170);drawTrain(x,P,s,5,9,'#e0533f',heads,false);if(s-40>P.len){s=-1;next=now+30000;x.clearRect(0,0,360,170)}}
+  const sim=rideSim(P,40,{lift:30,g:110,boost:25}),look=[['#f1c7a0','#7a3e22','#ff7fbf'],['#d9a273','#2a211f','#3b7ddd'],['#f8dcc4','#c0582c','#f2c14e'],['#a8714a','#1a1414','#3f9a55'],['#f3cfb3','#1f1a1c','#8e5bc4']];
+  const gs=look.map(([skin,hair,shirt],k)=>rideCarGrid({skin,hair,shirt,front:k===0}));
+  let next=performance.now()+2500,go=-1;
+  const frame=now=>{if(go<0&&now>=next)go=now;
+    if(go>=0){const s=sim.at((now-go)/1000);x.clearRect(0,0,360,170);for(let k=0;k<5;k++){const[px,py,an]=P.at(s-k*10);drawCar(x,gs[k],px,py,an,1)}
+      if(P.at(s-50)[0]>370){go=-1;next=now+30000;x.clearRect(0,0,360,170)}}
     TRAIN.raf=requestAnimationFrame(frame)};
-  TRAIN.raf=requestAnimationFrame(t=>{last=t;frame(t)})}
+  TRAIN.raf=requestAnimationFrame(frame)}
 
-/* between the parts: the line walks into the station, five riders pop up in the cars, and the train rolls out */
-const boardFx=ride=>({layer,actor})=>{const W=360,H=170,wrap=document.createElement('div');wrap.className='gradwrap';layer.append(wrap);
-  const cv=document.createElement('canvas');cv.className='fxbg';cv.width=W;cv.height=H;wrap.append(cv);const x=cv.getContext('2d');x.imageSmoothingEnabled=false;
-  const car=new Image(),back=new Image();car.src=carSpr(false);back.src=cartBackSpr();const P=coasterPath(1,.8,0,8);
-  const rs=ride.map((p,k)=>({p,k,img:actor(riderHoldSpr(p),22*1.5,wrap)}));
-  const order=[2,0,4,1,3],bg=$('bg'),ln=$('line');bg.style.transformOrigin=ln.style.transformOrigin='50% 70%';
-  const draw=t=>{x.fillStyle='#ffe3b8';x.fillRect(0,0,W,H);
-    x.fillStyle='#ead9c6';P.pts.forEach(([a,b])=>x.fillRect(Math.round(a),Math.round(b),1,2));
-    x.fillStyle='#c9a77a';x.fillRect(0,136,W,34);x.fillStyle='#8a95a6';x.fillRect(0,150,W,3);x.fillStyle='#e0533f';for(let a=0;a<W;a+=12)if((a/12)%2===0)x.fillRect(a,0,12,14);x.fillStyle='#fff3c4';for(let a=12;a<W;a+=24)x.fillRect(a,0,12,14);
-    const roll=t<5.3?0:Math.pow(t-5.3,2)*90;
-    for(let k=0;k<5;k++){const cx=166+k*36+roll;if(back.complete)x.drawImage(back,cx,127,28,23);
-      const tp=2.6+order.indexOf(k)*.38;if(t>tp){const hop=Math.max(0,1-(t-tp)*4)*5;x.fillStyle='#3a2a3a';x.fillRect(cx+9,125-hop,4,6);x.fillRect(cx+8,126-hop,6,4);x.fillRect(cx+6,131-hop,10,6);
-        if(t>5){x.fillRect(cx+4,122-hop+(k%2),2,10);x.fillRect(cx+16,122-hop+((k+1)%2),2,10)}}
-      if(car.complete)x.drawImage(car,cx,135,28,15)}
-    /* the station wall the riders walk behind */
-    x.fillStyle='#b05a48';x.fillRect(132,40,30,110);x.fillStyle='#8a3f33';x.fillRect(132,40,30,3);x.fillStyle='#ffe58a';x.fillRect(138,60,18,24);x.fillStyle='#3a2a26';x.fillRect(146,60,2,24);x.fillRect(138,71,18,2);
-    if(t>6.2){x.fillStyle=`rgba(255,248,230,${Math.min(1,(t-6.2)/.6)})`;x.fillRect(0,0,W,H)}};
-  return{dur:6.9,msg:'All aboard!',step(t){const z=ease(cl01(t/1.1));  /* the line zooms out and the station fades in */
-    bg.style.transform=ln.style.transform=`scale(${(1-.45*z).toFixed(3)})`;bg.style.opacity=ln.style.opacity=(1-z).toFixed(3);wrap.style.opacity=z.toFixed(3);wrap.style.transform=`scale(${(1.5-.5*z).toFixed(3)})`;draw(t);rs.forEach(({k,img})=>{const px=-14-k*22+t*62,vis=px<140;img.at(px,150,{o:vis?1:0,m:vis&&t<4,s:.62})})}}};
+/* between the parts: the board dissolves to the station. The five friends walk in along the front of the platform, holding their
+   things, then the empty train glides in behind them heading right and stops just where Part 2's cars are (car 1, the front, on
+   the right). "All aboard!", a happy hop, and it dissolves to Part 2, where you seat them. Nobody climbs in here, so nothing is given away. */
+const boardFx=(ride,swap)=>({sc,layer,P:at,actor})=>{const W=360,H=170,wrap=document.createElement('div');wrap.className='gradwrap';layer.append(wrap);
+  const cv=document.createElement('canvas');cv.className='fxbg';cv.width=W;cv.height=H;wrap.append(cv);const vis=cv.getContext('2d');
+  const f=document.createElement('canvas');f.width=W;f.height=H;const x=f.getContext('2d');x.imageSmoothingEnabled=false;
+  const bg=stationPaint().x.canvas,fronts=[0,1,2,3,4].map(k=>imgOf(carSpr(k===0))),back=imgOf(cartBackSpr()),rs=ride.map(p=>imgOf(riderHoldSpr(p)));
+  /* where Part 2's carts will be: lay its board out for a moment (same frame, never painted) and measure */
+  const ln=$('line'),keep=[ln.innerHTML,sc.className,$('trayRows').innerHTML];sc.className='scene coaster coaster2';render();
+  const spots=[...ln.querySelectorAll('.slot')].map(el=>{const p=at(el.querySelector('.carimg'));return{x:p.x-28,y:p.y}});
+  ln.innerHTML=keep[0];sc.className=keep[1];$('trayRows').innerHTML=keep[2];
+  const TA=2,TS=3.9,FEET=170,V=120,RX=i=>264-i*52,rst=i=>.4+i*.3,rend=i=>rst(i)+(RX(i)+40)/V,HOP=4.15,TSW=5.3,DUR=6.15;
+  const bub=actor('<b class="bub">All aboard!</b>',0,wrap),yay=actor('<b class="bub">Let\'s ride!</b>',0,wrap);let swapped=false;
+  return{dur:DUR,msg:'All aboard!',step(t){
+    x.drawImage(bg,0,0);
+    const u=cl01((t-TA)/(TS-TA)),off=-Math.pow(1-u,3)*380;  /* glides in and eases to a stop */
+    spots.forEach((p,k)=>{const cx=p.x+off;if(cx<-60)return;putSpr(x,back,cx,p.y-46);putSpr(x,fronts[k],cx,p.y-30)});
+    ride.forEach((p,i)=>{if(t<rst(i))return;const walking=t<rend(i),px=walking?-40+(t-rst(i))*V:RX(i);
+      const bob=walking&&Math.floor(t/.12)%2?2:0,hop=t>HOP&&t<HOP+.5?Math.round(Math.abs(Math.sin((t-HOP)/.25*Math.PI))*3)*2:0;
+      putSpr(x,rs[i],px,FEET-sprH(rs[i])-bob-hop)});
+    bub.at(Math.min(300,spots[0].x+28),spots[0].y-50,{o:t>TS-.1&&t<HOP?1:0,z:5});
+    yay.at(RX(0)+18,FEET-sprH(rs[0])-8,{o:t>HOP+.05&&t<TSW?1:0,z:5});
+    if(t>=TSW&&!swapped){swapped=true;swap()}  /* Part 2's board goes in underneath, ready to show through */
+    dissolve(vis,f,t<.8?t/.8:t>=TSW?1-(t-TSW)/.8:1)}}};
 
-/* the finale: a sunset view of the whole ride; the five cars race the drop and the loop with everyone's hands in the air */
+/* the finale: a sunset view of the whole ride. The train clanks up the lift hill and stops for a breath right in front of the
+   setting sun, arms go up, then it's down the drop, round the loop and over the hills, with fireworks once it's gone. */
+function finalePaint(P){const pt=painter(),{W,R,circ,ell}=pt,r=rngFrom('sunset');
+  const sky=['#2e2152','#3d2562','#552c6e','#753679','#9c4480','#c45a80','#e57677','#f99a6d','#ffbd7a'];
+  sky.forEach((c,i)=>R(0,i*17,W,17,c));R(0,153,W,17,sky[8]);
+  for(let i=1;i<sky.length;i++)for(let a=0;a<W;a+=2){R(a,i*17-1,1,1,sky[i]);R(a+1,i*17,1,1,sky[i-1])}
+  for(let i=0;i<46;i++){const y=ri(r,46);R(ri(r,W),y,1,1,y<22?'#fff3c4':'#f3c6e0')}
+  /* the sun sits behind the top of the lift hill */
+  const[sx,sy]=FINALE_SUN;circ(sx,sy,27,'#f9a873');circ(sx,sy,23,'#ffc98a');circ(sx,sy,19,'#ffe0a6');circ(sx,sy,15,'#fff2cf');
+  [[sx-52,sy+14,34],[sx+20,sy+20,40],[sx-30,sy+24,22],[230,44,46],[262,50,26]].forEach(([a,b,w])=>{R(a,b,w,2,'#f6a3a6');R(a+4,b+2,w-8,1,'#e98c9c')});
+  /* far hills, then a Ferris wheel on the right */
+  ell(70,154,120,22,'#6a3470');ell(300,156,130,24,'#5a2d66');
+  const FX=322,FY=104,FR=28,wheel='#46265a';for(let k=0;k<12;k++){const a=k/12*Math.PI*2;for(let t=0;t<FR;t++)R(Math.round(FX+Math.cos(a)*t),Math.round(FY+Math.sin(a)*t),1,1,wheel)}
+  for(let a=0;a<Math.PI*2;a+=.01)R(Math.round(FX+Math.cos(a)*FR),Math.round(FY+Math.sin(a)*FR),2,2,wheel);
+  for(let j=0;j<44;j++){R(FX-Math.round(j*.45),FY+j,2,1,wheel);R(FX+Math.round(j*.45),FY+j,2,1,wheel)}
+  /* the coaster: a lattice of supports, then 2-pixel rails */
+  const rail='#2a1638',beam='#3f2456',G=148,[l0,l1]=P.loop,ly=P.pts[l0][1]-26*1.3;let prev=null;
+  P.pts.forEach(([px,py],i)=>{const X=Math.round(px),Y=Math.round(py);if(X<0||X>W)return;if(i>=l0&&i<l1&&py<ly+20)return;
+    if(prev&&X-prev[0]<9)return;R(X,Y+2,2,G-Y-2,beam);
+    if(prev&&X-prev[0]<14)for(let yy=Math.max(Y,prev[1])+8;yy<G-2;yy+=10)R(prev[0],yy,X-prev[0],1,beam);prev=[X,Y]});
+  P.pts.forEach(([px,py])=>R(Math.round(px),Math.round(py),2,2,rail));
+  /* the fairground below: tents, trees and the ground */
+  R(0,G,W,170-G,'#2a1638');
+  [[214,14],[248,10],[282,16]].forEach(([tx,th])=>{for(let j=0;j<th;j++)R(tx-j,G-th+j,2*j+1,1,'#2a1638');R(tx,G-th-3,1,3,'#2a1638')});
+  for(let i=0;i<14;i++){const tx=8+i*26+ri(r,8);circ(tx,G-3,4+ri(r,3),'#2a1638')}
+  return pt.x.canvas}
+const FINALE_SUN=[104,42];
 CELEBRATE.coaster=({layer,actor})=>{const W=360,H=170,wrap=document.createElement('div');wrap.className='gradwrap';layer.append(wrap);
-  const cv=document.createElement('canvas');cv.className='fxbg';cv.width=W;cv.height=H;wrap.append(cv);const x=cv.getContext('2d');
-  const P=coasterPath(.98,1.45,4,-6),bg=document.createElement('canvas');bg.width=W;bg.height=H;const b=bg.getContext('2d');
-  const sky=['#3b2a66','#5a3a7e','#8a4a8c','#c45c86','#ef7d74','#ffa76b','#ffc98a'];sky.forEach((c,i)=>{b.fillStyle=c;b.fillRect(0,i*20,W,20)});
-  b.fillStyle='#ffe3a3';for(let j=-16;j<=16;j++){const w=Math.floor(Math.sqrt(256-j*j));b.fillRect(270-w,112+j,2*w+1,1)}
-  const R=(a,c,w,h,col)=>{b.fillStyle=col;b.fillRect(a,c,w,h)};drawTrack(R,P,'#2a1638','#3a2050',150,10);
-  b.fillStyle='#2a1638';b.fillRect(0,148,W,22);for(let i=0;i<40;i++){const tx=i*9+((i*37)%7),th=4+((i*53)%9);b.fillRect(tx,148-th,6,th)}
-  const heads=['#2a1638'],bubs=['WOOHOO!','WHEEE!','AAAH!','YAAAY!'].map(t=>actor(`<b class="bub">${t}</b>`,0,wrap));
-  const sim=[];let s=60;for(let t=0;t<=12;t+=1/60){sim.push(s);s+=trainSpeed(P,s)/60}  /* where the train is at each moment, worked out once */
-  const sAt=t=>sim[Math.min(sim.length-1,Math.floor(t*60))];
-  return{dur:9.5,msg:'Woohoo! What a ride!',step(t){x.drawImage(bg,0,0);const s=sAt(t);drawTrain(x,P,s,5,15,'#2a1638',heads,true,1.8);
-    const[hx,hy]=P.at(s);bubs.forEach((bb,i)=>{const on=t>2.2+i*1.5&&t<3.6+i*1.5,[bx,by]=P.at(s-i*15);bb.at(Math.max(30,Math.min(330,bx)),Math.max(18,by-24),{o:on?1:0,s:1})});
-    if(t>8.7){x.fillStyle=`rgba(255,248,230,${Math.min(1,(t-8.7)/.8)})`;x.fillRect(0,0,W,H)}}}};
+  const cv=document.createElement('canvas');cv.className='fxbg';cv.width=W;cv.height=H;wrap.append(cv);const vis=cv.getContext('2d');
+  const f=document.createElement('canvas');f.width=W;f.height=H;const x=f.getContext('2d');
+  const P=coasterPath(1.3,1.3,-20,14),bg=finalePaint(P),bulbs=[];for(let s=0;s<P.len;s+=13){const[bx,by]=P.at(s);if(bx>=0&&bx<W)bulbs.push([Math.round(bx),Math.round(by)+2])}
+  let s0=0;while(P.at(s0)[0]<34)s0++;  /* the front car waits at the foot of the lift hill */
+  const GAP=25,T0=.6,sim=rideSim(P,s0,{lift:48,g:170,boost:36,hold:.7}),SIL='#2a1638';
+  const gDown=[0,1,2,3,4].map(k=>rideCarGrid({sil:SIL,front:k===0})),gUp=[0,1,2,3,4].map(k=>rideCarGrid({sil:SIL,front:k===0,up:true}));
+  let tExit=12;for(let tt=0;tt<20;tt+=1/60)if(P.at(sim.at(tt)-4*GAP)[0]>374){tExit=tt;break}
+  const fw=[[84,40,'#ffd35a'],[262,30,'#ff8fb0'],[178,58,'#8fe3d0'],[318,62,'#ffd35a']].map(([fx,fy,c],i)=>({fx,fy,c,t:T0+tExit-.2+i*.42}));
+  const bubs=[['WOOHOO!',0,0],['WHEEE!',1.5,2],['YAAAY!',2.9,4]].map(([txt,dt,car])=>({a:actor(`<b class="bub">${txt}</b>`,0,wrap),t0:T0+sim.tCrest+dt,car}));
+  const dur=T0+tExit+2.2;
+  return{dur,msg:'Woohoo! What a ride!',step(t){const rt=Math.max(0,t-T0),s=sim.at(rt),up=rt>=sim.tCrest-.1;
+    x.drawImage(bg,0,0);
+    bulbs.forEach(([bx,by],i)=>{x.fillStyle=(i+Math.floor(t*5))%3===0?'#ffe08a':'#7a3f6a';x.fillRect(bx,by,1,1)});
+    for(let k=0;k<5;k++){const[px,py,an]=P.at(s-k*GAP);if(px>-24&&px<384)drawCar(x,(up?gUp:gDown)[k],px,py,an,2)}
+    fw.forEach(b=>{const u=(t-b.t)/1.3;if(u<0||u>1)return;x.fillStyle=b.c;
+      for(let i=0;i<16;i++){const a=i/16*Math.PI*2,rad=30*(1-Math.pow(1-u,2)),fx=Math.round(b.fx+Math.cos(a)*rad),fy=Math.round(b.fy+Math.sin(a)*rad+10*u*u),sz=u<.55?2:1;
+        x.fillRect(fx,fy,sz,sz);if(u<.7)x.fillRect(Math.round(b.fx+Math.cos(a)*rad*.6),Math.round(b.fy+Math.sin(a)*rad*.6+6*u*u),1,1)}});
+    bubs.forEach(b=>{const on=t>=b.t0&&t<b.t0+1.15,[bx,by]=P.at(s-b.car*GAP);b.a.at(Math.round(Math.max(28,Math.min(332,bx))),Math.round(Math.max(16,by-26)),{o:on?1:0,z:5})});
+    dissolve(vis,f,cl01(t/.7))}}};
 /* replay: watch the solved celebration again, then the results box comes back */
 function replay(){if(!S||!S.solved||FX.active)return;closeAll();$('replayBtn').disabled=true;celebrate(()=>{$('replayBtn').disabled=false;showWin(S.already)})}
 $('replayBtn').onclick=replay;$('winReplay').onclick=replay;
