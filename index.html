@@ -415,13 +415,13 @@ button{font:inherit;color:inherit}
 .lab .zone.full .tag.lo{bottom:-1.2cqw}
 /* Day 3, the roller coaster. Part 1: five riders in line, a height tag over each head and their item in hand */
 .coaster .line{left:3%;right:3%;bottom:2.5%;gap:1.2cqw}
-.coaster .slot{gap:.3cqw}
+.coaster .slot{gap:.7cqw}
 .fig{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%}
-.rsp{image-rendering:pixelated;display:block;margin-right:3cqw;transition:height .25s steps(4)}
+.rsp{image-rendering:pixelated;display:block;margin-right:3cqw;flex:none}
 .rsp.unk{opacity:.6;filter:saturate(.6)}
-.zone.height{width:9cqw;height:4.2cqw;justify-content:center;border-radius:.5cqw}
+.zone.height{width:9cqw;height:4.6cqw;flex:none;justify-content:center;border-radius:.5cqw}
 .zone.height .q{font-size:1.6cqw}
-.zone.height .ptag{background:#cfe8ff}
+.zone.height .ptag{background:#cfe8ff;padding:.35cqw .6cqw}
 .zone.item{position:absolute;left:calc(50% + 1.2cqw);bottom:6cqw;width:5.6cqw;height:5.8cqw;justify-content:center}
 .zone.item img{width:4cqw}
 .zone.item .tag.lo{bottom:-1.3cqw}
@@ -430,13 +430,13 @@ button{font:inherit;color:inherit}
 .coaster2 .line{left:3%;right:3%;bottom:6%;gap:1.4cqw}
 .cart{position:relative;display:flex;flex-direction:column;align-items:center}
 .zone.rider{width:13cqw;height:21.6cqw}
-.zone.rider img{width:auto;margin-bottom:1.2cqw}
+.zone.rider img{margin-bottom:1.2cqw;flex:none}
 .zone.rider .tag{margin-bottom:.2cqw}
 .zone.rider .q{font-size:1.8cqw;margin:auto auto 7cqw}
 .carimg{width:12.6cqw;margin-top:-4.6cqw;position:relative;z-index:3;pointer-events:none;image-rendering:pixelated;display:block}
 .coaster2 .badge{margin-top:.4cqw}
 .coaster2 .slot:first-child .badge{background:var(--gold)}
-.token[data-kind="rider"] img{height:calc(var(--rh)*44px);margin-top:calc((1 - var(--rh))*44px);max-width:none}
+.token[data-kind="rider"] img{height:calc(var(--rh)*44px);width:auto;margin-top:calc((1 - var(--rh))*44px);max-width:none}
 .token[data-kind="height"] .ptag{background:#cfe8ff}
 .token small{font:600 11px/1 "Logixels C","Pixelify Sans",sans-serif;color:#6b5a50}
 .ctrain{pointer-events:none}
@@ -1933,7 +1933,7 @@ const TAGTOP=new Set(['student','person','pet','animal','astro']);
 function inner(kind,it,k){
   if(!it)return`<span class="q">${EMPTY[kind]||'?'}</span>`;
   if(kind==='price'||kind==='coin')return ptagHtml(kind,it);
-  if(kind==='rider')return`<span class="tag">${it.name}</span><img src="${riderHoldSpr(it)}" alt="" style="height:${(riderRows(it.h)*PXU).toFixed(2)}cqw">`;  /* name tag rides just above the head */
+  if(kind==='rider')return`<span class="tag">${it.name}</span><img src="${riderHoldSpr(it)}" alt="" style="height:${(riderRows(it.h)*PXU).toFixed(2)}cqw;width:${(22*PXU).toFixed(2)}cqw">`;  /* name tag rides just above the head */
   if(S.pz.theme==='vet'){const sl=S.slots[k];
     if(kind==='person'){const h=sl.hat!=null?cat('hat').items[sl.hat]:null;return`<img src="${vetSpr(it,h)}" alt=""><span class="tag">${it.name}</span>`}
     if(kind==='hat'&&sl.person!=null)return`<span class="sr">${it.name}</span>`}
@@ -1959,7 +1959,7 @@ function render(){
   $('line').innerHTML=slots.map((s,k)=>`<div class="slot" data-slot="${k}">${LAYOUT[pz.layout||pz.theme](k,z)}</div>`).join('');
   $('trayRows').innerHTML=pz.cats.map(c=>{const used=new Set(slots.map(s=>s[c.key]));
     return`<div class="row"><b>${c.label}</b><div class="tokens">`+c.items.map((it,i)=>{const u=used.has(i),src=sprite(c.key,it);
-      return`<button class="token${u?' used':''}${isSel(c.key,i)?' sel':''}" ${u?'disabled':'data-drag'} data-kind="${c.key}" data-idx="${i}" aria-label="${it.aria||it.name}${u?' (placed)':''}" aria-pressed="${isSel(c.key,i)}">${src?`<img src="${src}" alt=""${c.key==='rider'?` style="--rh:${(riderRows(it.h)/36).toFixed(3)}"`:''}><span>${it.name}</span>${it.sub?`<small>${it.sub}</small>`:''}`:ptagHtml(c.key,it)}</button>`}).join('')+'</div></div>'}).join('');
+      return`<button class="token${u?' used':''}${isSel(c.key,i)?' sel':''}" ${u?'disabled':'data-drag'} data-kind="${c.key}" data-idx="${i}" aria-label="${it.aria||it.name}${u?' (placed)':''}" aria-pressed="${isSel(c.key,i)}">${src?`<img src="${src}" alt=""${c.key==='rider'?` style="--rh:${(riderRows(it.h)/36).toFixed(3)};aspect-ratio:22/${riderRows(it.h)}"`:''}><span>${it.name}</span>${it.sub?`<small>${it.sub}</small>`:''}`:ptagHtml(c.key,it)}</button>`}).join('')+'</div></div>'}).join('');
   const full=slots.every(s=>pz.cats.every(c=>s[c.key]!=null));
   $('submitBtn').disabled=!full||!S.started||S.solved;
   $('resetBtn').disabled=!S.started||S.solved;$('replayBtn').hidden=!S.solved;$('replayBtn').disabled=FX.active;
@@ -2290,7 +2290,7 @@ const carSpr=front=>spr('car'+(front?1:0),()=>{const g=grid(28,12),R='#e0533f',D
 SPRITE.item=rideItemSpr;SPRITE.rider=riderHoldSpr;
 EMPTY.height='height?';EMPTY.item='?';EMPTY.rider='rider?';
 LAYOUT.coaster=(k,z)=>{const p=S.pz.fixed[k],hi=S.slots[k].height;
-  return`<div class="badge">${p.name}</div>${z(k,'height')}<div class="fig"><img class="rsp${hi==null?' unk':''}" src="${riderSpr(p,hi)}" style="height:${(riderRows(hi)*PXU).toFixed(2)}cqw" alt="${p.name}${hi!=null?', '+INCHES[hi]+' inches':''}">${z(k,'item')}</div>`};
+  return`<div class="badge">${p.name}</div>${z(k,'height')}<div class="fig"><img class="rsp${hi==null?' unk':''}" src="${riderSpr(p,hi)}" style="height:${(riderRows(hi)*PXU).toFixed(2)}cqw;width:${(16*PXU).toFixed(2)}cqw" alt="${p.name}${hi!=null?', '+INCHES[hi]+' inches':''}">${z(k,'item')}</div>`};
 LAYOUT.coaster2=(k,z)=>`<div class="cart">${z(k,'rider')}<img class="carimg" src="${carSpr(k===0)}" alt=""></div><div class="badge">Car ${k+1}${k===0?' · front':''}</div>`;
 LOGO.coaster=()=>rideItemSpr(RIDE_ITEMS[1]);
 
