@@ -419,9 +419,10 @@ button{font:inherit;color:inherit}
 .fig{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%}
 .rsp{image-rendering:pixelated;display:block;margin-right:3cqw;flex:none}
 .rsp.unk{opacity:.6;filter:saturate(.6)}
-.zone.height{width:9cqw;height:4.6cqw;flex:none;justify-content:center;border-radius:.5cqw}
-.zone.height .q{font-size:1.6cqw}
-.zone.height .ptag{background:#cfe8ff;padding:.35cqw .6cqw}
+.zone.height{width:max(46px,11cqw);height:max(26px,5.6cqw);flex:none;justify-content:center;border-radius:.6cqw}
+.zone.height .q{font-size:max(9px,1.6cqw)}
+.zone.height.full{border:none;background:none}
+.htag{display:flex;align-items:center;justify-content:center;width:100%;height:100%;box-sizing:border-box;font:700 max(13px,2.6cqw)/1 "Logixels C","Pixelify Sans",sans-serif;color:#2b2233;background:#cfe8ff;border:max(2px,.3cqw) solid var(--ink);border-radius:.6cqw;box-shadow:0 max(2px,.3cqw) 0 rgba(58,42,38,.35);white-space:nowrap;pointer-events:none}
 .zone.item{position:absolute;left:calc(50% + 1.2cqw);bottom:6cqw;width:5.6cqw;height:5.8cqw;justify-content:center}
 .zone.item img{width:4cqw}
 .zone.item .tag.lo{bottom:-1.3cqw}
@@ -1934,6 +1935,7 @@ const TAGTOP=new Set(['student','person','pet','animal','astro']);
 function inner(kind,it,k){
   if(!it)return`<span class="q">${EMPTY[kind]||'?'}</span>`;
   if(kind==='price'||kind==='coin')return ptagHtml(kind,it);
+  if(kind==='height')return`<span class="htag">${it.name}</span>`;  /* a big height tag that fills its spot, easy to grab again */
   if(kind==='rider')return`<span class="tag">${it.name}</span><img src="${seatedSpr(it)}" alt="" style="height:${(riderRows(it.h)*PXU).toFixed(2)}cqw;width:${(24*PXU).toFixed(2)}cqw">`;  /* name tag rides just above the head */
   if(S.pz.theme==='vet'){const sl=S.slots[k];
     if(kind==='person'){const h=sl.hat!=null?cat('hat').items[sl.hat]:null;return`<img src="${vetSpr(it,h)}" alt=""><span class="tag">${it.name}</span>`}
