@@ -413,6 +413,33 @@ button{font:inherit;color:inherit}
 .zone.organ img{width:6.4cqw;margin-bottom:.4cqw}
 .zone.tool img{width:6.6cqw;margin-bottom:.8cqw}
 .lab .zone.full .tag.lo{bottom:-1.2cqw}
+/* Day 3, the roller coaster. Part 1: five riders in line, a height tag over each head and their item in hand */
+.coaster .line{left:3%;right:3%;bottom:2.5%;gap:1.2cqw}
+.coaster .slot{gap:.3cqw}
+.fig{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%}
+.rsp{image-rendering:pixelated;display:block;margin-right:3cqw;transition:height .25s steps(4)}
+.rsp.unk{opacity:.6;filter:saturate(.6)}
+.zone.height{width:9cqw;height:4.2cqw;justify-content:center;border-radius:.5cqw}
+.zone.height .q{font-size:1.6cqw}
+.zone.height .ptag{background:#cfe8ff}
+.zone.item{position:absolute;left:calc(50% + 1.2cqw);bottom:6cqw;width:5.6cqw;height:5.8cqw;justify-content:center}
+.zone.item img{width:4cqw}
+.zone.item .tag.lo{bottom:-1.3cqw}
+.zone.item .q{font-size:2cqw}
+/* Part 2: the riders are the pieces, drawn at their true heights; the five cars stay put */
+.coaster2 .line{left:3%;right:3%;bottom:6%;gap:1.4cqw}
+.cart{position:relative;display:flex;flex-direction:column;align-items:center}
+.zone.rider{width:13cqw;height:21.6cqw}
+.zone.rider img{width:auto;margin-bottom:1.2cqw}
+.zone.rider .tag{margin-bottom:.2cqw}
+.zone.rider .q{font-size:1.8cqw;margin:auto auto 7cqw}
+.carimg{width:12.6cqw;margin-top:-4.6cqw;position:relative;z-index:3;pointer-events:none;image-rendering:pixelated;display:block}
+.coaster2 .badge{margin-top:.4cqw}
+.coaster2 .slot:first-child .badge{background:var(--gold)}
+.token[data-kind="rider"] img{height:calc(var(--rh)*44px);margin-top:calc((1 - var(--rh))*44px);max-width:none}
+.token[data-kind="height"] .ptag{background:#cfe8ff}
+.token small{font:600 11px/1 "Logixels C","Pixelify Sans",sans-serif;color:#6b5a50}
+.ctrain{pointer-events:none}
 .gradwrap{position:absolute;inset:0}
 .conf{position:absolute;inset:0;z-index:400;pointer-events:none}
 /* space: five orbits, sun on the left */
@@ -799,6 +826,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
  .token{min-width:0;min-height:46px;padding:2px 1px 2px;gap:1px;border-width:2px;border-radius:7px;box-shadow:0 2px 0 var(--ink)}
  .token img{height:24px;max-width:34px}.token[data-kind="buddy"] img{height:26px;margin:-1px 0}
  .token span{font-size:10.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ .token[data-kind="rider"] img{height:calc(var(--rh)*30px);margin-top:calc((1 - var(--rh))*30px)}.token small{font-size:9px}
  .token .ptag{font-size:10px;padding:3px 4px;border-width:2px;margin:3px 0}
  /* clues: a little smaller, so more fit in the box */
  aside.clues h2{padding:10px 12px 6px}
@@ -1703,6 +1731,32 @@ const LEVELS={
 LEVELS.daily={...LEVELS.medium,theme:'vet',label:'Daily',daily:true};
 LEVELS.lab={...LEVELS.medium,theme:'lab',label:'Daily',daily:true,fancy:[0,1],minTypes:4,
   types:[['is',.3],['not',.8],['either',.8],['grp',1.3],['rel',2],['neither',.3],['pair',.4]],rank:{is:0,not:.2,either:.4,grp:.6,rel:1,neither:.3,pair:.5}};
+/* Day 3: the roller coaster, a two-part daily. Five friends wait in line in a fixed order (Part 1: heights and what they hold),
+   then board five cars (Part 2, a lightning round: who rides where). Part 2 is built after Part 1, in coasterRide(). */
+const RIDERS=[
+ {name:'Mila',skin:'#f1c7a0',hair:'#7a3e22',style:'ponytail',shirt:'#ff7fbf',pants:'#3b3f5c',shoes:'#3a2a26'},
+ {name:'Jonah',skin:'#d9a273',hair:'#2a211f',style:'spiky',shirt:'#3b7ddd',pants:'#4a4f5e',shoes:'#2f2f3a'},
+ {name:'Rosie',skin:'#f8dcc4',hair:'#c0582c',style:'curly',shirt:'#f2c14e',pants:'#4f6b3a',shoes:'#5b3a29'},
+ {name:'Dev',skin:'#a8714a',hair:'#1a1414',style:'short',shirt:'#3f9a55',pants:'#34405e',shoes:'#3a2a26'},
+ {name:'Hana',skin:'#f3cfb3',hair:'#1f1a1c',style:'bob',shirt:'#8e5bc4',pants:'#5c5c6e',shoes:'#4a3a4a'}];
+const INCHES=[55,60,65,70,75];
+const RIDE_ITEMS=[{id:'phone',name:'Phone',word:'phone'},{id:'icecream',name:'Ice cream',word:'ice cream cone'},{id:'water',name:'Water bottle',word:'water bottle'},
+ {id:'chips',name:'Chips',word:'bag of chips'},{id:'teddy',name:'Teddy bear',word:'teddy bear'}];
+THEMES.coaster={theme:'coaster',place:'The Loop-de-Loop',tray:'Ticket booth',slotAttr:0,
+  make(){const hs=INCHES.map(v=>({name:v+' in',v}));
+   return{n:5,A:[
+    {key:'rider',label:'Riders',items:RIDERS,ref:v=>bb(RIDERS[v].name)},
+    {key:'height',label:'Heights',items:hs,num:INCHES,ref:v=>`the ${bb(INCHES[v]+'-inch')} rider`,
+     has:v=>`is ${bb(INCHES[v]+' inches')} tall`,hasNot:v=>`isn't ${bb(INCHES[v]+' inches')} tall`,either:(x,y)=>`is either ${bb(INCHES[x])} or ${bb(INCHES[y])} inches tall`,
+     sup:top=>top?'is the tallest':'is the shortest',more:'is taller than',less:'is shorter than',
+     by:d=>`is ${bb(Math.abs(d)+' inches')} ${d>0?'taller':'shorter'} than`,butMore:'taller than',butLess:'shorter than'},
+    {key:'item',label:'Holding',items:RIDE_ITEMS,ref:v=>`the rider holding the ${bb(RIDE_ITEMS[v].word)}`,
+     has:v=>`is holding the ${bb(RIDE_ITEMS[v].word)}`,hasNot:v=>`isn't holding the ${bb(RIDE_ITEMS[v].word)}`,
+     either:(x,y)=>`is holding either the ${bb(RIDE_ITEMS[x].word)} or the ${bb(RIDE_ITEMS[y].word)}`}]}},
+  intro:'<p>Five friends are waiting in line for the <b>Loop-de-Loop</b>! <b>Part 1:</b> work out <b>how tall each rider is</b> and <b>what they are holding</b>. Then everyone climbs aboard for a quick <b>Part 2</b>.</p>',
+  rules:()=>'Heights are <b>55, 60, 65, 70 and 75 inches</b>, one each. Drop a height on a rider and watch them grow!'};
+LEVELS.coaster={...LEVELS.hard,theme:'coaster',label:'Daily',daily:true,target:[7,9],attempts:12,fancy:[1,2],minTypes:4,
+  types:[['is',.25],['not',.8],['either',.9],['cmp',1.7],['diff',2],['neither',.4],['pair',.5],['combo',.8]]};
 /*ENGINE-END*/
 
 function gridPuzzle(lv,seed,id,label){const cfg=LEVELS[lv],T=THEMES[cfg.theme],g=gridGen(seed,T,cfg),{A,n,X0}=g,sa=T.slotAttr;
@@ -1829,19 +1883,21 @@ try{if(store.get('pixellogic:datav')!==DATA_V){const keep=new Set(['pixellogic:m
   Object.keys(localStorage).forEach(k=>{if(k.startsWith('pixellogic:')&&!keep.has(k))localStorage.removeItem(k)});store.set('pixellogic:datav',DATA_V)}}catch(e){}
 let S;
 
+function setScene(pz){stopTrain();$('scene').className='scene '+pz.theme+(pz.layout?' '+pz.layout:'');SCENE[pz.scene||pz.theme]()}
 function init(pz,mode){
-  S={pz,mode,slots:pz.slots.map(()=>Object.fromEntries(pz.cats.map(c=>[c.key,null]))),sel:null,started:false,solved:false,mistakes:0,t0:0,raw:0,struck:new Set(),hints:{mini:0,mega:0},marks:{},cozy:settings().cozy};
-  restoreBoard(true);$('scene').className='scene '+pz.theme;SCENE[pz.theme]();
+  if(pz.next&&!pz.stage&&(mode==='daily'||mode==='archive')){const pr=store.get(progKey(pz.id));if(store.get('pixellogic:'+pz.id)||(pr&&pr.stage===1))pz=pz.next}
+  S={pz,mode,hintLog:[],slots:pz.slots.map(()=>Object.fromEntries(pz.cats.map(c=>[c.key,null]))),sel:null,started:false,solved:false,mistakes:0,t0:0,raw:0,struck:new Set(),hints:{mini:0,mega:0},marks:{},cozy:settings().cozy};
+  restoreBoard(true);setScene(pz);
   try{history.replaceState(null,'',location.pathname+(mode==='archive'?'?day='+dayNum(pz.id):''))}catch(e){}  /* a past puzzle gets its permanent link (?day=1) in the address bar; everything else the plain address */
   if(mode!=='practice')pullTally(pz.id);  /* fetch other players' times now, so they're ready when you finish */
   $('sub').textContent=`${pz.label}${pz.level?' · '+pz.level:''} · ${pz.place}`;
-  $('startTitle').textContent=`${pz.label}: ${pz.place}`;$('startText').innerHTML=(pz.level?`<p class="lvl">${pz.level}</p>`:'')+pz.intro;$('rules').innerHTML=pz.rules;$('trayTitle').textContent=pz.tray;
+  $('startTitle').textContent=pz.stage===1?`${pz.label}: Part 2, All aboard!`:`${pz.label}: ${pz.place}`;$('startText').innerHTML=(pz.level?`<p class="lvl">${pz.level}</p>`:'')+pz.intro;$('rules').innerHTML=pz.rules;$('trayTitle').textContent=pz.tray;
   $('clueCount').textContent=`${pz.clues.length} clues`;
   $('msg').textContent='';$('layout').classList.add('locked');$('layout').classList.remove('solved');
   renderClues();
   const done=(mode==='daily'||mode==='archive')&&store.get('pixellogic:'+pz.id);S.already=!!done;
   const prog=!done&&loadProg(pz);$('startBtn').textContent=prog?'Resume':'Start';$('resumeNote').hidden=!prog;
-  if(prog){S.slots=prog.slots;S.mistakes=prog.mistakes;S.hints=prog.hints;S.raw=prog.raw;S.struck=new Set(prog.struck);S.freeHints=prog.freeHints||null;if(prog.cozy&&!S.cozy){if(mode==='daily')S.cozy=true;else cozyOff()}  /* cozy switched off since: today's daily stays cozy; practice and archive restart the clock */renderClues();
+  if(prog){S.slots=prog.slots;S.mistakes=prog.mistakes;S.hints=prog.hints;S.raw=prog.raw;S.struck=new Set(prog.struck);S.freeHints=prog.freeHints||null;S.hintLog=prog.hintLog;if(prog.cozy&&!S.cozy){if(mode==='daily')S.cozy=true;else cozyOff()}  /* cozy switched off since: today's daily stays cozy; practice and archive restart the clock */renderClues();
     $('resumeNote').textContent=S.cozy?'Welcome back! Your pieces are where you left them.':`Welcome back! Your pieces are where you left them, and the clock picks up at ${fmt(total())}.`}
   setRules();
   if(done){S.slots=pz.sol.map(s=>({...s}));S.started=S.solved=true;S.mistakes=done.mistakes;S.raw=done.raw;S.hints=done.hints||S.hints;S.cozy=!!done.cozy;
@@ -1858,9 +1914,12 @@ const hintMax=h=>S&&S.cozy?2:Math.max(1,h?used(h):0);  /* hints already opened i
 const used=h=>Math.min(2,+S.hints[h]||0);
 const paid=h=>Math.max(0,used(h)-(S.freeHints&&S.freeHints[h]||0));  /* hints opened before cozy mode was switched off cost nothing */
 const hintPen=()=>S.cozy?0:Object.keys(HINT).reduce((t,h)=>t+paid(h)*HINT[h].pen,0);
+/* the hints to list: normally every one opened; in a two-part puzzle (stage set) only those opened in this part, whose text comes from this part's hints */
+function hintList(){if(S.pz.stage==null)return Object.keys(HINT).flatMap(h=>[...Array(used(h)).keys()].map(i=>({h,i,t:S.pz.hints[h][i]})));
+  const c={mini:0,mega:0},per={};return S.hintLog.map(e=>{const i=c[e.h]++,k=e.st+e.h;per[k]=(per[k]??-1)+1;return{h:e.h,i,st:e.st,t:S.pz.hints[e.h][per[k]]}}).filter(e=>e.st===S.pz.stage)}
 function renderClues(){$('clues').innerHTML=S.pz.clues.map((c,i)=>`<li><button class="clue${S.struck.has(i)?' done':''}" data-clue="${i}" aria-pressed="${S.struck.has(i)}"><i>${i+1}.</i><span>${c}</span></button></li>`).join('')
-  +Object.keys(HINT).flatMap(h=>[...Array(used(h)).keys()].map(i=>`<li><div class="clue hinted" id="hint-${h}-${i}"><img src="${dragonSpr(h)}" alt=""><span><b>${HINT[h].name}${used(h)>1?' '+(i+1):''}:</b> ${S.pz.hints[h][i]}</span></div></li>`)).join('');moreClues()}
-function useHint(h){if(!S||!S.started||S.solved||used(h)>=hintMax(h))return;S.hints[h]=used(h)+1;renderClues();render();tick();
+  +hintList().map(({h,i,t})=>`<li><div class="clue hinted" id="hint-${h}-${i}"><img src="${dragonSpr(h)}" alt=""><span><b>${HINT[h].name}${used(h)>1?' '+(i+1):''}:</b> ${t}</span></div></li>`).join('');moreClues()}
+function useHint(h){if(!S||!S.started||S.solved||used(h)>=hintMax(h))return;S.hints[h]=used(h)+1;if(S.pz.stage!=null)S.hintLog.push({h,st:S.pz.stage});renderClues();render();tick();
   $('msg').textContent=S.cozy?`${HINT[h].name} added to the clues.`:`${HINT[h].name} added to the clues. +${HINT[h].pen}s added to your time.`;$('hint-'+h+'-'+(used(h)-1)).scrollIntoView({block:'nearest',behavior:'smooth'})}
 document.querySelectorAll('[data-hint]').forEach(b=>b.onclick=()=>useHint(b.dataset.hint));
 
@@ -1874,6 +1933,7 @@ const TAGTOP=new Set(['student','person','pet','animal','astro']);
 function inner(kind,it,k){
   if(!it)return`<span class="q">${EMPTY[kind]||'?'}</span>`;
   if(kind==='price'||kind==='coin')return ptagHtml(kind,it);
+  if(kind==='rider')return`<span class="tag">${it.name}</span><img src="${riderHoldSpr(it)}" alt="" style="height:${(riderRows(it.h)*PXU).toFixed(2)}cqw">`;  /* name tag rides just above the head */
   if(S.pz.theme==='vet'){const sl=S.slots[k];
     if(kind==='person'){const h=sl.hat!=null?cat('hat').items[sl.hat]:null;return`<img src="${vetSpr(it,h)}" alt=""><span class="tag">${it.name}</span>`}
     if(kind==='hat'&&sl.person!=null)return`<span class="sr">${it.name}</span>`}
@@ -1896,10 +1956,10 @@ function render(){
   const z=(k,kind)=>{const occ=slots[k][kind],it=occ!=null?cat(kind).items[occ]:null;
     const m=spotMark(k),mk=m&&kind===pz.cats[0].key;  /* the whole spot is green or red; its first piece carries the ✓ or ✗ */
     return`<button class="zone ${kind}${it?' full':''}${it&&isSel(kind,occ)?' sel':''}${m?' '+m:''}${mk?' mk':''}" data-slot="${k}" data-kind="${kind}" ${it?`data-drag data-idx="${occ}"`:''} aria-label="${pz.slots[k]}, ${kind}: ${it?it.name:'empty'}${m==='ok'?' (this spot is all right)':m==='bad'?' (something in this spot is wrong)':''}">${inner(kind,it,k)}</button>`};
-  $('line').innerHTML=slots.map((s,k)=>`<div class="slot" data-slot="${k}">${LAYOUT[pz.theme](k,z)}</div>`).join('');
+  $('line').innerHTML=slots.map((s,k)=>`<div class="slot" data-slot="${k}">${LAYOUT[pz.layout||pz.theme](k,z)}</div>`).join('');
   $('trayRows').innerHTML=pz.cats.map(c=>{const used=new Set(slots.map(s=>s[c.key]));
     return`<div class="row"><b>${c.label}</b><div class="tokens">`+c.items.map((it,i)=>{const u=used.has(i),src=sprite(c.key,it);
-      return`<button class="token${u?' used':''}${isSel(c.key,i)?' sel':''}" ${u?'disabled':'data-drag'} data-kind="${c.key}" data-idx="${i}" aria-label="${it.name}${u?' (placed)':''}" aria-pressed="${isSel(c.key,i)}">${src?`<img src="${src}" alt=""><span>${it.name}</span>`:ptagHtml(c.key,it)}</button>`}).join('')+'</div></div>'}).join('');
+      return`<button class="token${u?' used':''}${isSel(c.key,i)?' sel':''}" ${u?'disabled':'data-drag'} data-kind="${c.key}" data-idx="${i}" aria-label="${it.aria||it.name}${u?' (placed)':''}" aria-pressed="${isSel(c.key,i)}">${src?`<img src="${src}" alt=""${c.key==='rider'?` style="--rh:${(riderRows(it.h)/36).toFixed(3)}"`:''}><span>${it.name}</span>${it.sub?`<small>${it.sub}</small>`:''}`:ptagHtml(c.key,it)}</button>`}).join('')+'</div></div>'}).join('');
   const full=slots.every(s=>pz.cats.every(c=>s[c.key]!=null));
   $('submitBtn').disabled=!full||!S.started||S.solved;
   $('resetBtn').disabled=!S.started||S.solved;$('replayBtn').hidden=!S.solved;$('replayBtn').disabled=FX.active;
@@ -1973,6 +2033,7 @@ $('startBtn').onclick=()=>{$('startModal').classList.remove('open');S.started=tr
 $('resetBtn').onclick=()=>{S.slots.forEach(s=>{for(const k in s)s[k]=null});S.sel=null;$('msg').textContent='';render()};
 $('submitBtn').onclick=()=>{
   const ok=S.slots.every((s,k)=>S.pz.cats.every(c=>s[c.key]===S.pz.sol[k][c.key]));
+  if(ok&&S.pz.next){toPart2();return}
   if(ok){tick();S.solved=true;S.sel=null;S.marks={};$('layout').classList.add('solved');$('msg').textContent='Everything is in the right place. Nice work!';
     saveSolve();render();
     celebrate(()=>showWin(false))}
@@ -1981,6 +2042,15 @@ $('submitBtn').onclick=()=>{
     const blind=settings().puzzler;if(blind)S.marks={};else S.sawMarks=true;  /* a solve only counts as blind if no marks were ever shown */
     tick();render();$('msg').textContent=`Not quite. ${S.cozy?'':`+${S.mistakes>1?'2 minutes':'1 minute'} added to your time. `}${blind?'Something is still out of place. Keep going!':`${right} of ${all} spots ${right===1?'is':'are'} all right (green ✓). Each red spot has something out of place.`}`;
     const l=$('line');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake')}};
+/* a two-part puzzle: Part 1 solved. The clock stops, everyone boards the train, and Part 2 starts from its own Go! */
+function toPart2(){const p1=S.pz,p2=p1.next,ride=p1.fixed.map((p,k)=>({...p,h:S.slots[k].height,item:S.slots[k].item}));
+  tick();S.started=false;S.sel=null;S.marks={};$('layout').classList.add('locked');$('msg').textContent='Part 1 solved! Everyone is tall enough to ride.';render();
+  stopTrain();S.pz=p2;S.slots=p2.slots.map(()=>({rider:null}));S.struck=new Set();saveProg(true);  /* saved as Part 2 right away, so a reload mid-animation lands there */
+  const go=()=>{restoreBoard(true);setScene(p2);render();renderClues();$('clueCount').textContent=`${p2.clues.length} clues`;$('trayTitle').textContent=p2.tray;
+    $('startTitle').textContent=`${p2.label}: Part 2, All aboard!`;$('startText').innerHTML=p2.intro;$('rules').innerHTML=p2.rules;
+    $('startRules').innerHTML=S.cozy?'<b>Cozy mode is on:</b> no clock, so take your time!':`The clock was paused for the ride over. It picks up at <b>${fmt(total())}</b> when you press Go!`;
+    $('startBtn').textContent='Go!';$('resumeNote').hidden=true;tick();openModal('startModal')};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(go,900);else setTimeout(()=>runFx(boardFx(ride),go),450)}
 const hintNames=()=>Object.keys(HINT).filter(h=>used(h)).map(h=>HINT[h].name.split(' ')[0]+(used(h)>1?' ×'+used(h):''));
 const shareText=()=>{const res=result();return`Logixels · ${S.pz.label} · ${S.pz.place}\n${S.cozy?'Cozy solve, no clock':`${TIER[res.tier].title} ${fmt(total())}, faster than ${res.faster}% of players`}\n${S.mistakes?`${S.mistakes} wrong`:'No wrong tries'}${hintNames().length?`, hints: ${hintNames().join(' + ')}`:', no hints'}\nCan you solve it? ${playLink()}`};
 /* ---------- solved celebrations: a short scene for each puzzle before the results box ----------
@@ -2189,6 +2259,177 @@ space({layer}){
     wrap.style.transform=`scale(${(2.6-1.6*z).toFixed(3)})`;wrap.style.opacity=z.toFixed(3);
     ps.forEach(p=>{const a=p.a0+p.w*t,sn=Math.sin(a),px=CX+RX(p.k)*Math.cos(a),py=CY+RY(p.k)*sn,sc=.82+.24*(sn+1)/2;
       place(p.d,Math.round(px),Math.round(py+9*sc),sc,sn<0?10+Math.round(py):300+Math.round(py))})}}}};
+/* ---------- Day 3: the roller coaster (a two-part daily) ----------
+   Part 1 (stage 0): the five riders stand in line in a fixed order; place each one's height and what they're holding.
+   Part 2 (stage 1): they board cars 1-5 and the riders themselves are the pieces, drawn at their real heights with their items.
+   One clock (paused between the parts), one set of hints shared across both, one result. */
+const PXU=.55;  /* board width (cqw) per sprite pixel: every rider is drawn at the same pixel size, so heights compare truly */
+function riderGrid(p,hi){const g=personGrid(p,{top:2}),ex=(hi==null?2:hi)*2,a=ex>>1,b=ex-a,o=grid(16,g.h+ex);let y2=0;
+  for(let y=0;y<g.h;y++){const reps=y===17?1+a:y===23?1+b:1;  /* each 5 inches: one more row of shirt and one more of legs */
+    for(let k=0;k<reps;k++){for(let x=0;x<16;x++){const c=g.at(x,y);if(c)o.p(x,y2,c)}y2++}}
+  o.hand=20+a;return o}
+const riderRows=hi=>28+(hi==null?2:hi)*2;
+const riderSpr=(p,hi)=>spr('rd'+p.name+hi,()=>toImg(riderGrid(p,hi)));
+const RIDE_DRAW={
+ phone(g){g.r(1,0,5,9,'#2b2b33');g.r(2,1,3,6,'#7fd0ff');g.p(2,1,'#c9efff');g.p(3,7,'#8a8a99')},
+ icecream(g){g.r(1,1,6,3,'#ff9ec0');g.r(2,0,4,1,'#ff9ec0');g.p(2,1,'#ffd1e1');g.p(5,2,'#e86f9a');g.p(4,0,'#d9473b');
+  [[1,4,6],[2,5,4],[2,6,4],[3,7,2],[3,8,2]].forEach(([x,y,w])=>g.r(x,y,w,1,'#e2ad70'));g.p(3,5,'#c98b4f');g.p(4,6,'#c98b4f')},
+ water(g){g.r(3,0,2,2,'#3b7ddd');g.r(2,2,4,7,'#a9dcff');g.r(2,4,4,2,'#fffaf0');g.p(2,2,'#e3f4ff');g.r(5,6,1,3,'#7fbfe8')},
+ chips(g){g.r(1,1,6,8,'#f2c14e');[1,3,5].forEach(x=>g.p(x,0,'#d9473b'));g.r(1,1,6,1,'#d9473b');g.r(1,8,6,1,'#c9962a');g.r(2,3,4,3,'#d9473b');g.p(3,4,'#ffe58a');g.p(4,4,'#ffe58a')},
+ teddy(g){const b='#b0703a',l='#e2ad70',d='#5a3420';g.r(0,0,2,2,b);g.r(6,0,2,2,b);g.r(1,1,6,4,b);g.r(2,3,4,2,l);g.p(3,2,d);g.p(5,2,d);g.p(4,3,d);g.r(1,5,6,4,b);g.r(3,6,2,2,l);g.p(0,6,b);g.p(7,6,b)}};
+const rideItemSpr=it=>spr('ri'+it.id,()=>{const g=grid(8,9);RIDE_DRAW[it.id](g);return toImg(g)});
+/* a rider holding their item, for Part 2's pieces and the animations */
+function riderHoldGrid(p,hi,id){const r=riderGrid(p,hi),it=grid(8,9);RIDE_DRAW[id](it);const o=grid(22,r.h);
+  for(let y=0;y<r.h;y++)for(let x=0;x<16;x++){const c=r.at(x,y);if(c)o.p(x,y,c)}
+  const oy=r.hand-5;for(let y=0;y<9;y++)for(let x=0;x<8;x++){const c=it.at(x,y);if(c)o.p(12+x,oy+y,c)}return o}
+const riderHoldSpr=r=>spr('rh'+r.name+r.h+r.item,()=>toImg(riderHoldGrid(r,r.h,RIDE_ITEMS[r.item].id)));
+const carSpr=front=>spr('car'+(front?1:0),()=>{const g=grid(28,12),R='#e0533f',D='#a33a2c',Y='#f2c14e',K2='#2b2b33';
+  g.r(2,2,24,7,R);g.r(1,3,1,5,R);g.r(26,3,1,5,R);g.r(2,8,24,1,D);g.r(3,5,22,1,Y);g.r(2,2,24,1,'#ff8a72');
+  if(front){g.r(0,4,2,4,R);g.p(0,5,'#fff3c4')}
+  [[7,10],[21,10]].forEach(([x,y])=>{g.r(x-2,y-1,5,3,K2);g.p(x,y,'#9aa6b8')});return toImg(g)});
+SPRITE.item=rideItemSpr;SPRITE.rider=riderHoldSpr;
+EMPTY.height='height?';EMPTY.item='?';EMPTY.rider='rider?';
+LAYOUT.coaster=(k,z)=>{const p=S.pz.fixed[k],hi=S.slots[k].height;
+  return`<div class="badge">${p.name}</div>${z(k,'height')}<div class="fig"><img class="rsp${hi==null?' unk':''}" src="${riderSpr(p,hi)}" style="height:${(riderRows(hi)*PXU).toFixed(2)}cqw" alt="${p.name}${hi!=null?', '+INCHES[hi]+' inches':''}">${z(k,'item')}</div>`};
+LAYOUT.coaster2=(k,z)=>`<div class="cart">${z(k,'rider')}<img class="carimg" src="${carSpr(k===0)}" alt=""></div><div class="badge">Car ${k+1}${k===0?' · front':''}</div>`;
+LOGO.coaster=()=>rideItemSpr(RIDE_ITEMS[1]);
+
+/* Part 2's clues: the same clue maker as every puzzle, over riders, heights, items and cars, where only the cars are unknown.
+   Clues may describe a rider by height or item (from Part 1), and a set is kept short: a lightning round. */
+function coasterRide(seed,A,X0){const r=rngFrom(seed+'-ride'),n=5,{P:PP,I:II}=permsOf(n),id=[0,1,2,3,4],cars=[1,2,3,4,5].map(v=>({name:'Car '+v,v}));
+  const C={key:'car',label:'Cars',items:cars,num:[1,2,3,4,5],ref:v=>`the rider in ${bb('car '+(v+1))}`,
+    has:v=>`is riding in ${bb('car '+(v+1))}`,hasNot:v=>`isn't riding in ${bb('car '+(v+1))}`,either:(x,y)=>`is riding in either ${bb('car '+(x+1))} or ${bb('car '+(y+1))}`,
+    sup:top=>top?'is riding in the back car':'is riding in the front car',more:'is riding somewhere behind',less:'is riding somewhere in front of',
+    by:d=>Math.abs(d)===1?(d>0?'is riding directly behind':'is riding directly in front of'):`is riding ${bb(plural(Math.abs(d),'car'))} ${d>0?'behind':'in front of'}`,
+    adj:'is riding right next to',notAdj:"isn't riding next to"};
+  const A2=[...A,C],cfg={types:[['is',.4],['not',.7],['either',.7],['cmp',1.3],['diff',1.8],['adj',1],['notAdj',.5]],nameW:.9};
+  const count=(cl,lim)=>{let f=0;for(let p=0;p<120;p++){const X={P:[id,X0.P[1],X0.P[2],PP[p]],I:[id,X0.I[1],X0.I[2],II[p]]};if(cl.every(c=>c.test(X))&&++f>=lim)break}return f};
+  const usesP1=c=>c.deps.some(a=>a===1||a===2);
+  let best=null;
+  for(let at=0;at<60;at++){const cp=PP[ri(r,120)],X={P:[id,X0.P[1],X0.P[2],cp]};X.I=X.P.map(p=>{const q=[];p.forEach((v,i)=>q[v]=i);return q});
+    const pool=[];let guard=0;while(pool.length<26&&guard++<900){const c=makeClue(r,A2,X,n,cfg);if(!c||!c.deps.includes(3)||pool.some(q=>q.text===c.text))continue;pool.push(c)}
+    if(count(pool,2)!==1)continue;
+    let keep=shuffle(r,pool).sort((a,b)=>(usesP1(a)?1:0)-(usesP1(b)?1:0));  /* try dropping plain clues first, so the ones that use Part 1 stay */
+    for(const c of keep.slice()){const t=keep.filter(x=>x!==c);if(count(t,2)===1)keep=t}
+    const p1=keep.filter(usesP1).length,isn=keep.filter(c=>c.type==='is').length,len=keep.length;
+    const score=(len<3?(3-len)*8:len>4?(len-4)*8:0)+Math.max(0,2-p1)*6+isn*3+r();
+    if(!best||score<best.score)best={score,cp,clues:shuffle(r,keep)}}
+  const cp=best.cp,inv=[];cp.forEach((v,e)=>inv[v]=e);
+  /* hints: the rider the clues mention least gets the mega hint (their car); another gets the mini (two cars to pick from) */
+  const men={};best.clues.forEach(c=>c.men.forEach(k=>men[k]=(men[k]||0)+1));const u=e=>(men['0:'+e]||0)+(men['3:'+cp[e]]||0);
+  const ord=id.slice().sort((a,b)=>u(a)-u(b)||a-b),mi=(e,w)=>capFirst(`${bb(RIDERS[e].name)} ${C.either(Math.min(cp[e],w),Math.max(cp[e],w))}.`),me=e=>capFirst(`${bb(RIDERS[e].name)} ${C.has(cp[e])}.`);
+  const other=e=>(cp[e]+2)%5;
+  return{cars,sol:inv.map(e=>({rider:e})),clues:best.clues.map(c=>c.text),hints:{mega:[me(ord[0]),me(ord[2])],mini:[mi(ord[1],other(ord[1])),mi(ord[3],other(ord[3]))]}}}
+function coasterPuzzle(d){const p1=gridPuzzle(d.lv,d.seed,d.id,d.label),X0=p1.gen.X0,rd=coasterRide(d.seed,p1.gen.A,X0);
+  const riders=RIDERS.map((p,e)=>({...p,h:X0.P[1][e],item:X0.P[2][e],sub:INCHES[X0.P[1][e]]+' in',aria:`${p.name}, ${INCHES[X0.P[1][e]]} inches, holding the ${RIDE_ITEMS[X0.P[2][e]].word}`}));
+  const p2={...p1,stage:1,layout:'coaster2',scene:'coaster2',slots:rd.cars.map(c=>c.name),fixed:null,anchor:null,tray:'Boarding platform',
+    cats:[{key:'rider',label:'Riders',items:riders}],sol:rd.sol,clues:rd.clues,checks:null,gen:null,hints:rd.hints,
+    intro:'<p>Everyone is tall enough to ride! <b>Part 2</b> is a lightning round: the five friends have climbed into the five cars. Work out <b>who is riding in which car</b>.</p>',
+    rules:'Car <b>1</b> is the front of the train. <b>Directly behind</b> means the very next car back. Each rider keeps the height and the item you found in Part 1.'};
+  p1.stage=0;p1.next=p2;return p1}
+
+/* the coaster's track, shared by the scenes and the animations: station, lift hill, a big drop, the loop, then bunny hills.
+   at(s) gives the point and slope s pixels along the track. */
+function coasterPath(sx=1,sy=1,ox=0,oy=0){const pts=[],add=(x,y)=>pts.push([ox+x*sx,oy+y*sy]);
+  for(let x=-60;x<40;x++)add(x,74);
+  for(let x=40;x<88;x++)add(x,74-(x-40)*54/48);
+  for(let u=0;u<=1;u+=.05)add(88+u*14,20-Math.sin(Math.PI*u)*2);
+  for(let x=102;x<148;x++){const u=(x-102)/46;add(x,20+60*(1-Math.cos(Math.PI*u))/2)}
+  for(let x=148;x<168;x++)add(x,80);
+  for(let t=0;t<=1;t+=.004){const th=t*Math.PI*2;add(168+Math.sin(th)*26+t*18,54+Math.cos(th)*26)}
+  for(let x=187;x<460;x++)add(x,80-Math.max(0,Math.sin((x-187)/58*Math.PI))*24);
+  const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const at=s=>{let lo=0,hi=L.length-1;s=Math.max(0,Math.min(L[hi],s));while(hi-lo>1){const m=(lo+hi)>>1;L[m]<=s?lo=m:hi=m}
+    const a=pts[lo],b=pts[hi],u=L[hi]>L[lo]?(s-L[lo])/(L[hi]-L[lo]):0;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,Math.atan2(b[1]-a[1],b[0]-a[0])]};
+  return{pts,L,len:L[L.length-1],at}}
+/* train speed at a point: slow up the lift hill, fast down the drop and round the loop */
+const trainSpeed=(P,s)=>{const[,,an]=P.at(s);return an< -.3?34:an>.3?150:105};
+function drawTrack(R,P,rail,beam,ground,every=9){let last=-99;
+  P.pts.forEach(([x,y],i)=>{if(x<-2||x>362)return;if(x-last>=every&&y<ground-4&&!(i>P.pts.length*.55&&i<P.pts.length*.62)){last=x;R(Math.round(x),Math.round(y)+2,1,ground-Math.round(y)-2,beam);
+    if(x%18<9)for(let yy=Math.round(y)+6;yy<ground-2;yy+=6)R(Math.round(x)-4,yy,4,1,beam)}});
+  P.pts.forEach(([x,y])=>{R(Math.round(x),Math.round(y),1,2,rail)})}
+function drawCoaster(){const{W,R,circ,ell,text,flush}=painter(),r=rngFrom('coaster');
+  const bands=['#7cc8f4','#8ed1f6','#a2daf8','#b8e3fa','#cdecfb'];bands.forEach((c,i)=>R(0,i*20,W,20,c));
+  for(let i=1;i<bands.length;i++)for(let a=0;a<W;a+=2){R(a,i*20-1,1,1,bands[i]);R(a+1,i*20,1,1,bands[i-1])}
+  const cloud=(cx,cy)=>{ell(cx+1,cy+4,15,3,'#dcedf8');circ(cx-7,cy+1,5,'#fff');circ(cx+1,cy-3,7,'#fff');circ(cx+9,cy+1,5,'#fff');R(cx-12,cy+1,23,4,'#fff')};
+  cloud(40,18);cloud(250,12);cloud(330,30);
+  /* a Ferris wheel far off on the right */
+  for(let k=0;k<12;k++){const a=k/12*Math.PI*2;for(let t=0;t<22;t++)R(Math.round(318+Math.cos(a)*t),Math.round(52+Math.sin(a)*t),1,1,'#b9c7e0')}
+  for(let a=0;a<Math.PI*2;a+=.02)R(Math.round(318+Math.cos(a)*22),Math.round(52+Math.sin(a)*22),1,1,'#9fb0d0');
+  ell(260,100,150,10,'#a6d47f');R(0,98,W,6,'#8fc86a');
+  drawTrack(R,coasterPath(),'#e0533f','#d8d4e2',100);
+  R(0,100,W,70,'#e9dcc2');for(let y=104,row=0;y<170;y+=8,row++)for(let a=-(row%2)*10;a<W;a+=20){R(a+1,y,18,6,'#efe4cd');R(a+1,y,18,1,'#f6eedc')}
+  /* the queue rail behind the riders */
+  [112,121].forEach(y=>{R(0,y,W,2,'#b8c0cc');R(0,y,W,1,'#dfe5ec')});for(let px=6;px<W;px+=36){R(px,108,3,22,'#8a95a6');R(px,108,1,22,'#c3ccd8')}
+  /* "you must be this tall" sign and the ride sign */
+  R(6,60,2,48,'#7a4b2a');R(3,56,26,14,'#3a2a26');R(4,57,24,12,'#ffe58a');text('RIDE',6,60,1,'#d9473b');
+  R(18,70,7,1,'#d9473b');R(24,64,1,7,'#d9473b');
+    for(let i=0;i<20;i++)R(ri(r,W),100+ri(r,4),1,1,'#6fb24f');
+  flush();startTrain()}
+function drawStation(){const{W,R,circ,ell,text,flush}=painter();
+  const bands=['#ffd59a','#ffe0ad','#ffe9c2','#fff1d6'];bands.forEach((c,i)=>R(0,i*24,W,24,c));
+  for(let i=1;i<bands.length;i++)for(let a=0;a<W;a+=2){R(a,i*24-1,1,1,bands[i]);R(a+1,i*24,1,1,bands[i-1])}
+  drawTrack(R,coasterPath(1,.8,0,8),'#e9a89a','#ead9c6',112,12);
+  /* the station's back wall: wooden planks, a railing and a few lanterns */
+  R(0,92,W,44,'#f1d3a6');for(let y=96;y<136;y+=6)R(0,y,W,1,'#e3bf8c');for(let a=7;a<W;a+=29)R(a,92,1,44,'#e7c798');
+  R(0,90,W,3,'#a86b3c');R(0,92,W,1,'#c98b4f');
+  [60,120,240,300].forEach(px=>{R(px,94,1,4,'#3a2a26');R(px-2,98,5,6,'#3a2a26');R(px-1,99,3,4,'#ffd35a')});
+  /* the station roof, posts and sign */
+  for(let a=0;a<W;a+=12)R(a,0,12,14,(a/12)%2?'#fff3c4':'#e0533f');for(let a=0;a<W;a+=12){R(a+1,14,10,3,(a/12)%2?'#fff3c4':'#e0533f')}R(0,17,W,2,'#a33a2c');
+  [20,180,340].forEach(px=>{R(px,19,4,118,'#7a4b2a');R(px+1,19,1,118,'#94603a')});
+  R(140,24,80,14,'#3a2a26');R(141,25,78,12,'#fff3c4');text('BOARDING',148,28,1,'#e0533f');
+  R(0,136,W,34,'#c9a77a');for(let a=0;a<W;a+=16)R(a,136,1,34,'#b38f62');R(0,136,W,2,'#e2c49a');
+  R(0,150,W,3,'#8a95a6');R(0,158,W,3,'#8a95a6');for(let a=4;a<W;a+=10)R(a,148,4,15,'#6b4f3a');R(0,150,W,1,'#c3ccd8');R(0,158,W,1,'#c3ccd8');
+  flush()}
+SCENE.coaster=drawCoaster;SCENE.coaster2=drawStation;
+/* the background coaster: a train climbs, drops and loops every 30 seconds (not with reduced motion) */
+const TRAIN={raf:0,cv:null};
+function stopTrain(){cancelAnimationFrame(TRAIN.raf);TRAIN.raf=0;if(TRAIN.cv){TRAIN.cv.remove();TRAIN.cv=null}}
+function drawTrain(x,P,s,n,gap,col,heads,arms,sc=1){for(let k=0;k<n;k++){const[px,py,an]=P.at(s-k*gap);x.save();x.translate(Math.round(px),Math.round(py));x.rotate(an);x.scale(sc,sc);
+  x.fillStyle=col;x.fillRect(-4,-4,8,4);x.fillStyle='#2b2b33';x.fillRect(-3,0,2,1);x.fillRect(2,0,2,1);
+  if(heads){x.fillStyle=heads[k%heads.length];x.fillRect(-1,-7,3,3);if(arms){x.fillRect(-3,-11+(k%2),1,4);x.fillRect(3,-11+((k+1)%2),1,4)}}x.restore()}}
+function startTrain(){stopTrain();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=document.createElement('canvas');cv.className='ctrain';cv.width=360;cv.height=170;$('bg').after(cv);TRAIN.cv=cv;const x=cv.getContext('2d'),P=coasterPath();
+  let next=performance.now()+2500,s=-1,last=0;const heads=['#f1c7a0','#d9a273','#f8dcc4','#a8714a','#f3cfb3'];
+  const frame=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(s<0&&now>=next)s=40;
+    if(s>=0){s+=trainSpeed(P,s)*dt;x.clearRect(0,0,360,170);drawTrain(x,P,s,5,9,'#e0533f',heads,false);if(s-40>P.len){s=-1;next=now+30000;x.clearRect(0,0,360,170)}}
+    TRAIN.raf=requestAnimationFrame(frame)};
+  TRAIN.raf=requestAnimationFrame(t=>{last=t;frame(t)})}
+
+/* between the parts: the line walks into the station, five riders pop up in the cars, and the train rolls out */
+const boardFx=ride=>({layer,actor})=>{const W=360,H=170,wrap=document.createElement('div');wrap.className='gradwrap';layer.append(wrap);
+  const cv=document.createElement('canvas');cv.className='fxbg';cv.width=W;cv.height=H;wrap.append(cv);const x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+  const car=new Image();car.src=carSpr(false);const P=coasterPath(1,.8,0,8);
+  const rs=ride.map((p,k)=>({p,k,img:actor(riderHoldSpr(p),22*1.5,wrap)}));
+  const order=[2,0,4,1,3],bg=$('bg'),ln=$('line');bg.style.transformOrigin=ln.style.transformOrigin='50% 70%';
+  const draw=t=>{x.fillStyle='#ffe3b8';x.fillRect(0,0,W,H);
+    x.fillStyle='#ead9c6';P.pts.forEach(([a,b])=>x.fillRect(Math.round(a),Math.round(b),1,2));
+    x.fillStyle='#c9a77a';x.fillRect(0,136,W,34);x.fillStyle='#8a95a6';x.fillRect(0,150,W,3);x.fillStyle='#e0533f';for(let a=0;a<W;a+=12)if((a/12)%2===0)x.fillRect(a,0,12,14);x.fillStyle='#fff3c4';for(let a=12;a<W;a+=24)x.fillRect(a,0,12,14);
+    const roll=t<5.3?0:Math.pow(t-5.3,2)*90;
+    for(let k=0;k<5;k++){const cx=170+k*36+roll;if(car.complete)x.drawImage(car,cx,136,30,13);
+      const tp=2.6+order.indexOf(k)*.38;if(t>tp){const hop=Math.max(0,1-(t-tp)*4)*5;x.fillStyle='#3a2a3a';x.fillRect(cx+13,127-hop,4,6);x.fillRect(cx+12,128-hop,6,4);x.fillRect(cx+11,134-hop,8,3);x.fillRect(cx+10,135-hop,10,2);
+        if(t>5){x.fillRect(cx+9,124-hop+(k%2),2,7);x.fillRect(cx+19,124-hop+((k+1)%2),2,7)}}}
+    /* the station wall the riders walk behind */
+    x.fillStyle='#b05a48';x.fillRect(132,40,30,110);x.fillStyle='#8a3f33';x.fillRect(132,40,30,3);x.fillStyle='#ffe58a';x.fillRect(138,60,18,24);x.fillStyle='#3a2a26';x.fillRect(146,60,2,24);x.fillRect(138,71,18,2);
+    if(t>6.2){x.fillStyle=`rgba(255,248,230,${Math.min(1,(t-6.2)/.6)})`;x.fillRect(0,0,W,H)}};
+  return{dur:6.9,msg:'All aboard!',step(t){const z=ease(cl01(t/1.1));  /* the line zooms out and the station fades in */
+    bg.style.transform=ln.style.transform=`scale(${(1-.45*z).toFixed(3)})`;bg.style.opacity=ln.style.opacity=(1-z).toFixed(3);wrap.style.opacity=z.toFixed(3);wrap.style.transform=`scale(${(1.5-.5*z).toFixed(3)})`;draw(t);rs.forEach(({k,img})=>{const px=-14-k*22+t*62,vis=px<140;img.at(px,150,{o:vis?1:0,m:vis&&t<4,s:.62})})}}};
+
+/* the finale: a sunset view of the whole ride; the five cars race the drop and the loop with everyone's hands in the air */
+CELEBRATE.coaster=({layer,actor})=>{const W=360,H=170,wrap=document.createElement('div');wrap.className='gradwrap';layer.append(wrap);
+  const cv=document.createElement('canvas');cv.className='fxbg';cv.width=W;cv.height=H;wrap.append(cv);const x=cv.getContext('2d');
+  const P=coasterPath(.98,1.45,4,-6),bg=document.createElement('canvas');bg.width=W;bg.height=H;const b=bg.getContext('2d');
+  const sky=['#3b2a66','#5a3a7e','#8a4a8c','#c45c86','#ef7d74','#ffa76b','#ffc98a'];sky.forEach((c,i)=>{b.fillStyle=c;b.fillRect(0,i*20,W,20)});
+  b.fillStyle='#ffe3a3';for(let j=-16;j<=16;j++){const w=Math.floor(Math.sqrt(256-j*j));b.fillRect(270-w,112+j,2*w+1,1)}
+  const R=(a,c,w,h,col)=>{b.fillStyle=col;b.fillRect(a,c,w,h)};drawTrack(R,P,'#2a1638','#3a2050',150,10);
+  b.fillStyle='#2a1638';b.fillRect(0,148,W,22);for(let i=0;i<40;i++){const tx=i*9+((i*37)%7),th=4+((i*53)%9);b.fillRect(tx,148-th,6,th)}
+  const heads=['#2a1638'],bubs=['WOOHOO!','WHEEE!','AAAH!','YAAAY!'].map(t=>actor(`<b class="bub">${t}</b>`,0,wrap));
+  const sim=[];let s=60;for(let t=0;t<=12;t+=1/60){sim.push(s);s+=trainSpeed(P,s)/60}  /* where the train is at each moment, worked out once */
+  const sAt=t=>sim[Math.min(sim.length-1,Math.floor(t*60))];
+  return{dur:9.5,msg:'Woohoo! What a ride!',step(t){x.drawImage(bg,0,0);const s=sAt(t);drawTrain(x,P,s,5,15,'#2a1638',heads,true,1.8);
+    const[hx,hy]=P.at(s);bubs.forEach((bb,i)=>{const on=t>2.2+i*1.5&&t<3.6+i*1.5,[bx,by]=P.at(s-i*15);bb.at(Math.max(30,Math.min(330,bx)),Math.max(18,by-24),{o:on?1:0,s:1})});
+    if(t>8.7){x.fillStyle=`rgba(255,248,230,${Math.min(1,(t-8.7)/.8)})`;x.fillRect(0,0,W,H)}}}};
 /* replay: watch the solved celebration again, then the results box comes back */
 function replay(){if(!S||!S.solved||FX.active)return;closeAll();$('replayBtn').disabled=true;celebrate(()=>{$('replayBtn').disabled=false;showWin(S.already)})}
 $('replayBtn').onclick=replay;$('winReplay').onclick=replay;
@@ -2199,7 +2440,7 @@ function celebrate(done){const f=CELEBRATE[S.pz.theme];
 /* ---------- results box ---------- */
 /* Simulated player times until real ones exist: a log-normal hill around a typical (median) time per puzzle,
    from about a quarter of it (fastest) to about 3.5 times it (slowest). */
-const PACE={lab:180,potion:80,tree:170,vet:180,shop:390,space:660},SIG=.5;
+const PACE={coaster:240,lab:180,potion:80,tree:170,vet:180,shop:390,space:660},SIG=.5;
 const erf=v=>{const sg=Math.sign(v),a=Math.abs(v),t=1/(1+.3275911*a);return sg*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a))};
 const nice=s=>s<120?Math.round(s/5)*5:Math.round(s/15)*15;
 function simPace(theme){const m=PACE[theme]||180;
@@ -2397,7 +2638,8 @@ document.querySelectorAll('[data-practice]').forEach(b=>b.onclick=()=>practice(b
    badges are stored under it. */
 const SCHEDULE=[
  {date:'2026-12-03',label:'Day 1',lv:'daily',seed:'daily-15',id:'day-1-vet-v2',diff:'Medium',size:'4×3',msg:'Lining everyone up…'},
- {date:'2026-12-04',label:'Day 2',lv:'lab',seed:'lab-17',id:'day-2-lab',diff:'Medium',size:'4×3',msg:'Prepping the lab…'}];
+ {date:'2026-12-04',label:'Day 2',lv:'lab',seed:'lab-17',id:'day-2-lab',diff:'Medium',size:'4×3',msg:'Prepping the lab…'},
+ {date:'2026-12-05',label:'Day 3',lv:'coaster',seed:'coaster-16',id:'day-3-coaster',diff:'Hard',size:'2 parts',msg:'Queuing for the coaster…'}];
 /* today's date in US Central time, as YYYY-MM-DD (handles daylight saving) */
 const ctDate=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
 /* DAYS = the puzzles released so far; the last one is today's, the rest are in the Archive */
@@ -2409,7 +2651,7 @@ function checkNewDay(){const d=released();if(d[d.length-1].id===TODAY.id)return;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDay()});setInterval(checkNewDay,60000);
 /* a day's number for its permanent link: Day 1 is logixels.io/?day=1 */
 const dayNum=id=>(SCHEDULE.find(d=>d.id===id)||{label:''}).label.replace(/\D/g,'');
-const dayPuzzle=d=>{const pz=gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;return pz};  /* difficulty and size, shown like the practice levels */
+const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;if(pz.next)pz.next.level=pz.level;return pz};  /* difficulty and size, shown like the practice levels */
 const daily=now=>load(()=>dayPuzzle(TODAY),'daily',TODAY.msg,now===true);
 function openArchive(){const past=DAYS.slice(0,-1).reverse();
   $('archiveList').innerHTML=past.length?past.map(d=>{const T=THEMES[LEVELS[d.lv].theme],res=store.get('pixellogic:'+d.id),
@@ -2460,11 +2702,12 @@ $('moreClues').onclick=()=>setExpanded(true);setExpanded(!!store.get('pixellogic
    A daily record notes whether it was solved on its day (mode 'daily') or caught up on later (mode 'archive'). */
 const progKey=id=>'pixellogic:prog:'+id;
 function loadProg(pz){if(S.mode!=='daily'&&S.mode!=='archive')return null;const p=store.get(progKey(pz.id));
+  if(p&&pz.stage!=null&&(p.stage||0)!==pz.stage)return null;
   const ok=p&&Array.isArray(p.slots)&&p.slots.length===pz.slots.length&&p.slots.every(s=>s&&pz.cats.every(c=>s[c.key]===null||(Number.isInteger(s[c.key])&&s[c.key]>=0&&s[c.key]<c.items.length)));
   return ok?{slots:p.slots.map(s=>Object.fromEntries(pz.cats.map(c=>[c.key,s[c.key]]))),mistakes:Math.max(0,+p.mistakes||0),
-    hints:{mini:Math.min(2,+(p.hints&&p.hints.mini)||0),mega:Math.min(2,+(p.hints&&p.hints.mega)||0)},raw:Math.max(0,+p.raw||0),struck:(p.struck||[]).filter(Number.isInteger),cozy:!!p.cozy,freeHints:p.freeHints&&{mini:Math.min(2,+p.freeHints.mini||0),mega:Math.min(2,+p.freeHints.mega||0)}}:null}
-function saveProg(){if(!S||!S.started||S.solved||(S.mode!=='daily'&&S.mode!=='archive'))return;tick();
-  store.set(progKey(S.pz.id),{slots:S.slots,mistakes:S.mistakes,hints:S.hints,raw:S.raw,struck:[...S.struck],cozy:!!S.cozy,...(S.freeHints?{freeHints:S.freeHints}:{})})}
+    hints:{mini:Math.min(2,+(p.hints&&p.hints.mini)||0),mega:Math.min(2,+(p.hints&&p.hints.mega)||0)},raw:Math.max(0,+p.raw||0),struck:(p.struck||[]).filter(Number.isInteger),cozy:!!p.cozy,hintLog:(Array.isArray(p.hintLog)?p.hintLog:[]).filter(e=>e&&HINT[e.h]&&(e.st===0||e.st===1)).map(e=>({h:e.h,st:e.st})),freeHints:p.freeHints&&{mini:Math.min(2,+p.freeHints.mini||0),mega:Math.min(2,+p.freeHints.mega||0)}}:null}
+function saveProg(force){if(!S||(!S.started&&force!==true)||S.solved||(S.mode!=='daily'&&S.mode!=='archive'))return;tick();
+  store.set(progKey(S.pz.id),{...(S.pz.stage!=null?{stage:S.pz.stage,hintLog:S.hintLog}:{}),slots:S.slots,mistakes:S.mistakes,hints:S.hints,raw:S.raw,struck:[...S.struck],cozy:!!S.cozy,...(S.freeHints?{freeHints:S.freeHints}:{})})}
 setInterval(saveProg,2000);addEventListener('pagehide',saveProg);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProg()});
 const recTotal=r=>r.raw+wrongPen(r.mistakes)+Object.keys(HINT).reduce((t,h)=>t+(r.hints?+r.hints[h]||0:0)*HINT[h].pen,0);
 const noHint=r=>!(r.hints&&(r.hints.mini||r.hints.mega));
@@ -2919,11 +3162,11 @@ $('contactForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('c
 const HW={person:()=>personSpr(PEOPLE[0]),hat:()=>hatSpr(HATS[0]),potion:()=>potionSpr(POTIONS[0]),mini:()=>dragonSpr('mini'),mega:()=>dragonSpr('mega')};
 document.querySelectorAll('[data-hw]').forEach(i=>i.src=HW[i.dataset.hw]());document.querySelectorAll('[data-dragon]').forEach(i=>i.src=dragonSpr(i.dataset.dragon));
 /* logixels.io/?day=N opens that past daily puzzle once it has been released; anything else opens today's */
-{const n=new URLSearchParams(location.search).get('day'),d=n&&DAYS.find(x=>dayNum(x.id)===n);
+{const n=new URLSearchParams(location.search).get('day'),d=n&&(DAYS.find(x=>dayNum(x.id)===n)||(DEV_HOST&&SCHEDULE.find(x=>dayNum(x.id)===n)));  /* on this computer (localhost), an upcoming day can be previewed too */
   if(location.hash==='#sub-shop')practice('hard');else if(d&&d!==TODAY)load(()=>dayPuzzle(d),'archive',d.msg,true);else daily(true)}  /* daily puzzles build in a few ms, so they're ready for the first paint */
 flushOutbox();  /* times saved while offline go out now */
 if(DB_ON)$('faqReal').textContent="Yes. When you finish a timed daily puzzle on its day, your total time (and nothing else: no name or account) is added to that puzzle's tally, and everyone's results compare against it. Until enough people have finished, the chart is filled out with an estimate. Each new puzzle starts fresh at midnight Central time. Cozy-mode solves aren't timed, so they aren't counted.";
-window.PixelLogic={gridPuzzle,gridGen,THEMES,LEVELS,PRACTICE};
+window.PixelLogic={gridPuzzle,gridGen,THEMES,LEVELS,PRACTICE,coasterPuzzle,SCHEDULE};
 }
 </script>
 </body>
