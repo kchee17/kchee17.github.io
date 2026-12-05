@@ -281,12 +281,13 @@
 }
 </style>
 <style>
-/* Pixelify Sans draws C and c almost closed, so they read as O and o. "Logixels C" is a tiny font with just
-   those two letters, traced from Pixelify Sans and opened up; it sits in front of Pixelify Sans everywhere. */
-@font-face{font-family:"Logixels C";src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmkFWPQAAACsAAAAYGNtYXAAlQBgAAABDAAAADRnbHlmEyYSBwAAAUAAAAEgaGVhZGFoQ1EAAAJgAAAANmhoZWEF4wFzAAACmAAAACRobXR4BbkAeAAAArwAAAAMbG9jYQAAAcYAAALIAAAAEG1heHAACwAeAAAC2AAAACBuYW1lEDkoWAAAAvgAAADwcG9zdP+4ADIAAAPoAAAAIAAEAkoBkAAFAAACigJYAAAASwKKAlgAAAFeADIA+gAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAABMR1hMAEAAQwBjA5j+6AAAA5gBGAAAAAEAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEACgAAAAGAAQAAQACAEMAY///AAAAQwBj////vv+fAAEAAAAAAAAABwA8//QCDQJ3AAMABwALAA8AEwAXABsAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAlwAAARoAAP6LAAAB0QAA/i8AAABlAAABBgAAAGYAAP+aAAAAZgAA/i8AAAHRAAD+igAAARoAAAIcAFsAAP+l//YACgAA//b+RgG6AAD+RgFoAFIAAP+u/pgAUgAA/67/9gAKAAD/9v+mAFoAAP+mAAUAPP/0Ag0BwgADAAcACwAPABMAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAJcAAAF2AAD+LwAAAdEAAP4vAAAAZQAA/5sAAAHRAAD+igAAAXYAAAFnAFsAAP+l//cACQAA//f++gEGAAD++v/2AAoAAP/2/6YAWgAA/6YAAQAAAAEAALIW3JtfDzz1AAsD6AAAAAAAAAAAAAAAAAAAAAAAPP/0Ag0CdwAAAAgAAgABAAAAAAABAAADmP7oAAACSgA8AD0CDQABAAAAAAAAAAAAAAAAAAAAAwElAAACSgA8AkoAPAAAAAAAAAAAAAAApgAAASAAAQAAAAMAHAAHAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAYATgADAAEECQABABQAAAADAAEECQACAA4AFAADAAEECQADACQAIgADAAEECQAEACQARgADAAEECQAFABYAagADAAEECQAGACIAgABMAG8AZwBpAHgAZQBsAHMAIABDAFIAZQBnAHUAbABhAHIATABvAGcAaQB4AGUAbABzACAAQwAgAFIAZQBnAHUAbABhAHIATABvAGcAaQB4AGUAbABzACAAQwAgAFIAZQBnAHUAbABhAHIAVgBlAHIAcwBpAG8AbgAgADEALgAwAEwAbwBnAGkAeABlAGwAcwBDAC0AUgBlAGcAdQBsAGEAcgADAAAAAAAA/7UAMgAAAAAAAAAAAAAAAAAAAAAAAAAA) format("truetype");font-weight:400;unicode-range:U+0043,U+0063;font-display:block}
-@font-face{font-family:"Logixels C";src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmlpWLoAAACsAAAAYGNtYXAAlQBgAAABDAAAADRnbHlmEzQSGgAAAUAAAAEgaGVhZGFuQ1MAAAJgAAAANmhoZWEF6QF5AAACmAAAACRobXR4BcgAeAAAArwAAAAMbG9jYQAAAcYAAALIAAAAEG1heHAACwAeAAAC2AAAACBuYW1lD6snCAAAAvgAAADocG9zdP+4ADIAAAPgAAAAIAAEAlAB9AAFAAACigJYAAAASwKKAlgAAAFeADIA+gAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAABMR1hMAAAAQwBjA5j+6AAAA5gBGAAAAAEAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEACgAAAAGAAQAAQACAEMAY///AAAAQwBj////vv+fAAEAAAAAAAAABwA8//QCEwJ5AAMABwALAA8AEwAXABsAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAlgAAASIAAP6EAAAB1wAA/ikAAABuAAAA+gAAAG8AAP+RAAAAbwAA/ikAAAHXAAD+gwAAASIAAAIgAFkAAP+n/+gAGAAA/+j+XAGkAAD+XAFgAEQAAP+8/qAARQAA/7v/6QAXAAD/6f+nAFkAAP+nAAUAPP/0AhMByAADAAcACwAPABMAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAJYAAAF9AAD+KQAAAdcAAP4pAAAAbgAA/5IAAAHXAAD+gwAAAX0AAAFuAFoAAP+m/+oAFgAA/+r/DAD0AAD/DP/pABcAAP/p/6cAWQAA/6cAAQAAAAEAALIY34lfDzz1AAsD6AAAAAAAAAAAAAAAAAAAAAAAPP/0AhMCeQAAAAgAAgABAAAAAAABAAADmP7oAAACUAA8AD0CEwABAAAAAAAAAAAAAAAAAAAAAwEoAAACUAA8AlAAPAAAAAAAAAAAAAAApgAAASAAAQAAAAMAHAAHAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAYATgADAAEECQABABQAAAADAAEECQACAAwAFAADAAEECQADACIAIAADAAEECQAEACIAQgADAAEECQAFABYAZAADAAEECQAGACAAegBMAG8AZwBpAHgAZQBsAHMAIABDAE0AZQBkAGkAdQBtAEwAbwBnAGkAeABlAGwAcwAgAEMAIABNAGUAZABpAHUAbQBMAG8AZwBpAHgAZQBsAHMAIABDACAATQBlAGQAaQB1AG0AVgBlAHIAcwBpAG8AbgAgADEALgAwAEwAbwBnAGkAeABlAGwAcwBDAC0ATQBlAGQAaQB1AG0AAwAAAAAAAP+1ADIAAAAAAAAAAAAAAAAAAAAAAAAAAA==) format("truetype");font-weight:500;unicode-range:U+0043,U+0063;font-display:block}
-@font-face{font-family:"Logixels C";src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmnNWL8AAACsAAAAYGNtYXAAlQBgAAABDAAAADRnbHlmE0QSLQAAAUAAAAEgaGVhZGF0Q1cAAAJgAAAANmhoZWEF7wF+AAACmAAAACRobXR4BdQAegAAArwAAAAMbG9jYQAAAcYAAALIAAAAEG1heHAACwAeAAAC2AAAACBuYW1lESsodAAAAvgAAAD4cG9zdP+4ADIAAAPwAAAAIAAEAlUCWAAFAAACigJYAAAASwKKAlgAAAFeADIA+gAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAABMR1hMAAAAQwBjA5j+6AAAA5gBGAAAAAEAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEACgAAAAGAAQAAQACAEMAY///AAAAQwBj////vv+fAAEAAAAAAAAABwA9//UCGAJ8AAMABwALAA8AEwAXABsAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAlgAAASgAAP5/AAAB2wAA/iUAAAB2AAAA7gAAAHcAAP+JAAAAdwAA/iUAAAHbAAD+fgAAASgAAAIkAFgAAP+o/9sAJQAA/9v+cgGOAAD+cgFXADcAAP/J/qkANgAA/8r/2gAmAAD/2v+qAFYAAP+qAAUAPf/1AhgBzQADAAcACwAPABMAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAJYAAAGCAAD+JQAAAdsAAP4lAAAAdgAA/4oAAAHbAAD+fgAAAYIAAAF2AFcAAP+p/9sAJQAA/9v/IADgAAD/IP/aACYAAP/a/6oAVgAA/6oAAQAAAAEAAK4A3EtfDzz1AAsD6AAAAAAAAAAAAAAAAAAAAAAAPf/1AhgCfAAAAAgAAgABAAAAAAABAAADmP7oAAACVQA9AD0CGAABAAAAAAAAAAAAAAAAAAAAAwEqAAACVQA9AlUAPQAAAAAAAAAAAAAApgAAASAAAQAAAAMAHAAHAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAYATgADAAEECQABABQAAAADAAEECQACABAAFAADAAEECQADACYAJAADAAEECQAEACYASgADAAEECQAFABYAcAADAAEECQAGACQAhgBMAG8AZwBpAHgAZQBsAHMAIABDAFMAZQBtAGkAQgBvAGwAZABMAG8AZwBpAHgAZQBsAHMAIABDACAAUwBlAG0AaQBCAG8AbABkAEwAbwBnAGkAeABlAGwAcwAgAEMAIABTAGUAbQBpAEIAbwBsAGQAVgBlAHIAcwBpAG8AbgAgADEALgAwAEwAbwBnAGkAeABlAGwAcwBDAC0AUwBlAG0AaQBCAG8AbABkAAMAAAAAAAD/tQAyAAAAAAAAAAAAAAAAAAAAAAAAAAA=) format("truetype");font-weight:600;unicode-range:U+0043,U+0063;font-display:block}
-@font-face{font-family:"Logixels C";src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmoxWOUAAACsAAAAYGNtYXAAlQBgAAABDAAAADRnbHlmE1ISQAAAAUAAAAEgaGVhZGF7Q1kAAAJgAAAANmhoZWEF9QGEAAACmAAAACRobXR4BeMAegAAArwAAAAMbG9jYQAAAcYAAALIAAAAEG1heHAACwAeAAAC2AAAACBuYW1lDcclOAAAAvgAAADYcG9zdP+4ADIAAAPQAAAAIAAEAlsCvAAFAAACigJYAAAASwKKAlgAAAFeADIA+gAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAABMR1hMACAAQwBjA5j+6AAAA5gBGAAAAAEAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEACgAAAAGAAQAAQACAEMAY///AAAAQwBj////vv+fAAEAAAAAAAAABwA9//UCHgJ+AAMABwALAA8AEwAXABsAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAlQAAATAAAP54AAAB4QAA/h8AAAB/AAAA4gAAAIAAAP+AAAAAgAAA/h8AAAHhAAD+dwAAATAAAAIoAFYAAP+q/80AMwAA/83+iAF4AAD+iAFOACoAAP/W/rIAKgAA/9b/zQAzAAD/zf+rAFUAAP+rAAUAPf/1Ah4B0wADAAcACwAPABMAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAJUAAAGJAAD+HwAAAeEAAP4fAAAAfwAA/4EAAAHhAAD+dwAAAYkAAAF9AFYAAP+q/84AMgAA/87/MgDOAAD/Mv/NADMAAP/N/6sAVQAA/6sAAQAAAAEAALOs4oFfDzz1AAsD6AAAAAAAAAAAAAAAAAAAAAAAPf/1Ah4CfgABAAgAAgABAAAAAAABAAADmP7oAAACWwA9AD0CHgABAAAAAAAAAAAAAAAAAAAAAwEtAAACWwA9AlsAPQAAAAAAAAAAAAAApgAAASAAAQAAAAMAHAAHAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAYATgADAAEECQABABQAAAADAAEECQACAAgAFAADAAEECQADAB4AHAADAAEECQAEAB4AOgADAAEECQAFABYAWAADAAEECQAGABwAbgBMAG8AZwBpAHgAZQBsAHMAIABDAEIAbwBsAGQATABvAGcAaQB4AGUAbABzACAAQwAgAEIAbwBsAGQATABvAGcAaQB4AGUAbABzACAAQwAgAEIAbwBsAGQAVgBlAHIAcwBpAG8AbgAgADEALgAwAEwAbwBnAGkAeABlAGwAcwBDAC0AQgBvAGwAZAADAAAAAAAA/7UAMgAAAAAAAAAAAAAAAAAAAAAAAAAA) format("truetype");font-weight:700;unicode-range:U+0043,U+0063;font-display:block}
+/* Pixelify Sans draws C and c almost closed, so they read as O and o, and its 5 is rounded like an S. "Logixels C" is a tiny
+   font with just those three: C and c traced from Pixelify Sans and opened up, and a 5 with a square top corner, in the
+   same box and spacing as Pixelify's. It sits in front of Pixelify Sans everywhere. */
+@font-face{font-family:"Logixels C";src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmj3WhkAAACsAAAAYGNtYXAAWADhAAABDAAAADxnbHlmHXYadwAAAUgAAAGwaGVhZGFoQ1EAAAL4AAAANmhoZWEF4wF0AAADMAAAACRobXR4CAMAtAAAA1QAAAAQbG9jYQAAA3YAAANkAAAAFG1heHAADAAeAAADeAAAACBuYW1lEDkoWAAAA5gAAADwcG9zdP+4ADIAAASIAAAAIAAEA28BkAAFAAACigJYAAAASwKKAlgAAAFeADIA+gAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAABMR1hMAEAANQBjA5j+6AAAA5gBGAAAAAEAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEADAAAAAIAAgAAgAAADUAQwBj//8AAAA1AEMAY////87/vv+fAAEAAAAAAAAAAAAHADz/9AINAncAAwAHAAsADwATABcAGwAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQCXAAABGgAA/osAAAHRAAD+LwAAAGUAAAEGAAAAZgAA/5oAAABmAAD+LwAAAdEAAP6KAAABGgAAAhwAWwAA/6X/9gAKAAD/9v5GAboAAP5GAWgAUgAA/67+mABSAAD/rv/2AAoAAP/2/6YAWgAA/6YABQA8//QCDQHCAAMABwALAA8AEwAAAQEBAQEBAQEBAQEBAQEBAQEBAQEAlwAAAXYAAP4vAAAB0QAA/i8AAABlAAD/mwAAAdEAAP6KAAABdgAAAWcAWwAA/6X/9wAJAAD/9/76AQYAAP76//YACgAA//b/pgBaAAD/pgAGADz/9AINAncAAwAHAAsADwATABcAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQA8AAAB0QAA/i8AAABbAAD/pQAAAXYAAAAAAAAAWwAA/i8AAABbAAAAAAAAARsAAAIcAFsAAP+l/0kAtwAA/0kAAABbAAD/pf7qARYAAP7qAAAAXAAA/6T/pQBbAAD/pQABAAAAAQAAmXa/qV8PPPUACwPoAAAAAAAAAAAAAAAAAAAAAAA8//QCDQJ3AAAACAACAAEAAAAAAAEAAAOY/ugAAAJKADwAPQINAAEAAAAAAAAAAAAAAAAAAAAEASUAAAJKADwCSgA8AkoAPAAAAAAAAAAAAAAApgAAASAAAAGwAAEAAAAEABwABwAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAGAE4AAwABBAkAAQAUAAAAAwABBAkAAgAOABQAAwABBAkAAwAkACIAAwABBAkABAAkAEYAAwABBAkABQAWAGoAAwABBAkABgAiAIAATABvAGcAaQB4AGUAbABzACAAQwBSAGUAZwB1AGwAYQByAEwAbwBnAGkAeABlAGwAcwAgAEMAIABSAGUAZwB1AGwAYQByAEwAbwBnAGkAeABlAGwAcwAgAEMAIABSAGUAZwB1AGwAYQByAFYAZQByAHMAaQBvAG4AIAAxAC4AMABMAG8AZwBpAHgAZQBsAHMAQwAtAFIAZQBnAHUAbABhAHIAAwAAAAAAAP+1ADIAAAAAAAAAAAAAAAAAAAAAAAAAAA==) format("truetype");font-weight:400;unicode-range:U+0035,U+0043,U+0063;font-display:block}
+@font-face{font-family:"Logixels C";src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmlbWeIAAACsAAAAYGNtYXAAWADhAAABDAAAADxnbHlmHYAakAAAAUgAAAGwaGVhZGFuQ1MAAAL4AAAANmhoZWEF6QF6AAADMAAAACRobXR4CBgAtAAAA1QAAAAQbG9jYQAAA3YAAANkAAAAFG1heHAADAAeAAADeAAAACBuYW1lD6snCAAAA5gAAADocG9zdP+4ADIAAASAAAAAIAAEA3gB9AAFAAACigJYAAAASwKKAlgAAAFeADIA+gAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAABMR1hMAAAANQBjA5j+6AAAA5gBGAAAAAEAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEADAAAAAIAAgAAgAAADUAQwBj//8AAAA1AEMAY////87/vv+fAAEAAAAAAAAAAAAHADz/9AITAnkAAwAHAAsADwATABcAGwAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQCWAAABIgAA/oQAAAHXAAD+KQAAAG4AAAD6AAAAbwAA/5EAAABvAAD+KQAAAdcAAP6DAAABIgAAAiAAWQAA/6f/6AAYAAD/6P5cAaQAAP5cAWAARAAA/7z+oABFAAD/u//pABcAAP/p/6cAWQAA/6cABQA8//QCEwHIAAMABwALAA8AEwAAAQEBAQEBAQEBAQEBAQEBAQEBAQEAlgAAAX0AAP4pAAAB1wAA/ikAAABuAAD/kgAAAdcAAP6DAAABfQAAAW4AWgAA/6b/6gAWAAD/6v8MAPQAAP8M/+kAFwAA/+n/pwBZAAD/pwAGADz/9AITAnkAAwAHAAsADwATABcAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQA8AAAB1wAA/ikAAABnAAD/mQAAAXkAAP/3AAAAZwAA/ikAAABnAAAAAAAAAQkAAAIRAGgAAP+Y/0UAuwAA/0UAAABoAAD/mP8GAPoAAP8GAAAAXAAA/6T/mABoAAD/mAABAAAAAQAAmXTChV8PPPUACwPoAAAAAAAAAAAAAAAAAAAAAAA8//QCEwJ5AAAACAACAAEAAAAAAAEAAAOY/ugAAAJQADwAPQITAAEAAAAAAAAAAAAAAAAAAAAEASgAAAJQADwCUAA8AlAAPAAAAAAAAAAAAAAApgAAASAAAAGwAAEAAAAEABwABwAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAGAE4AAwABBAkAAQAUAAAAAwABBAkAAgAMABQAAwABBAkAAwAiACAAAwABBAkABAAiAEIAAwABBAkABQAWAGQAAwABBAkABgAgAHoATABvAGcAaQB4AGUAbABzACAAQwBNAGUAZABpAHUAbQBMAG8AZwBpAHgAZQBsAHMAIABDACAATQBlAGQAaQB1AG0ATABvAGcAaQB4AGUAbABzACAAQwAgAE0AZQBkAGkAdQBtAFYAZQByAHMAaQBvAG4AIAAxAC4AMABMAG8AZwBpAHgAZQBsAHMAQwAtAE0AZQBkAGkAdQBtAAMAAAAAAAD/tQAyAAAAAAAAAAAAAAAAAAAAAAAAAAA=) format("truetype");font-weight:500;unicode-range:U+0035,U+0043,U+0063;font-display:block}
+@font-face{font-family:"Logixels C";src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmm/WekAAACsAAAAYGNtYXAAWADhAAABDAAAADxnbHlmHY4aqQAAAUgAAAGwaGVhZGF0Q1cAAAL4AAAANmhoZWEF7wF/AAADMAAAACRobXR4CCkAtwAAA1QAAAAQbG9jYQAAA3YAAANkAAAAFG1heHAADAAeAAADeAAAACBuYW1lESsodAAAA5gAAAD4cG9zdP+4ADIAAASQAAAAIAAEA38CWAAFAAACigJYAAAASwKKAlgAAAFeADIA+gAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAABMR1hMAAAANQBjA5j+6AAAA5gBGAAAAAEAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEADAAAAAIAAgAAgAAADUAQwBj//8AAAA1AEMAY////87/vv+fAAEAAAAAAAAAAAAHAD3/9QIYAnwAAwAHAAsADwATABcAGwAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQCWAAABKAAA/n8AAAHbAAD+JQAAAHYAAADuAAAAdwAA/4kAAAB3AAD+JQAAAdsAAP5+AAABKAAAAiQAWAAA/6j/2wAlAAD/2/5yAY4AAP5yAVcANwAA/8n+qQA2AAD/yv/aACYAAP/a/6oAVgAA/6oABQA9//UCGAHNAAMABwALAA8AEwAAAQEBAQEBAQEBAQEBAQEBAQEBAQEAlgAAAYIAAP4lAAAB2wAA/iUAAAB2AAD/igAAAdsAAP5+AAABggAAAXYAVwAA/6n/2wAlAAD/2/8gAOAAAP8g/9oAJgAA/9r/qgBWAAD/qgAGAD3/9QIYAnwAAwAHAAsADwATABcAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQA9AAAB2wAA/iUAAABzAAD/jQAAAXwAAP/sAAAAcwAA/iUAAABzAAAAAAAAAPUAAAIGAHYAAP+K/0AAwAAA/0AAAAB2AAD/iv8lANsAAP8lAAAAXAAA/6T/igB2AAD/igABAAAAAQAAlVa/NV8PPPUACwPoAAAAAAAAAAAAAAAAAAAAAAA9//UCGAJ8AAAACAACAAEAAAAAAAEAAAOY/ugAAAJVAD0APQIYAAEAAAAAAAAAAAAAAAAAAAAEASoAAAJVAD0CVQA9AlUAPQAAAAAAAAAAAAAApgAAASAAAAGwAAEAAAAEABwABwAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAGAE4AAwABBAkAAQAUAAAAAwABBAkAAgAQABQAAwABBAkAAwAmACQAAwABBAkABAAmAEoAAwABBAkABQAWAHAAAwABBAkABgAkAIYATABvAGcAaQB4AGUAbABzACAAQwBTAGUAbQBpAEIAbwBsAGQATABvAGcAaQB4AGUAbABzACAAQwAgAFMAZQBtAGkAQgBvAGwAZABMAG8AZwBpAHgAZQBsAHMAIABDACAAUwBlAG0AaQBCAG8AbABkAFYAZQByAHMAaQBvAG4AIAAxAC4AMABMAG8AZwBpAHgAZQBsAHMAQwAtAFMAZQBtAGkAQgBvAGwAZAADAAAAAAAA/7UAMgAAAAAAAAAAAAAAAAAAAAAAAAAA) format("truetype");font-weight:600;unicode-range:U+0035,U+0043,U+0063;font-display:block}
+@font-face{font-family:"Logixels C";src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmojWhIAAACsAAAAYGNtYXAAWADhAAABDAAAADxnbHlmHZgawgAAAUgAAAGwaGVhZGF7Q1kAAAL4AAAANmhoZWEF9QGFAAADMAAAACRobXR4CD4AtwAAA1QAAAAQbG9jYQAAA3YAAANkAAAAFG1heHAADAAeAAADeAAAACBuYW1lDcclOAAAA5gAAADYcG9zdP+4ADIAAARwAAAAIAAEA4gCvAAFAAACigJYAAAASwKKAlgAAAFeADIA+gAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAABMR1hMACAANQBjA5j+6AAAA5gBGAAAAAEAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEADAAAAAIAAgAAgAAADUAQwBj//8AAAA1AEMAY////87/vv+fAAEAAAAAAAAAAAAHAD3/9QIeAn4AAwAHAAsADwATABcAGwAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQCVAAABMAAA/ngAAAHhAAD+HwAAAH8AAADiAAAAgAAA/4AAAACAAAD+HwAAAeEAAP53AAABMAAAAigAVgAA/6r/zQAzAAD/zf6IAXgAAP6IAU4AKgAA/9b+sgAqAAD/1v/NADMAAP/N/6sAVQAA/6sABQA9//UCHgHTAAMABwALAA8AEwAAAQEBAQEBAQEBAQEBAQEBAQEBAQEAlQAAAYkAAP4fAAAB4QAA/h8AAAB/AAD/gQAAAeEAAP53AAABiQAAAX0AVgAA/6r/zgAyAAD/zv8yAM4AAP8y/80AMwAA/83/qwBVAAD/qwAGAD3/9QIeAn4AAwAHAAsADwATABcAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQA9AAAB4QAA/h8AAAB/AAD/gQAAAYEAAP/hAAAAfwAA/h8AAAB/AAAAAAAAAOMAAAH7AIMAAP99/zwAxAAA/zwAAACDAAD/ff9BAL8AAP9BAAAAXQAA/6P/fQCDAAD/fQABAAAAAQAAmv7FWV8PPPUACwPoAAAAAAAAAAAAAAAAAAAAAAA9//UCHgJ+AAEACAACAAEAAAAAAAEAAAOY/ugAAAJbAD0APQIeAAEAAAAAAAAAAAAAAAAAAAAEAS0AAAJbAD0CWwA9AlsAPQAAAAAAAAAAAAAApgAAASAAAAGwAAEAAAAEABwABwAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAGAE4AAwABBAkAAQAUAAAAAwABBAkAAgAIABQAAwABBAkAAwAeABwAAwABBAkABAAeADoAAwABBAkABQAWAFgAAwABBAkABgAcAG4ATABvAGcAaQB4AGUAbABzACAAQwBCAG8AbABkAEwAbwBnAGkAeABlAGwAcwAgAEMAIABCAG8AbABkAEwAbwBnAGkAeABlAGwAcwAgAEMAIABCAG8AbABkAFYAZQByAHMAaQBvAG4AIAAxAC4AMABMAG8AZwBpAHgAZQBsAHMAQwAtAEIAbwBsAGQAAwAAAAAAAP+1ADIAAAAAAAAAAAAAAAAAAAAAAAAAAA==) format("truetype");font-weight:700;unicode-range:U+0035,U+0043,U+0063;font-display:block}
 /*
 VOICE: cozy farm-town game, warm and playful, but clues stay plainly readable.
 IDEA: each puzzle is a little pixel-art place in town (the vet's waiting line, the sub shop's tables).
@@ -416,6 +417,9 @@ button{font:inherit;color:inherit}
 /* Day 3, the roller coaster. Part 1: five riders in line, a height tag over each head and their item in hand */
 .coaster .line{left:3%;right:3%;bottom:2.5%;gap:1.2cqw}
 .coaster .slot{gap:.7cqw}
+/* Part 1's park is busy with detail, so its empty spots are more solid to stand out from it */
+.coaster .zone:not(.full){background:rgba(255,250,235,.9);border-color:rgba(58,42,38,.85);box-shadow:0 .25cqw 0 rgba(58,42,38,.25)}
+.coaster .zone:not(.full) .q{color:rgba(58,42,38,.85)}
 .fig{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%}
 .rsp{image-rendering:pixelated;display:block;margin-right:3cqw;flex:none}
 .rsp.unk{opacity:.6;filter:saturate(.6)}
@@ -606,6 +610,7 @@ button{font:inherit;color:inherit}
 .final small{display:block;font:10px "Press Start 2P",monospace;color:#7a6258;letter-spacing:1px}
 .final b{display:block;font:34px/1.3 "Press Start 2P",monospace;margin:8px 0 2px;font-variant-numeric:tabular-nums}
 .final span{font:700 16px "Logixels C","Pixelify Sans",sans-serif;color:#2c6a41}
+.final span.est{color:#7a6258}
 .hill{position:relative;margin:10px 0 0;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:#a9dcf5;container-type:inline-size}
 .hill canvas{display:block;width:100%;image-rendering:pixelated}
 .hill .me{position:absolute;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);pointer-events:none}
@@ -714,6 +719,18 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .iconbtn:hover{background:var(--paper2)}
 .iconbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .iconbtn img{width:32px;image-rendering:pixelated}
+.modepick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.modepick[hidden]{display:none}
+.picknote{grid-column:1/-1;margin:2px 0 0;font-size:13.5px;line-height:1.35;color:#5a4a42}
+.picknote b{color:var(--ink)}
+.modepick button{display:flex;align-items:center;gap:8px;min-width:0;text-align:left;font:inherit;color:var(--ink);padding:8px 10px;border:3px solid var(--ink);border-radius:9px;background:#fff8e6;box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .05s}
+.modepick img{width:30px;height:30px;image-rendering:pixelated;flex:none}
+.modepick b{display:block;font:700 16px "Logixels C","Pixelify Sans",sans-serif}
+.modepick small{display:block;font-size:12.5px;line-height:1.2;color:#6b5a52}
+.modepick button[aria-checked="true"]{background:#ffe58a;transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.modepick button[data-m="cozy"][aria-checked="true"]{background:#d6efc4}
+.modepick button:focus-visible{outline:3px solid #4fa3f7;outline-offset:2px}
+@media(max-width:420px){.modepick{gap:7px}.modepick button{padding:7px 7px;gap:6px}.modepick img{width:24px;height:24px}.modepick small{font-size:11.5px}}
 .resume{background:#fff3c4;border:2px solid #e8c45a;border-radius:8px;padding:8px 10px;font-weight:700}
 .acct{max-width:540px;position:relative}
 .acct h3{padding-right:44px}
@@ -1007,6 +1024,11 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 <div class="modal" id="startModal" role="dialog" aria-modal="true" aria-labelledby="startTitle"><div class="card">
   <h3 id="startTitle">Daily puzzle</h3>
   <div id="startText"></div>
+  <div class="modepick" id="modePick" role="radiogroup" aria-label="How do you want to play?" hidden>
+    <button type="button" role="radio" aria-checked="true" data-m="classic"><img alt="" id="mpClassic"><span><b>Classic</b><small>Timed, and ranked with other players</small></span></button>
+    <button type="button" role="radio" aria-checked="false" data-m="cozy"><img alt="" id="mpCozy"><span><b>Cozy</b><small>No clock, no penalties, extra hints</small></span></button>
+    <p class="picknote" id="pickNote" aria-live="polite"></p>
+  </div>
   <p id="startRules">The clock starts when you press Start. A wrong submission adds <b>1 minute</b>, and <b>2 minutes</b> for each one after that.</p>
   <p class="resume" id="resumeNote" hidden></p>
   <div class="btns"><button class="btn primary" id="startBtn">Start</button><button class="btn" data-how>How to play</button></div>
@@ -1064,7 +1086,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   <p class="hillnote" id="winNote">Other players' times are simulated for now.</p>
   <dl class="rows">
     <div class="timed"><dt>Solve time</dt><dd id="sRaw">0:00</dd></div>
-    <div class="timed"><dt>Average player time</dt><dd id="sAvg">0:00</dd></div>
+    <div class="timed"><dt id="sAvgL">Average player time</dt><dd id="sAvg">0:00</dd></div>
     <div class="timed"><dt>Time penalties</dt><dd id="sPen">none</dd></div>
     <div><dt>Mini hints used</dt><dd id="sMini">0 / 1</dd></div>
     <div><dt>Mega hints used</dt><dd id="sMega">0 / 1</dd></div>
@@ -1350,7 +1372,7 @@ const PROF={name:'Professor Cheese',skin:'#f1cdab',hair:'#1a1719',style:'ponytai
 
 
 /* ---------- scenes ---------- */
-const FONT={V:['101','101','101','101','010'],E:['111','100','110','100','111'],T:['111','010','010','010','010'],C:['011','100','100','100','011'],L:['100','100','100','100','111'],I:['111','010','010','010','111'],N:['110','101','101','101','101'],S:['111','100','111','001','111'],U:['101','101','101','101','111'],B:['110','101','110','101','110'],H:['101','101','111','101','101'],O:['111','101','101','101','111'],P:['111','101','111','100','100'],A:['010','101','111','101','101'],D:['110','101','101','101','110'],F:['111','100','110','100','100'],G:['011','100','101','101','011'],R:['110','101','110','101','101'],Y:['101','101','010','010','010'],Z:['111','001','010','100','111'],K:['101','110','100','110','101']};
+const FONT={M:['101','111','111','101','101'],'0':['111','101','101','101','111'],'5':['111','100','110','001','110'],'!':['010','010','010','000','010'],V:['101','101','101','101','010'],E:['111','100','110','100','111'],T:['111','010','010','010','010'],C:['011','100','100','100','011'],L:['100','100','100','100','111'],I:['111','010','010','010','111'],N:['110','101','101','101','101'],S:['111','100','111','001','111'],U:['101','101','101','101','111'],B:['110','101','110','101','110'],H:['101','101','111','101','101'],O:['111','101','101','101','111'],P:['111','101','111','100','100'],A:['010','101','111','101','101'],D:['110','101','101','101','110'],F:['111','100','110','100','100'],G:['011','100','101','101','011'],R:['110','101','110','101','101'],Y:['101','101','010','010','010'],Z:['111','001','010','100','111'],K:['101','110','100','110','101']};
 function painter(){const W=360,H=170,lo=document.createElement('canvas');lo.width=W;lo.height=H;const x=lo.getContext('2d');
   const R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
   const circ=(cx,cy,rad,c)=>{x.fillStyle=c;for(let j=-rad;j<=rad;j++){const w=Math.floor(Math.sqrt(rad*rad-j*j));x.fillRect(cx-w,cy+j,w*2+1,1)}};
@@ -1939,12 +1961,11 @@ function init(pz,mode){
   pullTally(pz.id);  /* fetch other players' times now, so they're ready when you finish */
   $('sub').textContent=`${pz.label}${pz.level?' · '+pz.level:''} · ${pz.place}`;
   $('startTitle').textContent=pz.stage===1?`${pz.label}: Part 2, All aboard!`:`${pz.label}: ${pz.place}`;$('startText').innerHTML=(pz.level?`<p class="lvl">${pz.level}</p>`:'')+pz.intro;$('rules').innerHTML=pz.rules;$('trayTitle').textContent=pz.tray;
-  if(cozyNews&&mode==='daily'){cozyNews=false;$('startText').insertAdjacentHTML('beforeend','<p class="cozynews">It\'s a new daily, so cozy mode is off and the clock is on. Prefer no clock? Switch cozy mode back on from your profile before you start.</p>')}
   $('clueCount').textContent=`${pz.clues.length} clues`;
   $('msg').textContent='';$('layout').classList.add('locked');$('layout').classList.remove('solved');
   renderClues();
   const done=(mode==='daily'||mode==='archive')&&store.get('pixellogic:'+pz.id);S.already=!!done;
-  const prog=!done&&loadProg(pz);if(mode==='daily'&&!done&&cozyDays().includes(pz.id))S.cozy=true;  /* begun cozy on another device */
+  const prog=!done&&loadProg(pz);$('modePick').hidden=!(mode==='daily'&&!prog);if(mode==='daily'&&!done&&cozyDays().includes(pz.id))S.cozy=true;  /* begun cozy on another device */
   $('startBtn').textContent=prog?'Resume':'Start';$('resumeNote').hidden=!prog;
   if(prog){S.slots=prog.slots;S.mistakes=prog.mistakes;S.hints=prog.hints;S.raw=prog.raw;S.struck=new Set(prog.struck);S.freeHints=prog.freeHints||null;S.hintLog=prog.hintLog;if(prog.cozy&&!S.cozy){if(mode==='daily')S.cozy=true;else cozyOff()}  /* cozy switched off since: today's daily stays cozy; practice and archive restart the clock */renderClues();
     $('resumeNote').textContent=S.cozy?'Welcome back! Your pieces are where you left them.':`Welcome back! Your pieces are where you left them, and the clock picks up at ${fmt(total())}.`;
@@ -2079,7 +2100,7 @@ function pause(){if(!S||!S.started||S.solved)return;tick();saveProg();S.started=
   $('resumeNote').textContent=S.cozy?'Paused! Your pieces are where you left them.':`Paused! Your pieces are where you left them, and the clock picks up at ${fmt(total())} when you press Resume.`;
   render();tick();openModal('startModal')}
 $('pauseBtn').onclick=pause;
-$('startBtn').onclick=()=>{$('startModal').classList.remove('open');S.started=true;S.t0=performance.now()-S.raw*1000;$('layout').classList.remove('locked');render();
+$('startBtn').onclick=()=>{$('startModal').classList.remove('open');$('modePick').hidden=true;S.started=true;S.t0=performance.now()-S.raw*1000;$('layout').classList.remove('locked');render();
   if(innerWidth<=600)scrollTo({top:Math.max(0,document.querySelector('.top .timer').getBoundingClientRect().top+scrollY-6),behavior:'smooth'})};  /* phones: timer, board, items and clues fill the screen */
 $('resetBtn').onclick=()=>{S.slots.forEach(s=>{for(const k in s)s[k]=null});S.sel=null;$('msg').textContent='';render()};
 $('submitBtn').onclick=()=>{
@@ -2103,7 +2124,7 @@ function toPart2(){const p1=S.pz,p2=p1.next,ride=p1.fixed.map((p,k)=>({...p,h:S.
     $('startBtn').textContent='Go!';$('resumeNote').hidden=true;tick();openModal('startModal')};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(go,900);else setTimeout(()=>runFx(boardFx(ride,()=>{setScene(p2);render()}),go),450)}
 const hintNames=()=>Object.keys(HINT).filter(h=>used(h)).map(h=>HINT[h].name.split(' ')[0]+(used(h)>1?' ×'+used(h):''));
-const shareText=()=>{const res=result();return`Logixels · ${S.pz.label} · ${S.pz.place}\n${S.cozy?'Cozy solve, no clock':`${TIER[res.tier].title} ${fmt(total())}, faster than ${res.faster}% of players`}\n${S.mistakes?`${S.mistakes} wrong`:'No wrong tries'}${hintNames().length?`, hints: ${hintNames().join(' + ')}`:', no hints'}\nCan you solve it? ${playLink()}`};
+const shareText=()=>{const res=result();return`Logixels · ${S.pz.label} · ${S.pz.place}\n${S.cozy?'Cozy solve, no clock':`${TIER[res.tier].title} ${fmt(total())}, ${res.est?`faster than ~${res.faster}% of players (estimated)`:`faster than ${res.faster}% of players`}`}\n${S.mistakes?`${S.mistakes} wrong`:'No wrong tries'}${hintNames().length?`, hints: ${hintNames().join(' + ')}`:', no hints'}\nCan you solve it? ${playLink()}`};
 /* ---------- solved celebrations: a short scene for each puzzle before the results box ----------
    Every step(t) is a pure function of time, so a tap can jump straight to the end. Scene units: 360 x 170. */
 const cl01=v=>Math.max(0,Math.min(1,v)),lerp=(a,b,u)=>a+(b-a)*u,ease=u=>u<.5?2*u*u:1-2*(1-u)*(1-u),arc=(u,h)=>Math.sin(Math.PI*cl01(u))*h;
@@ -2409,23 +2430,67 @@ function drawTrack(R,P,rail,beam,ground,every=9){let last=-99;
   P.pts.forEach(([x,y],i)=>{if(x<-2||x>362)return;if(x-last>=every&&y<ground-4&&!(i>P.pts.length*.55&&i<P.pts.length*.62)){last=x;R(Math.round(x),Math.round(y)+2,1,ground-Math.round(y)-2,beam);
     if(x%18<9)for(let yy=Math.round(y)+6;yy<ground-2;yy+=6)R(Math.round(x)-4,yy,4,1,beam)}});
   P.pts.forEach(([x,y])=>{R(Math.round(x),Math.round(y),1,2,rail)})}
+/* Part 1: a warm late afternoon at the park. Soft hills and trees, striped tents and a Ferris wheel far off, a wooden
+   coaster on lattice supports, a honey-plank boardwalk with a rope queue and string lights, and a measuring stand by the line. */
 function drawCoaster(){const{W,R,circ,ell,text,flush}=painter(),r=rngFrom('coaster');
-  const bands=['#7cc8f4','#8ed1f6','#a2daf8','#b8e3fa','#cdecfb'];bands.forEach((c,i)=>R(0,i*20,W,20,c));
-  for(let i=1;i<bands.length;i++)for(let a=0;a<W;a+=2){R(a,i*20-1,1,1,bands[i]);R(a+1,i*20,1,1,bands[i-1])}
-  const cloud=(cx,cy)=>{ell(cx+1,cy+4,15,3,'#dcedf8');circ(cx-7,cy+1,5,'#fff');circ(cx+1,cy-3,7,'#fff');circ(cx+9,cy+1,5,'#fff');R(cx-12,cy+1,23,4,'#fff')};
-  cloud(40,18);cloud(250,12);cloud(330,30);
-  /* a Ferris wheel far off on the right */
-  for(let k=0;k<12;k++){const a=k/12*Math.PI*2;for(let t=0;t<22;t++)R(Math.round(318+Math.cos(a)*t),Math.round(52+Math.sin(a)*t),1,1,'#b9c7e0')}
-  for(let a=0;a<Math.PI*2;a+=.02)R(Math.round(318+Math.cos(a)*22),Math.round(52+Math.sin(a)*22),1,1,'#9fb0d0');
-  ell(260,100,150,10,'#a6d47f');R(0,98,W,6,'#8fc86a');
-  drawTrack(R,coasterPath(),'#e0533f','#d8d4e2',100);
-  R(0,100,W,70,'#e9dcc2');for(let y=104,row=0;y<170;y+=8,row++)for(let a=-(row%2)*10;a<W;a+=20){R(a+1,y,18,6,'#efe4cd');R(a+1,y,18,1,'#f6eedc')}
-  /* the queue rail behind the riders */
-  [112,121].forEach(y=>{R(0,y,W,2,'#b8c0cc');R(0,y,W,1,'#dfe5ec')});for(let px=6;px<W;px+=36){R(px,108,3,22,'#8a95a6');R(px,108,1,22,'#c3ccd8')}
-  /* "you must be this tall" sign and the ride sign */
-  R(6,60,2,48,'#7a4b2a');R(3,56,26,14,'#3a2a26');R(4,57,24,12,'#ffe58a');text('RIDE',6,60,1,'#d9473b');
-  R(18,70,7,1,'#d9473b');R(24,64,1,7,'#d9473b');
-    for(let i=0;i<20;i++)R(ri(r,W),100+ri(r,4),1,1,'#6fb24f');
+  const line=(x0,y0,x1,y1,c)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let i=0;i<=n;i++)R(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),1,1,c)};
+  /* sky: blue overhead, warming to peach at the horizon, the bands stitched together with a pixel dither */
+  const bands=['#86cdf1','#9ad6f3','#b1def2','#c9e5ec','#e3e8dc','#f6e4c4','#ffdcb0'];bands.forEach((c,i)=>R(0,i*14,W,14,c));
+  for(let i=1;i<bands.length;i++)for(let a=0;a<W;a+=2){R(a,i*14-1,1,1,bands[i]);R(a+1,i*14,1,1,bands[i-1])}
+  const cloud=(cx,cy,s)=>{ell(cx+1,cy+4,14*s,3,'#f3dccb');circ(cx-7*s,cy+1,5*s,'#fff');circ(cx+1,cy-3*s,7*s,'#fff');circ(cx+9*s,cy+1,5*s,'#fff');R(cx-12*s,cy+1,23*s,4,'#fff');
+    R(cx-10*s,cy+4,20*s,1,'#ffe9dc');circ(cx-2,cy-5*s,2,'#ffffff')};
+  cloud(70,16,1);cloud(212,10,1);cloud(292,26,1);cloud(150,34,.6);
+  for(let k=0;k<5;k++){const bx=100+k*37+ri(r,8),by=30+ri(r,20);R(bx,by,1,1,'#5a6a80');R(bx-1,by-1,1,1,'#5a6a80');R(bx+1,by-1,1,1,'#5a6a80')}  /* far-off birds */
+  /* far hills, two layers, with a soft rim of light */
+  const hill=(base,amp,per,ph,c,rim)=>{for(let x=0;x<W;x++){const y=Math.round(base-amp*(.6+.4*Math.sin(x/per+ph))*Math.abs(Math.sin(x/(per*1.7)+ph*2)));R(x,y,1,104-y,c);R(x,y,1,1,rim)}};
+  hill(88,24,23,1.1,'#b3d69a','#cbe5b2');hill(95,15,17,4.2,'#93c47d','#addb93');
+  /* the Ferris wheel: an A-frame, spokes, a two-tone rim and little gondolas in every colour */
+  const fx=322,fy=48,fr=25;line(fx,fy,fx-15,96,'#8e83b5');line(fx+1,fy,fx-14,96,'#b3a9d6');line(fx,fy,fx+15,96,'#8e83b5');line(fx+1,fy,fx+16,96,'#b3a9d6');
+  for(let k=0;k<16;k++){const a=k/16*Math.PI*2;line(fx,fy,Math.round(fx+Math.cos(a)*fr),Math.round(fy+Math.sin(a)*fr),'#d3dbef')}
+  for(let a=0;a<Math.PI*2;a+=.01){R(Math.round(fx+Math.cos(a)*fr),Math.round(fy+Math.sin(a)*fr),1,1,'#8f9fc8');R(Math.round(fx+Math.cos(a)*(fr-2)),Math.round(fy+Math.sin(a)*(fr-2)),1,1,'#c2cce6')}
+  const gc=['#d9473b','#f2c14e','#4fa3f7','#7cc05a','#ff8fb0','#a87de0','#ff9f43','#3fb6a8'];
+  for(let k=0;k<8;k++){const a=k/8*Math.PI*2+.2,gx=Math.round(fx+Math.cos(a)*fr),gy=Math.round(fy+Math.sin(a)*fr);R(gx,gy,1,2,'#6a6a88');R(gx-2,gy+2,5,4,gc[k]);R(gx-2,gy+2,5,1,'#fff6e0');R(gx-1,gy+3,1,1,'#3a2a26');R(gx+1,gy+3,1,1,'#3a2a26')}
+  circ(fx,fy,2,'#7a6aa8');R(fx,fy,1,1,'#e8e0ff');
+  /* striped tents with pennants */
+  const tent=(x0,y0,w,h,c1,c2)=>{for(let j=0;j<h;j++){const hw=Math.round((j+1)*w/2/h);for(let i=-hw;i<=hw;i++)R(x0+i,y0+j,1,1,((i+40)>>2)%2?c1:c2)}
+    R(x0-w/2,y0+h,w+1,8,c2);for(let i=-w/2;i<=w/2;i+=4)R(x0+i,y0+h,2,8,c1);R(x0-w/2,y0+h,w+1,1,'#fff6e0');R(x0-2,y0+h+3,5,5,'#5a3a2a');
+    R(x0,y0-6,1,6,'#7a4b2a');R(x0+1,y0-6,4,1,'#f2c14e');R(x0+1,y0-5,2,1,'#f2c14e')};
+  tent(214,74,22,10,'#d9473b','#fff3d6');tent(262,80,16,8,'#4fa3f7','#fff3d6');tent(132,82,14,7,'#7cc05a','#fff3d6');
+  /* round little trees along the hills */
+  const tree=(x,y,s)=>{R(x,y-3,2,4,'#7a4b2a');circ(x+1,y-4-s,s,'#5c9e49');circ(x,y-5-s,s-1,'#74b65a');R(x-1,y-6-s,2,1,'#9fd47e');R(x+2,y-3-s,1,1,'#4a8a3c')};
+  [[8,94,4],[20,96,3],[96,95,4],[110,93,3],[168,96,4],[186,94,3],[236,96,4],[292,95,3],[350,94,4],[60,92,3]].forEach(([x,y,s])=>tree(x,y,s));
+  /* the coaster: wooden lattice supports under a red, two-tone rail */
+  const P=coasterPath(),ground=100,[l0,l1]=P.loop;let px=-99,pt=0;
+  P.pts.forEach(([x,y],i)=>{x=Math.round(x);y=Math.round(y);if(x<-2||x>362||(i>=l0&&i<=l1))return;if(x-px<12||y>ground-6)return;
+    R(x,y+2,2,ground-y-2,'#b98a52');R(x,y+2,1,ground-y-2,'#d8ae74');
+    if(px>-50&&x-px<16){for(let yy=Math.max(y,pt)+4;yy<ground-6;yy+=10){line(px+1,yy,x,yy+8,'#c99a5e');line(x,yy,px+1,yy+8,'#a87c48')}}
+    px=x;pt=y});
+  R(176,82,2,ground-82,'#b98a52');R(176,82,1,ground-82,'#d8ae74');  /* the loop stands on one post */
+  P.pts.forEach(([x,y],i)=>{x=Math.round(x);y=Math.round(y);if(x<-2||x>362)return;R(x,y,1,1,'#f07a5c');R(x,y+1,1,1,'#c4402f');if(i%5===0)R(x,y+2,1,1,'#7a4b2a')});
+  /* the grassy edge, with clover and a few flowers */
+  R(0,96,W,6,'#7cbf5a');R(0,96,W,1,'#9fd47e');for(let i=0;i<70;i++){const gx=ri(r,W);R(gx,95,1,2,'#6aad4d')}
+  for(let i=0;i<22;i++)R(ri(r,W),97+ri(r,4),1,1,['#fff6c9','#ff9ab0','#ffffff','#f2c14e'][i%4]);
+  /* the boardwalk: honey-coloured planks, wider as they come closer, with seams, grain and nail heads */
+  for(let y=102,row=0;y<170;row++){const h=5+Math.floor((y-102)/16);let x=-ri(r,30);
+    while(x<W){const l=26+ri(r,22),c=['#d8a86a','#d09f60','#dcae72','#d4a466'][ri(r,4)];R(x,y,l,h,c);R(x,y,l,1,'#ebc58e');R(x,y+h-1,l,1,'#b5824c');
+      for(let g=0;g<2;g++){const gy=y+2+ri(r,Math.max(1,h-3)),gx=x+3+ri(r,Math.max(1,l-12));R(gx,gy,4+ri(r,6),1,'#c4925a')}
+      R(x+2,y+2,1,1,'#7a4f2c');R(x+l-3,y+2,1,1,'#7a4f2c');R(x+l-1,y,1,h,'#8c5f36');x+=l}
+    R(0,y+h,W,1,'#7a4f2c');y+=h+1}
+  /* the queue: wooden posts, a sagging red rope, and string lights between the post tops */
+  const posts=[];for(let p=6;p<W;p+=36)posts.push(p);
+  posts.forEach((p,k)=>{const q=posts[k+1];if(q==null)return;
+    for(const[y0,sag]of[[112,4],[122,2]])for(let x=p+3;x<q;x++){const u=(x-p-3)/(q-p-3),y=Math.round(y0+sag*Math.sin(Math.PI*u));R(x,y,1,1,'#e07a5c');R(x,y+1,1,1,'#c4553f');R(x,y+2,1,1,'#7f2c22')}
+    for(let x=p+2;x<q;x++){const u=(x-p-2)/(q-p-2),y=Math.round(103+5*Math.sin(Math.PI*u));R(x,y,1,1,'#5a4a3a');
+      if((x-p)%6===3){const c=['#ffd23f','#ff8fa3','#7ad0f0','#9be07a'][(((x-p)/6|0)+k)%4];R(x,y+1,1,2,c);R(x-1,y+2,1,1,c+'88');R(x+1,y+2,1,1,c+'88')}}});
+  posts.forEach(p=>{R(p,104,3,26,'#9a6634');R(p,104,1,26,'#c08a4a');R(p+2,104,1,26,'#7a4b2a');R(p-1,102,5,2,'#7a4b2a');R(p,101,3,1,'#c9a26a');R(p-1,130,5,1,'#6b4426')});
+  /* the measuring stand: a striped ruler post with a red arrow at the mark, under a marquee sign */
+  R(5,44,5,62,'#fff3d0');R(5,44,1,62,'#c9a26a');R(9,44,1,62,'#c9a26a');
+  for(let y=46;y<104;y+=3)R(6,y,(y-46)%9===0?3:2,1,'#d9473b');
+  R(5,104,5,2,'#7a4b2a');R(46,44,3,60,'#9a6634');R(46,44,1,60,'#c08a4a');R(45,104,5,2,'#7a4b2a');
+  const mk=64;R(10,mk,1,1,'#d9473b');R(11,mk-1,1,3,'#d9473b');R(12,mk-2,1,5,'#d9473b');R(13,mk-1,5,3,'#d9473b');R(13,mk-1,5,1,'#f07a5c');R(5,mk,5,1,'#3a2a26');
+  R(1,15,53,30,'#3a2a26');R(2,16,51,28,'#fff3d0');R(2,16,51,9,'#d9473b');R(2,25,51,1,'#a8322a');R(1,15,1,1,'#ffdcb0');R(53,15,1,1,'#ffdcb0');R(1,44,1,1,'#7cbf5a');R(53,44,1,1,'#7cbf5a');
+  for(let x=4;x<52;x+=4){R(x,15,2,1,(x/4)%2?'#ffd23f':'#fff6c9');R(x,44,2,1,(x/4)%2?'#fff6c9':'#ffd23f')}
+  text('YOU MUST BE',6,18,1,'#fff3d0');text('50 IN TALL',8,27,1,'#d9473b');text('TO RIDE!',12,35,1,'#3a2a26');
   flush();startTrain()}
 function stationPaint(){const pt=painter(),{W,R,circ,ell,text}=pt;
   const bands=['#ffd59a','#ffe0ad','#ffe9c2','#fff1d6'];bands.forEach((c,i)=>R(0,i*24,W,24,c));
@@ -2611,19 +2676,19 @@ function sendTime(id,t){if(!DB_ON||DEV_HOST)return;const box=store.get(OUTBOX)||
   flushOutbox().then(()=>pullTally(id))}
 /* Compare against real times, blended with the estimate until there are plenty: the estimate counts as PRIOR players,
    so with 12 real times it's half and half, and by 100 it barely matters. Your own time is left out of the comparison. */
-const PRIOR=12;
+const PRIOR=12,REAL_MIN=30;  /* below 30 other players a comparison is an estimate (real times blended with a model); from 30 on it's real times only */
 /* the time step this player added to a puzzle's tally, if any: daily and archive solves keep it in their record, practice in the practice record */
 function mySent(id){if(id.startsWith('practice-')){const q=(store.get('pixellogic:practice')||{})[id.slice(9)];return q&&q.sent}const r=store.get('pixellogic:'+id);return r&&r.sent}
 function paceOf(theme,id){const sim=simPace(theme),T=id&&TALLY[id];if(!T||!T.n)return sim;
   const b={...T.b},sent=mySent(id);if(sent){const k=+sent.slice(1);if(b[k]>0)b[k]--}  /* compare against everyone else */
   const keys=Object.keys(b).map(Number).filter(k=>b[k]>0).sort((x,y)=>x-y),n=keys.reduce((t,k)=>t+b[k],0);if(!n)return sim;
-  const w=n/(n+PRIOR),bw=Math.max(6,sim.med*.12);
+  const real=n>=REAL_MIN,w=real?1:n/(n+PRIOR),bw=Math.max(6,sim.med*.12);
   const ecdf=t=>{let c=0;for(const k of keys){if(k+2.5<=t)c+=b[k];else if(k-2.5<t)c+=b[k]*(t-(k-2.5))/5;else break}return c/n};
   const epdf=t=>{let p=0;for(const k of keys){const z=(t-k)/bw;if(z>-4&&z<4)p+=b[k]*Math.exp(-z*z/2)}return p/(n*bw*Math.sqrt(2*Math.PI))};
   const cdf=t=>(1-w)*sim.cdf(t)+w*ecdf(t),pdf=t=>(1-w)*sim.pdf(t)+w*epdf(t);
   const q=p=>{let a=1,z=36000;for(let i=0;i<40;i++){const m=(a+z)/2;if(cdf(m)<p)a=m;else z=m}return(a+z)/2};
   const lo=nice(Math.max(5,q(.02))),hi=Math.max(lo+30,nice(q(.98)));
-  return{med:Math.round(q(.5)),lo,hi,pdf,cdf,n}}
+  return{med:Math.round(q(.5)),lo,hi,pdf,cdf,n,real}}
 /* a new tally arrived: if its results box is open, redraw the comparison (the badge you earned stays as it was) */
 function onTally(id){if(S&&S.pz.id===id&&S.solved&&$('winModal').classList.contains('open'))paintRank(result())}
 function bunnySpr(){return spr('bunny',()=>{const g=grid(13,11),w='#fffaf0',p='#ff9ab0',sd='#e6dccb';
@@ -2642,14 +2707,14 @@ const WIN_ICON={
   [[1,10],[2,9],[3,8],[6,10],[7,9],[8,8]].forEach(([r,x])=>g.p(x,r,d));g.p(9,0,'#fff3c4');g.p(8,1,'#fff3c4')}};
 const winIcon=id=>spr('win-'+id,()=>{const g=grid(16,15);WIN_ICON[id](g);return toImg(g)});
 const TIER={
- lightning:{title:'Lightning Fast!',sub:'Top 10% of players. Blink and you missed it!',icon:'bolt'},
- speedy:{title:'Speedy Fast!',sub:'Top 25% of players. That was quick!',icon:'watch'},
+ lightning:{title:'Lightning Fast!',sub:'Top 10% of players. Blink and you missed it!',subEst:'An estimated top 10%. Blink and you missed it!',icon:'bolt'},
+ speedy:{title:'Speedy Fast!',sub:'Top 25% of players. That was quick!',subEst:'An estimated top 25%. That was quick!',icon:'watch'},
  flawless:{title:'Flawless Solve!',sub:'No hints and no wrong tries.',icon:'gem'},
  solved:{title:'Puzzle Solved!',sub:'Everything is in its place.',icon:'trophy'},
  cozy:{title:'Cozy Solve!',sub:'Everything is in its place. No clock, no rush.',icon:'trophy'}};
 function result(){const pc=paceOf(S.pz.theme,S.pz.id),tot=total(),faster=Math.round(Math.min(99,Math.max(1,(1-pc.cdf(tot))*100))),
   flawless=!S.mistakes&&!used('mini')&&!used('mega');
-  return{pc,tot,faster,flawless,tier:S.cozy?'cozy':faster>=90?'lightning':faster>=75?'speedy':flawless?'flawless':'solved'}}
+  return{pc,tot,faster,flawless,est:!pc.real,tier:S.cozy?'cozy':faster>=90?'lightning':faster>=75?'speedy':flawless?'flawless':'solved'}}
 /* the hill is the player-time curve drawn as pixel grass; the bunny sits where your time falls */
 function drawHill(cv,pc){const W=160,H=64,B=56,x=cv.getContext('2d'),R=(a,b,c,d,f)=>{x.fillStyle=f;x.fillRect(a,b,c,d)},r=rngFrom('hill');
   ['#a9dcf5','#b6e2f7','#c4e8f9','#d2eefb'].forEach((c,i)=>R(0,i*14,W,14,c));
@@ -2666,7 +2731,7 @@ function drawHill(cv,pc){const W=160,H=64,B=56,x=cv.getContext('2d'),R=(a,b,c,d,
   return{at,y:f=>top[col(f)]/H}}
 function showWin(already){const pz=S.pz,res=result(),T=TIER[res.tier],pc=res.pc,pen=curWrongPen()+hintPen();$('winCard').classList.toggle('cozywin',!!S.cozy);
   $('winCard').dataset.tier=res.tier;$('winIcon').src=winIcon(T.icon);$('winTitle').textContent=T.title;
-  $('winText').textContent=already?`You've already solved ${pz.label}. A new puzzle is on the way!`:T.sub;
+  $('winText').textContent=already?`You've already solved ${pz.label}. A new puzzle is on the way!`:res.est&&T.subEst||T.sub;
   $('winPz').textContent=`${pz.label} · ${pz.place}${pz.level?' · '+pz.level.split(' · ')[0]:''}`;
   const chips=[];if(res.flawless&&res.tier!=='flawless')chips.push('Flawless');if(settings().puzzler&&!S.sawMarks)chips.push('Blind solve');if(already)chips.push('Already solved');
   if(!already&&S.newBadges)S.newBadges.forEach(b=>chips.push('New badge: '+b.name));
@@ -2677,17 +2742,18 @@ function showWin(already){const pz=S.pz,res=result(),T=TIER[res.tier],pc=res.pc,
   $('sMini').textContent=`${used('mini')} / ${hintMax('mini')}`;$('sMega').textContent=`${used('mega')} / ${hintMax('mega')}`;$('sMiss').textContent=S.mistakes;
   paintRank(res);openModal('winModal')}
 function paintRank(res){const pc=res.pc,n=pc.n||0;
-  $('sRank').textContent=`Faster than ${res.faster}% of players`;$('sAvg').textContent=fmt(pc.med);
+  $('sRank').textContent=rankText(res);$('sRank').classList.toggle('est',res.est);$('sAvg').textContent=fmt(pc.med);$('sAvgL').textContent=res.est?'Average time (estimated)':'Average player time';
   const h=drawHill($('hill'),pc),f=h.at(res.tot),fc=Math.max(.07,Math.min(.93,f));
   $('hillBun').src=bunnySpr();$('hillMe').style.left=fc*100+'%';$('hillMe').style.top=h.y(fc)*100+'%';
   $('axLo').textContent=fmt(pc.lo);$('axHi').textContent=fmt(pc.hi);
-  $('axAvg').textContent=`Avg ${fmt(pc.med)}`;$('axAvg').style.left=h.at(pc.med)*100+'%';
-  $('winNote').textContent=!DB_ON?"Other players' times are simulated for now."
-    :S.mode==='practice'?'Practice puzzles compare against an estimate.'
-    :!TALLY[S.pz.id]?"Couldn't reach other players' times just now, so this compares against an estimate."
-    :!n?"You're one of the first to finish! This is an estimate until more times come in."
-    :n<100?`Based on ${n} other player${n>1?'s':''} so far, filled out with an estimate until more times come in.`
-    :`Based on ${n.toLocaleString()} other players' times for this puzzle.`}
+  $('axAvg').textContent=`${res.est?'Est. avg':'Avg'} ${fmt(pc.med)}`;$('axAvg').style.left=h.at(pc.med)*100+'%';
+  $('winNote').textContent=!DB_ON?"Estimated: other players' times are simulated for now."
+    :!TALLY[S.pz.id]?"Estimated: couldn't reach other players' times just now, so this uses a model of typical times."
+    :!n?`Estimated: you're one of the first to finish! This uses a model of typical times until ${REAL_MIN} players have finished.`
+    :!pc.real?`Estimated: only ${n} other player${n>1?'s have':' has'} finished so far, so this blends their times with a model. Real comparisons start at ${REAL_MIN} players.`
+    :`Real data: based on ${n.toLocaleString()} other players' times for this puzzle.`}
+/* the comparison line, worded so an estimate never passes for real data */
+const rankText=res=>res.est?`Estimated: faster than ~${res.faster}% of players`:`Faster than ${res.faster}% of players`;
 /* ---------- sharing: a pixel result card (like the solved screen) plus a text summary with a link to the same puzzle ---------- */
 const playLink=()=>{const n=S.mode!=='practice'&&dayNum(S.pz.id);return'https://logixels.io/'+(n?'?day='+n:'')};
 async function resultCard(){
@@ -2719,7 +2785,7 @@ async function resultCard(){
     txt(label,bx+w/2,y+36,'700 24px '+F,'#6b5a48');txt(val,bx+w/2,y+h-22,'26px '+P,INK)};
   if(!S.cozy){
     txt('FINAL TIME',W/2,560,'700 28px '+F,'#6b5a48');txt(fmt(res.tot),W/2,640,'72px '+P,INK);
-    txt(`Faster than ${res.faster}% of players`,W/2,694,'600 34px '+F,'#2c6a41');
+    txt(rankText(res),W/2,694,'600 34px '+F,res.est?'#7a6258':'#2c6a41');
     /* the distribution hill, with the bunny where this time falls */
     const hv=document.createElement('canvas');hv.width=160;hv.height=64;const h=drawHill(hv,res.pc),hx=140,hy=716,k=5;
     x.drawImage(hv,hx,hy,160*k,64*k);x.lineWidth=6;x.strokeStyle=INK;x.strokeRect(hx,hy,160*k,64*k);
@@ -3046,7 +3112,14 @@ $('acctBtn').onclick=()=>{saveProg();$('avEd').hidden=true;
 new MutationObserver(()=>{if($('acctModal').classList.contains('open')||!S||!S.acctPaused)return;
   S.acctPaused=false;if(S.solved||$('startModal').classList.contains('open'))return;S.started=true;S.t0=performance.now()-S.raw*1000;$('layout').classList.remove('locked');render()})
   .observe($('acctModal'),{attributes:true,attributeFilter:['class']});
-function paintModes(){const st=settings();$('cozyToggle').setAttribute('aria-checked',st.cozy);$('puzzlerToggle').setAttribute('aria-checked',st.puzzler);
+/* the daily's start screen: Classic or Cozy, the same switch as in My Logixels */
+const mugSpr=()=>spr('mug',()=>{const g=grid(13,13),cr='#fff8e6';[[3,0],[4,1],[3,2],[6,0],[7,1],[6,2],[9,0],[10,1],[9,2]].forEach(([x,y])=>g.p(x,y,'#e8e0d8'));
+  g.r(1,4,9,8,cr);g.r(2,4,7,1,'#8a5a3a');g.r(1,7,9,2,'#7cc05a');g.r(2,5,1,5,'#ffffff');g.r(8,5,1,6,'#e6dccb');g.r(2,11,7,1,'#e6dccb');
+  g.r(10,6,2,1,cr);g.r(11,7,1,3,cr);g.r(10,10,2,1,cr);g.p(5,8,'#ff9ab0');return toImg(g)});
+$('mpClassic').src=winIcon('watch');$('mpCozy').src=mugSpr();
+$('modePick').onclick=e=>{const b=e.target.closest('button');if(b)setMode('cozy',b.dataset.m==='cozy')};
+function paintModes(){const st=settings(),cz=!!(S&&S.cozy);document.querySelectorAll('#modePick button').forEach(b=>b.setAttribute('aria-checked',String((b.dataset.m==='cozy')===cz)));
+  $('pickNote').innerHTML=cz?'<b>Once you press Start, today\'s puzzle stays cozy until it\'s solved.</b>':'Want to stop the clock later? Switch Cozy on any time in My Logixels.';$('cozyToggle').setAttribute('aria-checked',st.cozy);$('puzzlerToggle').setAttribute('aria-checked',st.puzzler);
   const keep=S&&S.cozy&&!st.cozy&&!S.solved;$('cozyNote').hidden=!keep;$('cozyNote').textContent=keep?"Today's puzzle stays in cozy mode until you finish it.":'';
   const nap=!!(S&&S.cozy);$('layout')&&document.querySelector('.timer').classList.toggle('napping',nap);$('timerCat').hidden=!nap;
   const on=!!$('timerCat').dataset.on;if(nap!==on){$('timerCat').dataset.on=nap?'1':'';playYarn(nap)}}  /* start or stop the yarn loop */
