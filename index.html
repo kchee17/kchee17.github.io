@@ -1846,7 +1846,7 @@ function init(pz,mode){
   setRules();
   if(done){S.slots=pz.sol.map(s=>({...s}));S.started=S.solved=true;S.mistakes=done.mistakes;S.raw=done.raw;S.hints=done.hints||S.hints;S.cozy=!!done.cozy;
     $('layout').classList.remove('locked');$('layout').classList.add('solved');render();tick();showWin(true)}
-  else{render();tick();open('startModal')}
+  else{render();tick();openModal('startModal')}
   fit()
 }
 
@@ -1923,7 +1923,7 @@ function toTray(kind,idx){const from=where(kind,idx);if(from>=0)S.slots[from][ki
 let suppress=false;
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-archive]')){$('faqModal').classList.remove('open');openArchive();return}
-  if(e.target.closest('[data-how]')){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();$('faqModal').classList.remove('open');open('howModal');return}
+  if(e.target.closest('[data-how]')){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();$('faqModal').classList.remove('open');openModal('howModal');return}
   const cls=e.target.closest('[data-close]');if(cls){cls.closest('.modal').classList.remove('open');restoreBoard();return}
   const clue=e.target.closest('.clue');if(clue&&S){const i=+clue.dataset.clue;S.struck.has(i)?S.struck.delete(i):S.struck.add(i);renderClues();return}
   if(!S||suppress||!S.started||S.solved)return;
@@ -1966,7 +1966,7 @@ setInterval(tick,250);
 function pause(){if(!S||!S.started||S.solved)return;tick();saveProg();S.started=false;S.sel=null;
   $('layout').classList.add('locked');$('startBtn').textContent='Resume';$('resumeNote').hidden=false;
   $('resumeNote').textContent=S.cozy?'Paused! Your pieces are where you left them.':`Paused! Your pieces are where you left them, and the clock picks up at ${fmt(total())} when you press Resume.`;
-  render();tick();open('startModal')}
+  render();tick();openModal('startModal')}
 $('pauseBtn').onclick=pause;
 $('startBtn').onclick=()=>{$('startModal').classList.remove('open');S.started=true;S.t0=performance.now()-S.raw*1000;$('layout').classList.remove('locked');render();
   if(innerWidth<=600)scrollTo({top:Math.max(0,document.querySelector('.top .timer').getBoundingClientRect().top+scrollY-6),behavior:'smooth'})};  /* phones: timer, board, items and clues fill the screen */
@@ -2297,7 +2297,7 @@ function showWin(already){const pz=S.pz,res=result(),T=TIER[res.tier],pc=res.pc,
   const why=[];if(S.mistakes)why.push(`${S.mistakes} wrong`);if(used('mini'))why.push('mini');if(used('mega'))why.push('mega');
   $('sPen').innerHTML=pen?`+${fmt(pen)}<i>${why.join(', ')}</i>`:'none';
   $('sMini').textContent=`${used('mini')} / ${hintMax('mini')}`;$('sMega').textContent=`${used('mega')} / ${hintMax('mega')}`;$('sMiss').textContent=S.mistakes;
-  paintRank(res);open('winModal')}
+  paintRank(res);openModal('winModal')}
 function paintRank(res){const pc=res.pc,n=pc.n||0;
   $('sRank').textContent=`Faster than ${res.faster}% of players`;$('sAvg').textContent=fmt(pc.med);
   const h=drawHill($('hill'),pc),f=h.at(res.tot),fc=Math.max(.07,Math.min(.93,f));
@@ -2382,14 +2382,14 @@ $('shCopyImg').onclick=async()=>{try{await navigator.clipboard.write([new Clipbo
 document.querySelectorAll('[data-shclose]').forEach(b=>b.onclick=()=>{$('shareModal').classList.remove('open');$('copyBtn').focus({preventScroll:true})});
 const closeAll=()=>{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));restoreBoard()};
 function load(make,mode,msg,now){closeAll();if(now)return init(make(),mode);  /* now: build it before the page first paints (page load only), so the board doesn't jump into place */
-  $('loadText').textContent=msg;open('loadModal');
+  $('loadText').textContent=msg;openModal('loadModal');
   setTimeout(()=>{const pz=make();$('loadModal').classList.remove('open');init(pz,mode)},60)}
 /* One fixed example per level for now: the same seed gives the same puzzle on every visit.
    Seeds were picked by searching for the most varied clue sets in each level's clue range. */
 const PRACTICE={easy:'easy-3',medium:'medium-2',hard:'hard-7',extreme:'extreme-9'};
 const LOADMSG={easy:'Brewing potions…',medium:'Building the treehouse…',hard:'Setting the tables…',extreme:'Charting the orbits…'};
 const practice=lv=>load(()=>gridPuzzle(lv,PRACTICE[lv],'practice-'+lv,'Practice'),'practice',LOADMSG[lv]);
-$('practiceBtn').onclick=()=>open('practiceModal');$('winArchive').onclick=()=>{closeAll();openArchive()};
+$('practiceBtn').onclick=()=>openModal('practiceModal');$('winArchive').onclick=()=>{closeAll();openArchive()};
 document.querySelectorAll('[data-practice]').forEach(b=>b.onclick=()=>practice(b.dataset.practice));
 /* The daily puzzles, oldest first, each with the date it goes live (midnight US Central time) and its own fixed seed.
    To add tomorrow's puzzle, add one line at the end with the next date: it stays hidden until midnight Central,
@@ -2417,10 +2417,10 @@ function openArchive(){const past=DAYS.slice(0,-1).reverse();
     return`<button class="btn lvlbtn" data-day="${DAYS.indexOf(d)}"><img src="${LOGO[T.theme]()}" alt=""><b>${d.label}</b><small>${T.place} · ${d.diff} · ${d.size}<br><em>${res?'Solved in '+fmt(tot):'Not played yet'}</em></small></button>`}).join('')
     :'<p>No past puzzles yet.</p>';
   $('archiveList').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const d=DAYS[+b.dataset.day];load(()=>dayPuzzle(d),'archive',d.msg)});
-  open('archiveModal')}
+  openModal('archiveModal')}
 $('archiveBtn').onclick=openArchive;
-$('todayBtn').onclick=()=>{if(S&&S.mode==='daily'){closeAll();if(!S.started)open('startModal');return}daily()};
-function open(id){$(id).classList.add('open');$(id).querySelector('.btn')?.focus({preventScroll:true});const c=$(id).querySelector('.card');if(c)c.scrollTop=0}
+$('todayBtn').onclick=()=>{if(S&&S.mode==='daily'){closeAll();if(!S.started)openModal('startModal');return}daily()};
+function openModal(id){$(id).classList.add('open');$(id).querySelector('.btn')?.focus({preventScroll:true});const c=$(id).querySelector('.card');if(c)c.scrollTop=0}
 
 $('logo').src=catLogo();  /* the tab icon is /favicon.svg and /favicon.ico, set in the <head> */
 /* fit the board to the window on laptops: the scene shrinks so the tray and the Submit row stay on screen */
@@ -2649,7 +2649,8 @@ $('avReset').onclick=()=>{try{localStorage.removeItem(avKey)}catch(e){}acctChang
 paintAvatar();
 $('acctBtn').onclick=()=>{saveProg();$('avEd').hidden=true;
   if(S&&S.started&&!S.solved){tick();S.started=false;S.acctPaused=true;S.sel=null;$('layout').classList.add('locked');render();tick()}  /* the clock waits while you look at your account */
-  renderAcct();open('acctModal')};
+  renderAcct();openModal('acctModal');
+  if(!me)authLib().catch(()=>{})};  /* fetch the sign-in library now, so a tap on Sign in opens Google's window straight away (Safari blocks late pop-ups) */
 new MutationObserver(()=>{if($('acctModal').classList.contains('open')||!S||!S.acctPaused)return;
   S.acctPaused=false;if(S.solved||$('startModal').classList.contains('open'))return;S.started=true;S.t0=performance.now()-S.raw*1000;$('layout').classList.remove('locked');render()})
   .observe($('acctModal'),{attributes:true,attributeFilter:['class']});
@@ -2883,13 +2884,13 @@ if(store.get('pixellogic:music')){$('musicToggle').setAttribute('aria-checked',t
   const go=e=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(e.target.closest&&e.target.closest('.sndwrap'))return;if(store.get('pixellogic:music')&&!MUSIC.on)setMusic(true)};
   addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)}
 
-$('faqBtn').onclick=()=>open('faqModal');
+$('faqBtn').onclick=()=>openModal('faqModal');
 
 /* contact form: sends through Web3Forms, which emails the message on to the owner.
    The access key is public by design: it can only deliver to the inbox it was made for. */
 const CONTACT_KEY='a401f02b-e11c-4ca7-8595-031d59de7f24';
 $('napCat').src=spr('napcat',()=>toImg(drawNapCat(),4,'#3a2a3a'));$('hangCat').src=spr('hangcat',()=>toImg(drawHangCat(),4,'#3a2a3a'));
-$('contactBtn').onclick=()=>{$('contactForm').hidden=false;$('contactThanks').hidden=true;$('contactErr').textContent='';open('contactModal');$('contactForm').elements.namedItem('message').focus({preventScroll:true})};
+$('contactBtn').onclick=()=>{$('contactForm').hidden=false;$('contactThanks').hidden=true;$('contactErr').textContent='';openModal('contactModal');$('contactForm').elements.namedItem('message').focus({preventScroll:true})};
 $('contactForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('contactErr'),btn=$('contactSend');
   const F=k=>f.elements.namedItem(k),name=F('name').value.trim(),email=F('email').value.trim(),message=F('message').value.trim();
   if(!message){err.textContent='Please write a message first.';F('message').focus();return}
