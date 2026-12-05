@@ -13,20 +13,20 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Logixels">
 <meta property="og:title" content="Logixels – A Cozy Daily Logic Puzzle Painted in Pixels">
-<meta property="og:description" content="A cozy daily logic puzzle game in pixel art. Every pixel has its place.">
+<meta property="og:description" content="A cozy daily logic puzzle, painted in pixels. Every pixel has its place.">
 <meta property="og:url" content="https://logixels.io/">
 <meta property="og:image" content="https://logixels.io/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Logixels: free daily logic puzzles in cozy pixel art, with a sleeping pixel cat and a row of puzzle pieces">
+<meta property="og:image:alt" content="Logixels: a cozy daily logic puzzle. A sleeping pixel cat above a row of pixel characters and animals">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Logixels – A Cozy Daily Logic Puzzle Painted in Pixels">
-<meta name="twitter:description" content="A cozy daily logic puzzle game in pixel art. Every pixel has its place.">
+<meta name="twitter:description" content="A cozy daily logic puzzle, painted in pixels. Every pixel has its place.">
 <meta name="twitter:image" content="https://logixels.io/social-preview.png">
-<meta name="twitter:image:alt" content="Logixels: free daily logic puzzles in cozy pixel art, with a sleeping pixel cat and a row of puzzle pieces">
+<meta name="twitter:image:alt" content="Logixels: a cozy daily logic puzzle. A sleeping pixel cat above a row of pixel characters and animals">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","name":"Logixels","url":"https://logixels.io/","description":"Free daily logic puzzles in cozy pixel art.","inLanguage":"en"}
+{"@context":"https://schema.org","@type":"WebSite","name":"Logixels","url":"https://logixels.io/","description":"A cozy daily logic puzzle, painted in pixels.","inLanguage":"en"}
 </script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="https://fonts.gstatic.com/s/pixelifysans/v3/CHylV-3HFUT7aC4iv1TxGDR9Jn0Ei0tSaJ0.woff2" as="font" type="font/woff2" crossorigin>
@@ -591,7 +591,9 @@ button{font:inherit;color:inherit}
 .rows dt{font:600 16px "Logixels C","Pixelify Sans",sans-serif}
 .rows dd{margin:0;font:12px "Press Start 2P",monospace;white-space:nowrap}
 .rows dd i{font:600 13px "Logixels C","Pixelify Sans",sans-serif;font-style:normal;color:#c4553f;margin-left:6px}
-.wincard .btns{justify-content:center}
+.wincard .btns{justify-content:center;flex-wrap:nowrap;gap:8px}
+.wincard .btns .btn{flex:1 1 auto;min-width:0;padding:8px 8px;line-height:1.15;text-wrap:balance;font-size:clamp(12px,3.7vw,16px)}
+@media(max-width:520px){.wincard .btns{margin-left:-10px;margin-right:-10px;gap:6px}.wincard .btns .btn{padding:8px 5px}.wincard .btns .ico{display:none}}
 #winReplay{background:#ffcc9a}#winReplay:hover{background:#ffbd85}
 #winArchive{background:#c2dcff}#winArchive:hover{background:#abcdf9}
 /* laptop fit: the puzzle, its clues and Submit all fit on one screen; the clue list scrolls inside its own box */
@@ -993,7 +995,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <div><dt>Mega hints used</dt><dd id="sMega">0 / 1</dd></div>
     <div><dt>Incorrect submissions</dt><dd id="sMiss">0</dd></div>
   </dl>
-  <div class="btns"><button class="btn primary" id="copyBtn">Share result</button><button class="btn" id="winReplay">&#9654; Watch again</button><button class="btn" id="winArchive">Archive</button></div>
+  <div class="btns"><button class="btn primary" id="copyBtn">Share result</button><button class="btn" id="winReplay"><span class="ico">&#9654; </span>Watch again</button><button class="btn" id="winArchive">Archive</button></div>
 </div></div>
 
 <div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle"><div class="card sharecard">
