@@ -1936,7 +1936,7 @@ function init(pz,mode){
   S={pz,mode,hintLog:[],slots:pz.slots.map(()=>Object.fromEntries(pz.cats.map(c=>[c.key,null]))),sel:null,started:false,solved:false,mistakes:0,t0:0,raw:0,struck:new Set(),hints:{mini:0,mega:0},marks:{},cozy:settings().cozy};
   restoreBoard(true);setScene(pz);
   try{history.replaceState(null,'',location.pathname+(mode==='archive'?'?day='+dayNum(pz.id):''))}catch(e){}  /* a past puzzle gets its permanent link (?day=1) in the address bar; everything else the plain address */
-  if(mode!=='practice')pullTally(pz.id);  /* fetch other players' times now, so they're ready when you finish */
+  pullTally(pz.id);  /* fetch other players' times now, so they're ready when you finish */
   $('sub').textContent=`${pz.label}${pz.level?' · '+pz.level:''} · ${pz.place}`;
   $('startTitle').textContent=pz.stage===1?`${pz.label}: Part 2, All aboard!`:`${pz.label}: ${pz.place}`;$('startText').innerHTML=(pz.level?`<p class="lvl">${pz.level}</p>`:'')+pz.intro;$('rules').innerHTML=pz.rules;$('trayTitle').textContent=pz.tray;
   if(cozyNews&&mode==='daily'){cozyNews=false;$('startText').insertAdjacentHTML('beforeend','<p class="cozynews">It\'s a new daily, so cozy mode is off and the clock is on. Prefer no clock? Switch cozy mode back on from your profile before you start.</p>')}
@@ -2603,7 +2603,7 @@ function flushOutbox(){if(!DB_ON)return Promise.resolve();if(flushing)return flu
     for(const it of box){try{const r=await fetch(dbURL(`projects/${RESULTS_DB.projectId}/databases/(default)/documents:commit`),{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({writes:[{update:{name:dbPath(it.id),fields:{last:{stringValue:it.k}}},updateMask:{fieldPaths:['last']},
           updateTransforms:[{fieldPath:'n',increment:{integerValue:'1'}},{fieldPath:it.k,increment:{integerValue:'1'}}]}]})});
-      if(!r.ok&&r.status>=500)left.push(it)}catch(e){left.push(it)}}  /* offline or a server hiccup: try again next visit */
+      if(!r.ok&&(r.status>=500||(r.status===403&&it.id.startsWith('practice-'))))left.push(it)}catch(e){left.push(it)}}  /* offline or a server hiccup: try again next visit */
     store.set(OUTBOX,left.concat((store.get(OUTBOX)||[]).filter(x=>!box.some(y=>y.id===x.id))))})().finally(()=>{flushing=null});
   return flushing}
 const DEV_HOST=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|.+\.localhost)$/.test(location.hostname);  /* test copies on this computer never add to the real tally */
@@ -2612,8 +2612,10 @@ function sendTime(id,t){if(!DB_ON||DEV_HOST)return;const box=store.get(OUTBOX)||
 /* Compare against real times, blended with the estimate until there are plenty: the estimate counts as PRIOR players,
    so with 12 real times it's half and half, and by 100 it barely matters. Your own time is left out of the comparison. */
 const PRIOR=12;
+/* the time step this player added to a puzzle's tally, if any: daily and archive solves keep it in their record, practice in the practice record */
+function mySent(id){if(id.startsWith('practice-')){const q=(store.get('pixellogic:practice')||{})[id.slice(9)];return q&&q.sent}const r=store.get('pixellogic:'+id);return r&&r.sent}
 function paceOf(theme,id){const sim=simPace(theme),T=id&&TALLY[id];if(!T||!T.n)return sim;
-  const b={...T.b},mine=store.get('pixellogic:'+id);if(mine&&mine.sent){const k=+mine.sent.slice(1);if(b[k]>0)b[k]--}
+  const b={...T.b},sent=mySent(id);if(sent){const k=+sent.slice(1);if(b[k]>0)b[k]--}  /* compare against everyone else */
   const keys=Object.keys(b).map(Number).filter(k=>b[k]>0).sort((x,y)=>x-y),n=keys.reduce((t,k)=>t+b[k],0);if(!n)return sim;
   const w=n/(n+PRIOR),bw=Math.max(6,sim.med*.12);
   const ecdf=t=>{let c=0;for(const k of keys){if(k+2.5<=t)c+=b[k];else if(k-2.5<t)c+=b[k]*(t-(k-2.5))/5;else break}return c/n};
@@ -2645,7 +2647,7 @@ const TIER={
  flawless:{title:'Flawless Solve!',sub:'No hints and no wrong tries.',icon:'gem'},
  solved:{title:'Puzzle Solved!',sub:'Everything is in its place.',icon:'trophy'},
  cozy:{title:'Cozy Solve!',sub:'Everything is in its place. No clock, no rush.',icon:'trophy'}};
-function result(){const pc=paceOf(S.pz.theme,S.mode==='practice'?null:S.pz.id),tot=total(),faster=Math.round(Math.min(99,Math.max(1,(1-pc.cdf(tot))*100))),
+function result(){const pc=paceOf(S.pz.theme,S.pz.id),tot=total(),faster=Math.round(Math.min(99,Math.max(1,(1-pc.cdf(tot))*100))),
   flawless=!S.mistakes&&!used('mini')&&!used('mega');
   return{pc,tot,faster,flawless,tier:S.cozy?'cozy':faster>=90?'lightning':faster>=75?'speedy':flawless?'flawless':'solved'}}
 /* the hill is the player-time curve drawn as pixel grass; the bunny sits where your time falls */
@@ -2857,10 +2859,12 @@ setInterval(saveProg,2000);addEventListener('pagehide',saveProg);document.addEve
 const recTotal=r=>r.raw+wrongPen(r.mistakes)+Object.keys(HINT).reduce((t,h)=>t+(r.hints?+r.hints[h]||0:0)*HINT[h].pen,0);
 const noHint=r=>!(r.hints&&(r.hints.mini||r.hints.mega));
 function saveSolve(){const before=new Set(earned(stats()).map(b=>b.id)),lv=S.pz.id.startsWith('practice-')&&S.pz.id.slice(9);
-  if(S.mode==='daily'||S.mode==='archive'){store.set('pixellogic:'+S.pz.id,{raw:S.raw,mistakes:S.mistakes,hints:S.cozy?S.hints:{mini:paid('mini'),mega:paid('mega')},mode:S.mode,at:Date.now(),tier:result().tier,...(S.cozy?{cozy:true}:{}),...(settings().puzzler?{puzzler:true}:{}),...(DB_ON&&S.mode==='daily'&&!S.cozy?{sent:bucketOf(total())}:{})});
-    if(S.mode==='daily'&&!S.cozy)sendTime(S.pz.id,total());  /* only on-the-day, timed solves go into the tally */
+  if(S.mode==='daily'||S.mode==='archive'){store.set('pixellogic:'+S.pz.id,{raw:S.raw,mistakes:S.mistakes,hints:S.cozy?S.hints:{mini:paid('mini'),mega:paid('mega')},mode:S.mode,at:Date.now(),tier:result().tier,...(S.cozy?{cozy:true}:{}),...(settings().puzzler?{puzzler:true}:{}),...(DB_ON&&!S.cozy?{sent:bucketOf(total())}:{})});
+    if(!S.cozy)sendTime(S.pz.id,total());  /* every timed solve, on the day or later from the Archive, goes into that puzzle's tally (once per player: a puzzle is only solved once) */
     try{localStorage.removeItem(progKey(S.pz.id))}catch(e){}}
-  else if(lv&&PRACTICE[lv]){const P=store.get('pixellogic:practice')||{},q=P[lv]||{n:0,best:null},t=total();q.n++;if(!S.cozy)q.best=q.best==null?t:Math.min(q.best,t);if(S.cozy)q.cozy=(q.cozy||0)+1;if(settings().puzzler)q.puzzler=(q.puzzler||0)+1;P[lv]=q;store.set('pixellogic:practice',P)}
+  else if(lv&&PRACTICE[lv]){const P=store.get('pixellogic:practice')||{},q=P[lv]||{n:0,best:null},t=total();q.n++;if(!S.cozy)q.best=q.best==null?t:Math.min(q.best,t);if(S.cozy)q.cozy=(q.cozy||0)+1;if(settings().puzzler)q.puzzler=(q.puzzler||0)+1;
+    const first=DB_ON&&!S.cozy&&!q.sent;if(first)q.sent=bucketOf(t);P[lv]=q;store.set('pixellogic:practice',P);
+    if(first)sendTime(S.pz.id,t)}  /* practice puzzles are the same for everyone: a player's first timed solve of each goes into its tally (replays would know the answer) */
   S.newBadges=earned(stats()).filter(b=>!before.has(b.id));
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}  /* ask the browser not to clear our data */
 function stats(){const rec=DAYS.map(d=>store.get('pixellogic:'+d.id)),got=rec.filter(Boolean),onDay=r=>r&&r.mode!=='archive';
@@ -3080,7 +3084,7 @@ function mergeSaves(L,C,prefer){const out={};
     else if(SYNC_FIXED.has(k)&&k!=='pixellogic:practice')v=prefer==='local'?a:(b??a);
     else if(a==null||b==null)v=a??b;
     else if(k==='pixellogic:practice'){v={};for(const lv of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[lv]||{},y=b[lv]||{},bs=[x.best,y.best].filter(t=>t!=null),q={n:Math.max(+x.n||0,+y.n||0),best:bs.length?Math.min(...bs):null};
-        for(const f of['cozy','puzzler'])if(x[f]||y[f])q[f]=Math.max(+x[f]||0,+y[f]||0);v[lv]=q}}
+        for(const f of['cozy','puzzler'])if(x[f]||y[f])q[f]=Math.max(+x[f]||0,+y[f]||0);if(x.sent||y.sent)q.sent=x.sent||y.sent;v[lv]=q}}
     else v=firstSolve(a,b);
     if(v!=null)out[k]=v}
   return out}
@@ -3161,9 +3165,9 @@ $('signOutBtn').onclick=async()=>{signedOut=true;acctUser(null);try{await(await 
 paintAcct();
 if(store.get(ACCT_KEY))authLib().catch(()=>{syncState='err';paintAcct()});  /* signed in here before: restore the session */
 
-/* ---------- music: an original, cozy rainy-day café loop played live with Web Audio (no audio files) ----------
+/* ---------- music: an original, cozy café loop played live with Web Audio (no audio files) ----------
    F major, 86 bpm with a gentle swing, 32 bars (about 90 seconds): a twinkly celesta melody, a warm electric piano comping
-   jazzy seventh chords, a walking upright-style bass, soft brushes and a hushed ride, and quiet rain on the window behind it all.
+   jazzy seventh chords, a walking upright-style bass, soft brushes and a hushed ride, and now and then a wind chime by the door, softly ringing notes of the chord.
    The second time round a mellow vibraphone doubles the tune an octave down and a soft string pad warms the bridge.
    Every voice starts from silence and fades in, so nothing clicks. */
 const MUSIC=(()=>{const BPM=86,Q=60/BPM,SW=.64,LOOK=.8,VOL=.5;  /* swung eighths: the off-beat lands 64% of the way through the beat */
@@ -3187,7 +3191,7 @@ const MUSIC=(()=>{const BPM=86,Q=60/BPM,SW=.64,LOOK=.8,VOL=.5;  /* swung eighths
   const third=c=>(pcOf(CH[c].split(' ')[1])-root(c)+12)%12;
   /* rootless piano voicings, all between F3 and E4, so the chords sit close together and glide from one to the next */
   const voicing=c=>CH[c].split(' ').slice(1).map(n=>{let m=48+pcOf(n);if(m<53)m+=12;return m}).sort((a,b)=>a-b);
-  let ctx,out,room,noise,rain,timer,next=0,j=0,on=false;
+  let ctx,out,room,noise,timer,next=0,j=0,on=false,chimeAt=0;
   function setup(){ctx=new(window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=0;
     /* gentle and warm: the top is trimmed a little more than before, a safety limiter that never touches normal playing, and a small cozy room */
     const lp=ctx.createBiquadFilter(),comp=ctx.createDynamicsCompressor();lp.type='lowpass';lp.frequency.value=7000;lp.Q.value=.5;
@@ -3195,13 +3199,7 @@ const MUSIC=(()=>{const BPM=86,Q=60/BPM,SW=.64,LOOK=.8,VOL=.5;  /* swung eighths
     room=ctx.createConvolver();const n=Math.floor(ctx.sampleRate*1.4),ir=ctx.createBuffer(2,n,ctx.sampleRate);
     for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/n,3.5)}
     room.buffer=ir;const rf=ctx.createBiquadFilter(),wet=ctx.createGain();rf.type='lowpass';rf.frequency.value=2400;wet.gain.value=.16;room.connect(rf);rf.connect(wet);wet.connect(out);
-    const len=ctx.sampleRate;noise=ctx.createBuffer(1,len,ctx.sampleRate);const nd=noise.getChannelData(0);for(let k=0;k<len;k++)nd[k]=Math.random()*2-1;
-    /* rain on the window: a soft, steady hiss of brown-ish noise, filtered so it's more patter than static */
-    const rl=ctx.sampleRate*4,rb=ctx.createBuffer(2,rl,ctx.sampleRate);for(let c=0;c<2;c++){const d=rb.getChannelData(c);let v=0;for(let k=0;k<rl;k++){v=v*.97+(Math.random()*2-1)*.25;d[k]=v}
-      for(let k=0;k<2000;k++){const f=k/2000;d[k]=d[k]*f+d[rl-2000+k]*(1-f)}}  /* the loop's two ends are blended, so there's no seam */
-    rain=ctx.createBufferSource();rain.buffer=rb;rain.loop=true;rain.loopEnd=(rl-2000)/ctx.sampleRate;
-    const hp=ctx.createBiquadFilter(),rlp=ctx.createBiquadFilter(),rg=ctx.createGain();hp.type='highpass';hp.frequency.value=450;rlp.type='lowpass';rlp.frequency.value=2600;rg.gain.value=.07;
-    rain.connect(hp);hp.connect(rlp);rlp.connect(rg);rg.connect(out);rain.start()}
+    const len=ctx.sampleRate;noise=ctx.createBuffer(1,len,ctx.sampleRate);const nd=noise.getChannelData(0);for(let k=0;k<len;k++)nd[k]=Math.random()*2-1}
   const osc=(type,f,t,end)=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=f;o.start(t);o.stop(end);return o};
   const gain=v=>{const g=ctx.createGain();g.gain.value=v;return g};
   const vca=()=>gain(0);  /* starts silent, so a note that begins a hair early can never pop out at full volume */
@@ -3232,8 +3230,16 @@ const MUSIC=(()=>{const BPM=86,Q=60/BPM,SW=.64,LOOK=.8,VOL=.5;  /* swung eighths
   function pad(c,t,dur){CH[c].split(' ').slice(0,3).forEach(n=>{let m=60+pcOf(n);if(m>67)m-=12;const g=vca(),lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=1500;
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.008,t+.35);g.gain.setTargetAtTime(0,t+dur+.1,.15);g.connect(lf);lf.connect(out);send(lf,.7);
     [[0,1],[6,.35]].forEach(([ct,v])=>{const o=osc('triangle',hz(m),t,t+dur+1.2),og=gain(v);o.detune.value=ct;o.connect(og);og.connect(g)})})}
+  /* wind chime: a small bell (a sine and a quickly fading, slightly off overtone) that rings on and fades slowly, off to one side */
+  function chime(f,t,vol,pan){const end=t+3.2,g=vca();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.setTargetAtTime(0,t+.006,.85);
+    const lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=5200;g.connect(lf);let d=lf;
+    if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;lf.connect(p);d=p}d.connect(out);send(lf,.6);
+    osc('sine',f,t,end).connect(g);const h=vca();h.gain.setValueAtTime(0,t);h.gain.linearRampToValueAtTime(.22,t+.004);h.gain.setTargetAtTime(0,t+.004,.18);osc('sine',f*2.76,t,t+1).connect(h);h.connect(g)}
+  /* a breeze through the chimes: two to four notes of the chord, high and loose in time, every so often */
+  function breeze(c,t){const tones=CH[c].split(' ').map(n=>{let m=84+pcOf(n);if(m>95)m-=12;return m}),pan=Math.random()*1.2-.6,k=2+Math.floor(Math.random()*3);
+    for(let i=0,tt=t;i<k;i++){tt+=.18+Math.random()*.5;chime(hz(tones[Math.floor(Math.random()*tones.length)]),tt,.012+Math.random()*.008,pan+(Math.random()-.5)*.3)}}
   function kick(t,vol){const o=osc('sine',90,t,t+.25),g=vca();o.frequency.exponentialRampToValueAtTime(46,t+.12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(out)}
-  /* one beat: melody notes on its two swung eighths, the walking bass, the piano's comping, brushes, ride and a few raindrops */
+  /* one beat: melody notes on its two swung eighths, the walking bass, the piano's comping, brushes, ride and the odd breeze through the chimes */
   function beat(n,t){const bar=Math.floor(n/4),b=n%4,second=bar>=16,ch=PROG[bar],split=ch.length>1,c=split&&b>=2?ch[1]:ch[0];
     const nb=PROG[(bar+1)%BARS][0],nextRoot=split&&b<2?ch[1]:nb;
     [0,1].forEach(h=>{const k=n*2+h,x=mel[k];if(!x)return;const tt=t+(h?SW*Q:0),dur=x.d===1?Q*.32:x.d*Q*.5*.92;
@@ -3247,7 +3253,7 @@ const MUSIC=(()=>{const BPM=86,Q=60/BPM,SW=.64,LOOK=.8,VOL=.5;  /* swung eighths
     if(b===0||b===2)kick(t,b===0?.05:.035);
     if(b===1||b===3)hiss(t,.3,'bandpass',1700,.7,.022,.075,out,(Math.random()-.5)*.3);  /* the brush on the snare */
     hiss(t,.12,'highpass',7000,.5,.009,.035,out,.25);if(b===1||b===3)hiss(t+SW*Q,.1,'highpass',7000,.5,.006,.03,out,.25);  /* a hushed ride: ding, ding-a */
-    for(let d=0,nd=Math.floor(Math.random()*3);d<nd;d++)hiss(t+Math.random()*Q,.05,'bandpass',2600+Math.random()*3000,4,.004+Math.random()*.006,.012,out,Math.random()*1.6-.8)}  /* raindrops on the glass */
+    if(b===0&&t>chimeAt&&Math.random()<.3){chimeAt=t+Q*8;breeze(c,t+Q*.5)}}  /* at most one breeze every two bars, about one every 13 seconds */
   /* if the page ever falls behind, skip the missed beats instead of playing them all at once, so nothing stutters */
   function pump(){while(next<ctx.currentTime+.02){next+=Q;j=(j+1)%LEN}while(next<ctx.currentTime+LOOK){beat(j,next);next+=Q;j=(j+1)%LEN}}
   function start(){if(!ctx)setup();ctx.resume();next=Math.max(next,ctx.currentTime+.08);out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(VOL,ctx.currentTime,.6);

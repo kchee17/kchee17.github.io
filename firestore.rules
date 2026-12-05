@@ -1,9 +1,10 @@
 rules_version = '2';
 
-// Logixels: shared tally of daily-puzzle finish times.
+// Logixels: shared tally of finish times for every puzzle.
 // Paste this into Firebase console > Firestore Database > Rules, then Publish.
 //
-// One document per daily puzzle, days/<day id> (for example days/day-3-shop):
+// One document per puzzle, days/<id>: a daily (for example days/day-3-shop, timed solves on the day and later
+// from the Archive) or a practice level (days/practice-easy ... days/practice-extreme, each player's first timed solve):
 //   n         how many players have finished it
 //   s<secs>   how many finished in that 5-second step (s185 = about 3:05)
 //   last      the step the most recent time went into
@@ -21,7 +22,7 @@ service cloud.firestore {
       allow get: if true;
       allow list: if false;
 
-      allow create: if day.matches('day-[0-9]+-[a-z0-9-]+')
+      allow create: if (day.matches('day-[0-9]+-[a-z0-9-]+') || day.matches('practice-(easy|medium|hard|extreme)'))
         && isStep(request.resource.data.last)
         && request.resource.data.keys().hasOnly(['n', 'last', request.resource.data.last])
         && request.resource.data.n == 1
