@@ -3334,6 +3334,10 @@ const MUSIC=(()=>{const BPM=86,Q=60/BPM,SW=.64,LOOK=.8,VOL=.5;  /* swung eighths
     clearInterval(timer);timer=setInterval(pump,50);pump()}
   function stop(){if(!ctx)return;out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(0,ctx.currentTime,.2);setTimeout(()=>{if(!on){clearInterval(timer);ctx.suspend()}},900)}
   document.addEventListener('visibilitychange',()=>{if(!ctx||!on)return;document.hidden?ctx.suspend():ctx.resume()});
+  /* a browser can refuse to start (or restart) the sound until a full click or key press: Safari on a Mac doesn't count a press
+     that's still held down, and may not let a tab coming back from the background resume on its own. So while the music is
+     meant to be on but isn't running, every click, key or touch quietly tries again. */
+  ['click','keydown','touchend','pointerup'].forEach(v=>addEventListener(v,()=>{if(on&&ctx&&ctx.state!=='running'){const p=ctx.resume();if(p&&p.catch)p.catch(()=>{})}},true));
   return{set(v){on=v;v?start():stop()},get on(){return on}}})();
 /* sound effects: a soft "plop" when a piece lands in a spot. Made on the fly (no files), quiet, and switchable in the sound menu. */
 const SFX=(()=>{let ctx=null;
@@ -3358,7 +3362,7 @@ function setMusic(v){MUSIC.set(v);store.set('pixellogic:music',v);$('musicToggle
 /* the speaker button opens a small menu with the Music and SFX switches */
 const sndMenu=v=>{$('soundMenu').hidden=!v;$('musicBtn').setAttribute('aria-expanded',v)};
 $('musicBtn').onclick=e=>{e.stopPropagation();sndMenu($('soundMenu').hidden)};
-$('musicToggle').onclick=()=>setMusic($('musicToggle').getAttribute('aria-checked')!=='true');
+$('musicToggle').onclick=()=>setMusic(!MUSIC.on);  /* by what's actually playing: a saved 'on' that hasn't started yet starts on this tap */
 $('sfxToggle').onclick=()=>{const v=!SFX.on;SFX.set(v);$('sfxToggle').setAttribute('aria-checked',v);if(v)SFX.plop()};  /* a sample plop when it's switched on */
 $('sfxToggle').setAttribute('aria-checked',SFX.on);
 document.addEventListener('pointerdown',e=>{if(!$('soundMenu').hidden&&!(e.target.closest&&e.target.closest('.sndwrap')))sndMenu(false)});
@@ -3366,8 +3370,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('soundMenu').hid
 $('musicImg').src=speakerSpr(false);
 if(store.get('pixellogic:music')){$('musicToggle').setAttribute('aria-checked',true);$('musicImg').src=speakerSpr(true);
   /* browsers only allow sound after a tap or key press, so a returning player's music starts on their first one */
-  const go=e=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(e.target.closest&&e.target.closest('.sndwrap'))return;if(store.get('pixellogic:music')&&!MUSIC.on)setMusic(true)};
-  addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)}
+  const evs=['pointerdown','click','keydown'],go=e=>{if(e.target.closest&&e.target.closest('#musicToggle'))return;  /* the switch itself starts it */
+    evs.forEach(v=>removeEventListener(v,go,true));if(store.get('pixellogic:music')&&!MUSIC.on)setMusic(true)};
+  evs.forEach(v=>addEventListener(v,go,true))}
 
 $('faqBtn').onclick=()=>openModal('faqModal');
 
