@@ -540,6 +540,7 @@ button{font:inherit;color:inherit}
 .lvlbtn img{width:34px;image-rendering:pixelated}
 .lvlbtn em{font-style:normal;font-size:13px;color:#2c6a41}
 .lvlbtn i{font-style:normal;font:11px "Press Start 2P",monospace;background:var(--paper2);border-radius:5px;padding:4px 6px}
+.cozynews{margin:10px 0 0;padding:8px 10px;font-size:14px;line-height:1.35;background:#fff3d0;border:2px dashed #c9a26a;border-radius:8px}
 .lvl{display:inline-block;font:11px "Press Start 2P",monospace;background:var(--gold);border:2px solid var(--ink);border-radius:6px;padding:5px 7px;margin:0 0 4px}
 .hw li.wide{grid-column:1/-1}
 .hw .mini.dk{background:#2b2233;padding:4px 8px}
@@ -972,7 +973,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     </div>
   </div>
   <div class="modes">
-    <div class="mode"><div><b>Cozy mode</b><small>No clock and no time penalties, plus an extra mini and mega hint on every puzzle. Cozy solves count toward your streak, but not your times or speed badges. Once a daily puzzle is started in cozy mode, it stays cozy until you finish it.</small><em id="cozyNote" hidden></em></div>
+    <div class="mode"><div><b>Cozy mode</b><small>No clock and no time penalties, plus an extra mini and mega hint on every puzzle. Cozy solves count toward your streak, but not your times or speed badges. Once a daily puzzle is started in cozy mode, it stays cozy until you finish it. Each new daily starts with cozy mode off, so it's timed unless you switch it back on.</small><em id="cozyNote" hidden></em></div>
       <button class="switch" id="cozyToggle" type="button" role="switch" aria-checked="false" aria-label="Cozy mode"><i></i></button></div>
     <div class="mode"><div><b>Puzzler mode</b><small>Wrong answers aren't marked, so you won't see which sections are right. Every solve is a blind solve.</small></div>
       <button class="switch" id="puzzlerToggle" type="button" role="switch" aria-checked="false" aria-label="Puzzler mode"><i></i></button></div>
@@ -1938,6 +1939,7 @@ function init(pz,mode){
   if(mode!=='practice')pullTally(pz.id);  /* fetch other players' times now, so they're ready when you finish */
   $('sub').textContent=`${pz.label}${pz.level?' · '+pz.level:''} · ${pz.place}`;
   $('startTitle').textContent=pz.stage===1?`${pz.label}: Part 2, All aboard!`:`${pz.label}: ${pz.place}`;$('startText').innerHTML=(pz.level?`<p class="lvl">${pz.level}</p>`:'')+pz.intro;$('rules').innerHTML=pz.rules;$('trayTitle').textContent=pz.tray;
+  if(cozyNews&&mode==='daily'){cozyNews=false;$('startText').insertAdjacentHTML('beforeend','<p class="cozynews">It\'s a new daily, so cozy mode is off and the clock is on. Prefer no clock? Switch cozy mode back on from your profile before you start.</p>')}
   $('clueCount').textContent=`${pz.clues.length} clues`;
   $('msg').textContent='';$('layout').classList.add('locked');$('layout').classList.remove('solved');
   renderClues();
@@ -2783,7 +2785,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDa
 /* a day's number for its permanent link: Day 1 is logixels.io/?day=1 */
 const dayNum=id=>(SCHEDULE.find(d=>d.id===id)||{label:''}).label.replace(/\D/g,'');
 const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;if(pz.next)pz.next.level=pz.level;return pz};  /* difficulty and size, shown like the practice levels */
-const daily=now=>load(()=>dayPuzzle(TODAY),'daily',TODAY.msg,now===true);
+/* every new daily starts timed: the first time a player opens a new day's puzzle, cozy mode switches off
+   (unless they've already begun or finished that day in cozy). They can switch it back on any time before starting. */
+let cozyNews=false;
+function freshDaily(){const k='pixellogic:seenDaily';if(store.get(k)===TODAY.id)return;store.set(k,TODAY.id);const st=settings();
+  if(st.cozy&&!store.get(progKey(TODAY.id))&&!store.get('pixellogic:'+TODAY.id)){st.cozy=false;store.set('pixellogic:settings',st);cozyNews=true}}
+const daily=now=>{freshDaily();return load(()=>dayPuzzle(TODAY),'daily',TODAY.msg,now===true)};
 function openArchive(){const past=DAYS.slice(0,-1).reverse();
   $('archiveList').innerHTML=past.length?past.map(d=>{const T=THEMES[LEVELS[d.lv].theme],res=store.get('pixellogic:'+d.id),
     tot=res?res.raw+wrongPen(res.mistakes)+Object.keys(HINT).reduce((t,h)=>t+(res.hints&&res.hints[h]?HINT[h].pen:0),0):0;
