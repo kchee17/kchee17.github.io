@@ -722,7 +722,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .iconbtn img{width:32px;image-rendering:pixelated}
 .modepick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
 .modepick[hidden]{display:none}
-.picknote{grid-column:1/-1;margin:2px 0 0;font-size:clamp(11.5px,calc(5.3vw - 5.2px),13.5px);line-height:1.35;color:#5a4a42;text-wrap:balance}  /* two even lines at most, down to small phones: a touch smaller there rather than a third line or a lone word */
+.picknote{grid-column:1/-1;margin:2px 0 0;font-size:clamp(11.5px,calc(5.3vw - 5.2px),13.5px);line-height:1.35;color:#5a4a42}  /* runs the full width; a touch smaller on small phones, and the last two words stay together */
 .picknote b{color:var(--ink)}
 .modepick button{display:flex;align-items:center;gap:8px;min-width:0;text-align:left;font:inherit;color:var(--ink);padding:8px 10px;border:3px solid var(--ink);border-radius:9px;background:#fff8e6;box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .05s}
 .modepick img{width:30px;height:30px;image-rendering:pixelated;flex:none}
@@ -1030,7 +1030,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <button type="button" role="radio" aria-checked="false" data-m="cozy"><img alt="" id="mpCozy"><span><b>Cozy</b><small>No clock, no penalties, extra hints</small></span></button>
     <p class="picknote" id="pickNote" aria-live="polite"></p>
   </div>
-  <p id="startRules" style="text-wrap:pretty">The clock starts when you press Start.<br>A wrong submission adds <b>1 minute</b>, and <b>2 minutes</b> for each one after that.</p>
+  <p id="startRules">The clock starts when you press Start.<br>Your first wrong answer adds <b>1 minute</b> to your time, and each one after that adds <b>2&nbsp;minutes</b>.</p>
   <p class="resume" id="resumeNote" hidden></p>
   <div class="btns"><button class="btn primary" id="startBtn">Start</button><button class="btn" data-how>How to play</button></div>
 </div></div>
@@ -3120,13 +3120,13 @@ const mugSpr=()=>spr('mug',()=>{const g=grid(13,13),cr='#fff8e6';[[3,0],[4,1],[3
 $('mpClassic').src=winIcon('watch');$('mpCozy').src=mugSpr();
 $('modePick').onclick=e=>{const b=e.target.closest('button');if(b)setMode('cozy',b.dataset.m==='cozy')};
 function paintModes(){const st=settings(),cz=!!(S&&S.cozy);document.querySelectorAll('#modePick button').forEach(b=>b.setAttribute('aria-checked',String((b.dataset.m==='cozy')===cz)));
-  $('pickNote').innerHTML=cz?'<b>Once you press Start, today\'s puzzle stays cozy until it\'s&nbsp;solved.</b>':'Change your mind later? Switch Cozy mode on at any time in your account&nbsp;settings!';$('cozyToggle').setAttribute('aria-checked',st.cozy);$('puzzlerToggle').setAttribute('aria-checked',st.puzzler);
+  $('pickNote').innerHTML=cz?'<b>Once you press Start, today\'s puzzle stays cozy until it\'s&nbsp;solved.</b>':'Change your mind later? Turn Cozy mode on at any time in your account&nbsp;settings!';$('cozyToggle').setAttribute('aria-checked',st.cozy);$('puzzlerToggle').setAttribute('aria-checked',st.puzzler);
   const keep=S&&S.cozy&&!st.cozy&&!S.solved;$('cozyNote').hidden=!keep;$('cozyNote').textContent=keep?"Today's puzzle stays in cozy mode until you finish it.":'';
   const nap=!!(S&&S.cozy);$('layout')&&document.querySelector('.timer').classList.toggle('napping',nap);$('timerCat').hidden=!nap;
   const on=!!$('timerCat').dataset.on;if(nap!==on){$('timerCat').dataset.on=nap?'1':'';playYarn(nap)}}  /* start or stop the yarn loop */
 /* honor system: turning cozy mode off mid-puzzle switches it off at once and the clock starts again from 0:00.
    Wrong answers and hints from the cozy stretch stay free; everything after counts as normal. */
-function setRules(){$('startRules').innerHTML=S.cozy?'<b>Cozy mode is on:</b> no clock, no time penalties, and two of each hint. Take your time!':'The clock starts when you press Start.<br>A wrong submission adds <b>1 minute</b>, and <b>2 minutes</b> for each one after that.'}
+function setRules(){$('startRules').innerHTML=S.cozy?'<b>Cozy mode is on:</b> no clock, no time penalties, and two of each hint. Take your time!':'The clock starts when you press Start.<br>Your first wrong answer adds <b>1 minute</b> to your time, and each one after that adds <b>2&nbsp;minutes</b>.'}
 /* a daily puzzle played in cozy mode stays cozy until it's finished (no switching back to the timed version once it's begun) */
 const cozyLocked=()=>!!(S&&S.cozy&&S.mode==='daily'&&!S.solved&&(S.started||S.acctPaused||S.raw>0));
 function cozyOff(){S.cozy=false;S.mistakes=0;S.freeHints={mini:used('mini'),mega:used('mega')};S.raw=0;S.t0=performance.now();setRules()}
