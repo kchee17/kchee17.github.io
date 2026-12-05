@@ -2853,13 +2853,13 @@ const MUSIC=(()=>{const BPM=88,Q=60/BPM,E=Q/2,LOOK=.8;  /* straight eighths, boo
 const SFX=(()=>{let ctx=null;
   const on=()=>store.get('pixellogic:sfx')!==false;  /* on unless the player switched it off */
   function plop(){if(!on())return;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();
-    const t=ctx.currentTime+.005,f=430*(1+(Math.random()-.5)*.08),o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),g2=ctx.createGain(),lp=ctx.createBiquadFilter();
-    lp.type='lowpass';lp.frequency.value=1600;lp.connect(ctx.destination);
+    const t=ctx.currentTime+.005,f=215*(1+(Math.random()-.5)*.08),o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),g2=ctx.createGain(),lp=ctx.createBiquadFilter();
+    lp.type='lowpass';lp.frequency.value=900;lp.connect(ctx.destination);
     o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.45,t+.11);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.11,t+.006);g.gain.exponentialRampToValueAtTime(.0005,t+.16);o.connect(g);g.connect(lp);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.012);g.gain.exponentialRampToValueAtTime(.0005,t+.18);o.connect(g);g.connect(lp);
     o2.type='triangle';o2.frequency.setValueAtTime(f*2.1,t);o2.frequency.exponentialRampToValueAtTime(f,t+.05);  /* a tiny bright tap on top, so it reads as a "plop" and not a beep */
-    g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(.03,t+.003);g2.gain.exponentialRampToValueAtTime(.0005,t+.06);o2.connect(g2);g2.connect(lp);
-    o.start(t);o.stop(t+.18);o2.start(t);o2.stop(t+.08)}catch(e){}}
+    g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(.016,t+.008);g2.gain.exponentialRampToValueAtTime(.0005,t+.06);o2.connect(g2);g2.connect(lp);
+    o.start(t);o.stop(t+.2);o2.start(t);o2.stop(t+.08)}catch(e){}}
   return{plop,get on(){return on()},set(v){store.set('pixellogic:sfx',v)}}})();
 function setMusic(v){MUSIC.set(v);store.set('pixellogic:music',v);$('musicToggle').setAttribute('aria-checked',v);$('musicImg').src=speakerSpr(v)}
 /* the speaker button opens a small menu with the Music and SFX switches */
