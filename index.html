@@ -498,10 +498,12 @@ button{font:inherit;color:inherit}
 .clue.hinted{background:#fff3c4;border:2px solid #e8c45a;border-radius:8px;margin:6px 0;cursor:default;align-items:center}
 .clue.hinted:hover{background:#fff3c4}
 .clue.hinted img{width:30px;image-rendering:pixelated;flex:none}
-.scene.fxon .zone.ok::before{display:none}
+.scene.fxon .zone.mk::before{display:none}
 .zone.ok{outline:.3cqw solid #3fbf5a;outline-offset:.1cqw}
-.zone.ok::before{content:"✓";position:absolute;top:-.9cqw;right:-.9cqw;z-index:6;width:2.2cqw;height:2.2cqw;min-width:14px;min-height:14px;display:grid;place-items:center;font:700 max(9px,1.4cqw)/1 Nunito,sans-serif;color:#fff;background:#3fbf5a;border:.2cqw solid var(--ink);border-radius:50%}
-.zone.hat.ok::before{right:auto;left:-.9cqw}
+.zone.bad{outline:.3cqw solid #e0533f;outline-offset:.1cqw}
+.zone.bad.mk::before{content:"✗";background:#e0533f}
+.zone.mk::before{content:"✓";position:absolute;top:-.9cqw;right:-.9cqw;z-index:6;width:2.2cqw;height:2.2cqw;min-width:14px;min-height:14px;display:grid;place-items:center;font:700 max(9px,1.4cqw)/1 Nunito,sans-serif;color:#fff;background:#3fbf5a;border:.2cqw solid var(--ink);border-radius:50%}
+.zone.hat.mk::before{right:auto;left:-.9cqw}
 .levels{display:grid;gap:10px}
 .lvlbtn{display:flex;align-items:center;gap:12px;text-align:left;width:100%}
 .lvlbtn b{font:12px "Press Start 2P",monospace;min-width:92px}
@@ -611,7 +613,8 @@ aside.clues.expanded .more{display:none}
 .foot .about{flex-basis:100%}
 .foot .about p{margin:0 0 4px;max-width:860px;font:15px/1.55 Nunito,system-ui,sans-serif;color:#24361a}
 .foot .about a,.noscript a{color:#1d4a2c;font-weight:700}
-a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+.navrow a.btn[data-how]{background:#ffe6b0}  /* warm butter: stands out as the place to start, still in the cozy palette */
 .noscript{max-width:640px;margin:16px auto;padding:12px 16px;background:var(--paper);border:3px solid var(--ink);border-radius:10px;font-weight:700}
 .foot small{margin-left:auto;font:600 14px "Logixels C","Pixelify Sans",sans-serif;color:#24361a}
 /* header: on wide screens it uses the same two columns as the boxes below. Over the puzzle box: the logo flush left and the four buttons
@@ -625,6 +628,11 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 @media(min-width:1101px){.hleft{flex-wrap:nowrap}.hleft .navrow{flex-wrap:nowrap}.top .brand p{white-space:nowrap}
  .hleft.hwrap,.hleft.hwrap .navrow{flex-wrap:wrap}.hleft.hmeasure{width:max-content}.hleft.subwrap .brand p{white-space:normal;max-width:12.5em;line-height:1.2}}
 .iconbtns{display:flex;gap:8px;flex:none}
+.sndwrap{position:relative;display:flex}
+.sndmenu{position:absolute;top:calc(100% + 10px);right:0;z-index:40;min-width:168px;display:grid;gap:8px;padding:10px 12px;background:var(--paper);border:3px solid var(--ink);border-radius:10px;box-shadow:0 4px 0 var(--ink)}
+.sndmenu[hidden]{display:none}
+.sndrow{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.sndrow b{font:700 16px "Logixels C","Pixelify Sans",sans-serif}
 .top .timer{flex:1;height:50px;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:0 14px}
 .top .timer small{font-size:11px;line-height:1.15;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tclock{display:flex;flex-direction:column;justify-content:center;min-width:0}.tclock small:empty{display:none}
@@ -670,11 +678,12 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .guest{display:flex;gap:12px;align-items:center;background:var(--paper2);border-radius:10px;padding:10px 12px;margin:0 0 14px}
 .guest img{width:40px;image-rendering:pixelated;flex:none}
 .guest .btn{flex:none;min-height:40px;padding:6px 12px;font-size:14px}
-@media(max-width:520px){.guest{flex-wrap:wrap}.guest p{flex:1 1 calc(100% - 60px)}.guest .btn{margin-left:52px}}
-.guest .signrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
-.guest .signrow .btn{margin:0;min-height:36px;padding:4px 12px;font-size:14px}
-.guest .signrow .btn:disabled{opacity:.7;cursor:wait}
-.guest .signrow .linkbtn{font-size:14px;font-weight:700}
+/* the avatar and Google buttons stack on the right, so the account box stays short */
+.guest .gbtns{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.guest .gbtns .btn{margin:0;min-height:36px;padding:4px 12px;font-size:14px}
+.guest .gbtns .btn:disabled{opacity:.7;cursor:wait}
+.guest .gbtns .linkbtn{font-size:14px;font-weight:700;align-self:center}
+@media(max-width:520px){.guest{flex-wrap:wrap}.guest p{flex:1 1 calc(100% - 60px)}.guest .gbtns{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;align-items:center;margin-left:52px}}
 /* avatar picker */
 .aved{display:flex;gap:16px;align-items:center;background:#fff8e6;border:2px solid var(--ink);border-radius:10px;padding:12px;margin:0 0 14px}
 .aved[hidden]{display:none}
@@ -800,7 +809,11 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   <div class="hright">
   <div class="timer"><img class="timercat" id="timerCat" alt="" hidden><span class="napnote" aria-hidden="true">Cozy mode</span><div class="tclock"><b id="clock">0:00</b><small id="pen"></small></div><button class="pausebtn" id="pauseBtn" type="button" disabled aria-label="Pause the puzzle" title="Pause"><i aria-hidden="true"></i>Pause</button></div>
   <div class="iconbtns">
-    <button class="iconbtn" id="musicBtn" aria-pressed="false" aria-label="Music" title="Music: off"><img id="musicImg" alt=""></button>
+    <div class="sndwrap"><button class="iconbtn" id="musicBtn" aria-haspopup="true" aria-expanded="false" aria-controls="soundMenu" aria-label="Sound: music and sound effects" title="Sound"><img id="musicImg" alt=""></button>
+      <div class="sndmenu" id="soundMenu" hidden>
+        <div class="sndrow"><b>Music</b><button class="switch" id="musicToggle" type="button" role="switch" aria-checked="false" aria-label="Music"><i></i></button></div>
+        <div class="sndrow"><b>SFX</b><button class="switch" id="sfxToggle" type="button" role="switch" aria-checked="true" aria-label="Sound effects"><i></i></button></div>
+      </div></div>
     <button class="iconbtn" id="acctBtn" aria-label="My Logixels: streaks, scores, stats and badges" title="My Logixels"><img id="acctImg" alt=""></button>
   </div></div>
 </header>
@@ -809,7 +822,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   <section class="stage" id="stage">
     <div class="scroll"><div class="scene" id="scene"><canvas id="bg" width="1440" height="680" aria-hidden="true"></canvas><div class="line" id="line"></div></div></div>
     <div class="panel tray" id="tray">
-      <h2><span id="trayTitle" style="font:13px 'Press Start 2P'">Waiting room</span><span>drag, or tap then tap a spot</span></h2>
+      <h2><span id="trayTitle" style="font:13px 'Press Start 2P'">Waiting room</span><span>drag, or tap then select a spot</span></h2>
       <div id="trayRows"></div>
     </div>
   </section>
@@ -836,7 +849,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 </main>
 
 <footer class="foot">
-  <div class="about"><p>Logixels is a free daily logic puzzle game set in cozy pixel-art scenes. Read the clues, use a little deduction, and work out where every person, pet and object belongs. A new puzzle arrives every day, with practice levels from Easy to Extreme and an archive of past puzzles. <a href="/how-to-play/">Learn how to play</a>.</p></div>
+  <div class="about"><p>Logixels is a daily logic puzzle game brought to life by pixels! Each puzzle has a unique theme: read the clues, use a little deduction, and work out where every person, companion, and item belongs! A new puzzle arrives every day at midnight (CST). <a href="/how-to-play/">Learn how to play</a>.</p></div>
   <button class="btn" id="faqBtn">FAQ</button>
   <button class="btn" id="contactBtn">Contact</button>
   <small>Logixels · Every pixel has its place.</small>
@@ -848,8 +861,9 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <dt>What is Logixels?</dt><dd>I've loved logic puzzles since I was a kid. They're oddly comforting and superbly satisfying to solve; but with so many components in play, I always struggled to "picture" them in my mind. So, I made a cozy little game that paints logic puzzles in tiny pixels. I hope you enjoy them as much as I do!</dd>
     <dt>How do I play?</dt><dd>Use the clues to work out where everyone and everything goes, then press Submit. Every puzzle has exactly one answer. <button class="linkbtn" data-how>See How to play</button></dd>
     <dt>What do the penalties cost?</dt><dd>Your first wrong answer adds 1 minute, and each wrong answer after that adds 2 minutes. A Mini hint adds 30 seconds and a Mega hint adds 1 minute.</dd>
-    <dt>What happens on a wrong answer?</dt><dd>The pieces you have right get a green ✓, so you know what to keep.</dd>
-    <dt>When is the next daily puzzle?</dt><dd>Logixels is still being built, and new dailies are on the way. Day 2 is today's puzzle. Past puzzles, starting with Day 1, are in the <b>Archive</b>.</dd>
+    <dt>What happens on a wrong answer?</dt><dd>Each spot is checked as a whole. If everything in it is right, it turns green with a ✓. If anything in it is wrong, the whole spot turns red, so you'll know where to look but not which piece to move.</dd>
+    <dt>When is the next daily puzzle?</dt><dd>A new daily puzzle arrives every day at midnight (Central time).</dd>
+    <dt>Can I play more puzzles?</dt><dd>Yes! Every past daily puzzle is waiting in the <b>Archive</b>, so you can catch up on any you missed or look back at ones you've solved. <button class="linkbtn" data-archive>Open the Archive</button></dd>
     <dt>Are the other players' times real?</dt><dd id="faqReal">Not yet. They're simulated until real results come in.</dd>
     <dt>Is my progress saved?</dt><dd>Yes, in this browser. To keep your streaks, scores, badges and avatar in sync on all your devices, open <b>My Logixels</b> and sign in with Google. Your account holds only your game progress and settings.</dd>
   </dl>
@@ -859,8 +873,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 <div class="modal" id="acctModal" role="dialog" aria-modal="true" aria-labelledby="acctTitle"><div class="card acct">
   <button class="xclose" data-close aria-label="Close">&#10005;</button>
   <h3 id="acctTitle">My Logixels</h3>
-  <div class="guest"><img id="guestImg" alt=""><p><b id="acctWho">Playing as a guest</b><span id="acctMsg" aria-live="polite">Your streaks, scores and badges are saved in this browser on this device. Sign in to keep them in sync on all your devices.</span><span class="signrow"><button class="btn" id="signInBtn" type="button">Sign in with Google</button><button class="linkbtn" id="signOutBtn" type="button" hidden>Sign out</button></span></p>
-    <button class="btn" id="avBtn" type="button">Create avatar</button></div>
+  <div class="guest"><img id="guestImg" alt=""><p><b id="acctWho">Playing as a guest</b><span id="acctMsg" aria-live="polite">Your streaks, scores and badges are saved in this browser on this device. Sign in to keep them in sync on all your devices.</span></p>
+    <div class="gbtns"><button class="btn" id="avBtn" type="button">Create avatar</button><button class="btn" id="signInBtn" type="button">Sign in with Google</button><button class="linkbtn" id="signOutBtn" type="button" hidden>Sign out</button></div></div>
   <div class="aved" id="avEd" hidden>
     <div class="avprev"><img id="avPrev" alt="Your avatar"></div>
     <div class="avopts">
@@ -873,7 +887,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   <div class="modes">
     <div class="mode"><div><b>Cozy mode</b><small>No clock and no time penalties, plus an extra mini and mega hint on every puzzle. Cozy solves count toward your streak, but not your times or speed badges. Once a daily puzzle is started in cozy mode, it stays cozy until you finish it.</small><em id="cozyNote" hidden></em></div>
       <button class="switch" id="cozyToggle" type="button" role="switch" aria-checked="false" aria-label="Cozy mode"><i></i></button></div>
-    <div class="mode"><div><b>Puzzler mode</b><small>Wrong answers aren't marked, so you won't see which pieces are right. Every solve is a blind solve.</small></div>
+    <div class="mode"><div><b>Puzzler mode</b><small>Wrong answers aren't marked, so you won't see which spots are right. Every solve is a blind solve.</small></div>
       <button class="switch" id="puzzlerToggle" type="button" role="switch" aria-checked="false" aria-label="Puzzler mode"><i></i></button></div>
   </div>
   <div class="tabs" id="acctTabs" role="tablist"><button class="tab" role="tab" data-tab="streak">Streaks</button><button class="tab" role="tab" data-tab="scores">Scores</button><button class="tab" role="tab" data-tab="stats">Stats</button><button class="tab" role="tab" data-tab="badges">Badges</button></div>
@@ -937,11 +951,11 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <li><div class="pic"><i class="n">1</i><div class="hwclue"><s>Maya isn't first.</s><br>Leo is right before Maya.</div></div>
       <b>Read the clues</b><small>Tap one to cross it off</small></li>
     <li><div class="pic"><i class="n">2</i><span class="mini"><img data-hw="person" alt=""><em>Maya</em></span><span class="arr">&gt;</span><span class="drop"></span></div>
-      <b>Drag someone to a spot</b><small>Or tap them, then tap the spot</small></li>
+      <b>Drag someone to a spot</b><small>Or tap them, then select a spot</small></li>
     <li><div class="pic"><i class="n">3</i><span class="mini"><img data-hw="hat" alt=""></span><span class="mini"><img data-hw="potion" alt=""></span><span class="arr">&gt;</span><span class="drop full"><img data-hw="person" alt=""></span></div>
       <b>Add what goes with them</b><small>Pets, hats, potions…</small></li>
     <li><div class="pic"><i class="n">4</i><span class="fake">Submit</span><span class="okmark">✓</span></div>
-      <b>Submit when it's full</b><small>A wrong try marks what's right</small></li>
+      <b>Submit when it's full</b><small>A wrong try marks each spot ✓ or ✗</small></li>
     <li class="wide"><div class="pic"><i class="n">5</i><span class="mini dk"><img data-hw="mini" alt=""><em>+30s</em></span><span class="mini dk"><img data-hw="mega" alt=""><em>+60s</em></span></div>
       <b>Stuck? Use a hint!</b><small>Mini gives a nudge. Mega gives a big clue.</small></li>
   </ol>
@@ -1845,11 +1859,15 @@ const LAYOUT={
   tree:(k,z)=>`<div class="badge">${S.pz.slots[k]}</div>${z(k,'animal')}${z(k,'deco')}${z(k,'door')}`, /* door on the right, by the ladder */
   lab:(k,z)=>`<div class="bench">${z(k,'student')}<div class="ltbl"><img src="${benchSpr()}" alt=""><div class="badge">${S.pz.slots[k]}</div>${z(k,'organ')}${z(k,'tool')}</div></div>`,
   space:(k,z)=>`<div class="badge">${S.pz.slots[k]}</div>${z(k,'planet')}${z(k,'astro')}<div class="zones">${z(k,'find')}${z(k,'buddy')}</div>`};
+/* after a wrong answer each spot is marked as a whole: green if everything in it is right, red if anything in it is wrong.
+   A mark stays only while the spot holds exactly what was checked; changing anything in the spot clears it. */
+const spotSig=k=>S.pz.cats.map(c=>S.slots[k][c.key]).join(',');
+const spotMark=k=>{const m=S.marks[k];return m&&m.sig===spotSig(k)?(m.ok?'ok':'bad'):''};
 function render(){
   const{pz,slots}=S;
   const z=(k,kind)=>{const occ=slots[k][kind],it=occ!=null?cat(kind).items[occ]:null;
-    const ok=occ!=null&&S.marks[k+':'+kind]===occ;
-    return`<button class="zone ${kind}${it?' full':''}${it&&isSel(kind,occ)?' sel':''}${ok?' ok':''}" data-slot="${k}" data-kind="${kind}" ${it?`data-drag data-idx="${occ}"`:''} aria-label="${pz.slots[k]}, ${kind}: ${it?it.name:'empty'}${ok?' (correct)':''}">${inner(kind,it,k)}</button>`};
+    const m=spotMark(k),mk=m&&kind===pz.cats[0].key;  /* the whole spot is green or red; its first piece carries the ✓ or ✗ */
+    return`<button class="zone ${kind}${it?' full':''}${it&&isSel(kind,occ)?' sel':''}${m?' '+m:''}${mk?' mk':''}" data-slot="${k}" data-kind="${kind}" ${it?`data-drag data-idx="${occ}"`:''} aria-label="${pz.slots[k]}, ${kind}: ${it?it.name:'empty'}${m==='ok'?' (this spot is all right)':m==='bad'?' (something in this spot is wrong)':''}">${inner(kind,it,k)}</button>`};
   $('line').innerHTML=slots.map((s,k)=>`<div class="slot" data-slot="${k}">${LAYOUT[pz.theme](k,z)}</div>`).join('');
   $('trayRows').innerHTML=pz.cats.map(c=>{const used=new Set(slots.map(s=>s[c.key]));
     return`<div class="row"><b>${c.label}</b><div class="tokens">`+c.items.map((it,i)=>{const u=used.has(i),src=sprite(c.key,it);
@@ -1870,12 +1888,13 @@ const where=(kind,idx)=>S.slots.findIndex(s=>s[kind]===idx);
 function place(kind,idx,to){const from=where(kind,idx);if(from===to){S.sel=null;render();return}
   if(from>=0){if(kind===S.pz.anchor){[S.slots[from],S.slots[to]]=[S.slots[to],S.slots[from]]}else{const t=S.slots[to][kind];S.slots[to][kind]=idx;S.slots[from][kind]=t}}
   else S.slots[to][kind]=idx;
-  S.sel=null;$('msg').textContent='';render()}
+  S.sel=null;$('msg').textContent='';render();SFX.plop()}
 function toTray(kind,idx){const from=where(kind,idx);if(from>=0)S.slots[from][kind]=null;S.sel=null;render()}
 
 /* click / tap / keyboard */
 let suppress=false;
 document.addEventListener('click',e=>{
+  if(e.target.closest('[data-archive]')){$('faqModal').classList.remove('open');openArchive();return}
   if(e.target.closest('[data-how]')){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();$('faqModal').classList.remove('open');open('howModal');return}
   const cls=e.target.closest('[data-close]');if(cls){cls.closest('.modal').classList.remove('open');restoreBoard();return}
   const clue=e.target.closest('.clue');if(clue&&S){const i=+clue.dataset.clue;S.struck.has(i)?S.struck.delete(i):S.struck.add(i);renderClues();return}
@@ -1929,10 +1948,10 @@ $('submitBtn').onclick=()=>{
   if(ok){tick();S.solved=true;S.sel=null;S.marks={};$('layout').classList.add('solved');$('msg').textContent='Everything is in the right place. Nice work!';
     saveSolve();render();
     celebrate(()=>showWin(false))}
-  else{S.mistakes++;S.marks={};let right=0,all=0;
-    S.slots.forEach((s,k)=>S.pz.cats.forEach(c=>{all++;if(s[c.key]!=null&&s[c.key]===S.pz.sol[k][c.key]){S.marks[k+':'+c.key]=s[c.key];right++}}));
-    const blind=settings().puzzler;if(blind)S.marks={};else if(right)S.sawMarks=true;  /* a solve only counts as blind if no ✓ marks were ever shown */
-    tick();render();$('msg').textContent=`Not quite. ${S.cozy?'':`+${S.mistakes>1?'2 minutes':'1 minute'} added to your time. `}${blind?'Something is still out of place. Keep going!':`${right} of ${all} pieces are right and marked with a ✓.`}`;
+  else{S.mistakes++;S.marks={};let right=0;const all=S.slots.length;
+    S.slots.forEach((s,k)=>{const ok=S.pz.cats.every(c=>s[c.key]===S.pz.sol[k][c.key]);if(ok)right++;S.marks[k]={sig:spotSig(k),ok}});
+    const blind=settings().puzzler;if(blind)S.marks={};else S.sawMarks=true;  /* a solve only counts as blind if no marks were ever shown */
+    tick();render();$('msg').textContent=`Not quite. ${S.cozy?'':`+${S.mistakes>1?'2 minutes':'1 minute'} added to your time. `}${blind?'Something is still out of place. Keep going!':`${right} of ${all} spots ${right===1?'is':'are'} all right (green ✓). Each red spot has something out of place.`}`;
     const l=$('line');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake')}};
 const hintNames=()=>Object.keys(HINT).filter(h=>used(h)).map(h=>HINT[h].name.split(' ')[0]+(used(h)>1?' ×'+used(h):''));
 const shareText=()=>{const res=result();return`Logixels · ${S.pz.label} · ${S.pz.place}\n${S.cozy?'Cozy solve, no clock':`${TIER[res.tier].title} ${fmt(total())}, faster than ${res.faster}% of players`}\n${S.mistakes?`${S.mistakes} wrong`:'No wrong tries'}${hintNames().length?`, hints: ${hintNames().join(' + ')}`:', no hints'}\nlogixels.io${S.mode==='archive'?'/?day='+dayNum(S.pz.id):''}`};
@@ -2733,12 +2752,31 @@ const MUSIC=(()=>{const BPM=88,Q=60/BPM,E=Q/2,LOOK=.8;  /* straight eighths, boo
   function stop(){if(!ctx)return;out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(0,ctx.currentTime,.15);setTimeout(()=>{if(!on){clearInterval(timer);ctx.suspend()}},700)}
   document.addEventListener('visibilitychange',()=>{if(!ctx||!on)return;document.hidden?ctx.suspend():ctx.resume()});
   return{set(v){on=v;v?start():stop()},get on(){return on}}})();
-function setMusic(v){MUSIC.set(v);store.set('pixellogic:music',v);$('musicBtn').setAttribute('aria-pressed',v);$('musicImg').src=speakerSpr(v);$('musicBtn').title=v?'Music: on':'Music: off'}
-$('musicBtn').onclick=()=>setMusic($('musicBtn').getAttribute('aria-pressed')!=='true');
+/* sound effects: a soft "plop" when a piece lands in a spot. Made on the fly (no files), quiet, and switchable in the sound menu. */
+const SFX=(()=>{let ctx=null;
+  const on=()=>store.get('pixellogic:sfx')!==false;  /* on unless the player switched it off */
+  function plop(){if(!on())return;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();
+    const t=ctx.currentTime+.005,f=430*(1+(Math.random()-.5)*.08),o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),g2=ctx.createGain(),lp=ctx.createBiquadFilter();
+    lp.type='lowpass';lp.frequency.value=1600;lp.connect(ctx.destination);
+    o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.45,t+.11);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.11,t+.006);g.gain.exponentialRampToValueAtTime(.0005,t+.16);o.connect(g);g.connect(lp);
+    o2.type='triangle';o2.frequency.setValueAtTime(f*2.1,t);o2.frequency.exponentialRampToValueAtTime(f,t+.05);  /* a tiny bright tap on top, so it reads as a "plop" and not a beep */
+    g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(.03,t+.003);g2.gain.exponentialRampToValueAtTime(.0005,t+.06);o2.connect(g2);g2.connect(lp);
+    o.start(t);o.stop(t+.18);o2.start(t);o2.stop(t+.08)}catch(e){}}
+  return{plop,get on(){return on()},set(v){store.set('pixellogic:sfx',v)}}})();
+function setMusic(v){MUSIC.set(v);store.set('pixellogic:music',v);$('musicToggle').setAttribute('aria-checked',v);$('musicImg').src=speakerSpr(v)}
+/* the speaker button opens a small menu with the Music and SFX switches */
+const sndMenu=v=>{$('soundMenu').hidden=!v;$('musicBtn').setAttribute('aria-expanded',v)};
+$('musicBtn').onclick=e=>{e.stopPropagation();sndMenu($('soundMenu').hidden)};
+$('musicToggle').onclick=()=>setMusic($('musicToggle').getAttribute('aria-checked')!=='true');
+$('sfxToggle').onclick=()=>{const v=!SFX.on;SFX.set(v);$('sfxToggle').setAttribute('aria-checked',v);if(v)SFX.plop()};  /* a sample plop when it's switched on */
+$('sfxToggle').setAttribute('aria-checked',SFX.on);
+document.addEventListener('pointerdown',e=>{if(!$('soundMenu').hidden&&!(e.target.closest&&e.target.closest('.sndwrap')))sndMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('soundMenu').hidden){sndMenu(false);$('musicBtn').focus()}});
 $('musicImg').src=speakerSpr(false);
-if(store.get('pixellogic:music')){$('musicBtn').setAttribute('aria-pressed',true);$('musicImg').src=speakerSpr(true);$('musicBtn').title='Music: on';
+if(store.get('pixellogic:music')){$('musicToggle').setAttribute('aria-checked',true);$('musicImg').src=speakerSpr(true);
   /* browsers only allow sound after a tap or key press, so a returning player's music starts on their first one */
-  const go=e=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(e.target.closest&&e.target.closest('#musicBtn'))return;if(store.get('pixellogic:music')&&!MUSIC.on)setMusic(true)};
+  const go=e=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(e.target.closest&&e.target.closest('.sndwrap'))return;if(store.get('pixellogic:music')&&!MUSIC.on)setMusic(true)};
   addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)}
 
 $('faqBtn').onclick=()=>open('faqModal');

@@ -47,10 +47,18 @@ h3{font:700 19px/1.3 "Logixels C","Pixelify Sans",sans-serif;margin:18px 0 4px}
 p,ul,ol{margin:0 0 12px}
 li{margin:0 0 6px}
 a{color:#2c6a41;font-weight:700}
-.example{display:grid;grid-template-columns:1fr 1fr;gap:16px;background:var(--paper2);border:3px solid var(--ink);border-radius:10px;padding:14px 18px;margin:8px 0 14px}
-.example ol{margin:0;padding-left:22px}
+.example{background:var(--paper2);border:3px solid var(--ink);border-radius:10px;padding:14px 18px;margin:8px 0 14px}
+.example ol{margin:0 0 12px;padding-left:22px}
 .example h3{margin:0 0 6px}
-.answer{font-weight:700}
+.legend{font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.legend .k{display:inline-block;width:22px;height:10px;border:2px solid var(--ink);border-radius:50%;vertical-align:middle}
+.legend .k.y{background:#f2c14e}.legend .k.r{background:#e0533f;margin-left:8px}.legend .k.g{background:#5fbf5a;margin-left:8px}
+.example ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.step{display:flex;align-items:center;gap:16px;margin:0}
+.step img{display:block;width:304px;max-width:100%;height:auto;image-rendering:pixelated;border:3px solid var(--ink);border-radius:8px;background:#fbf3df}
+.step picture{flex:none;max-width:100%}
+.step p{margin:0}
+@media(max-width:700px){.step{flex-direction:column;align-items:stretch}.step img{width:100%}}
 .cta{display:flex;gap:14px;flex-wrap:wrap;margin:26px 0 4px}
 .foot{max-width:860px;margin:24px auto 0;padding:16px 16px 28px;border-top:3px dashed rgba(58,42,38,.35);display:flex;gap:12px;flex-wrap:wrap;align-items:center;font:600 15px "Logixels C","Pixelify Sans",sans-serif;color:#24361a}
 .foot a{color:#1d4a2c}
@@ -73,15 +81,15 @@ a{color:#2c6a41;font-weight:700}
 <main>
 <article class="card">
 <h1>How to play Logixels</h1>
-<p>Every Logixels puzzle is a little pixel-art place: a vet's waiting room, an anatomy lab, a sub shop. A few people need to be matched with their spots and their things, and the clues tell you just enough to work out the one arrangement that fits.</p>
+<p>Every Logixels puzzle is a tiny pixel-art scene. Give each character their spot and their things: the clues hold just enough to find the one arrangement that fits.</p>
 
 <h2>The goal</h2>
-<p>Fill every spot in the scene so that all of the clues are true. Every puzzle has exactly one answer, so you never need to guess: each piece can be worked out from the clues.</p>
+<p>Fill every spot in the scene so that all of the clues are true. Every puzzle has exactly one answer, so you never need to guess: all the information you need for each is in the clues.</p>
 
 <h2>Placing pieces</h2>
 <ul>
   <li>Drag a person or an item from the tray onto a spot in the scene.</li>
-  <li>On a phone or tablet, tap a piece, then tap the spot where it goes.</li>
+  <li>Or tap a piece, then select the spot where it goes (handy on a phone or tablet).</li>
   <li>Tap a clue to cross it off once you've used it.</li>
   <li><b>Clear board</b> puts every piece back in the tray if you'd like to start over.</li>
 </ul>
@@ -89,18 +97,27 @@ a{color:#2c6a41;font-weight:700}
 <h2>Reading the clues: a worked example</h2>
 <p>Here's a tiny puzzle. Three friends, Ava, Leo and Maya, are standing in a line.</p>
 <div class="example">
-  <div><h3>Clues</h3>
-    <ol><li>Maya isn't first.</li><li>Leo is right before Maya.</li><li>Ava isn't last.</li></ol></div>
-  <div><h3>Working it out</h3>
-    <p>Clue 1 puts Maya second or third. Clue 2 puts Leo just ahead of her, so Leo and Maya take spots 1 and 2, or spots 2 and 3. If they took 1 and 2, Ava would be last, and clue 3 rules that out.</p>
-    <p class="answer">So the line is Ava, Leo, Maya.</p></div>
+  <h3>Clues</h3>
+  <ol><li>Maya isn't first.</li><li>Leo is right before Maya.</li><li>Ava isn't last.</li></ol>
+  <h3>Working it out</h3>
+  <p class="legend"><span class="k y"></span>could be here <span class="k r"></span>ruled out <span class="k g"></span>solved</p>
+  <ol class="steps">
+  <li class="step"><picture><source srcset="step1.png" media="(prefers-reduced-motion: reduce)"><img src="step1.gif" width="456" height="150" alt="Maya tries spot 1 and is crossed out in red; then she shows in yellow on spots 2 and 3." loading="lazy"></picture>
+    <p><b>Clue 1:</b> Maya isn't first, so spot 1 is out for her. She could be in spot 2 or 3.</p></li>
+  <li class="step"><picture><source srcset="step2.png" media="(prefers-reduced-motion: reduce)"><img src="step2.gif" width="456" height="150" alt="Leo and Maya side by side in yellow: first on spots 1 and 2, then on spots 2 and 3." loading="lazy"></picture>
+    <p><b>Clue 2:</b> Leo is right before Maya, so it's Leo 1 and Maya 2, or Leo 2 and Maya 3.</p></li>
+  <li class="step"><picture><source srcset="step3.png" media="(prefers-reduced-motion: reduce)"><img src="step3.gif" width="456" height="150" alt="Leo 1, Maya 2 and Ava 3 is crossed out in red; Ava 1, Leo 2 and Maya 3 turns green." loading="lazy"></picture>
+    <p><b>Clue 3:</b> Ava isn't last. With Leo 1 and Maya 2, Ava would be stuck in spot 3, so that's out. Ava takes spot 1 instead.</p></li>
+  <li class="step done"><picture><source srcset="final.png" media="(prefers-reduced-motion: reduce)"><img src="final.gif" width="456" height="150" alt="Ava, Leo and Maya standing in spots 1, 2 and 3 on green, hopping happily." loading="lazy"></picture>
+    <p><b>Solved!</b> The line is Ava, Leo, Maya.</p></li>
+  </ol>
 </div>
-<p>Real puzzles give each spot more to work out (a pet, a hat, a potion, a price) and use clues like "next to", "either&nbsp;…&nbsp;or" and "more than". The method is the same: rule things out until only one arrangement is left.</p>
+<p>Real puzzles have more moving pieces and different themes, but the method is the same: rule things out until only one arrangement is left. Check each puzzle's unique information for more details on its clues.</p>
 
 <h2>Submitting, penalties and hints</h2>
 <ul>
   <li>Press <b>Submit answer</b> once every spot is filled.</li>
-  <li>A wrong answer adds 1 minute the first time and 2 minutes each time after that. The pieces you have right get a green ✓, so you know what to keep.</li>
+  <li>A wrong answer adds 1 minute the first time and 2 minutes each time after that. Each spot is then checked as a whole: it turns green with a ✓ if everything in it is right, or red if anything in it is wrong. You'll know where to look, but not which piece to move.</li>
   <li>Stuck? A <b>Mini hint</b> gives you a nudge for a 30-second penalty, and a <b>Mega hint</b> gives you a bigger clue for 1 minute. Each puzzle comes with one of each.</li>
 </ul>
 
@@ -115,7 +132,7 @@ a{color:#2c6a41;font-weight:700}
 <p>Both are switches in <b>My Logixels</b>, the button at the top right of the game.</p>
 <ul>
   <li><b>Cozy mode:</b> no clock and no time penalties, plus an extra Mini and Mega hint on every puzzle. Cozy solves count toward your streak, but not your times or speed badges. Once a daily puzzle is started in cozy mode, it stays cozy until you finish it.</li>
-  <li><b>Puzzler mode:</b> wrong answers aren't marked, so you won't see which pieces are right. Every solve is a blind solve.</li>
+  <li><b>Puzzler mode:</b> wrong answers aren't marked, so you won't see which spots are right. Every solve is a blind solve.</li>
 </ul>
 
 <h2>Streaks, stats and badges</h2>
@@ -126,6 +143,8 @@ a{color:#2c6a41;font-weight:700}
 <p>Yes. It runs in any modern web browser on a phone, tablet or computer, with nothing to install.</p>
 <h3>Are other players' times real?</h3>
 <p>Yes. When you finish a timed daily puzzle on its day, your total time (and nothing else: no name or account) is added to that puzzle's tally. Until enough people have finished, the chart is filled out with an estimate.</p>
+<h3>Can I play more puzzles?</h3>
+<p>Yes! Every past daily puzzle is waiting in the <b>Archive</b> in the game, so you can catch up on any you missed or look back at ones you've solved.</p>
 <h3>Can a puzzle have more than one answer?</h3>
 <p>No. Before a puzzle is shown, every possible arrangement is checked, so the clues always lead to exactly one answer.</p>
 
