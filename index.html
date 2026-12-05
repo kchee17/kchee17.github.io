@@ -3,7 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Logixels</title>
+<title>Logixels – Free Daily Logic Puzzles in Cozy Pixel Art</title>
+<meta name="description" content="Solve a free daily logic puzzle set in a cozy pixel-art scene. Follow the clues, work out who and what goes where, and put every pixel in its place.">
+<link rel="canonical" href="https://logixels.io/">
+<meta name="theme-color" content="#8fc46c">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Logixels">
+<meta property="og:title" content="Logixels – Free Daily Logic Puzzles">
+<meta property="og:description" content="A cozy daily logic puzzle game in pixel art. Every pixel has its place.">
+<meta property="og:url" content="https://logixels.io/">
+<meta property="og:image" content="https://logixels.io/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logixels: free daily logic puzzles in cozy pixel art, with a sleeping pixel cat and a row of puzzle pieces">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Logixels – Free Daily Logic Puzzles">
+<meta name="twitter:description" content="A cozy daily logic puzzle game in pixel art. Every pixel has its place.">
+<meta name="twitter:image" content="https://logixels.io/social-preview.png">
+<meta name="twitter:image:alt" content="Logixels: free daily logic puzzles in cozy pixel art, with a sleeping pixel cat and a row of puzzle pieces">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Logixels","url":"https://logixels.io/","description":"Free daily logic puzzles in cozy pixel art.","inLanguage":"en"}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
@@ -335,6 +359,11 @@ aside.clues.expanded .more{display:none}
  .clues .rules{padding:7px 10px;margin-bottom:6px}.clue{padding:8px 8px}
 }
 .foot{max-width:1400px;margin:28px auto 0;padding:18px 16px 28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:3px dashed rgba(58,42,38,.35)}
+.foot .about{flex-basis:100%}
+.foot .about p{margin:0 0 4px;max-width:860px;font:15px/1.55 Nunito,system-ui,sans-serif;color:#24361a}
+.foot .about a,.noscript a{color:#1d4a2c;font-weight:700}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.noscript{max-width:640px;margin:16px auto;padding:12px 16px;background:var(--paper);border:3px solid var(--ink);border-radius:10px;font-weight:700}
 .foot small{margin-left:auto;font:600 14px "Logixels C","Pixelify Sans",sans-serif;color:#24361a}
 /* header: on wide screens it uses the same two columns as the boxes below. Over the puzzle box: the logo flush left and the four buttons
    ending at the box's right edge. Over the clues box: a timer stretched to fill it, then the music and account buttons (the timer matches their height).
@@ -505,11 +534,12 @@ aside.clues.expanded .more{display:none}
 </style>
 </head>
 <body>
+<noscript><p class="noscript">Logixels is a puzzle game that runs in your browser, so it needs JavaScript turned on. <a href="/how-to-play/">Read how to play</a>.</p></noscript>
 <header class="top">
   <div class="hleft">
   <div class="brand"><img id="logo" alt=""><div><h1>Logixels</h1><p id="sub">Daily logic puzzle</p></div></div>
   <div class="navrow">
-  <button class="btn" data-how>How to play</button>
+  <a class="btn" href="/how-to-play/" data-how>How to play</a>
   <button class="btn" id="todayBtn">Today's Puzzle</button>
   <button class="btn" id="practiceBtn">Practice</button>
   <button class="btn" id="archiveBtn">Archive</button>
@@ -553,13 +583,14 @@ aside.clues.expanded .more{display:none}
 </main>
 
 <footer class="foot">
+  <div class="about"><p>Logixels is a free daily logic puzzle game set in cozy pixel-art scenes. Read the clues, use a little deduction, and work out where every person, pet and object belongs. A new puzzle arrives every day, with practice levels from Easy to Extreme and an archive of past puzzles. <a href="/how-to-play/">Learn how to play</a>.</p></div>
   <button class="btn" id="faqBtn">FAQ</button>
   <button class="btn" id="contactBtn">Contact</button>
   <small>Logixels · Every pixel has its place.</small>
 </footer>
 
-<div class="modal" id="faqModal"><div class="card">
-  <h3>FAQ</h3>
+<div class="modal" id="faqModal" role="dialog" aria-modal="true" aria-labelledby="faqTitle"><div class="card">
+  <h3 id="faqTitle">FAQ</h3>
   <dl class="faq">
     <dt>What is Logixels?</dt><dd>I've loved logic puzzles since I was a kid. They're oddly comforting and superbly satisfying to solve; but with so many components in play, I always struggled to "picture" them in my mind. So, I made a cozy little game that paints logic puzzles in tiny pixels. I hope you enjoy them as much as I do!</dd>
     <dt>How do I play?</dt><dd>Use the clues to work out where everyone and everything goes, then press Submit. Every puzzle has exactly one answer. <button class="linkbtn" data-how>See How to play</button></dd>
@@ -572,9 +603,9 @@ aside.clues.expanded .more{display:none}
   <div class="btns"><button class="btn" data-close>Close</button></div>
 </div></div>
 
-<div class="modal" id="acctModal"><div class="card acct">
+<div class="modal" id="acctModal" role="dialog" aria-modal="true" aria-labelledby="acctTitle"><div class="card acct">
   <button class="xclose" data-close aria-label="Close">&#10005;</button>
-  <h3>My Logixels</h3>
+  <h3 id="acctTitle">My Logixels</h3>
   <div class="guest"><img id="guestImg" alt=""><p><b>Playing as a guest</b>Your streaks, scores and badges are saved in this browser on this device. Accounts that sync across devices are coming soon!</p>
     <button class="btn" id="avBtn" type="button">Create avatar</button></div>
   <div class="aved" id="avEd" hidden>
@@ -596,11 +627,11 @@ aside.clues.expanded .more{display:none}
   <div id="acctBody" role="tabpanel"></div>
 </div></div>
 
-<div class="modal" id="contactModal"><div class="cozy">
+<div class="modal" id="contactModal" role="dialog" aria-modal="true" aria-labelledby="contactTitle"><div class="cozy">
   <img class="napcat" id="napCat" alt="">
   <span class="zz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>
   <div class="card ccard">
-    <h3>Contact</h3>
+    <h3 id="contactTitle">Contact</h3>
     <form id="contactForm" novalidate>
       <p class="cnote">Questions, ideas, or a bug to report? Leave me a note. Your name and email are optional, so you can stay anonymous.</p>
       <label class="cf">Name <small>(optional)</small><input name="name" maxlength="80" autocomplete="name"></label>
@@ -618,7 +649,7 @@ aside.clues.expanded .more{display:none}
   <img class="hangcat" id="hangCat" alt="">
 </div></div>
 
-<div class="modal" id="startModal"><div class="card">
+<div class="modal" id="startModal" role="dialog" aria-modal="true" aria-labelledby="startTitle"><div class="card">
   <h3 id="startTitle">Daily puzzle</h3>
   <div id="startText"></div>
   <p id="startRules">The clock starts when you press Start. A wrong submission adds <b>1 minute</b>, and <b>2 minutes</b> for each one after that.</p>
@@ -626,8 +657,8 @@ aside.clues.expanded .more{display:none}
   <div class="btns"><button class="btn primary" id="startBtn">Start</button><button class="btn" data-how>How to play</button></div>
 </div></div>
 
-<div class="modal" id="practiceModal"><div class="card">
-  <h3>Practice</h3>
+<div class="modal" id="practiceModal" role="dialog" aria-modal="true" aria-labelledby="practiceTitle"><div class="card">
+  <h3 id="practiceTitle">Practice</h3>
   <p>Pick a level. Practice times aren't saved.</p>
   <div class="levels">
     <button class="btn lvlbtn" data-practice="easy"><b>Easy</b><i>3×3</i><small>The Little Potion Shop</small></button>
@@ -638,17 +669,17 @@ aside.clues.expanded .more{display:none}
   <div class="btns"><button class="btn" data-close>Cancel</button></div>
 </div></div>
 
-<div class="modal" id="archiveModal"><div class="card">
-  <h3>Archive</h3>
+<div class="modal" id="archiveModal" role="dialog" aria-modal="true" aria-labelledby="archiveTitle"><div class="card">
+  <h3 id="archiveTitle">Archive</h3>
   <p>Past daily puzzles. Play any you missed, or look back at ones you solved.</p>
   <div class="levels" id="archiveList"></div>
   <div class="btns"><button class="btn" data-close>Close</button></div>
 </div></div>
 
-<div class="modal" id="loadModal"><div class="card"><h3 id="loadText">Setting the tables…</h3><p>Checking every possible answer so the clues lead to exactly one.</p></div></div>
+<div class="modal" id="loadModal" role="dialog" aria-modal="true" aria-labelledby="loadText"><div class="card"><h3 id="loadText">Setting the tables…</h3><p>Checking every possible answer so the clues lead to exactly one.</p></div></div>
 
-<div class="modal" id="howModal"><div class="card howcard">
-  <h3>How to play</h3>
+<div class="modal" id="howModal" role="dialog" aria-modal="true" aria-labelledby="howTitle"><div class="card howcard">
+  <h3 id="howTitle">How to play</h3>
   <ol class="hw">
     <li><div class="pic"><i class="n">1</i><div class="hwclue"><s>Maya isn't first.</s><br>Leo is right before Maya.</div></div>
       <b>Read the clues</b><small>Tap one to cross it off</small></li>
@@ -1506,6 +1537,7 @@ let S;
 function init(pz,mode){
   S={pz,mode,slots:pz.slots.map(()=>Object.fromEntries(pz.cats.map(c=>[c.key,null]))),sel:null,started:false,solved:false,mistakes:0,t0:0,raw:0,struck:new Set(),hints:{mini:0,mega:0},marks:{},cozy:settings().cozy};
   restoreBoard(true);$('scene').className='scene '+pz.theme;SCENE[pz.theme]();
+  try{history.replaceState(null,'',location.pathname+(mode==='archive'?'?day='+dayNum(pz.id):''))}catch(e){}  /* a past puzzle gets its permanent link (?day=1) in the address bar; everything else the plain address */
   if(mode!=='practice')pullTally(pz.id);  /* fetch other players' times now, so they're ready when you finish */
   $('sub').textContent=`${pz.label}${pz.level?' · '+pz.level:''} · ${pz.place}`;
   $('startTitle').textContent=`${pz.label}: ${pz.place}`;$('startText').innerHTML=(pz.level?`<p class="lvl">${pz.level}</p>`:'')+pz.intro;$('rules').innerHTML=pz.rules;$('trayTitle').textContent=pz.tray;
@@ -1591,7 +1623,7 @@ function toTray(kind,idx){const from=where(kind,idx);if(from>=0)S.slots[from][ki
 /* click / tap / keyboard */
 let suppress=false;
 document.addEventListener('click',e=>{
-  if(e.target.closest('[data-how]')){$('faqModal').classList.remove('open');open('howModal');return}
+  if(e.target.closest('[data-how]')){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();$('faqModal').classList.remove('open');open('howModal');return}
   const cls=e.target.closest('[data-close]');if(cls){cls.closest('.modal').classList.remove('open');restoreBoard();return}
   const clue=e.target.closest('.clue');if(clue&&S){const i=+clue.dataset.clue;S.struck.has(i)?S.struck.delete(i):S.struck.add(i);renderClues();return}
   if(!S||suppress||!S.started||S.solved)return;
@@ -1650,7 +1682,7 @@ $('submitBtn').onclick=()=>{
     tick();render();$('msg').textContent=`Not quite. ${S.cozy?'':`+${S.mistakes>1?'2 minutes':'1 minute'} added to your time. `}${blind?'Something is still out of place. Keep going!':`${right} of ${all} pieces are right and marked with a ✓.`}`;
     const l=$('line');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake')}};
 const hintNames=()=>Object.keys(HINT).filter(h=>used(h)).map(h=>HINT[h].name.split(' ')[0]+(used(h)>1?' ×'+used(h):''));
-const shareText=()=>{const res=result();return`Logixels · ${S.pz.label} · ${S.pz.place}\n${S.cozy?'Cozy solve, no clock':`${TIER[res.tier].title} ${fmt(total())}, faster than ${res.faster}% of players`}\n${S.mistakes?`${S.mistakes} wrong`:'No wrong tries'}${hintNames().length?`, hints: ${hintNames().join(' + ')}`:', no hints'}`};
+const shareText=()=>{const res=result();return`Logixels · ${S.pz.label} · ${S.pz.place}\n${S.cozy?'Cozy solve, no clock':`${TIER[res.tier].title} ${fmt(total())}, faster than ${res.faster}% of players`}\n${S.mistakes?`${S.mistakes} wrong`:'No wrong tries'}${hintNames().length?`, hints: ${hintNames().join(' + ')}`:', no hints'}\nlogixels.io${S.mode==='archive'?'/?day='+dayNum(S.pz.id):''}`};
 /* ---------- solved celebrations: a short scene for each puzzle before the results box ----------
    Every step(t) is a pure function of time, so a tap can jump straight to the end. Scene units: 360 x 170. */
 const cl01=v=>Math.max(0,Math.min(1,v)),lerp=(a,b,u)=>a+(b-a)*u,ease=u=>u<.5?2*u*u:1-2*(1-u)*(1-u),arc=(u,h)=>Math.sin(Math.PI*cl01(u))*h;
@@ -2005,6 +2037,8 @@ let DAYS=released(),TODAY=DAYS[DAYS.length-1];
 function checkNewDay(){const d=released();if(d[d.length-1].id===TODAY.id)return;DAYS=d;TODAY=d[d.length-1];
   if(!S||S.mode!=='daily'||(S.started&&!S.solved)||document.querySelector('.modal.open:not(#startModal)'))return;daily()}  /* practice, archive, mid-puzzle or a dialog open: leave it; Today's Puzzle has the new one */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDay()});setInterval(checkNewDay,60000);
+/* a day's number for its permanent link: Day 1 is logixels.io/?day=1 */
+const dayNum=id=>(SCHEDULE.find(d=>d.id===id)||{label:''}).label.replace(/\D/g,'');
 const dayPuzzle=d=>{const pz=gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;return pz};  /* difficulty and size, shown like the practice levels */
 const daily=()=>load(()=>dayPuzzle(TODAY),'daily',TODAY.msg);
 function openArchive(){const past=DAYS.slice(0,-1).reverse();
@@ -2018,7 +2052,7 @@ $('archiveBtn').onclick=openArchive;
 $('todayBtn').onclick=()=>{if(S&&S.mode==='daily'){closeAll();if(!S.started)open('startModal');return}daily()};
 function open(id){$(id).classList.add('open');$(id).querySelector('.btn')?.focus({preventScroll:true});const c=$(id).querySelector('.card');if(c)c.scrollTop=0}
 
-$('logo').src=catLogo();{const l=document.createElement('link');l.rel='icon';l.href=catLogo();document.head.append(l)}
+$('logo').src=catLogo();  /* the tab icon is /favicon.svg and /favicon.ico, set in the <head> */
 /* fit the board to the window on laptops: the scene shrinks so the tray and the Submit row stay on screen */
 function moreClues(){const c=$('clues');if(document.querySelector('aside.clues').classList.contains('expanded'))return $('moreClues').classList.remove('on');$('moreClues').classList.toggle('on',c.scrollHeight>c.clientHeight+c.scrollTop+4)}
 /* the header's left group (logo, title and the four buttons) stays on one row over the puzzle box, flush with both of its edges:
@@ -2379,7 +2413,9 @@ $('contactForm').onsubmit=async e=>{e.preventDefault();const f=e.target,err=$('c
   finally{btn.disabled=false;btn.textContent='Send'}};
 const HW={person:()=>personSpr(PEOPLE[0]),hat:()=>hatSpr(HATS[0]),potion:()=>potionSpr(POTIONS[0]),mini:()=>dragonSpr('mini'),mega:()=>dragonSpr('mega')};
 document.querySelectorAll('[data-hw]').forEach(i=>i.src=HW[i.dataset.hw]());document.querySelectorAll('[data-dragon]').forEach(i=>i.src=dragonSpr(i.dataset.dragon));
-if(location.hash==='#sub-shop')practice('hard');else daily();
+/* logixels.io/?day=N opens that past daily puzzle once it has been released; anything else opens today's */
+{const n=new URLSearchParams(location.search).get('day'),d=n&&DAYS.find(x=>dayNum(x.id)===n);
+  if(location.hash==='#sub-shop')practice('hard');else if(d&&d!==TODAY)load(()=>dayPuzzle(d),'archive',d.msg);else daily()}
 flushOutbox();  /* times saved while offline go out now */
 if(DB_ON)$('faqReal').textContent="Yes. When you finish a timed daily puzzle on its day, your total time (and nothing else: no name or account) is added to that puzzle's tally, and everyone's results compare against it. Until enough people have finished, the chart is filled out with an estimate. Each new puzzle starts fresh at midnight Central time. Cozy-mode solves aren't timed, so they aren't counted.";
 window.PixelLogic={gridPuzzle,gridGen,THEMES,LEVELS,PRACTICE};

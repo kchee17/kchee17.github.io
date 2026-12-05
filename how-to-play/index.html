@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Play Logixels – Daily Logic Puzzle Rules and Tips</title>
+<meta name="description" content="Learn how to solve Logixels puzzles: read the clues, place people and objects in the scene, use hints wisely, and keep your daily streak going.">
+<link rel="canonical" href="https://logixels.io/how-to-play/">
+<meta name="theme-color" content="#8fc46c">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Logixels">
+<meta property="og:title" content="How to Play Logixels">
+<meta property="og:description" content="Rules, a worked example and tips for the cozy daily logic puzzle game.">
+<meta property="og:url" content="https://logixels.io/how-to-play/">
+<meta property="og:image" content="https://logixels.io/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logixels: free daily logic puzzles in cozy pixel art, with a sleeping pixel cat and a row of puzzle pieces">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Press+Start+2P&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* the C and c from the game's own font fix (Pixelify Sans draws them almost closed) */
+@font-face{font-family:"Logixels C";src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmnNWL8AAACsAAAAYGNtYXAAlQBgAAABDAAAADRnbHlmE0QSLQAAAUAAAAEgaGVhZGF0Q1cAAAJgAAAANmhoZWEF7wF+AAACmAAAACRobXR4BdQAegAAArwAAAAMbG9jYQAAAcYAAALIAAAAEG1heHAACwAeAAAC2AAAACBuYW1lESsodAAAAvgAAAD4cG9zdP+4ADIAAAPwAAAAIAAEAlUCWAAFAAACigJYAAAASwKKAlgAAAFeADIA+gAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAABMR1hMAAAAQwBjA5j+6AAAA5gBGAAAAAEAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEACgAAAAGAAQAAQACAEMAY///AAAAQwBj////vv+fAAEAAAAAAAAABwA9//UCGAJ8AAMABwALAA8AEwAXABsAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAlgAAASgAAP5/AAAB2wAA/iUAAAB2AAAA7gAAAHcAAP+JAAAAdwAA/iUAAAHbAAD+fgAAASgAAAIkAFgAAP+o/9sAJQAA/9v+cgGOAAD+cgFXADcAAP/J/qkANgAA/8r/2gAmAAD/2v+qAFYAAP+qAAUAPf/1AhgBzQADAAcACwAPABMAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAJYAAAGCAAD+JQAAAdsAAP4lAAAAdgAA/4oAAAHbAAD+fgAAAYIAAAF2AFcAAP+p/9sAJQAA/9v/IADgAAD/IP/aACYAAP/a/6oAVgAA/6oAAQAAAAEAAK4A3EtfDzz1AAsD6AAAAAAAAAAAAAAAAAAAAAAAPf/1AhgCfAAAAAgAAgABAAAAAAABAAADmP7oAAACVQA9AD0CGAABAAAAAAAAAAAAAAAAAAAAAwEqAAACVQA9AlUAPQAAAAAAAAAAAAAApgAAASAAAQAAAAMAHAAHAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAYATgADAAEECQABABQAAAADAAEECQACABAAFAADAAEECQADACYAJAADAAEECQAEACYASgADAAEECQAFABYAcAADAAEECQAGACQAhgBMAG8AZwBpAHgAZQBsAHMAIABDAFMAZQBtAGkAQgBvAGwAZABMAG8AZwBpAHgAZQBsAHMAIABDACAAUwBlAG0AaQBCAG8AbABkAEwAbwBnAGkAeABlAGwAcwAgAEMAIABTAGUAbQBpAEIAbwBsAGQAVgBlAHIAcwBpAG8AbgAgADEALgAwAEwAbwBnAGkAeABlAGwAcwBDAC0AUwBlAG0AaQBCAG8AbABkAAMAAAAAAAD/tQAyAAAAAAAAAAAAAAAAAAAAAAAAAAA=) format("truetype");font-weight:600;unicode-range:U+0043,U+0063;font-display:block}
+@font-face{font-family:"Logixels C";src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmoxWOUAAACsAAAAYGNtYXAAlQBgAAABDAAAADRnbHlmE1ISQAAAAUAAAAEgaGVhZGF7Q1kAAAJgAAAANmhoZWEF9QGEAAACmAAAACRobXR4BeMAegAAArwAAAAMbG9jYQAAAcYAAALIAAAAEG1heHAACwAeAAAC2AAAACBuYW1lDcclOAAAAvgAAADYcG9zdP+4ADIAAAPQAAAAIAAEAlsCvAAFAAACigJYAAAASwKKAlgAAAFeADIA+gAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAABMR1hMACAAQwBjA5j+6AAAA5gBGAAAAAEAAAAAAfQCvAAAACAAAQAAAAEAAwABAAAADAAEACgAAAAGAAQAAQACAEMAY///AAAAQwBj////vv+fAAEAAAAAAAAABwA9//UCHgJ+AAMABwALAA8AEwAXABsAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAlQAAATAAAP54AAAB4QAA/h8AAAB/AAAA4gAAAIAAAP+AAAAAgAAA/h8AAAHhAAD+dwAAATAAAAIoAFYAAP+q/80AMwAA/83+iAF4AAD+iAFOACoAAP/W/rIAKgAA/9b/zQAzAAD/zf+rAFUAAP+rAAUAPf/1Ah4B0wADAAcACwAPABMAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAJUAAAGJAAD+HwAAAeEAAP4fAAAAfwAA/4EAAAHhAAD+dwAAAYkAAAF9AFYAAP+q/84AMgAA/87/MgDOAAD/Mv/NADMAAP/N/6sAVQAA/6sAAQAAAAEAALOs4oFfDzz1AAsD6AAAAAAAAAAAAAAAAAAAAAAAPf/1Ah4CfgABAAgAAgABAAAAAAABAAADmP7oAAACWwA9AD0CHgABAAAAAAAAAAAAAAAAAAAAAwEtAAACWwA9AlsAPQAAAAAAAAAAAAAApgAAASAAAQAAAAMAHAAHAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAYATgADAAEECQABABQAAAADAAEECQACAAgAFAADAAEECQADAB4AHAADAAEECQAEAB4AOgADAAEECQAFABYAWAADAAEECQAGABwAbgBMAG8AZwBpAHgAZQBsAHMAIABDAEIAbwBsAGQATABvAGcAaQB4AGUAbABzACAAQwAgAEIAbwBsAGQATABvAGcAaQB4AGUAbABzACAAQwAgAEIAbwBsAGQAVgBlAHIAcwBpAG8AbgAgADEALgAwAEwAbwBnAGkAeABlAGwAcwBDAC0AQgBvAGwAZAADAAAAAAAA/7UAMgAAAAAAAAAAAAAAAAAAAAAAAAAA) format("truetype");font-weight:700;unicode-range:U+0043,U+0063;font-display:block}
+:root{color-scheme:light;--ink:#3a2a26;--paper:#fbf3df;--paper2:#f1e3c2;--accent:#3f8f5a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#8fc46c;background-image:radial-gradient(#7db35b 1.5px,transparent 1.7px);background-size:18px 18px;color:var(--ink);font:500 17px/1.6 Nunito,system-ui,sans-serif}
+:focus-visible{outline:3px dashed #1f5fd1;outline-offset:2px}
+.top{max-width:860px;margin:0 auto;padding:16px 16px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;color:inherit;text-decoration:none}
+.brand img{width:62px;height:62px;image-rendering:pixelated}
+.brand b{font:24px/1.1 "Press Start 2P",monospace;color:#fffaf0;text-shadow:3px 3px 0 var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:700 16px "Logixels C","Pixelify Sans",sans-serif;padding:10px 16px;min-height:44px;border:3px solid var(--ink);border-radius:9px;background:#fff8e6;box-shadow:0 4px 0 var(--ink);color:var(--ink);text-decoration:none}
+.btn.primary{background:var(--accent);color:#fff}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+main{max-width:860px;margin:18px auto 0;padding:0 16px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:0 6px 0 var(--ink);padding:26px 30px}
+h1{font:22px/1.4 "Press Start 2P",monospace;margin:0 0 14px}
+h2{font:700 24px/1.3 "Logixels C","Pixelify Sans",sans-serif;margin:30px 0 8px;color:#2c4a1e}
+h3{font:700 19px/1.3 "Logixels C","Pixelify Sans",sans-serif;margin:18px 0 4px}
+p,ul,ol{margin:0 0 12px}
+li{margin:0 0 6px}
+a{color:#2c6a41;font-weight:700}
+.example{display:grid;grid-template-columns:1fr 1fr;gap:16px;background:var(--paper2);border:3px solid var(--ink);border-radius:10px;padding:14px 18px;margin:8px 0 14px}
+.example ol{margin:0;padding-left:22px}
+.example h3{margin:0 0 6px}
+.answer{font-weight:700}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin:26px 0 4px}
+.foot{max-width:860px;margin:24px auto 0;padding:16px 16px 28px;border-top:3px dashed rgba(58,42,38,.35);display:flex;gap:12px;flex-wrap:wrap;align-items:center;font:600 15px "Logixels C","Pixelify Sans",sans-serif;color:#24361a}
+.foot a{color:#1d4a2c}
+@media(max-width:600px){
+  .card{padding:20px 18px}
+  h1{font-size:17px}
+  h2{font-size:21px}
+  .brand img{width:46px;height:46px}
+  .brand b{font-size:18px}
+  .example{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/favicon.svg" alt="" width="62" height="62"><b>Logixels</b></a>
+  <a class="btn primary" href="/">Play today's puzzle</a>
+</header>
+
+<main>
+<article class="card">
+<h1>How to play Logixels</h1>
+<p>Every Logixels puzzle is a little pixel-art place: a vet's waiting room, an anatomy lab, a sub shop. A few people need to be matched with their spots and their things, and the clues tell you just enough to work out the one arrangement that fits.</p>
+
+<h2>The goal</h2>
+<p>Fill every spot in the scene so that all of the clues are true. Every puzzle has exactly one answer, so you never need to guess: each piece can be worked out from the clues.</p>
+
+<h2>Placing pieces</h2>
+<ul>
+  <li>Drag a person or an item from the tray onto a spot in the scene.</li>
+  <li>On a phone or tablet, tap a piece, then tap the spot where it goes.</li>
+  <li>Tap a clue to cross it off once you've used it.</li>
+  <li><b>Clear board</b> puts every piece back in the tray if you'd like to start over.</li>
+</ul>
+
+<h2>Reading the clues: a worked example</h2>
+<p>Here's a tiny puzzle. Three friends, Ava, Leo and Maya, are standing in a line.</p>
+<div class="example">
+  <div><h3>Clues</h3>
+    <ol><li>Maya isn't first.</li><li>Leo is right before Maya.</li><li>Ava isn't last.</li></ol></div>
+  <div><h3>Working it out</h3>
+    <p>Clue 1 puts Maya second or third. Clue 2 puts Leo just ahead of her, so Leo and Maya take spots 1 and 2, or spots 2 and 3. If they took 1 and 2, Ava would be last, and clue 3 rules that out.</p>
+    <p class="answer">So the line is Ava, Leo, Maya.</p></div>
+</div>
+<p>Real puzzles give each spot more to work out (a pet, a hat, a potion, a price) and use clues like "next to", "either&nbsp;…&nbsp;or" and "more than". The method is the same: rule things out until only one arrangement is left.</p>
+
+<h2>Submitting, penalties and hints</h2>
+<ul>
+  <li>Press <b>Submit answer</b> once every spot is filled.</li>
+  <li>A wrong answer adds 1 minute the first time and 2 minutes each time after that. The pieces you have right get a green ✓, so you know what to keep.</li>
+  <li>Stuck? A <b>Mini hint</b> gives you a nudge for a 30-second penalty, and a <b>Mega hint</b> gives you a bigger clue for 1 minute. Each puzzle comes with one of each.</li>
+</ul>
+
+<h2>Daily puzzle, practice and archive</h2>
+<ul>
+  <li><b>Today's Puzzle:</b> a new puzzle arrives every day at midnight US Central time. Solve it on its day to build your streak and see how your time compares with other players.</li>
+  <li><b>Practice:</b> four levels to play any time: Easy (3×3, The Little Potion Shop), Medium (4×3, Treetop Apartments), Hard (5×3, The Sub Shop) and Extreme (5×4, Tiny Space Explorers). Practice times aren't saved.</li>
+  <li><b>Archive:</b> play past daily puzzles you missed, or look back at ones you solved. Each one has its own link, like <a href="/?day=1">logixels.io/?day=1</a>.</li>
+</ul>
+
+<h2>Cozy mode and Puzzler mode</h2>
+<p>Both are switches in <b>My Logixels</b>, the button at the top right of the game.</p>
+<ul>
+  <li><b>Cozy mode:</b> no clock and no time penalties, plus an extra Mini and Mega hint on every puzzle. Cozy solves count toward your streak, but not your times or speed badges. Once a daily puzzle is started in cozy mode, it stays cozy until you finish it.</li>
+  <li><b>Puzzler mode:</b> wrong answers aren't marked, so you won't see which pieces are right. Every solve is a blind solve.</li>
+</ul>
+
+<h2>Streaks, stats and badges</h2>
+<p>My Logixels also keeps your streaks, scores, stats and badges. They're saved in your browser on this device, so there's no account to make.</p>
+
+<h2>Common questions</h2>
+<h3>Is Logixels free?</h3>
+<p>Yes. It runs in any modern web browser on a phone, tablet or computer, with nothing to install.</p>
+<h3>Are other players' times real?</h3>
+<p>Yes. When you finish a timed daily puzzle on its day, your total time (and nothing else: no name or account) is added to that puzzle's tally. Until enough people have finished, the chart is filled out with an estimate.</p>
+<h3>Can a puzzle have more than one answer?</h3>
+<p>No. Before a puzzle is shown, every possible arrangement is checked, so the clues always lead to exactly one answer.</p>
+
+<div class="cta"><a class="btn primary" href="/">Play today's puzzle</a></div>
+</article>
+</main>
+
+<footer class="foot">
+  <a href="/">Logixels</a><span>· Every pixel has its place.</span>
+</footer>
+</body>
+</html>
