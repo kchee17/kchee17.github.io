@@ -2768,86 +2768,98 @@ $('signOutBtn').onclick=async()=>{signedOut=true;acctUser(null);try{await(await 
 paintAcct();
 if(store.get(ACCT_KEY))authLib().catch(()=>{syncState='err';paintAcct()});  /* signed in here before: restore the session */
 
-/* ---------- music: an original, cozy farm-town style loop played live with Web Audio (no audio files) ----------
-   D major, 88 bpm, 24 bars (about 65 seconds): a flute-like lead, a warm electric piano rocking on the off-beats,
-   soft ringing guitar strums on beats 1 and 3, a round bass that walks without gaps, a string pad and a quiet woodblock.
-   From bar 9 a soft harmony joins a third under the melody. Every voice starts from silence and fades in, so nothing clicks. */
-const MUSIC=(()=>{const BPM=88,Q=60/BPM,E=Q/2,LOOK=.8;  /* straight eighths, booked up to 0.8s ahead so a busy page can't make them late */
-  const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11},mid=n=>{const m=/^([A-G])([b#]?)(\d)$/.exec(n);return 12*(+m[3]+1)+PC[m[1]]+(m[2]==='b'?-1:m[2]==='#'?1:0)};
-  const hz=m=>440*2**((m-69)/12),nf=n=>hz(mid(n));
-  const MEL=[ /* durations in eighth notes, 8 per bar */
-    'F#5:1 A5:1 F#5:1 E5:1 D5:2 A4:2','B4:1 D5:1 G5:2 F#5:1 E5:1 D5:2','D5:1 F#5:1 B5:3 A5:1 F#5:2','E5:2 F#5:1 E5:1 C#5:4',
-    'F#5:1 A5:1 F#5:1 E5:1 D5:2 F#5:2','G5:1 A5:1 B5:2 A5:1 G5:1 E5:2','D5:1 E5:1 G5:2 F#5:1 E5:1 B4:2','C#5:2 E5:1 A5:1 G5:2 E5:2',
-    'F#5:1 A5:1 F#5:1 E5:1 D5:2 A4:2','B4:1 D5:1 G5:2 F#5:1 E5:1 D5:2','D5:1 F#5:1 B5:3 A5:1 B5:1 C#6:1','A5:3 F#5:1 C#5:2 F#5:2',
-    'B5:2 A5:1 G5:1 F#5:2 G5:2','A5:3 G5:1 F#5:2 E5:2','D5:6 F#5:1 E5:1','D5:4 -:2 A4:1 C#5:1',
-    'D5:2 B4:1 D5:1 G5:3 F#5:1','E5:2 C#5:1 E5:1 A5:4','F#5:2 E5:1 C#5:1 A4:2 C#5:2','D5:2 C#5:1 D5:1 B4:4',
-    'G5:2 F#5:1 E5:1 B4:2 E5:2','C#5:2 E5:1 A5:1 G5:2 F#5:1 E5:1','F#5:2 A5:2 D6:3 C#6:1','B5:2 A5:2 E5:2 C#5:2'];
-  const CH={D:'D F# A',G:'G B D',Bm:'B D F#',A:'A C# E',Em7:'E G B D',A7:'A C# E G','F#m':'F# A C#'};
-  const ROOT={D:'D2',G:'G2',Bm:'B2',A:'A2',Em7:'E2',A7:'A2','F#m':'F#2'};  /* E2 to B2: low enough to be warm, high enough for small speakers */
-  const PROG='D G Bm A D G Em7 A7 D G Bm F#m G A D D G A F#m Bm Em7 A D A7'.split(' '),LEN=MEL.length*8,mel={};
-  MEL.forEach((bar,b)=>{let t=b*8;bar.split(' ').forEach(tok=>{const[n,d]=tok.split(':');if(n!=='-')mel[t]={m:mid(n),d:+d};t+=+d})});
-  const SCALE=[2,4,6,7,9,11,1];  /* D major, for the harmony a third below and the bass's stepping notes */
-  const third=m=>{const i=SCALE.indexOf(m%12),pc=SCALE[(i+5)%7];let h=m-1;while(h%12!==pc)h--;return h};
-  const voicing=c=>{const ns=CH[c].split(' ');let prev=mid(ns[0]+'3');const out=[prev];ns.slice(1).forEach(n=>{let m=mid(n+'3');while(m<=prev)m+=12;out.push(m);prev=m});out.push(out[0]+12);return out};
-  let ctx,out,room,gtr,pul,timer,next=0,i=0,on=false;const plucks={};
+/* ---------- music: an original, cozy rainy-day café loop played live with Web Audio (no audio files) ----------
+   F major, 86 bpm with a gentle swing, 32 bars (about 90 seconds): a twinkly celesta melody, a warm electric piano comping
+   jazzy seventh chords, a walking upright-style bass, soft brushes and a hushed ride, and quiet rain on the window behind it all.
+   The second time round a mellow vibraphone doubles the tune an octave down and a soft string pad warms the bridge.
+   Every voice starts from silence and fades in, so nothing clicks. */
+const MUSIC=(()=>{const BPM=86,Q=60/BPM,SW=.64,LOOK=.8,VOL=.5;  /* swung eighths: the off-beat lands 64% of the way through the beat */
+  const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11},pcOf=n=>(PC[n[0]]+(n[1]==='b'?-1:n[1]==='#'?1:0)+12)%12,mid=n=>{const m=/^([A-G][b#]?)(\d)$/.exec(n);return 12*(+m[2]+1)+pcOf(m[1])};
+  const hz=m=>440*2**((m-69)/12);
+  const MEL=[ /* durations in eighth notes, 8 per bar; A, B, then A and B again with small changes */
+    '-:1 C5:1 F5:1 A5:1 G5:3 F5:1','E5:2 D5:1 F5:1 A5:4','-:1 Bb5:1 A5:1 G5:1 F5:2 D5:2','E5:1 G5:1 Bb5:2 A5:1 G5:1 E5:2',
+    '-:1 C5:1 E5:1 G5:1 A5:3 G5:1','F5:2 E5:1 F5:1 D5:4','Bb4:1 D5:1 F5:1 A5:1 G5:2 F5:1 D5:1','E5:3 F5:1 G5:4',
+    'F5:1 A5:1 D6:3 C6:1 A5:2','C6:1 A5:1 G5:1 E5:1 A5:4','-:1 D5:1 G5:1 Bb5:1 A5:2 G5:2','E5:1 F5:1 A5:1 C6:1 A5:4',
+    'D6:2 C6:1 A5:1 F5:2 D5:2','E5:2 C5:2 F#5:2 A5:2','Bb5:3 A5:1 G5:1 F5:1 D5:2','E5:2 G5:2 C6:3 -:1',
+    '-:1 C5:1 F5:1 A5:1 G5:3 F5:1','E5:2 D5:1 F5:1 A5:4','-:1 Bb5:1 A5:1 G5:1 F5:2 D5:2','E5:1 G5:1 C6:2 Bb5:1 A5:1 G5:2',
+    '-:1 C5:1 E5:1 G5:1 A5:3 G5:1','F5:1 A5:1 G5:1 F5:1 E5:2 D5:2','Bb4:1 D5:1 F5:1 A5:1 G5:2 F5:1 D5:1','E5:2 G5:1 E5:1 D5:4',
+    'F5:1 A5:1 D6:3 C6:1 A5:2','C6:1 A5:1 G5:1 E5:1 A5:4','-:1 D5:1 G5:1 Bb5:1 A5:2 G5:2','E5:1 F5:1 A5:1 C6:1 A5:4',
+    'D6:2 C6:1 A5:1 F5:2 D5:2','E5:2 C5:2 F#5:2 A5:2','Bb5:2 A5:1 G5:1 F5:1 G5:1 A5:1 Bb5:1','C6:2 Bb5:1 G5:1 E5:2 C5:2'];
+  /* chord tones: root first, then the colour notes the piano plays (3rd, 5th, 7th and a 9th where it's sweet) */
+  const CH={Fmaj7:'F A C E G',Dm7:'D F A C E',Gm7:'G Bb D F A',C7:'C E G Bb D',Am7:'A C E G',Bbmaj7:'Bb D F A C',D7:'D F# A C'};
+  const SEC_A='Fmaj7 Dm7 Gm7 C7 Am7 Dm7 Gm7 C7',SEC_B='Bbmaj7 Am7 Gm7 Fmaj7 Bbmaj7 Am7|D7 Gm7 C7';
+  const PROG=[SEC_A,SEC_B,SEC_A,SEC_B].join(' ').split(' ').map(b=>b.split('|')),BARS=PROG.length,LEN=BARS*4,mel={};
+  MEL.forEach((bar,b)=>{let k=b*8;bar.split(' ').forEach(tok=>{const[n,d]=tok.split(':');if(n!=='-')mel[k]={m:mid(n),d:+d};k+=+d})});
+  const root=c=>pcOf(CH[c].split(' ')[0]),bassNote=pc=>{let m=36+pc;if(m<40)m+=12;return m};  /* E2 to D#3: warm, but still heard on small speakers */
+  const third=c=>(pcOf(CH[c].split(' ')[1])-root(c)+12)%12;
+  /* rootless piano voicings, all between F3 and E4, so the chords sit close together and glide from one to the next */
+  const voicing=c=>CH[c].split(' ').slice(1).map(n=>{let m=48+pcOf(n);if(m<53)m+=12;return m}).sort((a,b)=>a-b);
+  let ctx,out,room,noise,rain,timer,next=0,j=0,on=false;
   function setup(){ctx=new(window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=0;
-    /* clear but gentle: only the very top is trimmed, a safety limiter that never touches normal playing (so nothing pumps or breathes), and a small warm room */
-    const lp=ctx.createBiquadFilter(),comp=ctx.createDynamicsCompressor();lp.type='lowpass';lp.frequency.value=9000;lp.Q.value=.5;
+    /* gentle and warm: the top is trimmed a little more than before, a safety limiter that never touches normal playing, and a small cozy room */
+    const lp=ctx.createBiquadFilter(),comp=ctx.createDynamicsCompressor();lp.type='lowpass';lp.frequency.value=7000;lp.Q.value=.5;
     comp.threshold.value=-3;comp.knee.value=3;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.2;out.connect(lp);lp.connect(comp);comp.connect(ctx.destination);
-    room=ctx.createConvolver();const n=Math.floor(ctx.sampleRate*.9),ir=ctx.createBuffer(2,n,ctx.sampleRate);
-    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/n,4)}
-    room.buffer=ir;const rf=ctx.createBiquadFilter(),wet=ctx.createGain();rf.type='lowpass';rf.frequency.value=2800;wet.gain.value=.11;room.connect(rf);rf.connect(wet);wet.connect(out);
-    /* guitar bus: the strings' bright pick noise is rounded off so the strums sit softly in the mix */
-    gtr=ctx.createBiquadFilter();gtr.type='lowpass';gtr.frequency.value=2600;gtr.Q.value=.5;gtr.connect(out);send(gtr,.4);
-    const re=new Float32Array(40),im=new Float32Array(40);for(let k=1;k<40;k++)re[k]=2*Math.sin(Math.PI*k*.25)/(Math.PI*k);pul=ctx.createPeriodicWave(re,im)}  /* 25% pulse, the classic handheld tone */
-  const osc=(wave,f,t,end)=>{const o=ctx.createOscillator();typeof wave==='string'?o.type=wave:o.setPeriodicWave(wave);o.frequency.value=f;o.start(t);o.stop(end);return o};
+    room=ctx.createConvolver();const n=Math.floor(ctx.sampleRate*1.4),ir=ctx.createBuffer(2,n,ctx.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/n,3.5)}
+    room.buffer=ir;const rf=ctx.createBiquadFilter(),wet=ctx.createGain();rf.type='lowpass';rf.frequency.value=2400;wet.gain.value=.16;room.connect(rf);rf.connect(wet);wet.connect(out);
+    const len=ctx.sampleRate;noise=ctx.createBuffer(1,len,ctx.sampleRate);const nd=noise.getChannelData(0);for(let k=0;k<len;k++)nd[k]=Math.random()*2-1;
+    /* rain on the window: a soft, steady hiss of brown-ish noise, filtered so it's more patter than static */
+    const rl=ctx.sampleRate*4,rb=ctx.createBuffer(2,rl,ctx.sampleRate);for(let c=0;c<2;c++){const d=rb.getChannelData(c);let v=0;for(let k=0;k<rl;k++){v=v*.97+(Math.random()*2-1)*.25;d[k]=v}
+      for(let k=0;k<2000;k++){const f=k/2000;d[k]=d[k]*f+d[rl-2000+k]*(1-f)}}  /* the loop's two ends are blended, so there's no seam */
+    rain=ctx.createBufferSource();rain.buffer=rb;rain.loop=true;rain.loopEnd=(rl-2000)/ctx.sampleRate;
+    const hp=ctx.createBiquadFilter(),rlp=ctx.createBiquadFilter(),rg=ctx.createGain();hp.type='highpass';hp.frequency.value=450;rlp.type='lowpass';rlp.frequency.value=2600;rg.gain.value=.07;
+    rain.connect(hp);hp.connect(rlp);rlp.connect(rg);rg.connect(out);rain.start()}
+  const osc=(type,f,t,end)=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=f;o.start(t);o.stop(end);return o};
   const gain=v=>{const g=ctx.createGain();g.gain.value=v;return g};
   const vca=()=>gain(0);  /* starts silent, so a note that begins a hair early can never pop out at full volume */
-  const amp=(t,vol,a,hold,rel)=>{const g=vca();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.setTargetAtTime(vol*.75,t+a,.2);g.gain.setTargetAtTime(0,t+hold,rel);return g};
   function send(node,amt){const g=gain(amt);node.connect(g);g.connect(room)}
-  /* plucked string (Karplus-Strong), made once per pitch, with a soft, rounded pick */
-  function pluckBuf(f){const key=Math.round(f*10);if(plucks[key])return plucks[key];const sr=ctx.sampleRate,len=Math.floor(sr*1.8),b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0),N=Math.max(2,Math.round(sr/f-.5)),r=new Float32Array(N);
-    for(let k=0;k<N;k++)r[k]=Math.random()*2-1;for(let p=0;p<6;p++)for(let k=1;k<N;k++)r[k]=(r[k]+r[k-1])/2;
-    let j=0,mx=0;for(let k=0;k<len;k++){const nx=(j+1)%N,v=r[j];d[k]=v;r[j]=.996*.5*(v+r[nx]);j=nx;if(k<N*3)mx=Math.max(mx,Math.abs(v))}
-    if(mx)for(let k=0;k<len;k++)d[k]/=mx;return plucks[key]=b}
-  function pluck(f,t,vol,len){const s=ctx.createBufferSource(),g=vca();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.setTargetAtTime(0,t+len,.08);
-    s.buffer=pluckBuf(f);s.connect(g);g.connect(gtr);s.start(t);s.stop(t+len+.8)}
-  /* a soft strum: strings 10ms apart (close enough to sound like one chord, not repeated notes), each a touch quieter, left to ring into the next */
-  function strum(c,t,vol,len){voicing(c).forEach((m,j)=>pluck(hz(m),t+j*.01,vol*(1-j*.08),len))}
-  /* flute-like lead with a faint pulse-wave edge for the pixel feel; short notes are played detached, so it bounces */
-  function lead(f,t,dur){const end=t+dur+.5,g=amp(t,.13,.012,t+dur,.05),lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=Math.min(4000,f*4);g.connect(lf);lf.connect(out);send(lf,.35);
-    const a=osc('triangle',f,t,end),b=osc('sine',f,t,end),c=osc('sine',f/2,t,end),p=osc(pul,f,t,end),bg=gain(.6),cg=gain(.2),pg=gain(.1);a.connect(g);b.connect(bg);bg.connect(g);c.connect(cg);cg.connect(g);p.connect(pg);pg.connect(g);
-    if(dur>.5){const l=osc('sine',5.2,t,end),lg=gain(0);lg.gain.setValueAtTime(0,t+.15);lg.gain.linearRampToValueAtTime(f*.006,t+.45);l.connect(lg);[a,b,p].forEach(o=>lg.connect(o.frequency))}}
-  function harmony(f,t,dur){const g=amp(t,.045,.015,t+dur,.06);g.connect(out);send(g,.5);osc('triangle',f,t,t+dur+.6).connect(g)}
-  /* string pad: a main triangle plus a quieter, slightly sharp twin for width (too quiet to cancel it out, so no wobble);
-     each chord holds until the next has faded in, so the pad never dips or swells at the bar line */
-  function pad(c,t,dur){CH[c].split(' ').slice(0,3).forEach(n=>{const f=nf(n+'4'),g=vca(),lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=2200;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.011,t+.2);g.gain.setTargetAtTime(0,t+dur+.15,.12);g.connect(lf);lf.connect(out);send(lf,.6);
-    [[0,1],[5,.3]].forEach(([ct,v])=>{const o=osc('triangle',f,t,t+dur+1.2),og=gain(v);o.detune.value=ct;o.connect(og);og.connect(g)})})}
-  /* warm electric piano (a gentle FM tine), rocking on the off-beats like a little music box in the corner of the room */
-  function keys(f,t,dur,vol){const end=t+dur+1,g=vca(),lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=2600;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.setTargetAtTime(vol*.35,t+.006,.3);g.gain.setTargetAtTime(0,t+dur,.15);g.connect(lf);lf.connect(out);send(lf,.4);
-    const c=osc('sine',f,t,end),m=osc('sine',f,t,end),mg=gain(0);mg.gain.setValueAtTime(f*.5,t);mg.gain.setTargetAtTime(f*.15,t,.3);m.connect(mg);mg.connect(c.frequency);c.connect(g)}
-  /* round bass: one note per beat, each held until the next begins, so the line never breaks */
-  function bass(f,t,dur,vol){const end=t+dur+.3,g=vca(),lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=Math.min(1100,f*6);lf.Q.value=.6;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.setTargetAtTime(vol*.8,t+.02,.3);g.gain.setTargetAtTime(0,t+dur-.005,.03);lf.connect(g);g.connect(out);
-    osc('triangle',f,t,end).connect(lf);const s=gain(.7);s.connect(lf);osc('sine',f,t,end).connect(s);const w=gain(.15);w.connect(lf);osc('sawtooth',f,t,end).connect(w)}
-  function kick(t,vol){const o=osc('sine',120,t,t+.22),g=vca();o.frequency.exponentialRampToValueAtTime(50,t+.1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(out)}
-  function block(t,vol){const o=osc('sine',880,t,t+.08),g=vca();o.frequency.exponentialRampToValueAtTime(620,t+.04);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.003);g.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g);g.connect(out);send(g,.3)}
-  const BASS=[0,7,12,7],KEYS=[1,2,3,2];  /* bass: root, fifth, octave, fifth; piano: third, fifth, octave, fifth */
-  function step(k,t){const bar=Math.floor(k/8),s=k%8,c=PROG[bar],nxt=PROG[(bar+1)%PROG.length],r=mid(ROOT[c]),nr=mid(ROOT[nxt]),n=mel[k];
-    if(n){const f=hz(n.m),dur=n.d===1?E*.6:n.d*E*.85;lead(f,t,dur);if(bar>=8)harmony(hz(third(n.m)),t,dur)}  /* short notes stay short, long ones still sing */
-    if(s%2===0){const b=s/2;let m=r+BASS[b];if(b===3&&nr!==r){m=nr-1;while(!SCALE.includes(m%12))m--}  /* on beat 4, step into the next chord */
-      bass(hz(m),t,Q,b%2?.17:.2)}
-    else keys(hz(voicing(c)[KEYS[(s-1)/2]]+12),t,E*1.7,.05);
-    if(s===0){pad(c,t,Q*4);kick(t,.04);strum(c,t,.03,Q*2)}
-    if(s===4){kick(t,.025);strum(c,t,.024,Q*2)}
-    if(s===2||s===6)block(t,.025)}
-  /* if the page ever falls behind, skip the missed steps instead of playing them all at once, so nothing stutters */
-  function pump(){while(next<ctx.currentTime+.02){next+=E;i=(i+1)%LEN}while(next<ctx.currentTime+LOOK){step(i,next);next+=E;i=(i+1)%LEN}}
-  function start(){if(!ctx)setup();ctx.resume();next=Math.max(next,ctx.currentTime+.08);if(i%2){i=(i+1)%LEN}out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(.42,ctx.currentTime,.4);
+  function hiss(t,len,type,f,q,vol,decay,dest,pan){const s=ctx.createBufferSource(),bf=ctx.createBiquadFilter(),g=vca();s.buffer=noise;s.playbackRate.value=.9+Math.random()*.2;
+    bf.type=type;bf.frequency.value=f;bf.Q.value=q;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.012,len/3));g.gain.setTargetAtTime(0,t+.012,decay);
+    s.connect(bf);bf.connect(g);if(pan!=null&&ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(dest)}else g.connect(dest);
+    s.start(t,Math.random()*.5);s.stop(t+len)}
+  /* celesta: a sine with quick, bright overtones that fade first, ringing like a little music box on the bookshelf */
+  function celesta(f,t,dur,vol){const end=t+dur+1.4,g=vca(),lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=4500;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.setTargetAtTime(0,t+.004,.55);g.gain.setTargetAtTime(0,t+dur+.1,.16);g.connect(lf);lf.connect(out);send(lf,.5);
+    osc('sine',f,t,end).connect(g);[[2,.28,.09],[3,.07,.035],[4.2,.03,.02]].forEach(([r,v,tau])=>{const h=vca();h.gain.setValueAtTime(0,t);h.gain.linearRampToValueAtTime(v,t+.003);h.gain.setTargetAtTime(0,t+.003,tau);osc('sine',f*r,t,t+.6).connect(h);h.connect(g)})}
+  /* vibraphone: a round sine with a slow shimmer, the tune's mellow shadow an octave below */
+  function vibes(f,t,dur,vol){const end=t+dur+1.6,g=vca(),tr=gain(1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.setTargetAtTime(0,t+.008,.9);g.gain.setTargetAtTime(0,t+dur+.15,.2);
+    const l=osc('sine',4.6,t,end),lg=gain(.25);l.connect(lg);lg.connect(tr.gain);tr.connect(g);g.connect(out);send(g,.5);osc('sine',f,t,end).connect(tr);
+    const h=vca();h.gain.setValueAtTime(0,t);h.gain.linearRampToValueAtTime(.12,t+.005);h.gain.setTargetAtTime(0,t+.005,.12);osc('sine',f*4,t,t+.7).connect(h);h.connect(g)}
+  /* warm electric piano (a gentle FM tine), comping the chords on beat 1 and the "and" of 2 */
+  function keys(f,t,dur,vol){const end=t+dur+1,g=vca(),lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=1900;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.setTargetAtTime(vol*.35,t+.008,.35);g.gain.setTargetAtTime(0,t+dur,.12);g.connect(lf);lf.connect(out);send(lf,.45);
+    const c=osc('sine',f,t,end),m=osc('sine',f,t,end),mg=gain(0);mg.gain.setValueAtTime(f*.45,t);mg.gain.setTargetAtTime(f*.12,t,.25);m.connect(mg);mg.connect(c.frequency);c.connect(g)}
+  function chord(c,t,dur,vol){voicing(c).forEach((m,k)=>keys(hz(m),t+k*.006,dur,vol))}
+  /* upright-style bass: a soft pluck that blooms and settles, walking one note per beat */
+  function bass(f,t,dur,vol){const end=t+dur+.3,g=vca(),lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=Math.min(700,f*5);lf.Q.value=.7;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.setTargetAtTime(vol*.45,t+.012,.22);g.gain.setTargetAtTime(0,t+dur-.01,.04);lf.connect(g);g.connect(out);
+    osc('sine',f,t,end).connect(lf);const tg=gain(.5);tg.connect(lf);osc('triangle',f,t,end).connect(tg);
+    const th=vca();th.gain.setValueAtTime(0,t);th.gain.linearRampToValueAtTime(.35,t+.004);th.gain.setTargetAtTime(0,t+.004,.03);osc('triangle',f*2,t,t+.2).connect(th);th.connect(lf)}  /* the finger's little thump */
+  /* string pad for the bridge: a hush of soft triangles, held under the chords */
+  function pad(c,t,dur){CH[c].split(' ').slice(0,3).forEach(n=>{let m=60+pcOf(n);if(m>67)m-=12;const g=vca(),lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=1500;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.008,t+.35);g.gain.setTargetAtTime(0,t+dur+.1,.15);g.connect(lf);lf.connect(out);send(lf,.7);
+    [[0,1],[6,.35]].forEach(([ct,v])=>{const o=osc('triangle',hz(m),t,t+dur+1.2),og=gain(v);o.detune.value=ct;o.connect(og);og.connect(g)})})}
+  function kick(t,vol){const o=osc('sine',90,t,t+.25),g=vca();o.frequency.exponentialRampToValueAtTime(46,t+.12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(out)}
+  /* one beat: melody notes on its two swung eighths, the walking bass, the piano's comping, brushes, ride and a few raindrops */
+  function beat(n,t){const bar=Math.floor(n/4),b=n%4,second=bar>=16,ch=PROG[bar],split=ch.length>1,c=split&&b>=2?ch[1]:ch[0];
+    const nb=PROG[(bar+1)%BARS][0],nextRoot=split&&b<2?ch[1]:nb;
+    [0,1].forEach(h=>{const k=n*2+h,x=mel[k];if(!x)return;const tt=t+(h?SW*Q:0),dur=x.d===1?Q*.32:x.d*Q*.5*.92;
+      celesta(hz(x.m),tt,dur,.085);if(second)vibes(hz(x.m-12),tt,dur,.04)});
+    /* bass: root, then a chord tone, the fifth, and a half-step into the next chord */
+    const r=bassNote(root(c));let m=r;if(split){if(b%2===1){const nr=bassNote(root(b<2?ch[1]:nb));m=nr+(nr>r?-1:1)}}
+      else if(b===1)m=r+third(c);else if(b===2)m=r+7;else if(b===3){const nr=bassNote(root(nb));m=nr+(nr>=r?-1:1)}
+    bass(hz(m),t,Q,b===0?.17:.14);
+    if(b===0)chord(c,t,Q*1.1,.028);if(b===1&&!split)chord(c,t+SW*Q,Q*1.4,.024);if(b===2&&split)chord(c,t,Q*1.6,.026);
+    if(second&&bar%16>=8&&(b===0||(split&&b===2)))pad(c,t,split?Q*2:Q*4);
+    if(b===0||b===2)kick(t,b===0?.05:.035);
+    if(b===1||b===3)hiss(t,.3,'bandpass',1700,.7,.022,.075,out,(Math.random()-.5)*.3);  /* the brush on the snare */
+    hiss(t,.12,'highpass',7000,.5,.009,.035,out,.25);if(b===1||b===3)hiss(t+SW*Q,.1,'highpass',7000,.5,.006,.03,out,.25);  /* a hushed ride: ding, ding-a */
+    for(let d=0,nd=Math.floor(Math.random()*3);d<nd;d++)hiss(t+Math.random()*Q,.05,'bandpass',2600+Math.random()*3000,4,.004+Math.random()*.006,.012,out,Math.random()*1.6-.8)}  /* raindrops on the glass */
+  /* if the page ever falls behind, skip the missed beats instead of playing them all at once, so nothing stutters */
+  function pump(){while(next<ctx.currentTime+.02){next+=Q;j=(j+1)%LEN}while(next<ctx.currentTime+LOOK){beat(j,next);next+=Q;j=(j+1)%LEN}}
+  function start(){if(!ctx)setup();ctx.resume();next=Math.max(next,ctx.currentTime+.08);out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(VOL,ctx.currentTime,.6);
     clearInterval(timer);timer=setInterval(pump,50);pump()}
-  function stop(){if(!ctx)return;out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(0,ctx.currentTime,.15);setTimeout(()=>{if(!on){clearInterval(timer);ctx.suspend()}},700)}
+  function stop(){if(!ctx)return;out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(0,ctx.currentTime,.2);setTimeout(()=>{if(!on){clearInterval(timer);ctx.suspend()}},900)}
   document.addEventListener('visibilitychange',()=>{if(!ctx||!on)return;document.hidden?ctx.suspend():ctx.resume()});
   return{set(v){on=v;v?start():stop()},get on(){return on}}})();
 /* sound effects: a soft "plop" when a piece lands in a spot. Made on the fly (no files), quiet, and switchable in the sound menu. */
