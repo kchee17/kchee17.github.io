@@ -2852,14 +2852,21 @@ const MUSIC=(()=>{const BPM=88,Q=60/BPM,E=Q/2,LOOK=.8;  /* straight eighths, boo
 /* sound effects: a soft "plop" when a piece lands in a spot. Made on the fly (no files), quiet, and switchable in the sound menu. */
 const SFX=(()=>{let ctx=null;
   const on=()=>store.get('pixellogic:sfx')!==false;  /* on unless the player switched it off */
-  function plop(){if(!on())return;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();
-    const t=ctx.currentTime+.005,f=215*(1+(Math.random()-.5)*.08),o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),g2=ctx.createGain(),lp=ctx.createBiquadFilter();
-    lp.type='lowpass';lp.frequency.value=900;lp.connect(ctx.destination);
-    o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.45,t+.11);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.012);g.gain.exponentialRampToValueAtTime(.0005,t+.18);o.connect(g);g.connect(lp);
-    o2.type='triangle';o2.frequency.setValueAtTime(f*2.1,t);o2.frequency.exponentialRampToValueAtTime(f,t+.05);  /* a tiny bright tap on top, so it reads as a "plop" and not a beep */
-    g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(.016,t+.008);g2.gain.exponentialRampToValueAtTime(.0005,t+.06);o2.connect(g2);g2.connect(lp);
-    o.start(t);o.stop(t+.2);o2.start(t);o2.stop(t+.08)}catch(e){}}
+  /* "wooden piece": a small wooden game piece set down on a table, a soft knock with a warm body and a tiny room echo */
+  let out=null,verb=null,knock=null;
+  function setup(){ctx=new(window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.connect(ctx.destination);
+    const len=Math.floor(ctx.sampleRate*.35),ir=ctx.createBuffer(2,len,ctx.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+    verb=ctx.createConvolver();verb.buffer=ir;verb.connect(out);
+    const n=Math.floor(ctx.sampleRate*.04);knock=ctx.createBuffer(1,n,ctx.sampleRate);const d=knock.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}
+  const env=(g,t,peak,att,dec)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0003,t+dec)};
+  function tone(t,f0,f1,sweep,peak,att,dec,dest){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+sweep);env(g,t,peak,att,dec);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dec+.02)}
+  function plop(){if(!on())return;try{if(!ctx)setup();if(ctx.state==='suspended')ctx.resume();
+    const t=ctx.currentTime+.005,v=1+(Math.random()-.5)*.08,lp=ctx.createBiquadFilter(),wet=ctx.createGain();
+    lp.type='lowpass';lp.frequency.value=2400;lp.connect(out);wet.gain.value=.12;lp.connect(wet);wet.connect(verb);
+    tone(t,190*v,150*v,.08,.16,.003,.13,lp);tone(t,640*v,600*v,.05,.035,.002,.07,lp);  /* the body of the piece, and the wood ringing */
+    const n=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();n.buffer=knock;bp.type='bandpass';bp.frequency.value=950*v;bp.Q.value=5;
+    env(g,t,.22,.001,.035);n.connect(bp);bp.connect(g);g.connect(lp);n.start(t);n.stop(t+.045)}catch(e){}}
   return{plop,get on(){return on()},set(v){store.set('pixellogic:sfx',v)}}})();
 function setMusic(v){MUSIC.set(v);store.set('pixellogic:music',v);$('musicToggle').setAttribute('aria-checked',v);$('musicImg').src=speakerSpr(v)}
 /* the speaker button opens a small menu with the Music and SFX switches */
