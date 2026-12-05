@@ -560,6 +560,17 @@ button{font:inherit;color:inherit}
 .winpz{margin:2px 0 0;font-size:14px;color:#7a6258}
 .chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 .chips:empty{display:none}
+.sharecard{position:relative;max-width:520px;text-align:center}
+.sharecard .btns{justify-content:center}
+.sharecard h3{padding:0 44px}
+@media(max-width:480px){.sharecard h3{font-size:15px;line-height:1.5;padding:4px 40px 0}}
+.shprev span[hidden]{display:none}
+.shprev{position:relative;margin:4px auto 12px;max-width:300px;aspect-ratio:1080/1350;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:#8fc46c}
+.shprev img{display:block;width:100%;height:100%}.shprev img:not([src]){visibility:hidden}
+.shprev span{position:absolute;inset:0;display:grid;place-items:center;font:600 16px "Logixels C","Pixelify Sans",sans-serif;color:#24361a}
+.shbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.shbtns .btn{min-height:40px;padding:6px 14px;font-size:15px}
+.shmsg{min-height:1.4em;margin:10px 0 0;font-weight:700;color:#2c6a41}
 .chip{font:9px/1.4 "Press Start 2P",monospace;background:#dff7ff;border:2px solid var(--ink);border-radius:5px;padding:3px 6px}
 .final{margin:14px 0 0;padding-top:12px;border-top:3px dashed #d8c4a0}
 .final small{display:block;font:10px "Press Start 2P",monospace;color:#7a6258;letter-spacing:1px}
@@ -982,7 +993,22 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <div><dt>Mega hints used</dt><dd id="sMega">0 / 1</dd></div>
     <div><dt>Incorrect submissions</dt><dd id="sMiss">0</dd></div>
   </dl>
-  <div class="btns"><button class="btn primary" id="copyBtn">Copy result</button><button class="btn" id="winReplay">&#9654; Watch again</button><button class="btn" id="winArchive">Archive</button></div>
+  <div class="btns"><button class="btn primary" id="copyBtn">Share result</button><button class="btn" id="winReplay">&#9654; Watch again</button><button class="btn" id="winArchive">Archive</button></div>
+</div></div>
+
+<div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle"><div class="card sharecard">
+  <button class="xclose" data-shclose aria-label="Close">&#10005;</button>
+  <h3 id="shareTitle">Share your result</h3>
+  <div class="shprev"><img id="shareImg" alt="Your result card: puzzle, time and how it compares with other players"><span id="shareWait">Drawing your card…</span></div>
+  <div class="shbtns">
+    <button class="btn primary" id="shNative" type="button" hidden>Share…</button>
+    <button class="btn" id="shCopy" type="button">Copy text</button>
+    <button class="btn" id="shCopyImg" type="button" hidden>Copy image</button>
+    <a class="btn" id="shDownload" download="logixels-result.png">Download image</a>
+    <a class="btn" id="shEmail">Email</a>
+  </div>
+  <p class="shmsg" id="shMsg" role="status" aria-live="polite"></p>
+  <div class="btns"><button class="btn" data-shclose type="button">Back</button></div>
 </div></div>
 
 <script>
@@ -1954,7 +1980,7 @@ $('submitBtn').onclick=()=>{
     tick();render();$('msg').textContent=`Not quite. ${S.cozy?'':`+${S.mistakes>1?'2 minutes':'1 minute'} added to your time. `}${blind?'Something is still out of place. Keep going!':`${right} of ${all} spots ${right===1?'is':'are'} all right (green ✓). Each red spot has something out of place.`}`;
     const l=$('line');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake')}};
 const hintNames=()=>Object.keys(HINT).filter(h=>used(h)).map(h=>HINT[h].name.split(' ')[0]+(used(h)>1?' ×'+used(h):''));
-const shareText=()=>{const res=result();return`Logixels · ${S.pz.label} · ${S.pz.place}\n${S.cozy?'Cozy solve, no clock':`${TIER[res.tier].title} ${fmt(total())}, faster than ${res.faster}% of players`}\n${S.mistakes?`${S.mistakes} wrong`:'No wrong tries'}${hintNames().length?`, hints: ${hintNames().join(' + ')}`:', no hints'}\nlogixels.io${S.mode==='archive'?'/?day='+dayNum(S.pz.id):''}`};
+const shareText=()=>{const res=result();return`Logixels · ${S.pz.label} · ${S.pz.place}\n${S.cozy?'Cozy solve, no clock':`${TIER[res.tier].title} ${fmt(total())}, faster than ${res.faster}% of players`}\n${S.mistakes?`${S.mistakes} wrong`:'No wrong tries'}${hintNames().length?`, hints: ${hintNames().join(' + ')}`:', no hints'}\nCan you solve it? ${playLink()}`};
 /* ---------- solved celebrations: a short scene for each puzzle before the results box ----------
    Every step(t) is a pure function of time, so a tap can jump straight to the end. Scene units: 360 x 170. */
 const cl01=v=>Math.max(0,Math.min(1,v)),lerp=(a,b,u)=>a+(b-a)*u,ease=u=>u<.5?2*u*u:1-2*(1-u)*(1-u),arc=(u,h)=>Math.sin(Math.PI*cl01(u))*h;
@@ -2269,7 +2295,7 @@ function showWin(already){const pz=S.pz,res=result(),T=TIER[res.tier],pc=res.pc,
   const why=[];if(S.mistakes)why.push(`${S.mistakes} wrong`);if(used('mini'))why.push('mini');if(used('mega'))why.push('mega');
   $('sPen').innerHTML=pen?`+${fmt(pen)}<i>${why.join(', ')}</i>`:'none';
   $('sMini').textContent=`${used('mini')} / ${hintMax('mini')}`;$('sMega').textContent=`${used('mega')} / ${hintMax('mega')}`;$('sMiss').textContent=S.mistakes;
-  paintRank(res);$('copyBtn').textContent='Copy result';open('winModal')}
+  paintRank(res);open('winModal')}
 function paintRank(res){const pc=res.pc,n=pc.n||0;
   $('sRank').textContent=`Faster than ${res.faster}% of players`;$('sAvg').textContent=fmt(pc.med);
   const h=drawHill($('hill'),pc),f=h.at(res.tot),fc=Math.max(.07,Math.min(.93,f));
@@ -2282,7 +2308,76 @@ function paintRank(res){const pc=res.pc,n=pc.n||0;
     :!n?"You're one of the first to finish! This is an estimate until more times come in."
     :n<100?`Based on ${n} other player${n>1?'s':''} so far, filled out with an estimate until more times come in.`
     :`Based on ${n.toLocaleString()} other players' times for this puzzle.`}
-$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(shareText());$('copyBtn').textContent='Copied!'}catch(e){$('copyBtn').textContent='Copy blocked'}};
+/* ---------- sharing: a pixel result card (like the solved screen) plus a text summary with a link to the same puzzle ---------- */
+const playLink=()=>{const n=S.mode!=='practice'&&dayNum(S.pz.id);return'https://logixels.io/'+(n?'?day='+n:'')};
+async function resultCard(){
+  await Promise.all(['40px "Press Start 2P"','600 30px "Pixelify Sans"','700 30px "Pixelify Sans"'].map(f=>document.fonts.load(f).catch(()=>{})));
+  const res=result(),T=TIER[res.tier],pz=S.pz,pen=curWrongPen()+hintPen(),W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+  const INK='#3a2a26',F='"Logixels C","Pixelify Sans",sans-serif',P='"Press Start 2P",monospace';
+  const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+  const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)};
+  const box=(bx,by,bw,bh,fill,r=18,sh=8)=>{x.fillStyle=INK;rr(bx,by+sh,bw,bh,r);x.fill();x.fillStyle=fill;rr(bx,by,bw,bh,r);x.fill();x.lineWidth=6;x.strokeStyle=INK;rr(bx,by,bw,bh,r);x.stroke()};
+  const txt=(t,X,Y,font,col,al='center')=>{x.font=font;x.fillStyle=col;x.textAlign=al;x.fillText(t,X,Y)};
+  const pic=async(src,X,Y,h)=>{const im=await img(src);if(!im)return;const w=im.width*h/im.height;x.drawImage(im,Math.round(X-w/2),Math.round(Y),Math.round(w),Math.round(h))};
+  /* meadow, title */
+  x.fillStyle='#8fc46c';x.fillRect(0,0,W,H);x.fillStyle='#7db35b';for(let yy=9;yy<H;yy+=18)for(let xx=9;xx<W;xx+=18)x.fillRect(xx-1,yy-1,3,3);
+  x.font='56px '+P;const tw=x.measureText('Logixels').width,gx=(W-(120+28+tw))/2;  /* cat and title centred as a pair */
+  await pic(catLogo(),gx+60,52,92);
+  txt('Logixels',gx+148+6,128,'56px '+P,INK,'left');txt('Logixels',gx+148,122,'56px '+P,'#fffaf0','left');
+  /* the card */
+  box(60,180,W-120,1030,'#fbf3df');
+  await pic(winIcon(T.icon),W/2,208,120);
+  const TC={lightning:'#c98a00',speedy:'#2f78c4',flawless:'#2c8fb0',solved:'#2c6a41',cozy:'#c95c78'};
+  txt(T.title,W/2,388,'40px '+P,TC[res.tier]||INK);
+  txt(`${pz.label} · ${pz.place}${pz.level?' · '+pz.level.split(' · ')[0]:''}`,W/2,440,'600 34px '+F,'#6b5a48');
+  const st=S.mode==='daily'?stats():null,chips=[];
+  if(res.flawless&&res.tier!=='flawless')chips.push('Flawless');if(settings().puzzler&&!S.sawMarks)chips.push('Blind solve');if(st&&st.cur>1)chips.push(st.cur+'-day streak');
+  if(chips.length){x.font='18px '+P;const ws=chips.map(t=>x.measureText(t).width+32),tw=ws.reduce((a,b)=>a+b,0)+16*(chips.length-1);let cx=(W-tw)/2;
+    chips.forEach((t,i)=>{x.fillStyle='#dff7ff';rr(cx,462,ws[i],40,8);x.fill();x.lineWidth=4;x.strokeStyle=INK;rr(cx,462,ws[i],40,8);x.stroke();txt(t,cx+ws[i]/2,491,'18px '+P,INK);cx+=ws[i]+16})}
+  const cell=(i,n,y,h,label,val)=>{const gw=W-120-80,w=(gw-(n-1)*20)/n,bx=100+i*(w+20);x.fillStyle='#f1e3c2';rr(bx,y,w,h,12);x.fill();
+    txt(label,bx+w/2,y+36,'700 24px '+F,'#6b5a48');txt(val,bx+w/2,y+h-22,'26px '+P,INK)};
+  if(!S.cozy){
+    txt('FINAL TIME',W/2,560,'700 28px '+F,'#6b5a48');txt(fmt(res.tot),W/2,640,'72px '+P,INK);
+    txt(`Faster than ${res.faster}% of players`,W/2,694,'600 34px '+F,'#2c6a41');
+    /* the distribution hill, with the bunny where this time falls */
+    const hv=document.createElement('canvas');hv.width=160;hv.height=64;const h=drawHill(hv,res.pc),hx=140,hy=716,k=5;
+    x.drawImage(hv,hx,hy,160*k,64*k);x.lineWidth=6;x.strokeStyle=INK;x.strokeRect(hx,hy,160*k,64*k);
+    const f=Math.max(.07,Math.min(.93,h.at(res.tot))),bx=hx+f*160*k,by=hy+h.y(f)*64*k;
+    await pic(bunnySpr(),bx,by-62,62);txt('YOU',bx+2,by-74,'20px '+P,INK);txt('YOU',bx,by-76,'20px '+P,'#fffaf0');
+    txt(fmt(res.pc.lo),hx,hy+64*k+38,'600 26px '+F,'#6b5a48','left');txt(fmt(res.pc.hi),hx+160*k,hy+64*k+38,'600 26px '+F,'#6b5a48','right');
+    txt('Avg '+fmt(res.pc.med),hx+h.at(res.pc.med)*160*k,hy+64*k+38,'700 26px '+F,INK);
+    const hints=used('mini')+used('mega');
+    [['Solve time',fmt(S.raw)],['Penalties',pen?'+'+fmt(pen):'none'],['Hints',hints?String(hints):'none'],['Wrong tries',String(S.mistakes)]].forEach(([l,v],i)=>cell(i,4,1090,96,l,v))}
+  else{
+    txt('Everything is in its place.',W/2,600,'600 36px '+F,'#6b5a48');txt('No clock, no rush.',W/2,648,'600 36px '+F,'#6b5a48');
+    if(st)await pic(flameSpr(st.cur>=7),W/2,700,190);else await pic(catLogo(),W/2,720,170);  /* daily: the streak flame; practice and archive: the sleepy cat */
+    const hints=used('mini')+used('mega'),cs=[['Hints',hints?String(hints):'none'],['Wrong tries',String(S.mistakes)]];if(st)cs.push(['Streak',st.cur+(st.cur===1?' day':' days')]);
+    cs.forEach(([l,v],i)=>cell(i,cs.length,960,120,l,v))}
+  /* invitation */
+  const link=playLink().replace('https://','').replace(/\/$/,'');
+  txt('Can you solve it?',W/2+3,1271,'700 40px '+F,INK);txt('Can you solve it?',W/2,1268,'700 40px '+F,'#fffaf0');
+  txt('Play at '+link,W/2,1318,'600 34px '+F,'#24361a');
+  return new Promise(r=>c.toBlob(b=>r(b),'image/png'))}
+let shareBlob=null,shareURL=null;
+const shareName=()=>'logixels-'+(S.mode==='practice'?'practice':(S.pz.label||'result').toLowerCase().replace(/\s+/g,'-'))+'.png';
+const shMsg=t=>{$('shMsg').textContent=t;clearTimeout(shMsg.t);if(t)shMsg.t=setTimeout(()=>$('shMsg').textContent='',2600)};
+$('copyBtn').onclick=async()=>{$('shareImg').removeAttribute('src');$('shareWait').hidden=false;shMsg('');
+  $('shNative').hidden=!navigator.share;$('shCopyImg').hidden=!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
+  $('shEmail').href='mailto:?subject='+encodeURIComponent('My Logixels result')+'&body='+encodeURIComponent(shareText());
+  $('shareModal').classList.add('open');
+  try{shareBlob=await resultCard();if(shareURL)URL.revokeObjectURL(shareURL);shareURL=URL.createObjectURL(shareBlob);
+    $('shareImg').src=shareURL;$('shDownload').href=shareURL;$('shDownload').download=shareName();$('shareWait').hidden=true}
+  catch(e){$('shareWait').textContent="Couldn't draw the card, but you can still copy the text."}
+  ($('shNative').hidden?$('shCopy'):$('shNative')).focus({preventScroll:true})};
+$('shNative').onclick=async()=>{const text=shareText();
+  try{const file=shareBlob&&new File([shareBlob],shareName(),{type:'image/png'});
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text,title:'Logixels'});
+    else await navigator.share({text,title:'Logixels'})}
+  catch(e){if(e&&e.name!=='AbortError')shMsg("Sharing didn't work here. Try Copy text instead.")}};
+$('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(shareText());shMsg('Copied! Paste it anywhere.')}catch(e){shMsg('Copying is blocked in this browser.')}};
+$('shCopyImg').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':shareBlob})]);shMsg('Image copied!')}catch(e){shMsg("Couldn't copy the image here. Try Download image.")}};
+document.querySelectorAll('[data-shclose]').forEach(b=>b.onclick=()=>{$('shareModal').classList.remove('open');$('copyBtn').focus({preventScroll:true})});
 const closeAll=()=>{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));restoreBoard()};
 function load(make,mode,msg,now){closeAll();if(now)return init(make(),mode);  /* now: build it before the page first paints (page load only), so the board doesn't jump into place */
   $('loadText').textContent=msg;open('loadModal');
