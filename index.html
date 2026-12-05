@@ -852,17 +852,24 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .layout.cozying>.zen{display:flex;flex-direction:column;grid-column:2;grid-row:1;height:var(--cozyH,640px);overflow:hidden}
 #townCv{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 100%;image-rendering:pixelated;border-radius:9px}
 .zen h2{padding:10px 12px 8px}
-.zentools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px 10px}
-.zentools button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:3px 6px;font:700 14px "Logixels C","Pixelify Sans",sans-serif;color:var(--ink);
+.zentools{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:0 12px 6px}
+.zentools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:3px 2px;font:700 13px "Logixels C","Pixelify Sans",sans-serif;color:var(--ink);
   border:2px solid var(--ink);border-radius:8px;background:#fff8e6;box-shadow:0 3px 0 var(--ink);cursor:pointer}
 .zentools button[aria-pressed="true"]{background:var(--gold);transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-.zentools img{width:20px;height:20px;object-fit:contain;image-rendering:pixelated}
-#zenCv{display:block;width:calc(100% - 24px);margin:0 12px;box-sizing:border-box;border:4px solid #9a6634;border-radius:4px;box-shadow:0 0 0 2px var(--ink);image-rendering:pixelated;touch-action:none;cursor:crosshair}
-.zenfoot{display:flex;align-items:center;gap:8px;padding:10px 12px 12px;margin-top:auto}
+.zentools img{display:block;image-rendering:pixelated}
+.zenopts{display:flex;align-items:center;gap:5px;min-height:30px;padding:2px 12px 8px;font-size:13px;font-weight:700;color:#6b5a48}
+.zolab{margin-right:2px}
+.zo{width:28px;height:26px;padding:0;font:700 12px "Logixels C","Pixelify Sans",sans-serif;color:var(--ink);border:2px solid #8a7458;border-radius:6px;background:#fffaf0;cursor:pointer}
+.zo[aria-pressed="true"]{background:var(--gold);border-color:var(--ink)}
+.zocheck{display:flex;align-items:center;gap:4px;margin-left:auto;cursor:pointer;color:var(--ink)}.zocheck input{width:16px;height:16px;accent-color:#3f7a3a;margin:0}
+.zenstage{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 12px;overflow:hidden}
+#zenCv{display:block;flex:none;box-sizing:border-box;border:4px solid #9a6634;border-radius:4px;box-shadow:0 0 0 2px var(--ink);image-rendering:pixelated;touch-action:none;cursor:crosshair}
+.zenfoot{display:flex;align-items:center;gap:8px;padding:10px 12px 12px}
 .zentip{margin:0;flex:1;font-size:13px;line-height:1.3;color:#6b5a48}.zentip span{display:block;font-weight:700;color:var(--ink)}.zentip small{display:block;font-size:12px}
 .zenfoot .btn{height:40px;padding:0 12px;font-size:15px}
 }
 @media(min-width:1101px) and (max-width:1520px){.top,.layout,.foot{padding-left:52px}}
+
 </style>
 </head>
 <body>
@@ -913,16 +920,10 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   <section class="panel cozytown" id="cozyTown" hidden aria-label="Cozy corner: the whole town hanging out"><canvas id="townCv" width="504" height="320" role="img" aria-label="A tiny pixel town where everyone from past puzzles hangs out: a roller coaster, a ferris wheel, a pond with ducks, and lots of little friends"></canvas></section>
   <aside class="panel zen" id="zen" hidden aria-label="Sand garden">
     <h2>Sand garden</h2>
-    <div class="zentools" id="zenTools" role="toolbar" aria-label="Garden tools">
-      <button type="button" data-tool="rake" aria-pressed="true"><img alt="">Rake</button>
-      <button type="button" data-tool="water" aria-pressed="false"><img alt="">Water</button>
-      <button type="button" data-tool="koi" aria-pressed="false"><img alt="">Koi</button>
-      <button type="button" data-tool="bonsai" aria-pressed="false"><img alt="">Bonsai</button>
-      <button type="button" data-tool="rock" aria-pressed="false"><img alt="">Rock</button>
-      <button type="button" data-tool="lantern" aria-pressed="false"><img alt="">Lantern</button>
-    </div>
-    <canvas id="zenCv" width="150" height="210" aria-label="Sand garden: drag to rake the sand"></canvas>
-    <div class="zenfoot" id="zenFoot"><p class="zentip"><span id="zenTip">Drag across the sand to rake it.</span><small>Drag a decoration to move it, or off the sand to put it away.</small></p><button class="btn" id="zenReset" type="button">Reset</button></div>
+    <div class="zentools" id="zenTools" role="toolbar" aria-label="Garden tools"><button type="button" data-tool="rake" aria-pressed="true"><img alt="">Rake</button><button type="button" data-tool="water" aria-pressed="false"><img alt="">Water</button><button type="button" data-tool="koi" aria-pressed="false"><img alt="">Koi</button><button type="button" data-tool="tree" aria-pressed="false"><img alt="">Tree</button><button type="button" data-tool="rock" aria-pressed="false"><img alt="">Rock</button></div>
+    <div class="zenopts" id="zenOpts"></div>
+    <div class="zenstage" id="zenStage"><canvas id="zenCv" width="150" height="210" aria-label="Sand garden: drag to rake the sand"></canvas></div>
+    <div class="zenfoot" id="zenFoot"><p class="zentip"><span id="zenTip">Drag across the sand to rake it.</span><small>Drag a tree or rock to move it, or off the garden to put it away. Your garden stays in this browser.</small></p><button class="btn" id="zenReset" type="button">Reset</button></div>
   </aside>
   <div class="actions" id="actions">
       <button class="btn" id="resetBtn">Clear board</button>
@@ -3520,11 +3521,14 @@ function paintBG(){const mk=()=>{const c=document.createElement('canvas');c.widt
   /* treetop apartments: a big oak in leafy clumps, each lit on its upper left */
   {const x=268,t=118;bark(x-8,t,16,ground-t,'#8a5a2a');R(x-12,ground-4,24,4,'#6a4220');R(x-12,ground-4,24,1,'#8a5a2a');
    [[-22,108,20],[22,106,21],[0,96,30],[-24,100,14],[22,96,15],[-10,86,18],[12,84,18],[0,76,13]].forEach(([dx,cy,rr])=>leaf(x+dx,cy,rr,'#4a9a4c'));
+   /* the four front doors from the puzzle (red, green, blue, yellow), each on its own branch up in the leaves */
    const tdoor=(dx,dy,c)=>{R(x+dx-1,dy-1,7,10,'#5a3a1e');R(x+dx,dy,5,9,c);R(x+dx,dy,5,1,shade(c,.3));R(x+dx,dy,1,9,shade(c,.12));R(x+dx+4,dy,1,9,shade(c,-.2));R(x+dx+3,dy+5,1,1,'#f2c14e')};
-   tdoor(-3,186,'#d9473b');tdoor(-3,160,'#3f9a55');tdoor(-30,104,'#3b7ddd');tdoor(24,100,'#f2c14e');
-   for(const [a,b,ww] of [[x-28,113,22],[x+18,109,22]]){R(a,b,ww,2,'#9a6634');R(a,b,ww,1,'#b8844c');R(a,b+2,ww,1,'#5a3a1e')}
-   R(x-1,135,2,18,'#c9a26a');for(let y=137;y<153;y+=3){R(x-3,y,6,1,'#c9a26a');P2(x-3,y,'#e0c08a')}
-   R(x-6,78,8,7,'#2c5a32');R(x-6,78,8,1,'#1f4426');T.owl=[x-2,85];T.tree=x}
+   const branch=(a,b,ww)=>{R(a,b,ww,2,'#9a6634');R(a,b,ww,1,'#b8844c');R(a,b+2,ww,1,'#5a3a1e')};
+   for(const [dx,dy,c,b0,bw] of [[22,94,'#d9473b',15,18],[-18,80,'#3f9a55',-24,17],[-34,102,'#3b7ddd',-40,15],[2,64,'#f2c14e',-2,18]]){branch(x+b0,dy+9,bw);tdoor(dx,dy,c)}
+   R(x+24,78,8,7,'#2c5a32');R(x+24,78,8,1,'#1f4426');T.owl=[x+28,85];
+   /* a ladder flush against the right of the trunk, from the ground up into the leaves */
+   const lt=124;R(x+8,lt,1,ground-lt,'#c9a26a');R(x+12,lt,1,ground-lt,'#9a7a4a');for(let y=lt+2;y<ground;y+=4){R(x+8,y,5,1,'#c9a26a');P2(x+12,y,'#9a7a4a')}
+   T.tree=x;T.blueDoor=[x-32,111];T.redLedge=[x+28,103]}
   /* potion shop: purple planks, a crooked roof lit on its left */
   {const x=310,w=60,t=150,wc='#7b5ea7';wall(x,t,w,ground-t,wc,()=>{for(let a=x+5;a<x+w;a+=8){R(a,t,1,ground-t,shade(wc,-.15));R(a+1,t,1,ground-t,shade(wc,.07))}});
    for(let j=0;j<12;j++){const a=x-4+j*2+(j>6?1:0),ww=w+8-j*4,hh=ww>>1;R(a,t-j,hh,1,j%3?'#5a4590':'#6a55a2');R(a+hh,t-j,ww-hh,1,j%3?'#45336e':'#4f3c80');P2(a,t-j,'#8a74c4')}
@@ -3588,6 +3592,7 @@ const D1=n=>byName(PEOPLE,n),RD=n=>byName(RIDERS,n),ST=n=>byName(STUDENTS,n);
 const HATS1={Rosa:'beret',Iris:'tophat',Priya:'party',Maya:'crown'};
 const pp=(t,per)=>((t%per)+per)%per/per;  /* 0..1 phase */
 function bubble(x,y,s){const w=txtW(s)+4;R(x-1,y-1,w+2,9,'#3a2a26');R(x,y,w,7,'#fffaf0');R(x+3,y+7,2,1,'#3a2a26');R(x+3,y+6,2,1,'#fffaf0');txt(s,x+2,y+1,'#3a2a26')}
+function bigZ(x,y,s,c){x=Math.round(x);y=Math.round(y);const n=3*s+1,th=s>1?2:1;R(x,y,n,th,c);R(x,y+n-th,n,th,c);for(let j=th;j<n-th;j++){const f=(j-th+.5)/(n-2*th);R(x+Math.round((n-th)*(1-f)),y+j,th,1,c)}}  /* a chunky Z for the dragon's big snore */
 function zzz(x,y,t){for(let k=0;k<3;k++){const u=pp(t+k*.9,2.7);const zx=x+u*6+k,zy=y-u*12;if(u<.9)txt('Z',zx,zy,'#4a5a75')}}
 
 function drawScene(t,dt){const W=TW;X.drawImage(T.sky,0,0);X.translate(0,T.oy);
@@ -3598,7 +3603,7 @@ function drawScene(t,dt){const W=TW;X.drawImage(T.sky,0,0);X.translate(0,T.oy);
   X.setTransform(1,0,0,1,0,0);X.drawImage(T.back,0,0);X.translate(0,T.oy);
   /* the fantasy hills: the dragon dozes in its cave; goblins tiptoe in and knights ride up, until a big snore sends everyone running */
   {const q=pp(t,16),snore=q>.55&&q<.64,run=q>=.64&&q<.84;
-   put(ani('megasleep'),162,108);if(snore){bubble(176,84,'ZZZ');for(let k=0;k<3;k++){const v=(q-.55)/.09;disc(180+v*16+k*3,104-v*8-k*2,1+k%2,'#d8d2cc')}}else zzz(172,100,t);
+   put(ani('megasleep'),162,108);if(snore){const v=(q-.55)/.09;for(let k=0;k<3;k++){disc(180+v*16+k*3,104-v*8-k*2,1+k%2,'#d8d2cc');const u=Math.min(1,v*1.6-k*.3);if(u>0)bigZ(176+k*7+u*6,98-k*6-u*10,k+1,'#4a5a75')}}else zzz(172,100,t);
    for(let g=0;g<3;g++){const home=236+g*7,near=186+g*9;let gx=home,face=-1,f=Math.floor(t*3+g)%2;
      if(q<.55)gx=home+(near-home)*(q/.55);else if(q<.64)gx=near;else if(run){gx=near+(home+20-near)*((q-.64)/.2);face=1;f=Math.floor(t*10+g)%2}else gx=-99;
      if(gx>0&&gx<248)put(face<0?aniF('goblin',f):ani('goblin',f),gx,107-(snore&&g===1?2:0))}
@@ -3636,8 +3641,10 @@ function drawScene(t,dt){const W=TW;X.drawImage(T.sky,0,0);X.translate(0,T.oy);
   /* chimney smoke: plain from the sub shop, colourful from the potion shop */
   for(const [ch,cols] of [[T.chim1,['#e8e4e0']],[T.chim2,['#ff9ad0','#9af27a','#9ad0ff']]])for(let k=0;k<4;k++){const u=pp(t*.5+k/4,1);disc(ch[0]+Math.sin(u*6+k)*2+u*6,ch[1]-u*22,u<.8?1+Math.round(u*2):1,cols[k%cols.length])}
   /* tree folk: owl blinks, squirrel runs the trunk, raccoon peeks, chipmunk snacks */
-  {const x=T.tree;put(ani('owl',pp(t,4)>.92?1:0),T.owl[0],T.owl[1]);const u=pp(t,9),sy=u<.5?200-u*2*60:140+(u-.5)*2*60;put(u<.5?ani('squirrel',Math.floor(t*8)%2):aniF('squirrel',Math.floor(t*8)%2),x+7,sy);
-   if(pp(t+2,7)<.55)put(ani('raccoon'),x-25,116);put(ani('chipmunk'),x+28,109)}
+  {const x=T.tree;put(ani('owl',pp(t,4)>.92?1:0),T.owl[0],T.owl[1]);
+   const u=pp(t,11),top=128,bot=205,sy=u<.4?bot-(u/.4)*(bot-top):u<.55?top:u<.95?top+((u-.55)/.4)*(bot-top):bot,f=(u<.4||(u>.55&&u<.95))?Math.floor(t*8)%2:0;
+   if(u<.41||u>.54)put(u<.5?ani('squirrel',f):aniF('squirrel',f),x+10,sy);   /* up the ladder, a pause hidden in the leaves, then back down */
+   if(pp(t+2,9)<.5)put(ani('raccoon'),T.blueDoor[0]+2,T.blueDoor[1]);put(pp(t,5)<.5?ani('chipmunk'):aniF('chipmunk'),T.redLedge[0],T.redLedge[1])}
   /* the cat naps on the vet awning */
   {const[ax,ay]=T.awning;put(ani('catnap'),ax+9,ay);zzz(ax+12,ay-6,t+1)}
   /* sidewalk: Maya walks her dog; a witch stirs her cauldron; Luna waves by the dome */
@@ -3672,15 +3679,15 @@ function drawScene(t,dt){const W=TW;X.drawImage(T.sky,0,0);X.translate(0,T.oy);
   /* Dev on the swing with his teddy */
   {const a=Math.sin(t*1.8)*.55,sx=48+Math.sin(a)*26,sy=226+Math.cos(a)*30;line(48,226,sx-3,sy,'#8a8a96');line(48,226,sx+3,sy,'#8a8a96');R(sx-4,sy,9,2,'#9a6634');
    put(mini('dev',RD('Dev'),{sit:true,armR:'fwd',armL:'fwd'}),sx,sy+1);put(ani('teddy'),sx+2,sy-3)}
+  {const pour=Math.floor(t*.8)%3===0;put(mini('twinkle'+pour,WITCH(WITCHES[4]),{robe:true,hat:'witch',hatc:WITCHES[4].hat,armR:pour?'fwd':'down'}),110,330);
+   for(let k=0;k<3;k++){const v=pp(t*.7+k/3,1);R(103+k*8+Math.round(Math.sin(v*6)),326-v*8,1,1,'rgba(255,255,255,.7)')}
+   const sip=pp(t,6)<.35;put(miniF('moonpie'+sip,WITCH(WITCHES[2]),{robe:true,hat:'witch',hatc:WITCHES[2].hat,armL:sip?'up':'fwd'}),138,332)}  /* beside the stand, clear of the railway */
   /* the park railway loops along the bottom; the fountain splashes; Twinkle pours cocoa for Moonpie */
   {const ex=pp(t,22)*(W+90)-30,RDS=[[WITCH(WITCHES[2]),{robe:true,sit:true,hat:'witch',hatc:WITCHES[2].hat}],[ASTRO(ASTROS[5]),{suit:ASTROS[5].trim,sit:true}],[WITCH(WITCHES[5]),{robe:true,sit:true,hat:'witch',hatc:WITCHES[5].hat}]];
    for(let k=0;k<3;k++){const cx=ex-20-k*13,[who,o]=RDS[k];put(mini('train'+k,who,o),cx,342);R(cx-5,338,11,6,['#f2c14e','#4fa3f7','#ff7fbf'][k]);R(cx-5,338,11,1,'#fffaf0');R(cx-4,344,3,3,'#3a2a26');R(cx+2,344,3,3,'#3a2a26');R(cx+6,341,2,1,'#3a2a26')}
    R(ex-12,332,6,10,'#d9473b');R(ex-13,331,8,1,'#3a2a26');R(ex-11,334,4,3,'#fff2c8');R(ex-6,336,9,6,'#3f9a55');R(ex-6,336,9,1,'#62c94f');R(ex-3,331,2,5,'#3a2a26');R(ex+3,338,1,4,'#3a2a26');P2(ex+3,337,'#f2c14e');
    for(const wx of [ex-11,ex-5,ex])R(wx,342,3,4,'#3a2a26');for(let k=0;k<4;k++){const v=pp(t*1.4+k/4,1);disc(ex-2-v*18,329-v*10,v<.6?1:2,'#f4f4f4')}}
   for(let k=0;k<10;k++){const v=pp(t*1.2+k/10,1),side=k%2?1:-1,dx=side*(1+v*9),dy=-4*v+11*v*v;R(380+dx,320+dy,1,1,v<.85?'#9ad8e8':'#cdeefa')}
-  {const pour=Math.floor(t*.8)%3===0;put(mini('twinkle'+pour,WITCH(WITCHES[4]),{robe:true,hat:'witch',hatc:WITCHES[4].hat,armR:pour?'fwd':'down'}),110,330);
-   for(let k=0;k<3;k++){const v=pp(t*.7+k/3,1);R(103+k*8+Math.round(Math.sin(v*6)),326-v*8,1,1,'rgba(255,255,255,.7)')}
-   const sip=pp(t,6)<.35;put(miniF('moonpie'+sip,WITCH(WITCHES[2]),{robe:true,hat:'witch',hatc:WITCHES[2].hat,armL:sip?'up':'fwd'}),136,340)}
   /* Kai flies the kite; Iris reads on the bench with her cat; Rosa and her parrot by the pond; Omar fishes off the dock */
   put(mini('kai',D1('Kai'),{armR:'up'}),36,296);
   {const[bx,by]=T.bench[0];put(mini('iris',D1('Iris'),{sit:true,armR:'fwd',armL:'fwd',hat:HATS1.Iris}),bx-2,by);R(bx-5,by-9,5,3,'#4f86c6');R(bx-3,by-9,1,3,'#fffaf0');put(ani('cat',Math.floor(t)%2),bx+6,by-3)}
@@ -3697,7 +3704,12 @@ function drawScene(t,dt){const W=TW;X.drawImage(T.sky,0,0);X.translate(0,T.oy);
   /* evening: everything dims through a sunset glow, then the lights come on */
   if(night>0){X.globalCompositeOperation='multiply';const k=night;X.fillStyle=`rgb(${Math.round(255-150*k)},${Math.round(255-140*k)},${Math.round(255-70*k)})`;X.fillRect(0,0,TW,T.H);X.globalCompositeOperation='source-over';
     X.translate(0,T.oy);X.globalAlpha=Math.min(1,k*1.4);
-    for(let i=0;i<40;i++){const sx=(i*97)%TW,sy=((i*53)%44)+4;if((Math.floor(t*2)+i)%11)R(sx,sy,1,1,'#fff6c8')}
+    if(T.starsBG!==T.bg){T.starsBG=T.bg;T.stars=[];T.trk=[];for(let q=0;q<COASTER.L;q+=3){const P=COASTER.at(q);T.trk.push([P.x,P.y])}const A=T.back.getContext('2d').getImageData(0,0,TW,T.H).data,B=T.bg.getContext('2d').getImageData(0,0,TW,T.H).data,open=(x,y)=>x>=0&&x<TW&&y>=0&&y<T.H&&!A[(y*TW+x)*4+3]&&!B[(y*TW+x)*4+3];
+      for(let i=0;i<400&&T.stars.length<72;i++){const sx=(i*97+(i>>3)*13)%TW,sy=((i*53+(i>>4)*7)%96)+2,py=sy+T.oy;if(py<2||[[0,0],[-2,0],[2,0],[0,-2],[0,3]].some(([dx,dy])=>!open(sx+dx,py+dy)))continue;if(Math.hypot(sx-FW.x,sy-FW.y)<FW.r+7||T.trk.some(([qx,qy])=>Math.abs(qx-sx)<5&&Math.abs(qy-sy)<5))continue;T.stars.push([sx,sy,T.stars.length])}}   /* only where the sky is open */
+    for(const [sx,sy,i] of T.stars){const kind=i%9,tw=.5+.5*Math.sin(t*(1.3+(i%5)*.45)+i*2.1),col=['#fff6c8','#ffffff','#cfe4ff','#ffe6a8'][i%4];
+      if(kind===0){if(tw>.55){R(sx-2,sy,5,1,col);R(sx,sy-2,1,5,col)}else{R(sx-1,sy,3,1,col);R(sx,sy-1,1,3,col)}P2(sx,sy,'#ffffff')}   /* the brightest ones glint in a cross */
+      else if(kind<3){R(sx,sy,2,2,col);if(tw>.8){R(sx-1,sy,1,1,col);R(sx+2,sy+1,1,1,col)}}
+      else if(tw>.2||kind>6)R(sx,sy,1,1,tw>.75?'#ffffff':col)}
     if(k>.5){disc(250,30,7,'#fff6d8');disc(253,28,6,'#c8cce8')}
     for(const [a,b,w,h] of T.win)R(a,b,w,h,'#ffe08a');
     for(const [lx,ly] of T.lamps){X.globalAlpha=.25*k;disc(lx,ly+1,6,'#ffe58a');X.globalAlpha=Math.min(1,k*1.4);R(lx-1,ly,3,2,'#fff2b0')}
@@ -3714,104 +3726,173 @@ function townSize(){const box=$('cozyTown'),w=box.clientWidth,h=box.clientHeight
 let last=0,tShift=0;if(DEV_HOST)window.__cozyShift=v=>{tShift=v};  /* localhost only: jump the town clock to check the evening */
 function frame(now){T.raf=requestAnimationFrame(frame);const t=now/1000+tShift,dt=last?Math.min(.1,t-last):0;last=t;X=T.x;X.imageSmoothingEnabled=false;drawScene(t,dt);ZEN.step(dt,t)}
 
-/* ---- the sand garden ---- */
-const ZEN=(()=>{const W=150;let H=210,h,ty,nz,items=[],koi=[],rip=[],tool='rake',img,ctx,cv,dirty=true,wipe=-1,save=0,depth;
-  const KEY='pixellogic:garden';
-  const SAND=[[203,182,138],[218,199,156],[236,222,190],[245,235,208],[251,244,224]];  /* deep groove .. ridge */
-  const alloc=()=>{h=new Int8Array(W*H);ty=new Uint8Array(W*H);nz=new Uint8Array(W*H);depth=new Uint8Array(W*H);const r=rngFrom('sand');for(let i=0;i<W*H;i++)nz[i]=Math.floor(r()*4)};
-  const inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H,isW=(x,y)=>inb(x,y)&&ty[(y|0)*W+(x|0)]===1;
-  function calcDepth(){depth.fill(0);let q=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(ty[i]!==1)continue;
-      if(x===0||y===0||x===W-1||y===H-1||ty[i-1]!==1||ty[i+1]!==1||ty[i-W]!==1||ty[i+W]!==1){depth[i]=1;q.push(i)}}
-    for(let d=2;d<=4&&q.length;d++){const nq=[];for(const i of q){for(const j of [i-1,i+1,i-W,i+W])if(j>=0&&j<W*H&&ty[j]===1&&!depth[j]){depth[j]=d;nq.push(j)}}q=nq}
-    for(let i=0;i<W*H;i++)if(ty[i]===1&&!depth[i])depth[i]=5}
-  function wet(i){const x=i%W;return(x>0&&ty[i-1]===1)||(x<W-1&&ty[i+1]===1)||(i>=W&&ty[i-W]===1)||(i<W*H-W&&ty[i+W]===1)}
-  function render(t){const d=img.data;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,o=i*4;let c;
-      if(ty[i]===1){const dp=depth[i];c=dp===1?[120,196,200]:dp===2?[84,170,186]:dp===3?[66,152,174]:[56,138,164];
-        const sh=(Math.sin(x*.55+t*1.6)+Math.sin(y*.9-t*1.1+x*.2))>1.7;if(sh&&dp>1)c=[150,214,218]}
-      else{const v=h[i]+2;c=SAND[v].slice();if(nz[i]===0){c[0]-=6;c[1]-=6;c[2]-=6}else if(nz[i]===3){c[0]+=3;c[1]+=3;c[2]+=2}
-        if(wet(i)){c=[c[0]-28,c[1]-30,c[2]-34]}}
+/* ---- the sand garden: rake, water, koi, a tree and a rock. Kept in this browser only (localStorage), nothing else ---- */
+const ZEN=(()=>{const W=150,KEY='pixellogic:garden';
+  let H=210,N=0,h,ty,nz,depth,moss,foot,img,cv,ctx,items=[],koi=[],rip=[],tool='rake',wipe=-1,saveT=0,act=null;
+  const opt={rake:1,water:1,smooth:true};
+  const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H,at=(x,y)=>(y|0)*W+(x|0),isW=(x,y)=>inb(x,y)&&ty[at(x,y)]===1,dep=(x,y)=>isW(x,y)?depth[at(x,y)]:0;
+  const hash=(x,y)=>{let n=(x|0)*374761393+(y|0)*668265263;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296};
+  const msg=s=>{$('zenTip').textContent=s};
+  const SAND=[[200,178,134],[215,195,151],[232,217,184],[243,232,204],[250,242,221]];   /* groove .. ridge */
+  const MOSS=[[63,112,58],[79,136,70],[96,153,82],[118,172,96],[146,192,112]];          /* wet edge .. sunlit tip */
+  const WAT=[[128,190,176],[104,174,170],[86,158,164],[74,144,158],[66,132,152]];       /* shallow jade .. deep, calm blue */
+
+  /* ---- the ground ---- */
+  function alloc(){N=W*H;h=new Int8Array(N);ty=new Uint8Array(N);nz=new Uint8Array(N);depth=new Uint8Array(N);moss=new Uint8Array(N);foot=new Uint8Array(N);img=ctx.createImageData(W,H);
+    for(let i=0;i<N;i++)nz[i]=Math.floor(hash(i%W+3,(i/W|0)+11)*4)}
+  /* water depth from the shore inward, and a soft moss border grown outward onto the sand (it only changes how the sand looks) */
+  function calcWater(){depth.fill(0);moss.fill(0);let q=[];
+    for(let i=0;i<N;i++){if(ty[i]!==1)continue;const x=i%W;if(x===0||x===W-1||i<W||i>=N-W||ty[i-1]!==1||ty[i+1]!==1||ty[i-W]!==1||ty[i+W]!==1){depth[i]=1;q.push(i)}}
+    let edge=q.slice();for(let d=2;d<=8&&q.length;d++){const nq=[];for(const i of q)for(const j of [i-1,i+1,i-W,i+W])if(j>=0&&j<N&&ty[j]===1&&!depth[j]){depth[j]=d;nq.push(j)}q=nq}
+    for(let i=0;i<N;i++)if(ty[i]===1&&!depth[i])depth[i]=9;
+    for(let d=1;d<=3;d++){const nq=[];for(const i of edge){const x=i%W;for(const j of [x>0?i-1:-1,x<W-1?i+1:-1,i-W,i+W]){if(j<0||j>=N||ty[j]===1||moss[j])continue;
+        const jx=j%W,jy=(j/W)|0,keep=d===1||(d===2&&hash(jx*3,jy*5)<.8)||(d===3&&hash(jx*7,jy*2)<.3);if(keep){moss[j]=d;nq.push(j)}}}edge=nq}}
+  function paint(t){const d=img.data,still=RM();
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,o=i*4;let c;
+      if(ty[i]===1){const dp=depth[i];c=WAT[[0,0,1,1,2,2,3,3,4,4][dp]].slice();
+        const up=y>0&&ty[i-W]!==1,lf=x>0&&ty[i-1]!==1,dn=y<H-1&&ty[i+W]!==1,rt=x<W-1&&ty[i+1]!==1;
+        if(up||lf)c=[c[0]-22,c[1]-18,c[2]-10];             /* the bank on the upper left shades the water a little */
+        else if(dn||rt)c=[c[0]+26,c[1]+24,c[2]+16];        /* a pale lip where the far bank catches the light */
+        else if(dp>=2&&!still){const g=hash(x,y*3)<.04?Math.sin(t*.5+hash(x*5,y)*40):0;if(g>.9)c=[c[0]+30,c[1]+28,c[2]+20];else if(g>.6)c=[c[0]+12,c[1]+11,c[2]+8]}}  /* a few slow, soft glints */
+      else if(moss[i]){const m=moss[i],wet=(x>0&&ty[i-1]===1)||(x<W-1&&ty[i+1]===1)||(y>0&&ty[i-W]===1)||(y<H-1&&ty[i+W]===1);
+        const upS=y>0&&ty[i-W]!==1&&!moss[i-W],lfS=x>0&&ty[i-1]!==1&&!moss[i-1];
+        let k=wet?0:m===1?2:m===2?3:3;if(!wet&&(upS||lfS))k=4;else if(!wet&&nz[i]===0)k=Math.max(1,k-1);c=MOSS[k].slice();
+        const fl=hash(x*11,y*13);if(!wet&&m>1&&fl<.035)c=fl<.015?[255,246,214]:[255,208,220]}   /* a few tiny flowers */
+      else{c=SAND[h[i]+2].slice();if(nz[i]===0)c=[c[0]-6,c[1]-6,c[2]-6];else if(nz[i]===3)c=[c[0]+3,c[1]+3,c[2]+2]}
       d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}
     ctx.putImageData(img,0,0)}
-  /* rake: four tines drag grooves with little ridges between */
-  let dir=null;
-  function stamp(px,py,dx,dy){const nx=-dy,ny=dx;for(let y=Math.floor(py-6);y<=py+6;y++)for(let x=Math.floor(px-6);x<=px+6;x++){if(!inb(x,y))continue;const i=y*W+x;if(ty[i])continue;
-      const ux=x+.5-px,uy=y+.5-py,al=ux*dx+uy*dy,ac=ux*nx+uy*ny;if(Math.abs(al)>.75||Math.abs(ac)>5.6)continue;h[i]=Math.round(2*Math.cos(2*Math.PI*ac/3))}}
-  function paintWater(px,py,rad=5){for(let y=Math.floor(py-rad);y<=py+rad;y++)for(let x=Math.floor(px-rad);x<=px+rad;x++)if(inb(x,y)&&(x+.5-px)**2+(y+.5-py)**2<=rad*rad){const i=y*W+x;ty[i]=1;h[i]=0}}
-  function rings(cx,cy,r0){for(let y=Math.floor(cy-r0-10);y<=cy+r0+10;y++)for(let x=Math.floor(cx-r0-12);x<=cx+r0+12;x++){if(!inb(x,y))continue;const i=y*W+x;if(ty[i])continue;
-      const d=Math.hypot((x+.5-cx)/1.25,y+.5-cy)-r0;if(d<0||d>10)continue;h[i]=Math.round(2*Math.cos(2*Math.PI*d/3))}}
-  /* decorations */
-  const DECO={
-    bonsai:()=>G(21,20,0,(R,P)=>{R(5,15,11,4,'#7a4a3a');R(4,14,13,2,'#9a5a44');R(6,19,9,1,'#5a3428');R(10,9,2,6,'#7a4a2a');P(9,10,'#7a4a2a');P(12,8,'#7a4a2a');P(8,11,'#7a4a2a');P(13,7,'#7a4a2a');P(7,8,'#7a4a2a');P(8,9,'#7a4a2a');
-      const pad=(x,y,w)=>{R(x,y,w,3,'#3f7a3a');R(x+1,y-1,w-2,1,'#4f9a45');R(x+1,y,w-3,1,'#6fb85a')};pad(1,6,9);pad(10,3,9);pad(6,0,7);pad(13,9,7)}),
-    rock:()=>G(13,8,0,(R,P)=>{R(2,1,9,6,'#8a8a96');R(1,3,11,4,'#8a8a96');R(3,0,5,2,'#9a9aa8');R(3,1,4,2,'#b4b4c0');R(1,6,11,1,'#6a6a78');P(9,2,'#6fb85a');P(10,3,'#4f9a45');P(8,1,'#6fb85a')}),
-    lantern:()=>G(11,18,0,(R,P)=>{const s='#a8a49a',d='#8a867c',l='#c4c0b4';R(3,16,5,2,d);R(2,17,7,1,d);R(4,11,3,5,s);R(4,11,1,5,l);R(2,9,7,2,s);R(3,5,5,4,s);R(4,6,3,2,'#ffe08a');R(0,3,11,2,d);P(0,2,d);P(10,2,d);R(2,2,7,1,s);R(4,1,3,1,s);P(5,0,l)})};
-  const deco=k=>sc('zen'+k,DECO[k]);
-  const KOI=[['#fffaf0','#e04a3a','#fffaf0','#e04a3a','#fffaf0'],['#f28c28','#f28c28','#f6a84a','#f28c28','#f28c28'],['#f2c14e','#f6d878','#f2c14e','#f2c14e','#f6d878'],['#fffaf0','#2b2233','#e04a3a','#fffaf0','#2b2233']];
-  function addKoi(x,y,pat){koi.push({x,y,a:Math.random()*6.28,v:5+Math.random()*4,ph:Math.random()*6,pat:pat??Math.floor(Math.random()*KOI.length)})}
-  /* each koi is a little filled shape: round head, plump body, a waggling tail, white fins */
-  function drawKoi(k){const dx=Math.cos(k.a),dy=Math.sin(k.a),P=KOI[k.pat],x0=Math.floor(k.x),y0=Math.floor(k.y);
-    const at=(x,y)=>{const ux=x+.5-k.x,uy=y+.5-k.y,al=-(ux*dx+uy*dy);if(al<-1.2||al>10.5)return 0;const ac=Math.abs(ux*-dy+uy*dx-Math.sin(k.ph-al*.55)*al*.09);
-      const hw=al<0?1.1+al*.4:al<5?1.75-Math.abs(al-2)*.12:al<8?1.35-(al-5)*.3:(al-8)*.75;if(ac<=hw)return 1+Math.min(4,Math.max(0,Math.floor((al+1)/2.3)));
-      return al>1.5&&al<3.3&&ac<=hw+1.3?9:0};
-    for(const pass of [0,1])for(let y=y0-12;y<=y0+12;y++)for(let x=x0-12;x<=x0+12;x++){const v=at(pass?x:x-1,pass?y:y-1);if(!v||!isW(x,y))continue;
-      ctx.fillStyle=pass?(v===9?'rgba(255,250,240,.75)':P[v-1]):'rgba(18,58,78,.35)';ctx.fillRect(x,y,1,1)}}
-  function swim(k,dt){k.ph+=dt*(4+k.v*.4);k.a+=(Math.sin(k.ph*.13)*.6)*dt;const dp=(x,y)=>isW(x,y)?depth[(y|0)*W+(x|0)]:0,deep=dp(k.x,k.y)>=3,ok=a=>{const m=deep?3:1;return dp(k.x+Math.cos(a)*6,k.y+Math.sin(a)*6)>=m&&dp(k.x+Math.cos(a)*3,k.y+Math.sin(a)*3)>=m};
+  const ground=(x,y)=>{x=Math.max(0,Math.min(W-1,x|0));y=Math.max(0,Math.min(H-1,y|0));const o=(y*W+x)*4,d=img.data;return[d[o],d[o+1],d[o+2]]};
+  const rgb=c=>`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
+
+  /* ---- the rake: evenly spaced grooves, three widths; auto-smooth steadies a wobbly hand ---- */
+  const HW=[3,4.5,7.5];
+  function stamp(px,py,dx,dy){const hw=HW[opt.rake],nx=-dy,ny=dx,r=hw+1;for(let y=Math.floor(py-r);y<=py+r;y++)for(let x=Math.floor(px-r);x<=px+r;x++){if(!inb(x,y))continue;const i=y*W+x;if(ty[i]||moss[i])continue;
+      const ux=x+.5-px,uy=y+.5-py,al=ux*dx+uy*dy,ac=ux*nx+uy*ny;if(Math.abs(al)>.75||Math.abs(ac)>hw)continue;h[i]=Math.round(2*Math.cos(2*Math.PI*ac/3))}}
+  /* ---- the water pencil: soft uneven edges, then the pond tidies itself into rounded, natural shapes ---- */
+  const WR=[2.2,3.6,5.4];
+  function water(px,py){const r=WR[opt.water];for(let y=Math.floor(py-r-1);y<=py+r+1;y++)for(let x=Math.floor(px-r-1);x<=px+r+1;x++){if(!inb(x,y))continue;const i=y*W+x;if(foot[i])continue;
+      if(Math.hypot(x+.5-px,(y+.5-py)*1.1)<=r+(hash(x,y)-.5)*1.2){ty[i]=1;h[i]=0}}}
+  function beautify(){for(let pass=0;pass<3;pass++){const nt=ty.slice();for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(foot[i])continue;let n=0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)n+=ty[i+dy*W+dx];if(ty[i]&&n<=3)nt[i]=0;else if(!ty[i]&&n>=6){nt[i]=1;h[i]=0}}ty.set(nt)}
+    calcWater()}
+  /* ---- koi ---- */
+  const KOI=[['#fffaf0','#e04a3a','#fffaf0','#e04a3a','#fffaf0'],['#f28c28','#f28c28','#f6a84a','#f28c28','#e07a1a'],['#f2c14e','#f6d878','#f2c14e','#f2c14e','#f6d878'],['#fffaf0','#2b2233','#e04a3a','#fffaf0','#2b2233']];
+  function addKoi(x,y,pat){koi.push({x,y,a:Math.random()*6.28,v:4+Math.random()*3,ph:Math.random()*6,pat:pat??Math.floor(Math.random()*KOI.length),rt:4+Math.random()*8})}
+  function drawKoi(k){const dx=Math.cos(k.a),dy=Math.sin(k.a),P=KOI[k.pat]||KOI[0],x0=Math.floor(k.x),y0=Math.floor(k.y);
+    const f=(x,y)=>{const ux=x+.5-k.x,uy=y+.5-k.y,al=-(ux*dx+uy*dy);if(al<-1.2||al>10.5)return 0;const ac=Math.abs(ux*-dy+uy*dx-Math.sin(k.ph-al*.55)*al*.09);
+      const hw=al<0?1.1+al*.4:al<5?1.75-Math.abs(al-2)*.12:al<8?1.35-(al-5)*.3:(al-8)*.75;if(ac<=hw)return 1+Math.min(4,Math.max(0,Math.floor((al+1)/2.3)));return al>1.5&&al<3.3&&ac<=hw+1.3?9:0};
+    for(const pass of [0,1])for(let y=y0-12;y<=y0+12;y++)for(let x=x0-12;x<=x0+12;x++){const v=f(pass?x:x-1,pass?y:y-1);if(!v||!isW(x,y))continue;
+      ctx.fillStyle=pass?(v===9?'rgba(255,250,240,.7)':P[v-1]):'rgba(30,70,84,.28)';ctx.fillRect(x,y,1,1)}}
+  function swim(k,dt){k.ph+=dt*(3.5+k.v*.4);k.a+=Math.sin(k.ph*.13)*.5*dt;const deep=dep(k.x,k.y)>=3,ok=a=>{const m=deep?3:1;return dep(k.x+Math.cos(a)*6,k.y+Math.sin(a)*6)>=m&&dep(k.x+Math.cos(a)*3,k.y+Math.sin(a)*3)>=m};
     if(!ok(k.a)){for(let s=.35;s<3.2;s+=.35){if(ok(k.a+s)){k.a+=Math.min(s,dt*4+.2);break}if(ok(k.a-s)){k.a-=Math.min(s,dt*4+.2);break}}}
-    if(ok(k.a)){k.x+=Math.cos(k.a)*k.v*dt;k.y+=Math.sin(k.a)*k.v*dt}}
-  function hitItem(x,y){for(let i=items.length-1;i>=0;i--){const it=items[i],c=deco(it.k);if(x>=it.x-c.width/2-1&&x<=it.x+c.width/2+1&&y>=it.y-c.height&&y<=it.y+2)return it}return null}
-  function flush(){clearTimeout(save);save=0;if(!h)return;try{let hs='',ts='';for(let i=0;i<W*H;i++){hs+=h[i]+2;ts+=ty[i]}
-      store.set(KEY,{W,H,h:hs,t:ts,items,koi:koi.map(k=>k.pat)})}catch(e){}}
-  function store_(){clearTimeout(save);save=setTimeout(flush,500)}
-  function load(){const s=store.get(KEY);if(!s||!s.h){defaults();return}
-    for(let y=0;y<Math.min(H,s.H);y++)for(let x=0;x<Math.min(W,s.W);x++){const j=y*s.W+x,i=y*W+x;if(j<s.h.length)h[i]=s.h.charCodeAt(j)-50;if(j<s.t.length)ty[i]=s.t[j]==='1'?1:0}
-    items=(s.items||[]).filter(it=>it.y<=H+4);calcDepth();(s.koi||[]).forEach(p=>{const w=[];for(let i=0;i<W*H;i++)if(depth[i]>=2)w.push(i);if(w.length){const i=w[Math.floor(Math.random()*w.length)];addKoi(i%W,Math.floor(i/W),p)}})}
-  function defaults(){h.fill(0);ty.fill(0);items=[];koi=[];
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(y>H*.62)h[y*W+x]=Math.round(2*Math.cos(2*Math.PI*(y+Math.sin(x/16)*2.5)/3));
-    for(const [cx,cy,rr] of [[46,60,14],[64,70,11],[30,50,9],[56,52,9]])paintWater(cx,cy,rr);calcDepth();
-    rings(108,62,6);items=[{k:'rock',x:108,y:66},{k:'lantern',x:24,y:108},{k:'bonsai',x:116,y:122}];
-    addKoi(48,60,0);addKoi(58,66,1);addKoi(40,56,2)}
-  /* input */
-  let drag=null,mv=null,lastP=null;
-  const pos=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}};
-  const msg=s=>{$('zenTip').textContent=s};
-  const TIPS={rake:'Drag across the sand to rake it.',water:'Drag to dig a stream or a pond.',koi:'Tap the water to let a koi go.',bonsai:'Tap the sand to plant a bonsai.',rock:'Tap the sand to set a rock.',lantern:'Tap the sand to stand a lantern.'};
-  function down(e){if(wipe>=0)return;const p=pos(e);cv.setPointerCapture(e.pointerId);const it=hitItem(p.x,p.y);
-    if(it&&tool!=='koi'){mv={it,ox:it.x-p.x,oy:it.y-p.y};return}
-    if(tool==='rake'||tool==='water'){drag=p;lastP=p;dir=null;if(tool==='water'){paintWater(p.x,p.y);calcDepth()}else if(isW(p.x,p.y))rip.push({x:p.x,y:p.y,r:0})}
-    else if(tool==='koi'){if(isW(p.x,p.y)){if(koi.length>=12){msg('The pond is full of koi!');return}addKoi(p.x,p.y);rip.push({x:p.x,y:p.y,r:0});store_()}else msg('Koi need water: dig some with the Water tool first.')}
-    else{if(isW(p.x,p.y)){msg('That spot is water: pick a sandy spot.');return}if(items.length>=24){msg('The garden is full! Drag something off to make room.');return}
-      items.push({k:tool,x:Math.round(p.x),y:Math.round(p.y)+deco(tool).height/2|0});if(tool==='rock')rings(p.x,p.y-1,5);store_()}}
-  function move(e){const p=pos(e);if(mv){mv.it.x=Math.round(p.x+mv.ox);mv.it.y=Math.round(p.y+mv.oy);return}
-    cv.style.cursor=hitItem(p.x,p.y)&&tool!=='koi'?'grab':'crosshair';
-    if(!drag)return;const dx=p.x-lastP.x,dy=p.y-lastP.y,L=Math.hypot(dx,dy);if(L<.5)return;
-    let ux=dx/L,uy=dy/L;if(dir){ux=dir[0]*.4+ux*.6;uy=dir[1]*.4+uy*.6;const n=Math.hypot(ux,uy);ux/=n;uy/=n}dir=[ux,uy];
-    for(let s=0;s<=L;s+=.5){const x=lastP.x+dx*s/L,y=lastP.y+dy*s/L;if(tool==='rake')stamp(x,y,ux,uy);else paintWater(x,y)}
-    if(tool==='water')calcDepth();lastP=p}
-  function up(e){if(mv){const it=mv.it;if(it.x<-4||it.x>W+4||it.y<0||it.y>H+12){items.splice(items.indexOf(it),1)}else{it.x=Math.max(0,Math.min(W,it.x));it.y=Math.max(4,Math.min(H+2,it.y))}mv=null;store_()}
-    if(drag){drag=null;if(tool==='water'){koi=koi.filter(k=>isW(k.x,k.y))}store_()}}
-  function setTool(k){tool=k;document.querySelectorAll('#zenTools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===k));msg(TIPS[k])}
+    if(ok(k.a)){k.x+=Math.cos(k.a)*k.v*dt;k.y+=Math.sin(k.a)*k.v*dt}
+    if((k.rt-=dt)<0){k.rt=7+Math.random()*12;rip.push({x:k.x+Math.cos(k.a)*1.5,y:k.y+Math.sin(k.a)*1.5,r:0})}}
+  function nearestWater(x,y,r){let best=null,bd=1e9;for(let yy=Math.max(0,Math.floor(y-r));yy<=Math.min(H-1,y+r);yy++)for(let xx=Math.max(0,Math.floor(x-r));xx<=Math.min(W-1,x+r);xx++){
+      const i=yy*W+xx;if(ty[i]!==1||depth[i]<2)continue;const d=(xx-x)**2+(yy-y)**2;if(d<bd){bd=d;best=[xx+.5,yy+.5]}}return best}
+
+  /* ---- one tree and one rock, in the town's style; they settle into whatever ground they sit on ---- */
+  const LEAF=['#2e5a30','#3f7a3a','#5a9a48','#7cba5a'],STONE=['#6a6872','#8a8892','#aaa8b2','#c8c6ce'],MS=['#3f7438','#4f8a45','#6aa852','#8cc46a'];
+  const ball=(P,cx,cy,rx,ry,C,sd=0,only)=>{for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const nx=(x+.5-cx)/rx,ny=(y+.5-cy)/ry,d=nx*nx+ny*ny;
+      if(d>1||(only&&!only(x,y)))continue;const l=-(nx*.7+ny*.85)+(1-d)*.45+(hash(x*7+sd,y*13+sd)-.5)*.5;P(x,y,C[l>.8?3:l>.2?2:l>-.45?1:0])}};
+  const ln=(P,x0,y0,x1,y1,c)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let i=0;i<=n;i++)P(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),c)};
+  const DECO={
+    /* a cloud-pruned pine: a curving trunk holding three soft green pads */
+    tree:()=>G(22,26,0,(R,P)=>{const b='#6a4430',bl='#8a5a3a',bd='#4e3222';
+      ln(P,10,25,10,19,b);ln(P,11,25,11,19,b);ln(P,10,19,12,14,b);ln(P,11,19,13,14,b);ln(P,12,14,11,8,b);ln(P,13,14,12,8,b);P(9,25,b);P(12,25,b);
+      for(let y=19;y<26;y++)P(10,y,bl);for(let y=19;y<26;y+=2)P(11,y,bd);ln(P,11,18,5,15,b);ln(P,13,13,17,10,b);
+      ball(P,5.5,14,5.4,2.8,LEAF,1);ball(P,16.5,9.5,5,2.6,LEAF,2);ball(P,11,4,6.2,3.4,LEAF,3)}),
+    /* a rounded garden rock with a little moss on top */
+    rock:()=>G(14,9,0,(R,P)=>{ball(P,7,4.8,6.7,4.3,STONE,4);ball(P,6,2.6,4.6,1.8,MS,5,(x,y)=>hash(x*3,y*5)<.72)})};
+  const deco=k=>sc('zen2'+k,DECO[k]);
+  /* where the sprite's bottom edge sits, column by column, so the ground can lap over it */
+  const BASE={};function baseOf(k){if(BASE[k])return BASE[k];const c=deco(k),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,out=[];
+    for(let x=0;x<c.width;x++){let y=c.height-1;while(y>=0&&d[(y*c.width+x)*4+3]===0)y--;out.push(y)}return BASE[k]=out}
+  function drawDeco(it){const c=deco(it.k),x0=Math.round(it.x)-(c.width>>1),y0=Math.round(it.y)-c.height+2,b=baseOf(it.k),cx=Math.round(it.x),by=Math.round(it.y);
+    /* a soft contact shadow, the same colour as the ground under it, just deeper */
+    const w=Math.round(c.width*(it.k==='tree'?.32:.46));for(let j=-1;j<=1;j++){const ww=Math.round(w*Math.sqrt(1-j*j/2.4));for(let x=cx+1-ww;x<cx+1+ww;x++){const g=ground(x,by+j);ctx.fillStyle=rgb([g[0]*.8,g[1]*.8,g[2]*.84]);ctx.fillRect(x,by+j,1,1)}}
+    ctx.drawImage(c,x0,y0);
+    /* the ground laps over the bottom edge: sand, moss or a damp bank, whichever it's standing on */
+    for(let i=0;i<b.length;i++){if(b[i]<0)continue;const x=x0+i,y=y0+b[i],g=ground(x,y+1),under=moss[at(Math.max(0,Math.min(W-1,x)),Math.min(H-1,y))];
+      if(hash(x,it.y)<.55){ctx.fillStyle=rgb([g[0]*.72,g[1]*.72,g[2]*.78]);ctx.fillRect(x,y,1,1)}
+      if(under&&hash(x*3,it.y)<.4){ctx.fillStyle=rgb(MOSS[3]);ctx.fillRect(x,y-1,1,1)}}}
+  const footprint=it=>it.k==='tree'?[3,1]:[5,2];
+  function rebuildFoot(){foot.fill(0);for(const it of items){const [rx,ry]=footprint(it);for(let y=it.y-2*ry;y<=it.y;y++)for(let x=it.x-rx;x<=it.x+rx;x++)if(inb(x,y))foot[y*W+x]=1}}
+  const dry=(x,y)=>[-2,0,2].every(dx=>inb(x+dx,y-1)&&!ty[at(x+dx,y-1)]);
+  function hitItem(x,y){for(let i=items.length-1;i>=0;i--){const it=items[i],c=deco(it.k);if(x>=it.x-c.width/2&&x<=it.x+c.width/2&&y>=it.y-c.height+2&&y<=it.y+2)return it}return null}
+
+  /* ---- saving: in this browser only ---- */
+  function flush(){clearTimeout(saveT);saveT=0;if(!h||wipe>=0)return;let hs='',ts='';for(let i=0;i<N;i++){hs+=String.fromCharCode(h[i]+50);ts+=ty[i]}
+    store.set(KEY,{W,H,h:hs,t:ts,items,koi:koi.map(k=>k.pat)})}
+  function saveSoon(){clearTimeout(saveT);saveT=setTimeout(flush,500)}
+  function load(){const s=store.get(KEY);h.fill(0);ty.fill(0);items=[];koi=[];if(!s||!s.h){starter();return}
+    for(let y=0;y<Math.min(H,s.H);y++)for(let x=0;x<Math.min(W,s.W);x++){const j=y*s.W+x,i=y*W+x;if(j<s.h.length)h[i]=Math.max(-2,Math.min(2,s.h.charCodeAt(j)-50));if(s.t&&s.t[j]==='1')ty[i]=1}
+    items=(s.items||[]).map(it=>({...it,k:it.k==='bonsai'?'tree':it.k})).filter(it=>DECO[it.k]&&it.y<=H+2);rebuildFoot();calcWater();
+    for(const p of s.koi||[]){const q=[];for(let i=0;i<N;i++)if(depth[i]>=2)q.push(i);if(q.length){const i=q[Math.floor(Math.random()*q.length)];addKoi(i%W+.5,(i/W|0)+.5,p)}}}
+  /* the garden you start with: a small pond with koi, raked sand, a rock and a pine */
+  function starter(){for(let y=0;y<H;y++)for(let x=0;x<W;x++)h[y*W+x]=Math.round(2*Math.cos(2*Math.PI*(y+Math.sin(x/16)*2.5)/3));
+    const px=W*.36,py=H*.3;opt.water=2;for(let r=0;r<=1;r+=.25)for(let a=0;a<6.28;a+=.35)water(px+Math.cos(a)*r*24+Math.sin(a*3)*3,py+Math.sin(a)*r*14+Math.cos(a*2)*2);
+    for(let k=0;k<6;k++)water(px+22+k*3.5,py+12+k*2.2);opt.water=1;beautify();
+    items=[{k:'rock',x:Math.round(W*.74),y:Math.round(H*.36)},{k:'tree',x:Math.round(W*.78),y:Math.round(H*.72)},{k:'rock',x:Math.round(W*.2),y:Math.round(H*.7)}];rebuildFoot();
+    for(let i=0;i<3;i++){const q=nearestWater(px+(i-1)*6,py+(i%2)*3,20);if(q)addKoi(q[0],q[1],i)}}
+
+  /* ---- input ---- */
+  const pos=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left-cv.clientLeft)*W/cv.clientWidth,y:(e.clientY-b.top-cv.clientTop)*H/cv.clientHeight}};
+  const TIPS={rake:'Drag across the sand to rake it.',water:'Drag to draw a pond or a stream.',koi:'Tap the water to let a koi go.',tree:'Tap the ground to plant a pine.',rock:'Tap the ground to set a rock.'};
+  function down(e){if(wipe>=0||e.button>0)return;const p=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}const it=hitItem(p.x,p.y);
+    if(it&&tool!=='koi'){act={k:'move',it,ox:it.x-p.x,oy:it.y-p.y,x:it.x,y:it.y};return}
+    if(tool==='rake')act={k:'rake',last:p,pen:{...p},dir:null};
+    else if(tool==='water'){water(p.x,p.y);calcWater();act={k:'water',last:p}}
+    else if(tool==='koi'){if(dep(p.x,p.y)>=2){if(koi.length>=12){msg('The pond is full of koi!');return}addKoi(p.x,p.y);rip.push({x:p.x,y:p.y,r:0});saveSoon()}
+      else msg(ty.includes(1)?'Tap a little further into the pond.':'Koi need water: draw a pond with the Water tool first.')}
+    else{const x=Math.round(p.x),y=Math.round(p.y+1);if(!dry(x,y)){msg('That spot is water: pick a spot on the ground.');return}if(items.length>=24){msg('The garden is full! Drag something off to make room.');return}
+      items.push({k:tool,x,y});rebuildFoot();saveSoon()}}
+  function move(e){const p=pos(e);if(!act){cv.style.cursor=hitItem(p.x,p.y)&&tool!=='koi'?'grab':'crosshair';return}
+    if(act.k==='move'){act.it.x=Math.round(p.x+act.ox);act.it.y=Math.round(p.y+act.oy);cv.style.cursor='grabbing';return}
+    if(act.k==='rake'){/* with auto-smooth on, the rake trails gently behind the pointer, so curves come out clean */
+      const tgt=opt.smooth?{x:act.pen.x+(p.x-act.pen.x)*.35,y:act.pen.y+(p.y-act.pen.y)*.35}:p;act.pen=tgt;
+      const dx=tgt.x-act.last.x,dy=tgt.y-act.last.y,L=Math.hypot(dx,dy);if(L<.5)return;let ux=dx/L,uy=dy/L;
+      if(act.dir){const k=opt.smooth?.7:.4;ux=act.dir[0]*k+ux*(1-k);uy=act.dir[1]*k+uy*(1-k);const n=Math.hypot(ux,uy);ux/=n;uy/=n}act.dir=[ux,uy];
+      for(let s=0;s<=L;s+=.5)stamp(act.last.x+dx*s/L,act.last.y+dy*s/L,ux,uy);act.last=tgt;return}
+    if(act.k==='water'){const dx=p.x-act.last.x,dy=p.y-act.last.y,L=Math.hypot(dx,dy);if(L<.5)return;for(let s=0;s<=L;s+=.8)water(act.last.x+dx*s/L,act.last.y+dy*s/L);calcWater();act.last=p}}
+  function up(){const a=act;act=null;if(!a)return;
+    if(a.k==='water'){beautify();koi=koi.filter(k=>dep(k.x,k.y)>=1);saveSoon()}
+    else if(a.k==='rake')saveSoon();
+    else if(a.k==='move'){const it=a.it;if(it.x<-4||it.x>W+4||it.y<0||it.y>H+12){items.splice(items.indexOf(it),1);msg('Put away.')}
+      else{it.x=Math.max(1,Math.min(W-2,it.x));it.y=Math.max(4,Math.min(H-1,it.y));if(!dry(it.x,it.y)){it.x=a.x;it.y=a.y;msg('That spot is water: it needs dry ground.')}}rebuildFoot();saveSoon()}}
+  /* ---- the options under the tools ---- */
+  function opts(){const box=$('zenOpts');box.innerHTML='';
+    const sizes=(label,key)=>{const s=document.createElement('span');s.className='zolab';s.textContent=label;box.append(s);
+      ['S','M','L'].forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.className='zo';b.textContent=l;b.title=['Small','Medium','Large'][i];b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',opt[key]===i);
+        b.onclick=()=>{opt[key]=i;opts()};box.append(b)})};
+    if(tool==='rake'){sizes('Width','rake');const l=document.createElement('label');l.className='zocheck';l.innerHTML='<input type="checkbox"> Auto-smooth';const c=l.querySelector('input');c.checked=opt.smooth;c.onchange=()=>{opt.smooth=c.checked};box.append(l)}
+    else if(tool==='water')sizes('Size','water');
+    else{const s=document.createElement('span');s.className='zolab';s.textContent={koi:'Each koi is a surprise colour.',tree:'A little cloud-pruned pine.',rock:'A mossy garden rock.'}[tool];box.append(s)}}
+  function setTool(k){tool=k;document.querySelectorAll('#zenTools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===k));opts();msg(TIPS[k])}
   function reset(){if(wipe>=0)return;wipe=0;rip=[];msg('Smoothing the sand…')}
-  function step(dt,t){if(!cv)return;if(wipe>=0){const y0=Math.floor(wipe);wipe+=dt*H*1.6;for(let y=y0;y<Math.min(H,Math.floor(wipe));y++)for(let x=0;x<W;x++){h[y*W+x]=0;ty[y*W+x]=0}
-      items=items.filter(it=>it.y-4>wipe);koi=koi.filter(k=>isW(k.x,k.y));if(wipe>=H){wipe=-1;calcDepth();store_();msg(TIPS[tool])}}
+  /* ---- each frame ---- */
+  function step(dt,t){if(!cv||!h)return;
+    if(wipe>=0){const y0=Math.floor(wipe);wipe+=dt*H*1.5;for(let y=y0;y<Math.min(H,Math.floor(wipe));y++)for(let x=0;x<W;x++){h[y*W+x]=0;ty[y*W+x]=0}
+      items=items.filter(it=>it.y-4>wipe);koi=koi.filter(k=>k.y>wipe+2);calcWater();if(wipe>=H){wipe=-1;rebuildFoot();saveSoon();msg(TIPS[tool])}}
     for(const k of koi)swim(k,dt);
-    render(t);
-    for(const r of rip){r.r+=dt*10;for(let a=0;a<24;a++){const x=r.x+Math.cos(a/24*6.283)*r.r,y=r.y+Math.sin(a/24*6.283)*r.r;if(isW(x,y)){ctx.fillStyle=`rgba(220,248,250,${Math.max(0,.8-r.r/10)})`;ctx.fillRect(Math.round(x),Math.round(y),1,1)}}}rip=rip.filter(r=>r.r<8);
+    paint(t);
+    for(const r of rip){r.r+=dt*6;for(let a=0;a<20;a++){const x=r.x+Math.cos(a/20*6.283)*r.r,y=r.y+Math.sin(a/20*6.283)*r.r*.8;if(isW(x,y)){ctx.fillStyle=`rgba(222,244,238,${Math.max(0,.5-r.r/12)})`;ctx.fillRect(Math.round(x),Math.round(y),1,1)}}}rip=rip.filter(r=>r.r<6);
     for(const k of koi)drawKoi(k);
-    if(wipe>=0){ctx.fillStyle='#9a6634';ctx.fillRect(0,Math.floor(wipe),W,2);for(let x=2;x<W;x+=4)ctx.fillRect(x,Math.floor(wipe)+2,1,2)}
-    const sorted=items.slice().sort((a,b)=>a.y-b.y);for(const it of sorted){const c=deco(it.k);ctx.fillStyle='rgba(120,90,50,.28)';for(let j=-1;j<=1;j++){const w=Math.round(c.width*.42*Math.sqrt(1-j*j/2.2));ctx.fillRect(Math.round(it.x)-w,Math.round(it.y)+j,w*2,1)}
-      ctx.drawImage(c,Math.round(it.x)-(c.width>>1),Math.round(it.y)-c.height+2)}
-}
-  function size(){const box=$('zen').getBoundingClientRect(),w=cv.clientWidth||300,avail=box.bottom-cv.getBoundingClientRect().top-$('zenFoot').offsetHeight-16;
-    const nh=Math.max(140,Math.min(300,Math.round(W*avail/w)));
-    if(nh!==H||!h){flush();H=nh;cv.height=H;cv.width=W;img=ctx.createImageData(W,H);alloc();load();calcDepth()}}
+    for(const it of items.slice().sort((a,b)=>a.y-b.y))drawDeco(it);
+    if(wipe>=0){ctx.fillStyle='#9a6634';ctx.fillRect(0,Math.floor(wipe),W,2);ctx.fillStyle='#7a4a24';for(let x=2;x<W;x+=4)ctx.fillRect(x,Math.floor(wipe)+2,1,2)}}
+  /* the garden keeps the size it was first made at, so nothing is ever cropped; the canvas just scales to the panel */
+  function size(){if(!cv)return;const st=$('zenStage'),w=st.clientWidth-24-8,hh=st.clientHeight-8;
+    if(!h){const s=store.get(KEY);H=s&&s.W===W&&s.H?s.H:Math.max(150,Math.min(300,Math.round(W*hh/Math.max(1,w))));cv.width=W;cv.height=H;alloc();load()}
+    const k=Math.min(w/W,hh/H);cv.style.width=Math.round(W*k+8)+'px';cv.style.height=Math.round(H*k+8)+'px'}
   function init(){if(cv)return;cv=$('zenCv');ctx=cv.getContext('2d');
     cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',move);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-    const ICON={rake:()=>G(9,9,0,(R,P)=>{R(1,6,7,1,'#9a6634');[1,3,5,7].forEach(x=>R(x,7,1,2,'#9a6634'));line2(R,4,6,7,0,'#c9a26a')}),water:()=>G(9,9,0,(R,P)=>{R(3,1,3,2,'#4fa3f7');R(2,3,5,3,'#4fa3f7');R(3,6,3,2,'#4fa3f7');P(3,3,'#cdeefa');P(4,0,'#4fa3f7')}),
-      koi:()=>G(9,7,0,(R,P)=>{R(1,2,5,3,'#f28c28');R(2,3,3,1,'#fffaf0');P(6,3,'#f28c28');R(7,1,1,5,'#f6a84a');P(5,2,K);P(0,3,'#f28c28')}),
-      bonsai:()=>deco('bonsai'),rock:()=>deco('rock'),lantern:()=>deco('lantern')};
-    document.querySelectorAll('#zenTools button').forEach(b=>{const c=sc('zi'+b.dataset.tool,ICON[b.dataset.tool]);b.querySelector('img').src=c.toDataURL();b.onclick=()=>setTool(b.dataset.tool)});
+    const ICON={rake:()=>G(11,11,0,(R,P)=>{ln(P,10,0,5,5,'#d8b47a');ln(P,9,0,4,5,'#a87a44');R(1,6,8,2,'#9a6634');R(1,6,8,1,'#c08a50');[1,3,5,7].forEach(x=>R(x,8,1,3,'#7a4a24'))}),
+      water:()=>G(9,11,0,(R,P)=>{ball(P,4.5,7,4.2,3.8,['#3a8a9a','#56a8ac','#80c4b8','#d8f2ea'],1);P(4,0,'#56a8ac');R(4,1,2,1,'#56a8ac');R(3,2,3,2,'#56a8ac');P(3,2,'#80c4b8');P(2,6,'#eefaf4')}),
+      koi:()=>G(11,6,0,(R,P)=>{R(1,1,6,4,'#f28c28');R(2,2,3,1,'#fffaf0');P(0,2,'#f28c28');P(0,3,'#f28c28');R(7,2,1,2,'#f28c28');R(8,1,1,4,'#f6a84a');R(9,0,1,6,'#f6a84a');P(1,2,K)}),
+      tree:()=>deco('tree'),rock:()=>deco('rock')};
+    document.querySelectorAll('#zenTools button').forEach(b=>{const c=sc('zi2'+b.dataset.tool,ICON[b.dataset.tool]),i=b.querySelector('img'),s=Math.max(1,Math.floor(Math.min(22/c.width,22/c.height)));
+      i.src=c.toDataURL();i.width=c.width*s;i.height=c.height*s;b.onclick=()=>setTool(b.dataset.tool)});
     $('zenReset').onclick=reset}
-  const line2=(R,x0,y0,x1,y1,c)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)R(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),1,1,c)};
   return{init,size,step,setTool,flush,get tool(){return tool}}})();
 
 /* ---- the tab on the left wall, and switching the puzzle out and back ---- */
