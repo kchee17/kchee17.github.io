@@ -552,6 +552,7 @@ button{font:inherit;color:inherit}
 .hw .mini.dk em{color:#ffb3a3;font-family:"Press Start 2P",monospace;font-size:8px;margin-top:3px}
 .hw .okmark{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#3fbf5a;color:#fff;font:700 15px/1 Nunito,sans-serif;border:2px solid var(--ink)}
 .hwnote{text-align:center;font-size:14px;margin:12px 0 0}
+.hwnote .nowrap{white-space:nowrap}
 @media(max-width:420px){.hw{grid-template-columns:1fr}}
 .card .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .ghost{position:fixed;pointer-events:none;z-index:60;image-rendering:pixelated;transform:translate(-50%,-60%) scale(1.05);filter:drop-shadow(3px 4px 0 rgba(0,0,0,.25))}
@@ -1069,7 +1070,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
     <li class="wide"><div class="pic"><i class="n">5</i><span class="mini dk"><img data-hw="mini" alt=""><em>+30s</em></span><span class="mini dk"><img data-hw="mega" alt=""><em>+60s</em></span></div>
       <b>Stuck? Use a hint!</b><small>Mini gives a nudge. Mega gives a big clue.</small></li>
   </ol>
-  <p class="hwnote">Every puzzle has exactly one answer, so you never need to guess.<br><b>Time penalties:</b> first wrong answer +1 min, then +2 min each · Mini hint +30s · Mega hint +60s</p>
+  <p class="hwnote">Every puzzle has exactly one answer, so you never need to guess.<br><b>Time penalties:</b> first wrong answer +1 min, then +2 min each<br><span class="nowrap">Mini hint +30s · Mega hint +60s</span></p>
   <div class="btns"><button class="btn primary" data-close>Got it</button></div>
 </div></div>
 
