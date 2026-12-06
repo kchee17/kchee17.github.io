@@ -1113,6 +1113,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 
 <script>
 {
+const LANDING_URL=location.href;  /* the address the visit arrived on, utm_ tags and all, kept for analytics before the puzzle tidies the address bar */
 /* ---------- seeded random ---------- */
 function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return (h^h>>>16)>>>0}
 function rngFrom(seed){let a=hashStr(String(seed));return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1991,7 +1992,8 @@ function hintList(){if(S.pz.stage==null)return Object.keys(HINT).flatMap(h=>[...
   const c={mini:0,mega:0},per={};return S.hintLog.map(e=>{const i=c[e.h]++,k=e.st+e.h;per[k]=(per[k]??-1)+1;return{h:e.h,i,st:e.st,t:S.pz.hints[e.h][per[k]]}}).filter(e=>e.st===S.pz.stage)}
 function renderClues(){$('clues').innerHTML=S.pz.clues.map((c,i)=>`<li><button class="clue${S.struck.has(i)?' done':''}" data-clue="${i}" aria-pressed="${S.struck.has(i)}"><i>${i+1}.</i><span>${c}</span></button></li>`).join('')
   +hintList().map(({h,i,t})=>`<li><div class="clue hinted" id="hint-${h}-${i}"><img src="${dragonSpr(h)}" alt=""><span><b>${HINT[h].name}${used(h)>1?' '+(i+1):''}:</b> ${t}</span></div></li>`).join('');moreClues()}
-function useHint(h){if(!S||!S.started||S.solved||used(h)>=hintMax(h))return;S.hints[h]=used(h)+1;if(S.pz.stage!=null)S.hintLog.push({h,st:S.pz.stage});renderClues();render();tick();
+function useHint(h){if(!S||!S.started||S.solved||used(h)>=hintMax(h))return;S.hints[h]=used(h)+1;
+  if(gaOnce(S,'h'+h+used(h)))track('hint_use',{...gaPz(),hint_type:h,hint_number:used(h)});if(S.pz.stage!=null)S.hintLog.push({h,st:S.pz.stage});renderClues();render();tick();
   $('msg').textContent=S.cozy?`${HINT[h].name} added to the clues.`:`${HINT[h].name} added to the clues. +${HINT[h].pen}s added to your time.`;$('hint-'+h+'-'+(used(h)-1)).scrollIntoView({block:'nearest',behavior:'smooth'})}
 document.querySelectorAll('[data-hint]').forEach(b=>b.onclick=()=>useHint(b.dataset.hint));
 
@@ -2056,8 +2058,9 @@ function toTray(kind,idx){const from=where(kind,idx);if(from>=0)S.slots[from][ki
 let suppress=false;
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-archive]')){$('faqModal').classList.remove('open');openArchive();return}
-  if(e.target.closest('[data-how]')){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();$('faqModal').classList.remove('open');openModal('howModal');return}
-  const cls=e.target.closest('[data-close]');if(cls){cls.closest('.modal').classList.remove('open');restoreBoard();return}
+  if(e.target.closest('[data-how]')){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();$('faqModal').classList.remove('open');if(!$('howModal').classList.contains('open')&&gaOnce(null,'tb'+ctDate()))track('tutorial_begin',{source:'game'});openModal('howModal');return}
+  const cls=e.target.closest('[data-close]');if(cls&&cls.closest('#howModal')&&cls.classList.contains('primary')&&gaOnce(null,'tc'+ctDate()))track('tutorial_complete',{source:'game'});  /* "Got it" */
+  if(cls){cls.closest('.modal').classList.remove('open');restoreBoard();return}
   const clue=e.target.closest('.clue');if(clue&&S){const i=+clue.dataset.clue;S.struck.has(i)?S.struck.delete(i):S.struck.add(i);renderClues();return}
   if(!S||suppress||!S.started||S.solved)return;
   const zone=e.target.closest('.zone'),tok=e.target.closest('.token[data-drag]'),tray=e.target.closest('#tray');
@@ -2101,18 +2104,21 @@ function pause(){if(!S||!S.started||S.solved)return;tick();saveProg();S.started=
   $('resumeNote').textContent=S.cozy?'Paused! Your pieces are where you left them.':`Paused! Your pieces are where you left them, and the clock picks up at ${fmt(total())} when you press Resume.`;
   render();tick();openModal('startModal')}
 $('pauseBtn').onclick=pause;
-$('startBtn').onclick=()=>{$('startModal').classList.remove('open');$('modePick').hidden=true;S.started=true;S.t0=performance.now()-S.raw*1000;$('layout').classList.remove('locked');render();
+$('startBtn').onclick=()=>{$('startModal').classList.remove('open');$('modePick').hidden=true;
+  if(!S.raw&&!S.pz.stage&&!S.gaStarted&&gaOnce(S,'s')){S.gaStarted=true;track('puzzle_start',gaPz())}  /* a fresh start only: not Resume, not Part 2's Go!, not again after a reload */
+  S.started=true;S.t0=performance.now()-S.raw*1000;$('layout').classList.remove('locked');render();
   if(innerWidth<=600)scrollTo({top:Math.max(0,document.querySelector('.top .timer').getBoundingClientRect().top+scrollY-6),behavior:'smooth'})};  /* phones: timer, board, items and clues fill the screen */
 $('resetBtn').onclick=()=>{S.slots.forEach(s=>{for(const k in s)s[k]=null});S.sel=null;$('msg').textContent='';render()};
 $('submitBtn').onclick=()=>{
   const ok=S.slots.every((s,k)=>S.pz.cats.every(c=>s[c.key]===S.pz.sol[k][c.key]));
   if(ok&&S.pz.next){toPart2();return}
   if(ok){tick();S.solved=true;S.sel=null;S.marks={};$('layout').classList.add('solved');$('msg').textContent='Everything is in the right place. Nice work!';
-    saveSolve();render();
+    saveSolve();render();gaSolved();
     celebrate(()=>showWin(false))}
   else{S.mistakes++;S.marks={};let right=0;const all=S.slots.length;
     S.slots.forEach((s,k)=>{const ok=S.pz.cats.every(c=>s[c.key]===S.pz.sol[k][c.key]);if(ok)right++;S.marks[k]={sig:spotSig(k),ok}});
     const blind=settings().puzzler;if(blind)S.marks={};else S.sawMarks=true;  /* a solve only counts as blind if no marks were ever shown */
+    if(gaOnce(S,'w'+(S.pz.stage||0)+(S.cozy?'c':'')+S.mistakes))track('submit_incorrect',{...gaPz(),attempt_number:S.mistakes,spots_right:right,spots_total:all});
     tick();render();$('msg').textContent=`Not quite. ${S.cozy?'':`+${S.mistakes>1?'2 minutes':'1 minute'} added to your time. `}${blind?'Something is still out of place. Keep going!':`${right} of ${all} spots ${right===1?'is':'are'} all right (green ✓). Each red spot has something out of place.`}`;
     const l=$('line');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake')}};
 /* a two-part puzzle: Part 1 solved. The clock stops, everyone boards the train, and Part 2 starts from its own Go! */
@@ -2809,7 +2815,7 @@ async function resultCard(){
 let shareBlob=null,shareURL=null;
 const shareName=()=>'logixels-'+(S.mode==='practice'?'practice':(S.pz.label||'result').toLowerCase().replace(/\s+/g,'-'))+'.png';
 const shMsg=t=>{$('shMsg').textContent=t;clearTimeout(shMsg.t);if(t)shMsg.t=setTimeout(()=>$('shMsg').textContent='',2600)};
-$('copyBtn').onclick=async()=>{$('shareImg').removeAttribute('src');$('shareWait').hidden=false;shMsg('');
+$('copyBtn').onclick=async()=>{track('share_open',gaPz());$('shareImg').removeAttribute('src');$('shareWait').hidden=false;shMsg('');
   $('shNative').hidden=!navigator.share;$('shCopyImg').hidden=!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
   $('shEmail').href='mailto:?subject='+encodeURIComponent('My Logixels result')+'&body='+encodeURIComponent(shareText());
   $('shareModal').classList.add('open');
@@ -2820,10 +2826,12 @@ $('copyBtn').onclick=async()=>{$('shareImg').removeAttribute('src');$('shareWait
 $('shNative').onclick=async()=>{const text=shareText();
   try{const file=shareBlob&&new File([shareBlob],shareName(),{type:'image/png'});
     if(file&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text,title:'Logixels'});
-    else await navigator.share({text,title:'Logixels'})}
+    else await navigator.share({text,title:'Logixels'});gaShare('native')}
   catch(e){if(e&&e.name!=='AbortError')shMsg("Sharing didn't work here. Try Copy text instead.")}};
-$('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(shareText());shMsg('Copied! Paste it anywhere.')}catch(e){shMsg('Copying is blocked in this browser.')}};
-$('shCopyImg').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':shareBlob})]);shMsg('Image copied!')}catch(e){shMsg("Couldn't copy the image here. Try Download image.")}};
+$('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(shareText());shMsg('Copied! Paste it anywhere.');gaShare('copy_text')}catch(e){shMsg('Copying is blocked in this browser.')}};
+$('shCopyImg').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':shareBlob})]);shMsg('Image copied!');gaShare('copy_image')}catch(e){shMsg("Couldn't copy the image here. Try Download image.")}};
+$('shDownload').addEventListener('click',()=>gaShare('download'));$('shEmail').addEventListener('click',()=>gaShare('email'));
+function gaShare(method){track('share',{...gaPz(),method,content_type:'result',item_id:S.pz.id})}
 document.querySelectorAll('[data-shclose]').forEach(b=>b.onclick=()=>{$('shareModal').classList.remove('open');$('copyBtn').focus({preventScroll:true})});
 const closeAll=()=>{document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));restoreBoard()};
 function load(make,mode,msg,now){closeAll();if(now)return init(make(),mode);  /* now: build it before the page first paints (page load only), so the board doesn't jump into place */
@@ -2835,7 +2843,7 @@ const PRACTICE={easy:'easy-3',medium:'medium-2',hard:'hard-7',extreme:'extreme-9
 const LOADMSG={easy:'Brewing potions…',medium:'Building the treehouse…',hard:'Setting the tables…',extreme:'Charting the orbits…'};
 const practice=lv=>load(()=>gridPuzzle(lv,PRACTICE[lv],'practice-'+lv,'Practice'),'practice',LOADMSG[lv]);
 $('practiceBtn').onclick=()=>openModal('practiceModal');$('winArchive').onclick=()=>{closeAll();openArchive()};
-document.querySelectorAll('[data-practice]').forEach(b=>b.onclick=()=>practice(b.dataset.practice));
+document.querySelectorAll('[data-practice]').forEach(b=>b.onclick=()=>{track('difficulty_select',{difficulty:b.dataset.practice});practice(b.dataset.practice)});
 /* The daily puzzles, oldest first, each with the date it goes live (midnight US Central time) and its own fixed seed.
    To add tomorrow's puzzle, add one line at the end with the next date: it stays hidden until midnight Central,
    so it can be uploaded early. Never change or remove an existing line's id: players' saved results, streaks and
@@ -2862,7 +2870,7 @@ let cozyNews=false;
 function freshDaily(){const k='pixellogic:seenDaily';if(store.get(k)===TODAY.id)return;store.set(k,TODAY.id);const st=settings();
   if(st.cozy&&!store.get(progKey(TODAY.id))&&!store.get('pixellogic:'+TODAY.id)&&!cozyDays().includes(TODAY.id)){st.cozy=false;store.set('pixellogic:settings',st);cozyNews=true}}
 const daily=now=>{freshDaily();return load(()=>dayPuzzle(TODAY),'daily',TODAY.msg,now===true)};
-function openArchive(){const past=DAYS.slice(0,-1).reverse();
+function openArchive(){const past=DAYS.slice(0,-1).reverse();if(!$('archiveModal').classList.contains('open'))track('archive_open');
   $('archiveList').innerHTML=past.length?past.map(d=>{const T=THEMES[LEVELS[d.lv].theme],res=store.get('pixellogic:'+d.id),
     tot=res?res.raw+wrongPen(res.mistakes)+Object.keys(HINT).reduce((t,h)=>t+(res.hints&&res.hints[h]?HINT[h].pen:0),0):0;
     return`<button class="btn lvlbtn" data-day="${DAYS.indexOf(d)}"><img src="${LOGO[T.theme]()}" alt=""><b>${d.label}</b><small>${T.place} · ${d.diff} · ${d.size}<br><em>${res?'Solved in '+fmt(tot):'Not played yet'}</em></small></button>`}).join('')
@@ -3118,7 +3126,7 @@ const mugSpr=()=>spr('mug',()=>{const g=grid(13,13),cr='#fff8e6';[[3,0],[4,1],[3
   g.r(1,4,9,8,cr);g.r(2,4,7,1,'#8a5a3a');g.r(1,7,9,2,'#7cc05a');g.r(2,5,1,5,'#ffffff');g.r(8,5,1,6,'#e6dccb');g.r(2,11,7,1,'#e6dccb');
   g.r(10,6,2,1,cr);g.r(11,7,1,3,cr);g.r(10,10,2,1,cr);g.p(5,8,'#ff9ab0');return toImg(g)});
 $('mpClassic').src=winIcon('watch');$('mpCozy').src=mugSpr();
-$('modePick').onclick=e=>{const b=e.target.closest('button');if(b)setMode('cozy',b.dataset.m==='cozy')};
+$('modePick').onclick=e=>{const b=e.target.closest('button');if(b)setMode('cozy',b.dataset.m==='cozy','start_screen')};
 function paintModes(){const st=settings(),cz=!!(S&&S.cozy);document.querySelectorAll('#modePick button').forEach(b=>b.setAttribute('aria-checked',String((b.dataset.m==='cozy')===cz)));
   $('pickNote').innerHTML=cz?'<b>Once you press Start, today\'s puzzle stays cozy until it\'s&nbsp;solved.</b>':'Change your mind later? Turn Cozy mode on at any time in your account&nbsp;settings!';$('cozyToggle').setAttribute('aria-checked',st.cozy);$('puzzlerToggle').setAttribute('aria-checked',st.puzzler);
   const keep=S&&S.cozy&&!st.cozy&&!S.solved;$('cozyNote').hidden=!keep;$('cozyNote').textContent=keep?"Today's puzzle stays in cozy mode until you finish it.":'';
@@ -3130,7 +3138,7 @@ function setRules(){$('startRules').innerHTML=S.cozy?'<b>Cozy mode is on:</b> no
 /* a daily puzzle played in cozy mode stays cozy until it's finished (no switching back to the timed version once it's begun) */
 const cozyLocked=()=>!!(S&&S.cozy&&S.mode==='daily'&&!S.solved&&(S.started||S.acctPaused||S.raw>0));
 function cozyOff(){S.cozy=false;S.mistakes=0;S.freeHints={mini:used('mini'),mega:used('mega')};S.raw=0;S.t0=performance.now();setRules()}
-function setMode(k,v){const st=settings();st[k]=v;store.set('pixellogic:settings',st);
+function setMode(k,v,src='settings'){const st=settings();if(st[k]!==v||(k==='cozy'&&S&&!S.solved&&!!S.cozy!==v))track(k==='cozy'?'mode_select':'puzzler_mode',k==='cozy'?{game_mode:v?'cozy':'classic',source:src}:{puzzler_mode:v?'on':'off'});st[k]=v;store.set('pixellogic:settings',st);
   if(S&&!S.solved){if(k==='cozy'&&v&&!S.cozy){S.cozy=true;setRules();saveProg()}
     if(k==='cozy'&&!v&&S.cozy&&!cozyLocked()){cozyOff();saveProg()}
     if(k==='puzzler'&&v){S.marks={}}renderClues();render();tick()}
@@ -3210,12 +3218,54 @@ let refreshDaily=false;
 function showSolvedToday(){const idle=S&&S.mode==='daily'&&!S.started&&!S.solved&&!S.acctPaused&&!document.querySelector('.modal.open:not(#startModal)');
   if(idle&&S.pz.id===TODAY.id&&store.get('pixellogic:'+TODAY.id))daily()}
 new MutationObserver(()=>{if(refreshDaily&&!$('acctModal').classList.contains('open')){refreshDaily=false;showSolvedToday()}}).observe($('acctModal'),{attributes:true,attributeFilter:['class']});
+/* ---------- analytics: Google Analytics 4 through Firebase Analytics (property G-6N8LL665YF) ----------
+   Loaded only once the page has finished loading and the browser is idle, and any failure is silent, so it never slows
+   or breaks a puzzle. Not loaded at all on this computer (localhost: events are only listed in window.__gaEvents, so
+   tests never reach the real property), or for browsers that ask not to be tracked (Global Privacy Control, Do Not Track).
+   Consent Mode: no ad storage or ad signals anywhere; in the EEA, UK and Switzerland analytics cookies stay off too
+   (Google then gets cookieless pings only). Events never carry a name, email or account id. Add ?ga_debug=1 to the
+   address to see a visit in GA's DebugView. Each event that a reload, Resume or a reopened result could repeat is sent
+   once, by a flag saved in this browser (pixellogic:ga, not synced) keyed by puzzle id, mode and count. */
+const FB_CONFIG={apiKey:RESULTS_DB.apiKey,authDomain:RESULTS_DB.projectId+'.firebaseapp.com',projectId:RESULTS_DB.projectId,storageBucket:RESULTS_DB.projectId+'.firebasestorage.app',
+  messagingSenderId:'834017689135',appId:'1:834017689135:web:b79179b24b9bf30d33d0da',measurementId:'G-6N8LL665YF'};
+let appP=null;
+const fbApp=()=>appP||(appP=import(FB_SDK+'firebase-app.js').then(A=>A.initializeApp(FB_CONFIG)).catch(e=>{appP=null;throw e}));  /* one app for sign-in and analytics */
+const GA_ON=!DEV_HOST&&navigator.globalPrivacyControl!==true&&navigator.doNotTrack!=='1'&&window.doNotTrack!=='1';
+const GA_EEA=['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'];
+const GA_Q=[];let gaSend=null;
+function track(name,params){try{const p={...params};
+  if(DEV_HOST)(window.__gaEvents=window.__gaEvents||[]).push([name,p]);
+  if(!GA_ON)return;if(gaSend)gaSend(name,p);else if(GA_Q.length<100)GA_Q.push([name,p])}catch(e){}}
+/* true the first time only. With a game state st, k is kept per puzzle and mode (daily/archive), saved so a reload can't
+   repeat it; a practice puzzle starts over on a reload and can be replayed, so each run keeps its own flags in memory */
+function gaOnce(st,k){try{if(st&&st.mode==='practice'){const g=st.gaFlags||(st.gaFlags=new Set());if(g.has(k))return false;g.add(k);return true}
+  const f=store.get('pixellogic:ga')||{},now=Math.floor(Date.now()/1000);if(st)k=st.pz.id+':'+st.mode+':'+k;
+  if(f[k])return false;f[k]=now;
+  for(const x in f)if(now-f[x]>180*86400)delete f[x];  /* forget flags after half a year */
+  localStorage.setItem('pixellogic:ga',JSON.stringify(f));return true}catch(e){return true}}
+/* what every puzzle event says about the puzzle */
+function gaPz(){if(!S)return{};const id=S.pz.id,d=SCHEDULE.find(x=>x.id===id);
+  return{puzzle_id:id,...(d?{puzzle_number:+dayNum(id)}:{}),puzzle_type:S.mode,game_mode:S.cozy?'cozy':'classic',
+    difficulty:(d?d.diff:id.startsWith('practice-')?id.slice(9):'').toLowerCase(),puzzler_mode:settings().puzzler?'on':'off'}}
+function gaSolved(){if(!gaOnce(S,'c'))return;const res=result(),w=curWrongPen(),h=hintPen();
+  track('puzzle_complete',{...gaPz(),...(S.cozy?{}:{completion_time_sec:Math.round(res.tot),play_time_sec:Math.round(S.raw),penalty_sec:Math.round(w+h),wrong_penalty_sec:w,hint_penalty_sec:h}),
+    wrong_answers:S.mistakes,mini_hints:used('mini'),mega_hints:used('mega'),result_tier:res.tier,flawless:res.flawless?'yes':'no'});
+  (S.newBadges||[]).forEach(b=>{if(gaOnce(null,'b'+b.id))track('unlock_achievement',{achievement_id:b.id})})}
+if(GA_ON){const go=()=>Promise.all([fbApp(),import(FB_SDK+'firebase-analytics.js')]).then(async([app,G])=>{
+    if(!await G.isSupported())return;
+    const dl=window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dl.push(arguments)};
+    gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+    gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:GA_EEA});
+    const a=G.initializeAnalytics(app,{config:{page_location:LANDING_URL,allow_google_signals:false,allow_ad_personalization_signals:false,...(/[?&]ga_debug=1\b/.test(LANDING_URL)?{debug_mode:true}:{})}});
+    gaSend=(n,p)=>{try{G.logEvent(a,n,p)}catch(e){}};GA_Q.splice(0).forEach(([n,p])=>gaSend(n,p))}).catch(()=>{});
+  const idle=()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):setTimeout(go,1500);
+  if(document.readyState==='complete')idle();else addEventListener('load',idle,{once:true})}
 /* the sign-in library (Firebase Auth), fetched on first use */
 let authP=null;
-const authLib=()=>authP||(authP=Promise.all([import(FB_SDK+'firebase-app.js'),import(FB_SDK+'firebase-auth.js')]).then(([A,F])=>{
-  const auth=F.getAuth(A.initializeApp({apiKey:RESULTS_DB.apiKey,authDomain:RESULTS_DB.projectId+'.firebaseapp.com',projectId:RESULTS_DB.projectId}));
+const authLib=()=>authP||(authP=Promise.all([fbApp(),import(FB_SDK+'firebase-auth.js')]).then(([app,F])=>{
+  const auth=F.getAuth(app);
   F.onAuthStateChanged(auth,acctUser);
-  return{signIn:()=>F.signInWithPopup(auth,new F.GoogleAuthProvider()),signOut:()=>F.signOut(auth)}}).catch(e=>{authP=null;throw e}));
+  return{signIn:()=>F.signInWithPopup(auth,new F.GoogleAuthProvider()),signOut:()=>F.signOut(auth),isNew:r=>{try{return!!F.getAdditionalUserInfo(r).isNewUser}catch(e){return false}}}}).catch(e=>{authP=null;throw e}));
 const firstName=u=>((u&&u.displayName)||'').trim().split(/\s+/)[0].slice(0,24);
 function acctUser(u){if(u&&me&&u.uid===me.uid)return;me=u||null;syncState='';if(u)signedOut=false;
   try{u?localStorage.setItem(ACCT_KEY,JSON.stringify({name:firstName(u)})):localStorage.removeItem(ACCT_KEY)}catch(e){}
@@ -3232,7 +3282,7 @@ const signErr=e=>{const c=e&&e.code||'';
   if(/unauthorized-domain|operation-not-allowed/.test(c))return"Signing in isn't available on this address yet.";
   return"Couldn't reach Google just now. Check your connection and try again."};
 $('signInBtn').onclick=async()=>{const b=$('signInBtn');b.disabled=true;b.textContent='Opening Google…';
-  try{const lib=await authLib(),r=await lib.signIn();if(r&&r.user)acctUser(r.user)}  /* usually already reported by onAuthStateChanged */
+  try{const lib=await authLib(),r=await lib.signIn();if(r&&r.user){track(lib.isNew(r)?'sign_up':'login',{method:'Google'});acctUser(r.user)}}  /* usually already reported by onAuthStateChanged */
   catch(e){const m=signErr(e);if(m)$('acctMsg').textContent=m}
   finally{b.disabled=false;b.textContent='Sign in with Google'}};
 $('signOutBtn').onclick=async()=>{signedOut=true;acctUser(null);try{await(await authLib()).signOut()}catch(e){}};  /* this browser keeps everything; only the syncing stops */
@@ -3942,10 +3992,10 @@ const ZEN=(()=>{const W=150,KEY='pixellogic:garden';
     if(it&&tool!=='koi'){act={k:'move',it,ox:it.x-p.x,oy:it.y-p.y,x:it.x,y:it.y};return}
     if(tool==='rake')act={k:'rake',last:p,pen:{...p},dir:null};
     else if(tool==='water'){water(p.x,p.y);calcWater();act={k:'water',last:p}}
-    else if(tool==='koi'){if(dep(p.x,p.y)>=2){if(koi.length>=12){msg('The pond is full of koi!');return}addKoi(p.x,p.y);rip.push({x:p.x,y:p.y,r:0});saveSoon()}
+    else if(tool==='koi'){if(dep(p.x,p.y)>=2){if(koi.length>=12){msg('The pond is full of koi!');return}addKoi(p.x,p.y);gaUse('koi');rip.push({x:p.x,y:p.y,r:0});saveSoon()}
       else msg(ty.includes(1)?'Tap a little further into the pond.':'Koi need water: draw a pond with the Water tool first.')}
     else{const x=Math.round(p.x),y=Math.round(p.y+1);if(!dry(x,y)){msg('That spot is water: pick a spot on the ground.');return}if(items.length>=24){msg('The garden is full! Drag something off to make room.');return}
-      items.push({k:tool,x,y});rebuildFoot();saveSoon()}}
+      items.push({k:tool,x,y});gaUse(tool);rebuildFoot();saveSoon()}}
   function move(e){const p=pos(e);if(!act){cv.style.cursor=hitItem(p.x,p.y)&&tool!=='koi'?'grab':'crosshair';return}
     if(act.k==='move'){act.it.x=Math.round(p.x+act.ox);act.it.y=Math.round(p.y+act.oy);cv.style.cursor='grabbing';return}
     if(act.k==='rake'){/* with auto-smooth on, the rake trails gently behind the pointer, so curves come out clean */
@@ -3954,7 +4004,7 @@ const ZEN=(()=>{const W=150,KEY='pixellogic:garden';
       if(act.dir){const k=opt.smooth?.7:.4;ux=act.dir[0]*k+ux*(1-k);uy=act.dir[1]*k+uy*(1-k);const n=Math.hypot(ux,uy);ux/=n;uy/=n}act.dir=[ux,uy];
       for(let s=0;s<=L;s+=.5)stamp(act.last.x+dx*s/L,act.last.y+dy*s/L,ux,uy);act.last=tgt;return}
     if(act.k==='water'){const dx=p.x-act.last.x,dy=p.y-act.last.y,L=Math.hypot(dx,dy);if(L<.5)return;for(let s=0;s<=L;s+=.8)water(act.last.x+dx*s/L,act.last.y+dy*s/L);calcWater();act.last=p}}
-  function up(){const a=act;act=null;if(!a)return;
+  function up(){const a=act;act=null;if(!a)return;gaUse(a.k);
     if(a.k==='water'){beautify();koi=koi.filter(k=>dep(k.x,k.y)>=1);saveSoon()}
     else if(a.k==='rake')saveSoon();
     else if(a.k==='move'){const it=a.it;if(it.x<-4||it.x>W+4||it.y<0||it.y>H+12){items.splice(items.indexOf(it),1);msg('Put away.')}
@@ -3968,7 +4018,7 @@ const ZEN=(()=>{const W=150,KEY='pixellogic:garden';
     else if(tool==='water')sizes('Size','water');
     else{const s=document.createElement('span');s.className='zolab';s.textContent={koi:'Each koi is a surprise colour.',tree:'A little cloud-pruned pine.',rock:'A mossy garden rock.'}[tool];box.append(s)}}
   function setTool(k){tool=k;document.querySelectorAll('#zenTools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===k));opts();msg(TIPS[k])}
-  function reset(){if(wipe>=0)return;wipe=0;rip=[];msg('Smoothing the sand…')}
+  function reset(){if(wipe>=0)return;gaUse('reset');wipe=0;rip=[];msg('Smoothing the sand…')}
   /* ---- each frame ---- */
   function step(dt,t){if(!cv||!h)return;
     if(wipe>=0){const y0=Math.floor(wipe);wipe+=dt*H*1.5;for(let y=y0;y<Math.min(H,Math.floor(wipe));y++)for(let x=0;x<W;x++){h[y*W+x]=0;ty[y*W+x]=0}
@@ -3996,12 +4046,15 @@ const ZEN=(()=>{const W=150,KEY='pixellogic:garden';
 
 /* ---- the tab on the left wall, and switching the puzzle out and back ---- */
 const tab=$('cozyTab'),wideMQ=matchMedia('(min-width:1101px)');let open=false,held=null;
-function enter(){if(open||!wideMQ.matches)return;open=true;
+/* the Zen garden: one event the first time each tool is used in a visit, and a count of strokes and taps when the visit ends (never every movement) */
+let gaIn=0;const gaZen=new Set();let gaActs=0;
+function gaUse(k){gaActs++;if(!gaZen.has(k)){gaZen.add(k);track('zen_garden_use',{tool:k})}}
+function enter(){if(open||!wideMQ.matches)return;open=true;gaIn=Date.now();gaZen.clear();gaActs=0;track('cozy_corner_open');
   if(S&&S.started&&!S.solved){tick();saveProg(true);S.started=false;S.sel=null;held=S;render();tick()}
   $('layout').classList.add('cozying');fit();$('cozyTown').hidden=false;$('zen').hidden=false;
   tab.classList.add('on');tab.querySelector('b').textContent='Back to puzzle';tab.setAttribute('aria-pressed','true');
   if(!T.cv){T.cv=$('townCv');T.x=T.cv.getContext('2d')}townSize();ZEN.init();ZEN.size();ZEN.setTool(ZEN.tool);last=0;cancelAnimationFrame(T.raf);T.raf=requestAnimationFrame(frame);scrollTo({top:0,behavior:'smooth'})}
-function leave(){if(!open)return;open=false;cancelAnimationFrame(T.raf);ZEN.flush();$('layout').classList.remove('cozying');$('cozyTown').hidden=true;$('zen').hidden=true;
+function leave(){if(!open)return;open=false;track('cozy_corner_close',{duration_sec:Math.round((Date.now()-gaIn)/1000),zen_actions:gaActs,zen_tools_used:gaZen.size});cancelAnimationFrame(T.raf);ZEN.flush();$('layout').classList.remove('cozying');$('cozyTown').hidden=true;$('zen').hidden=true;
   tab.classList.remove('on');tab.querySelector('b').textContent='Cozy corner';tab.setAttribute('aria-pressed','false');
   if(held&&held===S&&!S.solved){S.started=true;S.t0=performance.now()-S.raw*1000;render();tick()}held=null;fit()}
 tab.onclick=()=>open?leave():enter();

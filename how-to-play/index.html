@@ -155,5 +155,33 @@ a{color:#2c6a41;font-weight:700}
 <footer class="foot">
   <a href="/">Logixels</a><span>· Every pixel has its place.</span>
 </footer>
+<script type="module">
+/* Google Analytics 4 through Firebase Analytics, set up the same way as the game (see "analytics" in /index.html): loaded
+   after the page, silent if it fails, never on this computer (localhost) or for browsers that ask not to be tracked,
+   no ad signals, no analytics cookies in the EEA, UK and Switzerland. Reading this page counts as starting the tutorial
+   and reaching its end (the "Play today's puzzle" button) as finishing it, each once a day per browser. */
+const LANDING_URL=location.href,LOCAL=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|.+\.localhost)$/.test(location.hostname);
+const ON=!LOCAL&&navigator.globalPrivacyControl!==true&&navigator.doNotTrack!=='1'&&window.doNotTrack!=='1';
+const SDK='https://www.gstatic.com/firebasejs/13.4.0/',Q=[];let send=null;
+function track(n,p){if(LOCAL)(window.__gaEvents=window.__gaEvents||[]).push([n,p]);if(!ON)return;send?send(n,p):Q.push([n,p])}
+function once(k){try{const f=JSON.parse(localStorage.getItem('pixellogic:ga'))||{},now=Math.floor(Date.now()/1000);if(f[k])return false;f[k]=now;
+  localStorage.setItem('pixellogic:ga',JSON.stringify(f));return true}catch(e){return true}}
+const day=(()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}})();
+if(once('tbpage'+day))track('tutorial_begin',{source:'how_to_play_page'});
+const end=document.querySelector('.cta'),done=()=>{if(once('tcpage'+day))track('tutorial_complete',{source:'how_to_play_page'})};
+if(end){end.addEventListener('click',done);if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();done()}});io.observe(end)}}
+if(ON){const go=()=>Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-analytics.js')]).then(async([A,G])=>{
+    if(!await G.isSupported())return;
+    const dl=window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dl.push(arguments)};
+    const no={ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};
+    gtag('consent','default',{...no,analytics_storage:'granted'});
+    gtag('consent','default',{...no,analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']});
+    const app=A.initializeApp({apiKey:'AIzaSyBTVu1UHzQeKcasg16Ds5EfaGFHh2divRw',authDomain:'logixels-d58c0.firebaseapp.com',projectId:'logixels-d58c0',storageBucket:'logixels-d58c0.firebasestorage.app',
+      messagingSenderId:'834017689135',appId:'1:834017689135:web:b79179b24b9bf30d33d0da',measurementId:'G-6N8LL665YF'});
+    const a=G.initializeAnalytics(app,{config:{page_location:LANDING_URL,allow_google_signals:false,allow_ad_personalization_signals:false,...(/[?&]ga_debug=1\b/.test(LANDING_URL)?{debug_mode:true}:{})}});
+    send=(n,p)=>{try{G.logEvent(a,n,p)}catch(e){}};Q.splice(0).forEach(([n,p])=>send(n,p))}).catch(()=>{});
+  const idle=()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:2000}):setTimeout(go,1000);
+  if(document.readyState==='complete')idle();else addEventListener('load',idle,{once:true})}
+</script>
 </body>
 </html>
