@@ -415,6 +415,26 @@ button{font:inherit;color:inherit}
 .zone.organ img{width:6.4cqw;margin-bottom:.4cqw}
 .zone.tool img{width:6.6cqw;margin-bottom:.8cqw}
 .lab .zone.full .tag.lo{bottom:-1.2cqw}
+/* Day 4, the slumber party: two bunk beds, four bunks. A bunk's picture (the girl lying down, her blanket) is drawn as one
+   image, and its three drop spots sit on top of it: her head on the pillow, the blanket, and the stuffy at the foot. */
+.sleep .line{inset:0;display:block}
+.sleep .slot{position:absolute;flex:none;padding:0;border-radius:.6cqw;width:32.222%;height:25.882%}
+.sleep .slot:nth-child(1){left:8.333%;top:32.941%}.sleep .slot:nth-child(2){left:59.444%;top:32.941%}
+.sleep .slot:nth-child(3){left:8.333%;top:65.882%}.sleep .slot:nth-child(4){left:59.444%;top:65.882%}
+.bunk{position:absolute;inset:0}
+.bedpic{position:absolute;left:-1.724%;top:-4.545%;width:103.448%;image-rendering:pixelated;pointer-events:none}
+.sleep .zone{position:absolute}
+.zone.girl{top:9.091%;height:81.818%;width:29.31%}
+.zone.blanket{top:40.909%;height:59.091%;width:46.552%}
+.zone.plush{top:13.636%;height:68.182%;width:24.138%}
+.bunk.R .zone.girl{left:0}.bunk.R .zone.blanket{left:29.31%}.bunk.R .zone.plush{left:75.862%}
+.bunk.L .zone.girl{right:0}.bunk.L .zone.blanket{right:29.31%}.bunk.L .zone.plush{right:75.862%}
+.zone.plush img{position:absolute;left:-.25cqw;bottom:-.25cqw;width:calc(100% + .5cqw)}
+.sleep .zone .q{font-size:1.4cqw}
+.sleep .zone.plush .tag{display:none}
+.zone.girl .tag{position:absolute;top:-1.4cqw;left:50%;transform:translateX(-50%);margin:0}
+.sleep .badge{position:absolute;left:50%;top:102.3%;transform:translate(-50%,-50%);z-index:3;font-size:max(9px,1.3cqw);padding:.1cqw .55cqw;pointer-events:none}
+@media(max-width:600px){.sleep .badge{top:107%}}  /* phones: the labels are bigger than the rail, so they hang below it, off the blankets */
 /* Day 3, the roller coaster. Part 1: five riders in line, a height tag over each head and their item in hand */
 .coaster .line{left:3%;right:3%;bottom:2.5%;gap:1.2cqw}
 .coaster .slot{gap:.7cqw}
@@ -1576,6 +1596,7 @@ function makeClue(r,A,X0,n,cfg){
         return out({deps:dep(f.a,b),test:X=>X.P[b][E(X,f)]===tv,text:capFirst(`${S(f)} ${sup?B.sup(tv===n-1):B.has(tv)}.`)},[key(f),mk(b,tv)],key(f),'is:'+b)}
       const w=ri(r,n);if(w===tv)continue;
       if(type==='not')return out({deps:dep(f.a,b),test:X=>X.P[b][E(X,f)]!==w,text:capFirst(`${S(f)} ${B.hasNot(w)}.`)},[key(f),mk(b,w)],key(f),'not:'+b);
+      if(B.noEither)continue;  /* Day 4's bunks: no "either the top right or the bottom left bunk" (it reads like a diagonal) */
       const x=Math.min(tv,w),y=Math.max(tv,w);
       return out({deps:dep(f.a,b),test:X=>{const v=X.P[b][E(X,f)];return v===x||v===y},text:capFirst(`${S(f)} ${B.either(x,y)}.`)},[key(f),mk(b,x),mk(b,y)],key(f),'either:'+b)}
     if(type==='neither'){const b=1+ri(r,K-1),w=ri(r,n),h=X0.I[b][w],e2=ri(r,n);if(e1===h||e2===h||e1===e2)continue;
@@ -1829,6 +1850,33 @@ THEMES.coaster={theme:'coaster',place:'The Loop-de-Loop',tray:'Ticket booth',slo
   rules:()=>'Heights are <b>55, 60, 65, 70 and 75 inches</b>, one each. Drop a height on a rider and watch them grow!'};
 LEVELS.coaster={...LEVELS.hard,theme:'coaster',label:'Daily',daily:true,target:[7,9],attempts:12,fancy:[1,2],minTypes:4,
   types:[['is',.25],['not',.8],['either',.9],['cmp',1.7],['diff',2],['neither',.4],['pair',.5],['combo',.8]]};
+/* Day 4: the slumber party. Two bunk beds side by side: bunks 1 and 2 are the top bunks (left, right), 3 and 4 the bottom ones.
+   Clues name a bunk, a side (left or right bunk bed) or a level (top or bottom bunk), and only ever relate two girls in the
+   same bunk bed (directly above / below). Nothing compares the left bunk bed with the right one: no "next to", no diagonals. */
+const GIRLS=[
+ {name:'Lily',skin:'#f1c7a0',hair:'#6b3e22',style:'long',pj:'#f49ac1',pat:'dots',pc:'#fff4f8',slip:'#fffaf0'},
+ {name:'Zoe',skin:'#7b4a2f',hair:'#1a1414',style:'curly',pj:'#a98bd9',pat:'stars',pc:'#ffe58a',slip:'#ffd0e0'},
+ {name:'Ruby',skin:'#f8dcc4',hair:'#c0582c',style:'ponytail',pj:'#d9505e',pat:'stripes',pc:'#f6b0b8',slip:'#fffaf0'},
+ {name:'Hazel',skin:'#d9a273',hair:'#1f1a1c',style:'bob',pj:'#f1e4c8',pat:'hearts',pc:'#e0607a',slip:'#c9b3e8'}];
+const PLUSH=[{id:'bunny',name:'Bunny',aria:'Pink bunny',word:'pink bunny'},{id:'goose',name:'Goose',aria:'White goose',word:'white goose'},{id:'teddy',name:'Teddy',aria:'Teddy bear',word:'teddy bear'},{id:'whale',name:'Whale',aria:'Blue and white whale',word:'whale'}];
+const BLANKETS=[{id:'blue',name:'Blue',c:'#4f86c6'},{id:'orange',name:'Orange',c:'#ef8a3a'},{id:'green',name:'Green',c:'#5aa55a'},{id:'yellow',name:'Yellow',c:'#f2c14e'}];
+const BUNKS=['Top left','Top right','Bottom left','Bottom right'];
+const SLEEP_GEO={
+ groups:[{m:[0,1],has:'is on a <b>top bunk</b>'},{m:[2,3],has:'is on a <b>bottom bunk</b>'},{m:[0,2],has:'is in the <b>left</b> bunk bed'},{m:[1,3],has:'is in the <b>right</b> bunk bed'}],
+ rels:[{id:'above',f:(a,b)=>a===b-2,text:'sleeps <b>directly above</b>'},{id:'below',f:(a,b)=>a===b+2,text:'sleeps <b>directly below</b>'}]};
+THEMES.sleep={theme:'sleep',place:'Slumber Party',tray:'Hallway',slotAttr:3,
+  make(){const bd=BUNKS.map(name=>({name})),bn=v=>lc(BUNKS[v]);
+   return{n:4,A:[
+    {key:'girl',label:'Girls',items:GIRLS,ref:v=>bb(GIRLS[v].name)},
+    {key:'plush',label:'Stuffies',items:PLUSH,ref:v=>`the girl with the ${bb(PLUSH[v].word)}`,
+     has:v=>`brought the ${bb(PLUSH[v].word)}`,hasNot:v=>`didn't bring the ${bb(PLUSH[v].word)}`,either:(x,y)=>`brought either the ${bb(PLUSH[x].word)} or the ${bb(PLUSH[y].word)}`},
+    {key:'blanket',label:'Blankets',items:BLANKETS,ref:v=>`the girl under the ${bb(BLANKETS[v].id)} blanket`,
+     has:v=>`has the ${bb(BLANKETS[v].id)} blanket`,hasNot:v=>`doesn't have the ${bb(BLANKETS[v].id)} blanket`,either:(x,y)=>`has either the ${bb(BLANKETS[x].id)} or the ${bb(BLANKETS[y].id)} blanket`},
+    {key:'bed',label:'Bunks',items:bd,geo:SLEEP_GEO,noEither:true,ref:v=>`the girl in the ${bb(bn(v)+' bunk')}`,
+     has:v=>`is in the ${bb(bn(v)+' bunk')}`,hasNot:v=>`isn't in the ${bb(bn(v)+' bunk')}`,either:()=>''}]}},
+  intro:'<p>Four best friends are having a sleepover with two bunk beds side by side. Work out <b>which bunk each girl sleeps in</b>, <b>which stuffed animal she brought</b>, and <b>which blanket she has</b>.</p>',
+  rules:()=>'There are two bunk beds, <b>left</b> and <b>right</b>, each with a <b>top</b> and a <b>bottom</b> bunk. <b>Directly above</b> and <b>directly below</b> always mean in the same bunk bed. Drop a girl on a bunk and she lies down!'};
+LEVELS.sleep={...LEVELS.lab,theme:'sleep',types:[['is',.3],['not',.8],['either',.8],['grp',1.6],['rel',1.4],['neither',.3],['pair',.4]]};
 /*ENGINE-END*/
 
 function gridPuzzle(lv,seed,id,label){const cfg=LEVELS[lv],T=THEMES[cfg.theme],g=gridGen(seed,T,cfg),{A,n,X0}=g,sa=T.slotAttr;
@@ -2013,6 +2061,7 @@ function inner(kind,it,k){
   if(S.pz.theme==='vet'){const sl=S.slots[k];
     if(kind==='person'){const h=sl.hat!=null?cat('hat').items[sl.hat]:null;return`<img src="${vetSpr(it,h)}" alt=""><span class="tag">${it.name}</span>`}
     if(kind==='hat'&&sl.person!=null)return`<span class="sr">${it.name}</span>`}
+  if(S.pz.theme==='sleep'&&kind!=='plush')return kind==='girl'?`<span class="tag">${it.name}</span>`:'';  /* she and her blanket are drawn into the bed's picture */
   const src=sprite(kind,it);
   return TAGTOP.has(kind)?`<span class="tag">${it.name}</span><img src="${src}" alt="">`:`<img src="${src}" alt=""><span class="${kind==='sub'?'tag':'tag lo'}">${it.name}</span>`}
 /* how each theme arranges one slot's drop spots */
@@ -2638,6 +2687,211 @@ CELEBRATE.coaster=({layer,actor})=>{const W=360,H=170,wrap=document.createElemen
         x.fillRect(fx,fy,sz,sz);if(u<.7)x.fillRect(Math.round(b.fx+Math.cos(a)*rad*.6),Math.round(b.fy+Math.sin(a)*rad*.6+6*u*u),1,1)}});
     bubs.forEach(b=>{const on=t>=b.t0&&t<b.t0+1.15,[bx,by]=P.at(s-b.car*GAP);b.a.at(Math.round(Math.max(28,Math.min(332,bx))),Math.round(Math.max(16,by-26)),{o:on?1:0,z:5})});
     dissolve(vis,f,cl01(t/.7))}}};
+/* ---------- Day 4: the slumber party ----------
+   The board and the celebration share one geometry, in pixels of the 360x170 scene. Bunk k: 0 top left, 1 top right,
+   2 bottom left, 3 bottom right. Each bunk's picture is a 58x22 sprite drawn at 2 scene pixels per sprite pixel; its lower
+   rows overlap the mattress. Pillows are at the inner ends (by the lamp), the ladders on the outer ends. A girl dropped on a
+   bunk lies down with her head on the pillow, and a blanket becomes part of the bed: tucked up to her chin, or neatly made. */
+const BUNK_XY=k=>({x:k&1?214:30,y:k>>1?112:56,left:!(k&1)});
+const flipGrid=g=>{const o=grid(g.w,g.h);for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const v=g.at(x,y);if(v)o.p(g.w-1-x,y,v)}return o};
+/* a girl in her pajamas (and slippers), standing; the print on the pajamas goes only where the plain colour shows */
+function pjGrid(c,o={}){const T=o.top||2,g=personGrid({...c,shirt:c.pj,pants:c.pj,shoes:c.slip},o),on=(x,y)=>g.at(x,y+T)===c.pj;
+  if(c.pat==='stripes'){for(const y of[13,15,17,19,21])for(let x=3;x<13;x++)if(on(x,y))g.p(x,y,c.pc)}
+  else[[5,14],[9,13],[7,16],[10,15],[6,19],[9,20],[8,14]].forEach(([x,y])=>{if(on(x,y))g.p(x,y,c.pc)});
+  if(on(6,12))g.p(6,12,shade(c.pj,.35));if(on(9,12))g.p(9,12,shade(c.pj,.35));  /* a little collar */
+  return g}
+const pjSpr=c=>spr('pj'+c.name,()=>toImg(pjGrid(c)));
+/* the blanket's top edge with a girl under it: up over her body, a bump for her toes, flat past her feet */
+const lieTop=x=>x<=27?11:x<=38?12:x<=42?10:x<=43?12:15;
+function bunkGrid(gi,bi,left){const g=grid(58,22),c=gi!=null?GIRLS[gi]:null,b=bi!=null?BLANKETS[bi]:null;
+  if(c){const pj=c.pj;
+    g.r(14,12,14,6,pj);g.r(28,13,12,5,pj);g.r(15,12,12,1,shade(pj,.18));g.r(28,13,11,1,shade(pj,.18));g.r(14,17,26,1,shade(pj,-.22));
+    if(c.pat==='stripes'){for(const x of[17,20,23,30,33,36])for(let y=12;y<17;y++)if(g.at(x,y)===pj)g.p(x,y,c.pc)}
+    else[[18,14],[22,16],[26,14],[31,15],[35,14],[38,16]].forEach(([x,y])=>g.p(x,y,c.pc));
+    g.r(16,15,9,1,shade(pj,-.14));g.r(25,14,2,2,c.skin);  /* her arm along her side */
+    g.r(40,11,2,6,c.slip);g.r(40,16,2,1,shade(c.slip,-.15));g.p(39,17,shade(pj,-.22));  /* toes up, in slippers */
+    const h=pjGrid(c);for(let y=0;y<14;y++)for(let x=0;x<16;x++){const v=h.at(x,y);if(v)g.p(x+2,y+4,v)}}
+  if(b){const bc=b.c,bl=shade(bc,.32),bd=shade(bc,-.28),bq=shade(bc,.13),x0=c?15:13;
+    for(let x=x0;x<=55;x++){const top=c?lieTop(x):16;
+      for(let y=top;y<=21;y++)g.p(x,y,((x>>2)+(y>>2))%2?bq:bc);
+      g.p(x,top,bl);g.p(x,18,mix(bc,bd,.55));g.p(x,21,bd);if(x%4===1)g.p(x,20,shade(bc,.4))}  /* fold over the mattress edge, hem, stitches */
+    for(let y=c?lieTop(55):16;y<=21;y++)g.p(55,y,bd);
+    for(let y=c?11:16;y<=21;y++){g.p(x0,y,'#f7f3ea');g.p(x0+1,y,y>=18?'#ddd3c2':'#ece5d6')}}  /* the sheet folded back over the top */
+  return left?flipGrid(g):g}
+const bunkSpr=(gi,bi,left)=>spr('bk'+gi+'_'+bi+(left?'L':'R'),()=>toImg(bunkGrid(gi,bi,left)));
+/* stuffed animals, 12x12 */
+const PLUSH_DRAW={
+ bunny(g){const{P,SE,Rw,U,fill}=pxKit(g),f='#f7a8c4',l='#ffd6e5',d='#e07fa6',ear=U(Rw({0:[3,4],1:[3,4],2:[3,4],3:[3,4],4:[3,4]}),Rw({0:[7,8],1:[7,8],2:[7,8],3:[7,8],4:[7,8]}));
+  fill(ear,f);[1,2,3].forEach(y=>{P(4,y,l);P(7,y,l)});fill(SE(5.5,10,4.8,2.3,2),f);fill(SE(5.5,6.5,4.3,3,2.2),f);fill(SE(5.5,10.2,2,1.6,2),l);
+  P(4,6,K);P(7,6,K);P(5,7,'#e05a86');P(6,7,'#e05a86');P(3,8,d);P(8,8,d);P(2,11,l);P(3,11,l);P(8,11,l);P(9,11,l)},
+ goose(g){const{P,SE,fill}=pxKit(g),w='#fbfbf5',wd='#d6dad6',o='#f29a38',pk='#ff8fb8';
+  fill(SE(5,8.2,5,3,2.2),w);fill((x,y)=>y>=10&&SE(5,8.2,5,3,2.2)(x,y),wd);P(0,6,w);P(0,7,w);
+  g.r(6,2,2,5,w);g.r(6,0,3,3,w);P(9,1,w);P(9,2,w);g.r(10,2,2,1,o);P(10,3,o);P(8,1,K);
+  [[2,8],[3,8],[4,9]].forEach(([x,y])=>P(x,y,wd));P(5,5,pk);P(9,5,pk);P(6,5,pk);P(8,5,pk);P(7,5,'#e05a86');P(5,4,pk);P(9,4,pk);  /* a pink bow */
+  g.r(3,11,2,1,o);g.r(7,11,2,1,o)},
+ teddy(g){const{P,SE,fill}=pxKit(g),b='#b0703a',l='#e2ad70',d='#5a3420';
+  g.r(1,0,3,3,b);g.r(8,0,3,3,b);P(2,1,l);P(9,1,l);fill(SE(5.5,4,4.4,3.3,2.2),b);g.r(4,5,4,2,l);P(5,5,d);P(6,5,d);P(4,3,K);P(7,3,K);
+  fill(SE(5.5,9.3,4.6,2.6,2),b);fill(SE(5.5,9.6,2,1.6,2),l);g.r(0,8,2,2,b);g.r(10,8,2,2,b);g.r(1,11,3,1,l);g.r(8,11,3,1,l);P(5,7,'#d9473b');P(6,7,'#d9473b')},
+ whale(g){const{P,SE,fill}=pxKit(g),bl='#4f86c6',bh='#7fb0e8',w='#f4fbff',sp='#9fd8ff',body=SE(6.6,7.6,5.2,3.4,2.2);
+  fill(body,bl);fill((x,y)=>y>=9&&body(x,y),w);[3,5,7,9].forEach(x=>P(x,10,'#cfe6f8'));
+  P(0,2,bl);P(2,2,bl);P(0,3,bl);P(1,3,bl);P(2,3,bl);P(1,4,bl);P(1,5,bl);P(4,5,bh);P(5,5,bh);P(6,4,bh);
+  P(9,6,K);P(10,7,'#ff9ec0');P(6,9,bl);P(7,10,bl);P(8,0,sp);P(7,1,sp);P(9,1,sp);P(8,2,sp)}};
+const plushSpr=p=>spr('pl'+p.id,()=>{const g=grid(12,12);PLUSH_DRAW[p.id](g);return toImg(g)});
+/* a folded blanket, for the hallway */
+const blanketSpr=b=>spr('bl'+b.id,()=>{const g=grid(14,10),bc=b.c,bl=shade(bc,.32),bd=shade(bc,-.28);
+  g.r(0,0,14,10,bc);[0,3,6].forEach(y=>g.r(0,y,13,1,bl));[2,5,9].forEach(y=>g.r(0,y,14,1,bd));g.r(13,0,1,10,bd);g.p(0,0,null);g.p(0,9,null);
+  [[3,1],[7,1],[11,1],[5,4],[9,4],[3,7],[7,7],[11,7]].forEach(([x,y])=>g.p(x,y,shade(bc,.5)));return toImg(g)});
+/* the nightstand lamp: on (a warm glow on the wall) or off */
+function sleepLamp(R,on){if(on)for(let j=-30;j<30;j+=2)for(let i=-38;i<38;i+=2){const d=((i+1)/38)**2+((j+1)/30)**2,th=(BAYER4[((i/2)&3)+((j/2)&3)*4]+.5)/16;
+  if(d<.5)R(180+i,98+j,2,2,'#d6c3ea');else if(d<1&&th<(1-d)*1.6)R(180+i,98+j,2,2,'#d1bde6')}
+  for(let j=0;j<12;j++){const w=12+Math.round(j*8/11);R(180-(w>>1),92+j,w,1,on?(j<2?'#fff3c4':'#ffe08a'):(j<2?'#a8957a':'#8f7c64'))}
+  R(170,103,20,1,on?'#e07aa6':'#8a5a6a');R(179,104,2,10,'#f2e6d0');R(174,113,12,5,'#e07aa6');R(174,113,12,1,'#f49ac1')}
+function paintBedroom(pt,lamp){const{W,R,circ,ell}=pt,r=rngFrom('sleepover'),M=(a,b,w,h,c)=>{R(a,b,w,h,c);R(W-a-w,b,w,h,c)};
+  /* lilac wallpaper with little stars, the skirting, a plank floor */
+  R(0,0,W,137,'#c9b4e2');for(let y=8,row=0;y<130;y+=16,row++)for(let a=(row%2)*12+4;a<W;a+=24){R(a,y,1,3,'#dccbf0');R(a-1,y+1,3,1,'#dccbf0')}
+  R(0,0,W,2,'#a993c9');R(0,135,W,3,'#f4ecf8');R(0,138,W,1,'#9c86bc');
+  R(0,139,W,31,'#b98258');for(let y=145;y<170;y+=6)R(0,y,W,1,'#a46f4a');for(let y=139,row=0;y<170;y+=6,row++)for(let a=(row*37)%60;a<W;a+=60)R(a,y,1,6,'#a46f4a');
+  sleepLamp(R,lamp);
+  /* the window between the bunk beds: a crescent moon, stars, pink curtains */
+  R(157,14,46,44,'#fff1e2');['#24285f','#2c3070','#353a82'].forEach((c,i)=>R(160,17+i*13,40,13,c));
+  circ(191,27,6,'#fff6c9');circ(194,25,5,'#24285f');for(let i=0;i<9;i++)R(162+ri(r,36),19+ri(r,32),1,1,i%3?'#ffffff':'#ffe58a');
+  R(179,17,2,38,'#fff1e2');R(160,35,40,2,'#fff1e2');R(154,57,52,3,'#f1e2cf');R(154,60,52,1,'#c9a98a');
+  R(146,9,68,2,'#c98b4f');M(149,11,10,50,'#f49ac1');M(152,11,1,50,'#e07aa6');M(156,11,1,50,'#e07aa6');M(149,40,10,2,'#f2c14e');
+  /* fairy lights strung along the top of the wall */
+  for(let a=0;a<W;a++){const y=4+Math.round(Math.sin((a%60)/60*Math.PI)*5);R(a,y,1,1,'#6a5a7a');if(a%10===5)R(a-1,y+1,2,2,['#ffe58a','#ff9ec0','#9fe0d0','#c8a8ff'][(a/10|0)%4])}
+  /* paper bunting over each bunk bed */
+  const BUNT=['#ff9ec0','#ffe58a','#9fe0d0','#c8a8ff'];M(30,22,116,1,'#8f7aa8');
+  for(let i=0;i<9;i++){const tx=33+i*12,c=BUNT[i%4];for(let j=0;j<4;j++)M(tx+j,23+j,7-2*j,1,c)}
+  /* a round rug, the nightstand (with a deck of cards on it) and a bowl of popcorn */
+  ell(180,159,46,7,'#e88fb6');ell(180,159,41,5,'#f7b5d0');for(let a=-36;a<=36;a+=6)R(180+a,159,2,1,'#e88fb6');
+  R(162,118,36,4,'#d99f68');R(162,118,36,1,'#ecc08a');R(164,122,32,25,'#c98b4f');R(166,125,28,9,'#b9783f');R(166,136,28,9,'#b9783f');
+  R(179,128,2,2,'#f2c14e');R(179,139,2,2,'#f2c14e');R(165,147,3,5,'#8a5a2b');R(192,147,3,5,'#8a5a2b');
+  R(188,114,7,4,'#3a2622');R(189,114,5,3,'#fffaf0');R(190,115,1,1,'#d9473b');R(166,115,6,3,'#7a5a8a');R(166,115,6,1,'#9a7aaa');
+  R(172,155,16,6,'#3b7ddd');R(173,161,14,2,'#2f63b0');R(172,155,16,1,'#6fa3ea');[[173,152],[176,151],[179,152],[182,151],[185,152],[175,154],[181,154]].forEach(([a,b])=>R(a,b,3,3,'#fff6d8'));R(177,153,1,1,'#f2c14e');
+  /* the two bunk beds: posts, a guard rail along the wall, mattresses on wooden rails, pillows, ladders */
+  const wood='#c98b4f',wl='#e2ad70',wd='#8a5a2b';
+  M(28,104,120,56,'#b39cd0');M(28,104,120,2,'#9883b8');M(28,160,120,6,'#7a5a52');
+  M(28,68,120,3,wood);M(28,68,120,1,wl);for(let a=40;a<140;a+=16)M(a,71,2,21,wood);
+  M(28,126,120,3,wood);M(28,126,120,1,wl);
+  M(24,46,4,121,wood);M(24,46,1,121,wl);M(27,46,1,121,wd);M(148,46,4,121,wood);M(148,46,1,121,wl);M(151,46,1,121,wd);
+  M(23,44,6,3,wl);M(147,44,6,3,wl);M(23,44,6,1,'#f2c890');M(147,44,6,1,'#f2c890');
+  for(const mt of[92,148]){M(28,mt,120,6,'#f6f1e6');M(28,mt,120,1,'#fffaf2');M(28,mt+5,120,1,'#ddd3c2');
+    M(28,mt+6,120,6,wood);M(28,mt+6,120,1,wl);M(28,mt+11,120,1,wd);
+    M(121,mt-11,22,1,'#fffaf3');M(120,mt-10,24,8,'#fffaf3');M(121,mt-2,22,2,'#e9dfcf');M(120,mt-10,1,8,'#e9dfcf');M(143,mt-10,1,8,'#e9dfcf');M(124,mt-8,6,1,'#ffffff')}
+  R(20,166,136,2,'#9a6a46');R(204,166,136,2,'#9a6a46');
+  M(8,86,2,81,wood);M(18,86,2,81,wood);M(8,86,1,81,wl);M(18,86,1,81,wl);for(let y=96;y<166;y+=12)M(8,y,12,2,wl);M(18,88,6,2,'#9aa4b0');M(18,100,6,2,'#9aa4b0');
+  return pt.x.canvas}
+SCENE.sleep=()=>{const pt=painter();paintBedroom(pt,true);pt.flush()};
+SPRITE.girl=pjSpr;SPRITE.plush=plushSpr;SPRITE.blanket=blanketSpr;
+EMPTY.girl='girl?';EMPTY.plush='stuffy?';EMPTY.blanket='blanket?';
+LAYOUT.sleep=(k,z)=>{const s=S.slots[k],left=!(k&1);
+  return`<div class="bunk ${left?'L':'R'}"><img class="bedpic" src="${bunkSpr(s.girl,s.blanket,left)}" alt="">${z(k,'girl')}${z(k,'blanket')}${z(k,'plush')}<div class="badge">${S.pz.slots[k]}</div></div>`};
+LOGO.sleep=()=>plushSpr(PLUSH[0]);
+
+/* ---------- Day 4's celebration ----------
+   Lights out: the lamp clicks off, then one by one the girls' flashlights click on. The bottom bunks hop out, the top bunks
+   climb down the ladders, everyone meets on the rug, and the picture dissolves to the four of them on the floor in a pool of
+   flashlight light, playing cards and laughing. Painted like Day 3's finale: whole scene pixels, no smoothing. */
+/* standing, holding a flashlight out (on the right; flip it for the left); frame 1 is the walking step */
+function pjLightGrid(c){const p=pjGrid(c,{reach:'r'}),o=grid(22,26);for(let y=0;y<26;y++)for(let x=0;x<16;x++){const v=p.at(x,y);if(v)o.p(x+3,y,v)}
+  o.r(19,15,2,2,'#6a7480');o.p(19,15,'#9aa4b0');o.r(21,14,1,4,'#ffe58a');return o}
+const pjLightSpr=(c,flip)=>spr('pjl'+c.name+(flip?'f':''),()=>{const g=pjLightGrid(c);return toImg(flip?flipGrid(g):g)});
+const pjClimbSpr=(c,f)=>spr('pjc'+c.name+f,()=>toImg(pjGrid(c,f?{cheer:true}:{wave:1})));
+/* sitting cross-legged on the floor with a fan of cards; laughing: eyes squeezed shut and a big open mouth */
+function sitGrid(c,laugh){const p=pjGrid(c),o=grid(16,24),pd=shade(c.pj,-.22);
+  for(let y=0;y<21;y++)for(let x=0;x<16;x++){const v=p.at(x,y);if(v)o.p(x,y,v)}
+  o.r(1,21,14,2,c.pj);o.r(2,23,12,1,pd);o.r(0,22,1,1,c.pj);o.r(15,22,1,1,c.pj);[[4,22],[6,21],[10,21],[12,22]].forEach(([x,y])=>o.p(x,y,c.pc));
+  o.r(3,23,3,1,c.slip);o.r(10,23,3,1,c.slip);
+  const card=(x,y)=>{o.r(x,y,3,4,'#fffaf0');o.r(x,y+3,3,1,'#d8d0c2')};card(5,14);card(7,13);card(9,14);o.p(6,15,'#d9473b');o.p(8,14,K);o.p(10,15,'#d9473b');
+  o.p(5,18,c.skin);o.p(11,18,c.skin);o.r(4,16,1,2,shade(c.pj,-.12));o.r(11,16,1,2,shade(c.pj,-.12));
+  if(laugh){[[6,9],[6,10],[9,9],[9,10]].forEach(([x,y])=>o.p(x,y,c.skin));o.p(5,10,K);o.p(6,9,K);o.p(9,9,K);o.p(10,10,K);
+    o.r(6,12,4,2,'#7a2a3a');o.r(7,13,2,1,'#ff8fa8');o.p(4,11,'#ff8fa8');o.p(11,11,'#ff8fa8')}
+  return o}
+const sitSpr=(c,laugh)=>spr('sit'+c.name+(laugh?'L':''),()=>toImg(sitGrid(c,laugh)));
+/* a flashlight beam: every 2x2 block whose middle is inside the cone */
+function beam(x,ox,oy,ang,len,spread,ymin=0){const r0=Math.ceil(len);
+  for(let by=Math.max(ymin,Math.floor((oy-r0)/2)*2);by<=oy+r0&&by<170;by+=2)for(let bx=Math.floor((ox-r0)/2)*2;bx<=ox+r0;bx+=2){
+    const dx=bx+1-ox,dy=by+1-oy,d=Math.hypot(dx,dy);if(d>len||d<2)continue;let a=Math.atan2(dy,dx)-ang;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)<spread)x.fillRect(bx,by,2,2)}}
+/* the card game picture: the rug lit by flashlights, everything else in the dark */
+function paintCardNight(){const pt=painter(),{W,R,circ,ell,x}=pt,r=rngFrom('cards');
+  R(0,0,W,70,'#c9b4e2');for(let y=8,row=0;y<66;y+=16,row++)for(let a=(row%2)*12+4;a<W;a+=24){R(a,y,1,3,'#dccbf0');R(a-1,y+1,3,1,'#dccbf0')}
+  R(0,68,W,3,'#f4ecf8');R(0,71,W,1,'#9c86bc');R(0,72,W,98,'#b98258');for(let y=80;y<170;y+=8)R(0,y,W,1,'#a46f4a');
+  for(let y=72,row=0;y<170;y+=8,row++)for(let a=(row*43)%80;a<W;a+=80)R(a,y,1,8,'#a46f4a');
+  ell(180,130,150,34,'#e88fb6');ell(180,130,142,30,'#f7b5d0');for(let a=-130;a<=130;a+=8)R(180+a,130+Math.round(Math.sin(a/20)*2),3,1,'#e88fb6');
+  /* the bowl of popcorn, and the four flashlights: two standing up by the wall, two on the rug pointing at the cards */
+  R(166,152,28,8,'#3b7ddd');R(168,160,24,3,'#2f63b0');R(166,152,28,1,'#6fa3ea');for(let i=0;i<14;i++)R(167+ri(r,24),146+ri(r,6),3,3,i%5?'#fff6d8':'#f2e0a0');
+  const lights=[[22,128,true],[334,128,true],[118,150,false],[236,150,false]];
+  /* darkness everywhere but the light: a pool on the rug and the beams */
+  const dk=document.createElement('canvas');dk.width=W;dk.height=170;const d=dk.getContext('2d');d.fillStyle='rgba(16,14,48,.74)';d.fillRect(0,0,W,170);
+  d.globalCompositeOperation='destination-out';
+  for(let by=0;by<170;by+=3)for(let bx=0;bx<W;bx+=3){const e=((bx+1.5-180)/150)**2+((by+1.5-118)/58)**2,th=(BAYER4[((bx/3)&3)+((by/3)&3)*4]+.5)/16;
+    if(e<.75||(e<1.05&&th<(1.05-e)/.3)){d.fillStyle='rgba(0,0,0,.92)';d.fillRect(bx,by,3,3)}}
+  d.fillStyle='rgba(0,0,0,.8)';beam(d,23,124,-Math.PI/2+.14,104,.2);beam(d,337,124,-Math.PI/2-.14,104,.2);
+  beam(d,130,151,-.25,60,.32);beam(d,236,151,Math.PI+.25,60,.32);
+  x.drawImage(dk,0,0);x.fillStyle='rgba(255,224,150,.12)';beam(x,23,124,-Math.PI/2+.14,104,.2);beam(x,337,124,-Math.PI/2-.14,104,.2);
+  lights.forEach(([lx,ly,up])=>{if(up){R(lx-4,ly-14,8,15,'#3a2622');R(lx-3,ly-11,6,11,'#6a7480');R(lx-3,ly-11,1,11,'#9aa4b0');R(lx-3,ly-13,6,2,'#ffe58a')}
+    else{const dx=lx<180?1:-1,x0=dx>0?lx-6:lx-7;R(x0,ly-4,14,8,'#3a2622');R(x0+1,ly-3,12,6,'#6a7480');R(x0+1,ly-3,12,1,'#9aa4b0');R(dx>0?x0+11:x0+1,ly-3,2,6,'#ffe58a')}});
+  return x.canvas}
+CELEBRATE.sleep=({layer,actor})=>{const W=360,H=170,wrap=document.createElement('div');wrap.className='gradwrap';layer.append(wrap);
+  const cv=document.createElement('canvas');cv.className='fxbg';cv.width=W;cv.height=H;wrap.append(cv);const vis=cv.getContext('2d');
+  const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},fa=mk(),x=fa.getContext('2d'),fb=mk(),xb=fb.getContext('2d'),dk=mk(),d=dk.getContext('2d');
+  const lit=paintBedroom(painter(),true),dark=paintBedroom(painter(),false),night=paintCardNight();
+  const T_OFF=.7,ON=[1.4,1.85,2.3,2.75],V=90,SPOT=[148,212,166,194],TB=7.9,DIS=.7,CYC=4.2;
+  const gs=S.slots.map((s,k)=>{const{x:bx,y:by,left}=BUNK_XY(k),c=GIRLS[s.girl],top=k<2,lx=left?14:346,sx=SPOT[k];
+    const o={k,bx,by,left,top,c,sx,full:imgOf(bunkSpr(s.girl,s.blanket,left)),empty:imgOf(bunkSpr(null,s.blanket,left)),plush:imgOf(plushSpr(PLUSH[s.plush])),pl:PLUSH[s.plush],
+      st:[imgOf(pjLightSpr(c,false)),imgOf(pjLightSpr(c,true))],cl:[imgOf(pjClimbSpr(c,0)),imgOf(pjClimbSpr(c,1))],on:ON[[1,2,0,3][k]],
+      click:bubble(actor,'click!'),hx:bx+(left?116-51:51),hy:by+22};
+    o.legs=[];let t=top?3.5+(k?.3:0):3.2+(k===3?.3:0);o.out=t;
+    const walk=(x0,x1,y)=>{const dt=Math.abs(x1-x0)/V;o.legs.push({t0:t,t1:t+dt,x0,x1,y0:y,y1:y,m:'walk'});t+=dt};
+    if(top){const x0=left?136:224,x1=left?38:322;walk(x0,x1,92);o.legs.push({t0:t,t1:t+.25,x0:x1,x1:lx,y0:92,y1:100,m:'hop'});t+=.25;
+      o.legs.push({t0:t,t1:t+1.2,x0:lx,x1:lx,y0:100,y1:167,m:'climb'});t+=1.2;walk(lx,sx,167)}
+    else walk(left?157:203,sx,167);
+    o.legs.push({t0:t,t1:1e9,x0:sx,x1:sx,y0:167,y1:167,m:'stand'});o.here=t;return o});
+  const chat=[bubble(actor,'Card game?'),bubble(actor,'Yes!!')];
+  const lampClick=bubble(actor,'click!');
+  /* the card game: back row from the top bunks, front row from the bottom bunks; each plays a card in turn, then they all crack up */
+  const SEAT=[[148,112],[212,112],[82,166],[278,166]],PSEAT=[[112,112],[248,112],[38,166],[322,166]],ORD=[0,1,3,2];
+  const sit=gs.map((g,k)=>({g,x:SEAT[k][0],y:SEAT[k][1],sp:[imgOf(sitSpr(g.c,false)),imgOf(sitSpr(g.c,true))],px:PSEAT[k][0],py:PSEAT[k][1],
+    ha:bubble(actor,['hehe!','haha!','hee hee!','lol!'][k])}));
+  const rp=rngFrom('pile'),pile=[...Array(16)].map((_,i)=>[ri(rp,9)-4,ri(rp,7)-3,i%3===1?K:'#d9473b']);
+  const dur=TB+DIS+CYC;
+  const cardAt=(cx,cy,c)=>{xb.fillStyle='#3a2622';xb.fillRect(cx-4,cy-5,8,10);xb.fillStyle='#fffaf0';xb.fillRect(cx-3,cy-4,6,8);xb.fillStyle=c;xb.fillRect(cx-1,cy-1,2,2)};
+  const pos=(g,t)=>{const L=g.legs.find(l=>t<l.t1)||g.legs[g.legs.length-1],u=cl01((t-L.t0)/(L.t1-L.t0));
+    return{x:lerp(L.x0,L.x1,L.m==='hop'?ease(u):u),y:L.m==='climb'?L.y0+Math.min(L.y1-L.y0,Math.floor(u*6.999)*12+(u*7%1>.5?6:0)):lerp(L.y0,L.y1,u)-(L.m==='hop'?arc(u,8):0),m:L.m,dir:Math.sign(L.x1-L.x0),u}};
+  return{msg:'Lights out… flashlights on!',dur,loop:true,step(t){
+    /* part 1: the bedroom */
+    if(t<TB+DIS){x.drawImage(t<T_OFF?lit:dark,0,0);
+      const beams=[];
+      gs.forEach(g=>{putSpr(x,t<g.out?g.full:g.empty,g.bx-2,g.by-2);putSpr(x,g.plush,g.bx+(g.left?0:88),g.by+8)});
+      gs.forEach(g=>{if(t<g.out){if(t>=g.on){const sw=Math.sin(t*1.7+g.k*1.3);
+          beams.push(g.top?[g.hx,g.hy,-Math.PI/2+sw*.4,70,.26,0]:[g.hx,g.hy,(g.left?-Math.PI+.55:-.55)+sw*.2,64,.26,106])}return}
+        const p=pos(g,t),bob=p.m==='walk'&&Math.floor(t*8)%2?2:0;
+        if(p.m==='climb'){putSpr(x,g.cl[Math.floor(p.u*7)%2],p.x-18,p.y-56)}
+        else{const fl=p.m==='stand'?g.left:p.dir<0,ox=fl?p.x-21:p.x+23;putSpr(x,g.st[fl?1:0],p.x-23,p.y-56-bob);
+          const up=p.m==='stand'&&t>g.here+.3;beams.push([ox,p.y-22-bob,up?-Math.PI/2+(fl?-.25:.25)+Math.sin(t*2+g.k)*.15:fl?Math.PI-.3:.3,up?95:60,.24,0])}});
+      const a=t<T_OFF?0:[.3,.55,.74][Math.min(2,Math.floor((t-T_OFF)/.08))];
+      if(a){d.globalCompositeOperation='source-over';d.clearRect(0,0,W,H);d.fillStyle=`rgba(16,14,48,${a})`;d.fillRect(0,0,W,H);
+        d.globalCompositeOperation='destination-out';d.fillStyle='rgba(0,0,0,.5)';d.fillRect(160,17,40,38);
+        d.fillStyle='rgba(0,0,0,.85)';beams.forEach(b=>beam(d,...b));x.drawImage(dk,0,0);
+        x.fillStyle='rgba(255,226,140,.16)';beams.forEach(b=>beam(x,...b))}
+      lampClick.at(180,88,{o:t>=T_OFF&&t<T_OFF+.7?1:0,z:5});
+      gs.forEach(g=>g.click.at(g.hx,g.hy-6,{o:t>=g.on&&t<g.on+.5?1:0,z:5}));
+      chat[0].at(SPOT[2],108,{o:t>=TB-1.6&&t<TB-.3?1:0,z:5});chat[1].at(SPOT[3]+6,96,{o:t>=TB-.9&&t<TB?1:0,z:5})}
+    else[lampClick,...gs.map(g=>g.click)].forEach(b=>b.at(0,0,{o:0}));
+    /* part 2: the card game on the rug */
+    if(t>=TB){const u=t-TB-.4,cy=Math.floor(Math.max(0,u)/CYC),cu=u-cy*CYC,laugh=u>0&&cu>=2.75,plays=u<0?0:cy*4+[.2,.9,1.6,2.3].filter(v=>cu>=v+.3).length;
+      xb.drawImage(night,0,0);
+      sit.forEach(s=>putSpr(xb,s.g.plush,s.px-14,s.py-28));
+      for(let i=Math.max(0,plays-12);i<plays;i++){const[dx,dy,c]=pile[i%16];cardAt(180+dx,124+dy,c)}
+      if(u>0){const fi=[.2,.9,1.6,2.3].findIndex(v=>cu>=v&&cu<v+.3);if(fi>=0){const s=sit[ORD[fi]],v=(cu-[.2,.9,1.6,2.3][fi])/.3,[,,c]=pile[(cy*4+fi)%16];
+        cardAt(Math.round(lerp(s.x,180,v)),Math.round(lerp(s.y-30,124,v)-arc(v,12)),c)}}
+      sit.forEach((s,k)=>{const hop=laugh&&Math.floor((cu-2.75)/.12+k)%2?3:0;putSpr(xb,s.sp[laugh?1:0],s.x-27,s.y-78-hop,3);
+        s.ha.at(s.x+(k%2?10:-10),s.y-80-(k&1)*4,{o:laugh&&cu>=2.8+k*.12?1:0,z:5})});
+      chat.forEach(c=>c.at(0,0,{o:0}));
+      if(t<TB+DIS){const v=(t-TB)/DIS;vis.drawImage(fa,0,0);
+        for(let by=0;by*10<H;by++)for(let bx=0;bx*10<W;bx++)if((BAYER4[(bx&3)+(by&3)*4]+.5)/16<v)vis.drawImage(fb,bx*10,by*10,10,10,bx*10,by*10,10,10)}
+      else vis.drawImage(fb,0,0)}
+    else if(t<.35)dissolve(vis,fa,t/.35);else vis.drawImage(fa,0,0)}}};
 /* replay: watch the solved celebration again, then the results box comes back */
 function replay(){if(!S||!S.solved||FX.active)return;closeAll();$('replayBtn').disabled=true;celebrate(()=>{$('replayBtn').disabled=false;showWin(S.already)})}
 $('replayBtn').onclick=replay;$('winReplay').onclick=replay;
@@ -2648,7 +2902,7 @@ function celebrate(done){const f=CELEBRATE[S.pz.theme];
 /* ---------- results box ---------- */
 /* Simulated player times until real ones exist: a log-normal hill around a typical (median) time per puzzle,
    from about a quarter of it (fastest) to about 3.5 times it (slowest). */
-const PACE={coaster:240,lab:180,potion:80,tree:170,vet:180,shop:390,space:660},SIG=.5;
+const PACE={sleep:180,coaster:240,lab:180,potion:80,tree:170,vet:180,shop:390,space:660},SIG=.5;
 const erf=v=>{const sg=Math.sign(v),a=Math.abs(v),t=1/(1+.3275911*a);return sg*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a))};
 const nice=s=>s<120?Math.round(s/5)*5:Math.round(s/15)*15;
 function simPace(theme){const m=PACE[theme]||180;
@@ -2852,7 +3106,8 @@ document.querySelectorAll('[data-practice]').forEach(b=>b.onclick=()=>{track('di
 const SCHEDULE=[
  {date:'2026-12-03',label:'Day 1',lv:'daily',seed:'daily-15',id:'day-1-vet-v2',diff:'Medium',size:'4×3',msg:'Lining everyone up…'},
  {date:'2026-12-04',label:'Day 2',lv:'lab',seed:'lab-17',id:'day-2-lab',diff:'Medium',size:'4×3',msg:'Prepping the lab…'},
- {date:'2026-12-05',label:'Day 3',lv:'coaster',seed:'coaster-16',id:'day-3-coaster',diff:'Hard',size:'2 parts',msg:'Queuing for the coaster…'}];
+ {date:'2026-12-05',label:'Day 3',lv:'coaster',seed:'coaster-16',id:'day-3-coaster',diff:'Hard',size:'2 parts',msg:'Queuing for the coaster…'},
+ {date:'2026-12-06',label:'Day 4',lv:'sleep',seed:'sleep-0',id:'day-4-sleepover',diff:'Medium',size:'4×3',msg:'Fluffing the pillows…'}];
 /* today's date in US Central time, as YYYY-MM-DD (handles daylight saving) */
 const ctDate=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
 /* DAYS = the puzzles released so far; the last one is today's, the rest are in the Archive */
