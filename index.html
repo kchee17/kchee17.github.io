@@ -2303,7 +2303,7 @@ function runFx(build,done){
   let t0=performance.now(),raf=0,fin=false;FX.active=true;
   const skip=e=>{if(e.type==='keydown'&&(e.key==='Tab'||e.key==='Shift'))return;if(!fin)t0=Math.min(t0,performance.now()-fx.dur*1000)};
   const off=()=>{removeEventListener('pointerdown',skip,true);removeEventListener('keydown',skip,true)};
-  const frame=now=>{const t=(now-t0)/1000;fx.step(fx.loop?t:Math.min(t,fx.dur));
+  const frame=now=>{const t=Math.max(0,(now-t0)/1000);fx.step(fx.loop?t:Math.min(t,fx.dur));
     if(!fin&&t>=fx.dur){fin=true;off();FX.active=false;$('msg').textContent=fx.msg;done()}
     if(!fin||fx.loop)raf=requestAnimationFrame(frame)};
   FX.stop=()=>{cancelAnimationFrame(raf);off();FX.active=false};
