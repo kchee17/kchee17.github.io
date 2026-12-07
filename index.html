@@ -726,6 +726,9 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .navrow a.btn[data-how]{background:#ffe6b0}  /* warm butter: stands out as the place to start, still in the cozy palette */
 .noscript{max-width:640px;margin:16px auto;padding:12px 16px;background:var(--paper);border:3px solid var(--ink);border-radius:10px;font-weight:700}
 .foot small{margin-left:auto;font:600 14px "Logixels C","Pixelify Sans",sans-serif;color:#24361a}
+.foot .partner{flex-basis:100%;display:flex;justify-content:center;margin-top:4px}  /* Alldle community partner badge: its own centered row at the very bottom */
+.foot .partner a{display:inline-block;line-height:0;border-radius:6px}
+.foot .partner img{display:block;max-width:100%;height:auto}
 /* header: on wide screens it uses the same two columns as the boxes below. Over the puzzle box: the logo flush left and the four buttons
    ending at the box's right edge. Over the clues box: a timer stretched to fill it, then the music and account buttons (the timer matches their height).
    Narrower: logo with timer and icons on top, the buttons in a right-aligned row under them; on phones the timer gets its own full-width row. */
@@ -1021,6 +1024,11 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   <button class="btn" id="faqBtn">FAQ</button>
   <button class="btn" id="contactBtn">Contact</button>
   <small>Logixels · Every pixel has its place.</small>
+  <div class="partner">
+<a href="https://www.alldle.net/game/logixels?ref=badge" target="_blank" rel="noopener" aria-label="Play on Alldle">
+  <img src="https://www.alldle.net/badge.svg?g=s09ed09e8j79qj75f6nkvmv3&variant=light&size=compact&content=text" alt="Play on Alldle" width="180" height="48" style="border:0;" />
+</a>
+  </div>
 </footer>
 
 <div class="modal" id="faqModal" role="dialog" aria-modal="true" aria-labelledby="faqTitle"><div class="card">
