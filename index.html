@@ -3286,10 +3286,29 @@ const ticketFx=(done,swap)=>({layer,actor})=>{const W=360,H=170,wrap=document.cr
     dissolve(vis,f,t<.7?t/.7:t>=TSW?1-(t-TSW)/.8:1)}}};
 
 /* ---------- Day 5's finale ----------
-   The house lights go down in three steps; "Shhh!", "It's starting!" and "Let's go!" in the dark, then "Ooh! Ooh!" and a *munch*; then the screen lights up and its light
-   falls on the five of them. The picture moves in close: their silhouettes in front of the screen, rim-lit, watching a pixel
-   Wild West picture (a title card, then a steam train across the desert with a cowboy galloping alongside). It keeps playing
-   behind the results box. */
+   The house lights go down in three steps; "Shhh!", "It's starting!" and "Let's go!" in the dark, then "Ooh! Ooh!" and a *munch*;
+   then the screen lights up and its light falls on the five of them. The picture moves in close: their silhouettes in front
+   of the screen, rim-lit, watching a pixel Western. After the title card a masked thief gallops past the train with a sack of
+   loot, and the cowboy rides in after him, swinging his lasso over his head; the camera eases back so the whole screen shows.
+   The chase keeps looping behind the results box. */
+/* one rider on a galloping horse, feet on the ground at (hx, hy); f is the gallop frame. o: horse, mane, shirt, hat, skin,
+   and extras: 'bag' (the thief's loot, and his bandana; back looks back over his shoulder) or 'rope' (the cowboy's arm up) */
+function rider(R,hx,hy,f,o){const{horse,mane,shirt,hat,skin}=o,hl=shade(horse,.18);
+  R(hx-9,hy-9+f,2,4,mane);R(hx-7,hy-9,13,5,horse);R(hx-7,hy-9,13,1,hl);R(hx+4,hy-13,3,5,horse);R(hx+5,hy-14,5,3,horse);R(hx+9,hy-13,1,2,shade(horse,-.25));
+  R(hx+6,hy-15,1,1,horse);R(hx+3,hy-13,1,5,mane);R(hx+7,hy-13,1,1,K);
+  (f?[[-6,0],[-4,1],[2,1],[4,0]]:[[-7,1],[-5,0],[1,0],[5,1]]).forEach(([a,u])=>{R(hx+a,hy-4,1,3-u,shade(horse,-.15));R(hx+a+(u?1:0),hy-1-u,1,1,K)});
+  R(hx-2,hy-12,2,3,o.pants||'#3b4a6b');R(hx-2,hy-16,4,4,shirt);R(hx-2,hy-13,4,1,'#6b4220');
+  R(hx-1,hy-19,3,3,skin);R(hx-4,hy-20,8,1,hat);R(hx-2,hy-22,4,2,hat);
+  if(o.bag){R(o.back?hx-1:hx,hy-18,2,1,'#d9473b');R(o.back?hx-1:hx+1,hy-19,1,1,K);
+    const by=hy-19+f;R(hx-6,by,3,4,'#c9a26a');R(hx-5,by-1,1,1,'#8a6a3a');R(hx-5,by+1,1,2,'#2f7a3f');R(hx-3,by+1,1,1,skin);R(hx-3,hy-16,1,2,shirt)}
+  else{R(hx-2,hy-21,4,1,'#c99a3a');R(hx+1,hy-19,1,1,K);R(hx,hy-15,1,1,'#ffe58a')}
+  if(o.rope){R(hx+1,hy-23,1,7,shirt);R(hx+1,hy-24,1,1,skin)}else if(!o.bag)R(hx+2,hy-17-f,1,2,skin)}
+/* the lasso circling over the cowboy's head: the far half of the loop darker, the knot going round, and a short rope down
+   to his hand; grow (0 to 1) opens it up */
+function lasso(R,hx,hy,th,grow){const cx=hx+1,cy=hy-28,rx=Math.max(1,6*grow),ry=Math.max(1,2*grow),P=[];
+  for(let i=0;i<28;i++){const a=i/28*Math.PI*2,px=Math.round(cx+rx*Math.cos(a)),py=Math.round(cy+ry*Math.sin(a));P.push([px,py]);R(px,py,1,1,Math.sin(a)<0?'#a8703a':'#5a3418')}
+  const kx=Math.round(cx+rx*Math.cos(th)),ky=Math.round(cy+ry*Math.sin(th)),n=4;
+  for(let i=1;i<n;i++)R(Math.round(lerp(hx+1,kx,i/n)),Math.round(lerp(hy-24,ky,i/n)),1,1,'#5a3418');R(kx,ky,1,1,'#2b1a10')}
 /* the movie, in its own units (120 x 40), drawn by R at any whole scale; m = seconds since the projector came on */
 function drawMovie(R,m){const fl=Math.floor(m*12);
   if(m<0){R(0,0,120,40,'#22202e');return}
@@ -3298,39 +3317,39 @@ function drawMovie(R,m){const fl=Math.floor(m*12);
     ttext(R,'THE DUSTY',60-tW('THE DUSTY',1)/2,11,1,'#ffe58a');ttext(R,'TRAIL',60-tW('TRAIL',2)/2,19,2,'#ffe58a');R(36,30,48,1,'#c99a3a');
     [[24,14],[96,14]].forEach(([a,b])=>{R(a-1,b,3,1,'#c99a3a');R(a,b-1,1,3,'#c99a3a')});
     const rg=rngFrom('grain'+fl);for(let i=0;i<6;i++)R(ri(rg,120),ri(rg,40),1,1,'#8a5a3a');return}
-  const mm=m-2.1,f=Math.floor(mm*10)%2,cx=(a,sp,per)=>((a-mm*sp)%per+per)%per;
+  const mm=m-2.1,f=Math.floor(mm*10)%2,cx=(a,sp,per)=>((a-mm*sp)%per+per)%per,ease=u=>1-Math.pow(1-Math.max(0,Math.min(1,u)),3);
   ['#ffd98a','#ffc47a','#ffab6a','#f58f6a'].forEach((c,i)=>R(0,i*5,120,5,c));
-  for(let j=-7;j<=7;j++){const w=Math.floor(Math.sqrt(49-j*j));R(92-w,13+j,2*w+1,1,j<-3?'#fff6d0':'#fff0b0')}
-  /* far mesas, then nearer buttes, both sliding by as the camera follows the train */
+  for(let j=-7;j<=7;j++){const w=Math.floor(Math.sqrt(49-j*j));R(100-w,10+j,2*w+1,1,j<-3?'#fff6d0':'#fff0b0')}
+  /* far mesas, then nearer buttes, both sliding by as the camera keeps pace with the train */
   [[0,30,6],[44,20,8],[80,34,5],[130,24,7]].forEach(([a,w,h])=>{const px=cx(a,3,160)-20;R(px,20-h,w,h,'#c0607a');R(px-2,22-h,2,h-2,'#c0607a');R(px+w,22-h,2,h-2,'#c0607a');R(px,20-h,w,1,'#d8788a')});
   [[10,14,9],[70,10,12],[120,18,7]].forEach(([a,w,h])=>{const px=cx(a,8,180)-30;R(px,21-h,w,h,'#a84a3a');R(px-1,22-h,1,h-1,'#a84a3a');R(px+w,22-h,1,h-1,'#a84a3a');R(px,21-h,w,1,'#c4604a')});
   R(0,20,120,20,'#e8b070');R(0,20,120,1,'#f2c48a');R(0,32,120,1,'#d89a5a');R(0,37,120,1,'#d89a5a');
   [[5,0],[38,1],[75,0],[101,1]].forEach(([a,big])=>{const px=cx(a,16,130)-10;R(px,22-big,1,4+big,'#4a8a4a');R(px-1,23,1,1,'#4a8a4a');R(px+1,22,1,1,'#4a8a4a')});
-  /* the track */
+  /* the track, and the train across the back: two passenger cars, the tender and the engine */
   R(0,27,120,1,'#5a4a4a');for(let a=0;a<124;a+=4)R(cx(a,30,124)-2,28,2,1,'#6b4220');
-  /* the train: a passenger car, the tender, and the engine with its smokestack, headlight and red cowcatcher */
   const by=f;
-  R(13,15+by,27,1,K);R(14,16+by,25,9,'#3f7a4a');R(14,22+by,25,1,'#2f5a38');for(let i=0;i<4;i++)R(17+i*6,18+by,3,3,'#ffe08a');
-  R(40,22+by,2,1,K);R(42,19+by,9,6,'#3a2a26');R(42,19+by,9,1,'#5a4a3a');R(51,22+by,1,1,K);
+  [[-14,'#8a5a2b','#6b4220'],[14,'#3f7a4a','#2f5a38']].forEach(([x0,c,c2])=>{R(x0-1,15+by,27,1,K);R(x0,16+by,25,9,c);R(x0,22+by,25,1,c2);for(let i=0;i<4;i++)R(x0+3+i*6,18+by,3,3,'#ffe08a');R(x0+25,22+by,3,1,K)});
+  R(42,19+by,9,6,'#3a2a26');R(42,19+by,9,1,'#5a4a3a');R(51,22+by,1,1,K);
   R(52,15+by,10,10,'#a33a2c');R(51,14+by,12,1,K);R(54,17+by,4,3,'#ffe08a');R(62,19+by,14,6,'#2b2233');R(62,21+by,14,1,'#c99a3a');
   R(70,14+by,3,5,'#2b2233');R(69,13+by,5,1,'#2b2233');R(76,19+by,2,2,'#ffe58a');R(76,23+by,3,2,'#d9473b');R(77,25+by,2,1,'#d9473b');
-  [17,32,44,55,63,71].forEach((a,i)=>{R(a,25,3,2,i>2?'#d9473b':K);R(a+((f+i)%2?2:0),25,1,1,'#c99a3a')});
+  [-11,4,17,32,44,55,63,71].forEach((a,i)=>{R(a,25,3,2,i>3?'#d9473b':K);R(a+((f+i)%2?2:0),25,1,1,'#c99a3a')});
   for(let i=0;i<7;i++){const a=(mm*1.4+i/7)%1,px=70-a*34,py=12-a*9+by,rs=1+Math.floor(a*3);R(px-rs,py-rs,rs*2,rs*2,a<.5?'#f4ece4':'#ddd2ca')}
-  /* the cowboy, galloping alongside */
-  const hx=Math.round(92+6*Math.sin(mm*.9)),hy=38+f;
-  R(hx-7,hy-9,13,5,'#8a5a2b');R(hx-7,hy-9,13,1,'#a8703a');R(hx+4,hy-13,3,5,'#8a5a2b');R(hx+5,hy-14,5,3,'#8a5a2b');R(hx+9,hy-13,1,2,'#6b4220');R(hx+6,hy-15,1,1,'#8a5a2b');
-  R(hx+3,hy-13,1,5,'#3a2618');R(hx-9,hy-9+f,2,4,'#3a2618');R(hx+7,hy-13,1,1,K);
-  (f?[[-6,0],[-4,1],[2,1],[4,0]]:[[-7,1],[-5,0],[1,0],[5,1]]).forEach(([a,o])=>{R(hx+a,hy-4,1,3-o,'#7a4a22');R(hx+a+(o?1:0),hy-1-o,1,1,K)});
-  R(hx-2,hy-12,2,3,'#3b4a6b');R(hx-2,hy-16,4,4,'#d9473b');R(hx-2,hy-13,4,1,'#f2c14e');R(hx-1,hy-19,3,3,'#e0a070');R(hx-4,hy-20,8,1,'#6b4220');R(hx-2,hy-22,4,2,'#6b4220');R(hx-2,hy-21,4,1,'#c99a3a');
-  R(hx+2,hy-17-f,1,2,'#e0a070');
-  for(let i=0;i<3;i++){const a=(mm*3+i/3)%1;R(hx-9-a*10,hy-2-a*2,1+(a<.5?1:0),1,'#f2d8a8')}
-  /* a tumbleweed bouncing past in front */
-  const tx=Math.round(cx(130,26,240)-10),ty=36-Math.round(Math.abs(Math.sin(mm*5))*4);
-  if(tx>-4&&tx<124){R(tx-2,ty-1,5,3,'#b08850');R(tx-1,ty-2,3,5,'#b08850');R(tx+(f?-1:1),ty,1,1,'#7a5a30');R(tx,ty-1+f,1,1,'#7a5a30')}
+  /* the chase: the thief gallops in first with the loot and keeps glancing back; the cowboy rides in after him, lasso up */
+  const tx=Math.round(lerp(-14,98,ease(mm/1.8))+(mm>1.8?2.5*Math.sin((mm-1.8)*1.2):0)),cwx=Math.round(lerp(-16,38,ease((mm-1)/2))+(mm>3?3*Math.sin((mm-3)*1.4):0));
+  const dust=(x,y)=>{for(let i=0;i<3;i++){const a=(mm*3+i/3)%1;R(x-9-a*10,y-2-a*2,1+(a<.5?1:0),1,'#f2d8a8')}};
+  const ol=(...q)=>{[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>rider((a,b,w,h)=>R(a+dx,b+dy,w,h,'#2a1a14'),...q));rider(R,...q)};
+  if(tx>-12){dust(tx,38);ol(tx,38+(1-f),1-f,{horse:'#3a2e3e',mane:'#141018',shirt:'#7a7a8a',pants:'#3a3440',hat:'#1a1414',skin:'#d9a273',bag:true,back:Math.sin(mm*2.2)>.35})}
+  if(cwx>-14){dust(cwx,39);if(mm>1.8)lasso(R,cwx,39+f,mm*9,ease((mm-1.8)/.6));ol(cwx,39+f,f,{horse:'#8a5a2b',mane:'#3a2618',shirt:'#3b6fc4',pants:'#5a3a22',hat:'#6b4220',skin:'#e0a070',rope:mm>1.8})}
+  /* a tumbleweed bouncing past in front, now and then */
+  const wx=Math.round(cx(130,26,300)-10),wy=37-Math.round(Math.abs(Math.sin(mm*5))*4);
+  if(wx>-4&&wx<124){R(wx-2,wy-1,5,3,'#b08850');R(wx-1,wy-2,3,5,'#b08850');R(wx+(f?-1:1),wy,1,1,'#7a5a30');R(wx,wy-1+f,1,1,'#7a5a30')}
   const rg=rngFrom('grain'+fl);for(let i=0;i<4;i++)R(ri(rg,120),ri(rg,40),1,1,'#fff6e0')}
 CELEBRATE.theater=({layer,P,actor})=>{const W=360,H=170,wrap=document.createElement('div');wrap.className='gradwrap';layer.append(wrap);
   const cv=document.createElement('canvas');cv.className='fxbg';cv.width=W;cv.height=H;wrap.append(cv);const vis=cv.getContext('2d');
-  const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},fa=mk(),x=fa.getContext('2d'),fb=mk(),xb=fb.getContext('2d');
+  /* the close-up is drawn at twice the scene's resolution, so the screen can settle at 2.5x with every movie pixel the same size */
+  const cv2=document.createElement('canvas');cv2.className='fxbg';cv2.width=W*2;cv2.height=H*2;cv2.style.cssText='position:absolute;inset:0';wrap.append(cv2);const vis2=cv2.getContext('2d');
+  const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},fa=mk(W,H),x=fa.getContext('2d'),fb=mk(W*2,H*2),xb=fb.getContext('2d');
+  const mv=mk(120,40),xm=mv.getContext('2d');[xb,vis2].forEach(c=>c.imageSmoothingEnabled=false);
   const lit=paintHouse(painter(),true).x.canvas,dark=paintHouse(painter(),false).x.canvas;
   /* the seats where the board has them; each friend's picture, lit, in silhouette, and in silhouette rim-lit by the screen */
   const seats=[...$('line').querySelectorAll('.seatimg')].map(el=>{const p=P(el);return{x:Math.round(p.x),y:Math.round(p.y)}});
@@ -3339,7 +3358,7 @@ CELEBRATE.theater=({layer,P,actor})=>{const W=360,H=170,wrap=document.createElem
     return{lit:imgOf(friendBackSpr(it)),sil:imgOf(toImg(silGrid(g,'#140c1c'),8,'#140c1c')),rim:imgOf(toImg(silGrid(g,'#140c1c','#ffcf8a'),8,'#140c1c'))}});
   const bub=(k,txt,t0,t1,dy=0,cls='')=>({k,a:actor(`<b class="bub sb${cls}">${txt}</b>`,0,wrap),t0,t1,dy});
   const bubs=[bub(3,'Shhh!',1.7,3.0),bub(2,"It's starting!",2.2,3.6,-8),bub(0,"Let's go!",2.8,3.9),bub(4,'Ooh! Ooh!',4.1,5.3),bub(1,'*munch*',4.5,5.4,0,' click')];
-  const T_ON=3.9,CU=5.4,DUR=12.6,dk=t=>t<1?0:t<1.3?.3:t<1.6?.55:.8;
+  const T_ON=3.9,CU=5.4,Z0=7.6,Z1=10.6,DUR=13.4,dk=t=>t<1?0:t<1.3?.3:t<1.6?.55:.8;
   const screen=(c,ox,oy,sc,m)=>{c.save();c.beginPath();c.rect(ox,oy,120*sc,40*sc);c.clip();drawMovie((a,b,w,h,col)=>{c.fillStyle=col;c.fillRect(ox+Math.round(a)*sc,oy+Math.round(b)*sc,w*sc,h*sc)},m);c.restore()};
   const glow=m=>m<0?0:m<.35?m/.35:.75+.25*Math.sin(m*5.3)*Math.sin(m*2.1);
   return{msg:'Shhh… it\'s starting!',dur:DUR,loop:true,step(t){const m=t-T_ON,g=glow(m);
@@ -3352,15 +3371,24 @@ CELEBRATE.theater=({layer,P,actor})=>{const W=360,H=170,wrap=document.createElem
       if(t>=1.7)seats.forEach((s,k)=>{putSpr(x,fr[k].sil,s.x-18,s.y-78);if(m>0){x.globalAlpha=g;putSpr(x,fr[k].rim,s.x-18,s.y-78);x.globalAlpha=1}
         putSpr(x,seatSil,s.x-28,s.y-36);if(m>0){x.globalAlpha=g*.7;putSpr(x,seatRim,s.x-28,s.y-36);x.globalAlpha=1}})}
     bubs.forEach(b=>{const s=seats[b.k];b.a.at(s.x,s.y-80+b.dy,{o:t>=b.t0&&t<b.t1&&t<CU?1:0,z:5})});
-    /* close up: the screen fills the view, their heads in front of it */
-    if(t>=CU){xb.fillStyle='#100a16';xb.fillRect(0,0,W,H);xb.fillStyle='#050308';xb.fillRect(0,108,W,62);screen(xb,0,-14,3,m);
-      xb.fillStyle=`rgba(255,196,130,${(.12*g).toFixed(3)})`;xb.fillRect(0,106,W,64);
-      for(let k=0;k<5;k++){const cxk=36+72*k;putSpr(xb,fr[k].sil,cxk-18,96);xb.globalAlpha=g;putSpr(xb,fr[k].rim,cxk-18,96);xb.globalAlpha=1}
-      for(let k=0;k<5;k++){const cxk=36+72*k;putSpr(xb,seatSil,cxk-28,138);xb.globalAlpha=g*.7;putSpr(xb,seatRim,cxk-28,138);xb.globalAlpha=1}}
+    /* close up: the screen fills the view with their heads in front of it, then the camera eases back (3x to 2.5x) until the
+       whole screen shows, framed by the curtains. All of it at double resolution: scene unit u is 2 pixels here */
+    if(t>=CU){const u=Math.max(0,Math.min(1,(t-Z0)/(Z1-Z0))),e=u*u*(3-2*u),sc=3-.5*e,cy=46+8*e,sw=120*sc,sh=40*sc,ox=180-sw/2,oy=cy-sh/2;
+      xb.fillStyle='#100a16';xb.fillRect(0,0,W*2,H*2);
+      const lg=`rgba(255,196,130,${(.16*g).toFixed(3)})`;
+      for(let a=0;a<64;a+=6){xb.fillStyle=a%12?'#4a1626':'#3a101e';xb.fillRect(a,0,6,232);xb.fillRect(W*2-a-6,0,6,232)}
+      xb.fillStyle=lg;xb.fillRect(0,0,64,232);xb.fillRect(W*2-64,0,64,232);
+      xb.fillStyle='#050308';xb.fillRect(Math.round(ox*2)-6,Math.round(oy*2)-6,Math.round(sw*2)+12,Math.round(sh*2)+12);
+      xm.clearRect(0,0,120,40);drawMovie((a,b,w,h,col)=>{xm.fillStyle=col;xm.fillRect(Math.round(a),Math.round(b),w,h)},m);
+      xb.drawImage(mv,Math.round(ox*2),Math.round(oy*2),Math.round(sw*2),Math.round(sh*2));
+      xb.fillStyle='#050308';xb.fillRect(0,216,W*2,124);xb.fillStyle=lg;xb.fillRect(0,212,W*2,128);
+      for(let k=0;k<5;k++){const cxk=36+72*k;putSpr(xb,fr[k].sil,(cxk-18)*2,200,4);xb.globalAlpha=g;putSpr(xb,fr[k].rim,(cxk-18)*2,200,4);xb.globalAlpha=1}
+      for(let k=0;k<5;k++){const cxk=36+72*k;putSpr(xb,seatSil,(cxk-28)*2,284,4);xb.globalAlpha=g*.7;putSpr(xb,seatRim,(cxk-28)*2,284,4);xb.globalAlpha=1}}
     if(t<.5)dissolve(vis,fa,t/.5);
-    else if(t<CU)vis.drawImage(fa,0,0);
-    else if(t<CU+.8){const v=(t-CU)/.8;vis.drawImage(fa,0,0);for(let by=0;by*10<H;by++)for(let bx=0;bx*10<W;bx++)if((BAYER4[(bx&3)+(by&3)*4]+.5)/16<v)vis.drawImage(fb,bx*10,by*10,10,10,bx*10,by*10,10,10)}
-    else vis.drawImage(fb,0,0)}}};
+    else if(t<CU+.8)vis.drawImage(fa,0,0);
+    if(t<CU)vis2.clearRect(0,0,W*2,H*2);
+    else if(t<CU+.8){const v=(t-CU)/.8;vis2.clearRect(0,0,W*2,H*2);for(let by=0;by*20<H*2;by++)for(let bx=0;bx*20<W*2;bx++)if((BAYER4[(bx&3)+(by&3)*4]+.5)/16<v)vis2.drawImage(fb,bx*20,by*20,20,20,bx*20,by*20,20,20)}
+    else vis2.drawImage(fb,0,0)}}};
 /* replay: watch the solved celebration again, then the results box comes back */
 function replay(){if(!S||!S.solved||FX.active)return;closeAll();$('replayBtn').disabled=true;celebrate(()=>{$('replayBtn').disabled=false;showWin(S.already)})}
 $('replayBtn').onclick=replay;$('winReplay').onclick=replay;
