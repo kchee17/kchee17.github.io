@@ -2164,7 +2164,7 @@ function pause(){if(!S||!S.started||S.solved)return;tick();saveProg();S.started=
   render();tick();openModal('startModal')}
 $('pauseBtn').onclick=pause;
 $('startBtn').onclick=()=>{$('startModal').classList.remove('open');$('modePick').hidden=true;
-  if(!S.raw&&!S.pz.stage&&!S.gaStarted&&gaOnce(S,'s')){S.gaStarted=true;track('puzzle_start',gaPz())}  /* a fresh start only: not Resume, not Part 2's Go!, not again after a reload */
+  if(!S.raw&&!S.pz.stage&&!S.gaStarted&&gaOnce(S,'s')){S.gaStarted=true;track('puzzle_start',gaPz());adStart()}  /* a fresh start only: not Resume, not Part 2's Go!, not again after a reload */
   S.started=true;S.t0=performance.now()-S.raw*1000;$('layout').classList.remove('locked');render();
   if(innerWidth<=600)scrollTo({top:Math.max(0,document.querySelector('.top .timer').getBoundingClientRect().top+scrollY-6),behavior:'smooth'})};  /* phones: timer, board, items and clues fill the screen */
 $('resetBtn').onclick=()=>{S.slots.forEach(s=>{for(const k in s)s[k]=null});S.sel=null;$('msg').textContent='';render()};
@@ -2172,7 +2172,7 @@ $('submitBtn').onclick=()=>{
   const ok=S.slots.every((s,k)=>S.pz.cats.every(c=>s[c.key]===S.pz.sol[k][c.key]));
   if(ok&&S.pz.next){toPart2();return}
   if(ok){tick();S.solved=true;S.sel=null;S.marks={};$('layout').classList.add('solved');$('msg').textContent='Everything is in the right place. Nice work!';
-    saveSolve();render();gaSolved();
+    saveSolve();render();gaSolved();adSolved();
     celebrate(()=>showWin(false))}
   else{S.mistakes++;S.marks={};let right=0;const all=S.slots.length;
     S.slots.forEach((s,k)=>{const ok=S.pz.cats.every(c=>s[c.key]===S.pz.sol[k][c.key]);if(ok)right++;S.marks[k]={sig:spotSig(k),ok}});
@@ -3536,6 +3536,34 @@ if(GA_ON){const go=()=>Promise.all([fbApp(),import(FB_SDK+'firebase-analytics.js
     gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:GA_EEA});
     const a=G.initializeAnalytics(app,{config:{page_location:LANDING_URL,allow_google_signals:false,allow_ad_personalization_signals:false,...(/[?&]ga_debug=1\b/.test(LANDING_URL)?{debug_mode:true}:{})}});
     gaSend=(n,p)=>{try{G.logEvent(a,n,p)}catch(e){}};GA_Q.splice(0).forEach(([n,p])=>gaSend(n,p))}).catch(()=>{});
+  const idle=()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):setTimeout(go,1500);
+  if(document.readyState==='complete')idle();else addEventListener('load',idle,{once:true})}
+/* ---------- Alldle (alldle.net, the daily puzzle directory that lists Logixels): its SDK, pinned at 0.3.6 ----------
+   Reports one thing: today's daily, solved, in classic or cozy, with the day's number (Day 4 is '4') as the puzzle id.
+   Classic sends the final time with penalties; cozy sends no time, and gets no startMode, so the SDK can't time it
+   either. Practice, archive, minigames and wrong submits are never reported, and a flag saved in this browser
+   (pixellogic:alldle, not synced) stops a reload, a reopened result or another tab from reporting the day again.
+   Nothing about the player is sent: no name, email or account id (the SDK keeps its own random id in localStorage and
+   posts to api.alldle.net). Its autocapture (screens, errors, load times, clicks) is off. Same rules as GA: loaded only
+   after the page has loaded and the browser is idle, never for Global Privacy Control or Do Not Track, and every call is
+   guarded, so a blocked or broken SDK changes nothing. On this computer it loads only with ?alldle_test=1 (with the
+   SDK's console logging); Alldle shows localhost results as "Test" and never counts them. */
+const AD_TEST=DEV_HOST&&/[?&]alldle_test=1\b/.test(LANDING_URL);
+const AD_ON=(!DEV_HOST||AD_TEST)&&navigator.globalPrivacyControl!==true&&navigator.doNotTrack!=='1'&&window.doNotTrack!=='1';
+let adState=AD_ON?0:-1;const AD_Q=[];  /* -1 off or failed to load, 0 loading, 1 ready; calls made while loading wait in AD_Q */
+function adCall(fn){if(adState<0)return;if(adState===0){if(AD_Q.length<10)AD_Q.push(fn);return}
+  try{const a=window.alldle;if(a&&typeof a.completeMode==='function')fn(a)}catch(e){}}
+const adToday=()=>!!(S&&S.mode==='daily'&&TODAY&&S.pz.id===TODAY.id&&dayNum(S.pz.id));  /* today's daily only, not one left open past midnight */
+function adStart(){try{if(!adToday()||S.cozy)return;const id=dayNum(S.pz.id);adCall(a=>a.startMode('classic',{puzzleId:id}))}catch(e){}}
+function adSolved(){try{if(!adToday())return;const id=dayNum(S.pz.id),mode=S.cozy?'cozy':'classic',k=S.pz.id+':'+mode;
+  const f=store.get('pixellogic:alldle')||{},now=Math.floor(Date.now()/1000);if(f[k])return;
+  f[k]=now;for(const x in f)if(now-f[x]>180*86400)delete f[x];store.set('pixellogic:alldle',f);
+  const o={won:true,attempts:S.mistakes+1,puzzleId:id,...(S.cozy?{}:{durationMs:Math.round(total()*1000)})};
+  adCall(a=>{const p=a.completeMode(mode,o);if(p&&p.catch)p.catch(()=>{})})}catch(e){}}
+if(AD_ON){const go=()=>{try{const s=document.createElement('script');s.src='https://www.alldle.net/sdk/0.3.6/sdk.js';s.async=true;
+    s.dataset.game='logixels';s.dataset.autocapture='false';if(AD_TEST)s.dataset.debug='';
+    s.onload=()=>{adState=window.alldle?1:-1;AD_Q.splice(0).forEach(adCall)};s.onerror=()=>{adState=-1;AD_Q.length=0};
+    document.head.appendChild(s)}catch(e){adState=-1}};
   const idle=()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):setTimeout(go,1500);
   if(document.readyState==='complete')idle();else addEventListener('load',idle,{once:true})}
 /* the sign-in library (Firebase Auth), fetched on first use */
