@@ -3118,21 +3118,108 @@ function paintHouse(pt,pre){const{W,R,circ}=pt;
   for(let y=122;y<170;y+=12){R(4,y,3,1,'#ffb347');R(353,y,3,1,'#ffb347')}
   return pt}
 SCENE.theater2=()=>{const pt=painter();paintHouse(pt,true);pt.flush()};
-/* the hallway to Theater 3: posters, a velvet rope, the ticket stand and the doors (open: dark, with a warm glow inside) */
-const HALL={SX:214,UX:268,M:[240,138],DOOR:[326,130]};
-function paintHall(pt,open){const{W,R,circ}=pt;
+/* the hallway to Theater 3, three screens long (the camera follows the friends down it): the ticket stand and two big lit
+   ads, Theater 1, then posters, plants and wall lights past Theater 2 to Theater 3 (open: dark, with a warm glow inside) */
+const HALL={W:1080,SX:164,UX:218,M:[190,138],T:[298,528,940]};HALL.DOOR=[HALL.T[2]+28,130];
+const hallPainter=W=>{const c=document.createElement('canvas');c.width=W;c.height=170;const x=c.getContext('2d');
+  const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
+  const circ=(cx,cy,rad,col)=>{x.fillStyle=col;for(let j=-rad;j<=rad;j++){const w=Math.floor(Math.sqrt(rad*rad-j*j));x.fillRect(cx-w,cy+j,w*2+1,1)}};
+  return{W,x,R,circ}};
+/* a big lit ad (56 x 76, bulbs around a gold frame): 'nova' (a superhero) or 'always' (a romance in the rain) */
+function bigPoster(R,circ,x,y,kind){R(x,y,56,76,'#c99a3a');R(x,y,56,1,'#f0cf7a');R(x+3,y+3,50,70,'#6b4a1e');
+  for(let a=x+3;a<x+54;a+=6){const c=(a/6|0)%2?'#ffe58a':'#ffb347';R(a,y+1,1,1,c);R(a,y+74,1,1,c)}
+  for(let b=y+5;b<y+74;b+=6){const c=(b/6|0)%2?'#ffe58a':'#ffb347';R(x+1,b,1,1,c);R(x+54,b,1,1,c)}
+  const ax=x+4,ay=y+4,cx=ax+24;
+  if(kind==='nova'){['#161a40','#1d2350','#262d63','#2f3a78','#3b4a8e','#4a5aa0'].forEach((c,i)=>R(ax,ay+i*10,48,10,c));
+    for(let i=1;i<6;i++)for(let a=i%2;a<48;a+=2)R(ax+a,ay+i*10,1,1,['#161a40','#1d2350','#262d63','#2f3a78','#3b4a8e'][i-1]);
+    [[4,18],[40,16],[44,30],[6,32],[30,20],[14,26]].forEach(([a,b])=>R(ax+a,ay+b,1,1,'#fff6c9'));
+    for(let j=0;j<40;j++){R(ax+14-Math.floor(j*.4),ay+59-j,2,1,'#4a5c9a');R(ax+32+Math.floor(j*.4),ay+59-j,2,1,'#4a5c9a')}  /* searchlights */
+    circ(cx,ay+33,13,'#3e4e96');circ(cx,ay+33,10,'#5266b0');
+    [[0,12],[5,18],[10,9],[14,22],[20,14],[25,20],[31,11],[36,17],[42,12]].forEach(([o,h],i)=>{R(ax+o,ay+60-h,6,h,'#121636');
+      for(let b=ay+62-h;b<ay+58;b+=3)for(let a=ax+o+1;a<ax+o+5;a+=2)if((a+b+i)%3===0)R(a,b,1,1,'#ffe58a')});
+    const cy=ay+36,S='#d9473b',G='#f2c14e';
+    for(let j=0;j<18;j++)R(cx-3-Math.floor(j*.55),cy-7+j,3+Math.floor(j/3),1,j%5===4?'#d9a030':G);  /* the cape */
+    R(cx-3,cy-7,7,9,S);R(cx+3,cy-7,1,9,'#b0303f');R(cx,cy-5,1,3,'#ffe58a');R(cx-1,cy-4,3,1,'#ffe58a');R(cx-3,cy+1,7,1,G);
+    R(cx-3,cy+2,3,7,S);R(cx+1,cy+2,3,7,S);R(cx-3,cy+8,3,3,G);R(cx+1,cy+8,3,3,G);
+    R(cx-5,cy-6,2,6,S);R(cx-5,cy,2,2,G);R(cx+4,cy-12,2,7,S);R(cx+4,cy-15,3,3,G);
+    R(cx-1,cy-8,3,1,'#f1c7a0');R(cx-2,cy-13,5,5,'#f1c7a0');R(cx-2,cy-14,5,2,'#3a2622');R(cx-3,cy-13,1,3,'#3a2622');
+    R(cx-2,cy-11,5,1,'#2b2233');R(cx-1,cy-11,1,1,'#fff');R(cx+1,cy-11,1,1,'#fff');R(cx,cy-9,2,1,'#b0603a');
+    [[9,-17],[11,-13],[7,-19]].forEach(([a,b])=>R(cx+a,cy+b,1,1,'#fff6c9'));
+    R(ax,ay+60,48,8,'#0c0e24');ttext(R,'COMING SOON',ax+3,ay+62,1,'#9fb0e8');
+    ttext(R,'NOVA',ax+10,ay+4,2,'#d9473b');ttext(R,'NOVA',ax+9,ay+3,2,'#ffe58a')}
+  if(kind==='always'){['#3e3462','#5a4a7a','#7e5a8e','#a8689a','#d07e9e','#eea0a4'].forEach((c,i)=>R(ax,ay+i*9,48,9,c));
+    for(let i=1;i<6;i++)for(let a=i%2;a<48;a+=2)R(ax+a,ay+i*9,1,1,['#3e3462','#5a4a7a','#7e5a8e','#a8689a','#d07e9e'][i-1]);
+    for(let i=0;i<46;i++){const a=(i*37)%47,b=15+(i*23)%38;R(ax+a,ay+b,1,2,'#d8c0e0')}  /* rain */
+    circ(ax+8,ay+26,7,'#b07aa0');circ(ax+8,ay+26,4,'#d898b0');R(ax+8,ay+27,1,27,'#2a2240');R(ax+6,ay+23,5,2,'#2a2240');R(ax+7,ay+25,3,2,'#ffe9a8');R(ax+6,ay+53,5,1,'#2a2240');
+    const gy=ay+54,cx2=ax+28;
+    R(ax,gy,48,6,'#4a3e62');R(cx2-10,gy+1,20,1,'#a04a5a');R(cx2-6,gy+3,12,1,'#8a4258');R(ax+6,gy+2,5,1,'#c8a06a');
+    R(cx2-6,gy-7,1,7,'#2a2240');R(cx2-4,gy-7,1,7,'#2a2240');R(cx2-7,gy-16,5,10,'#e8c45a');R(cx2-7,gy-16,1,10,'#c9a23a');
+    R(cx2-7,gy-21,5,9,'#5a3420');R(cx2-4,gy-20,2,4,'#f1c7a0');R(cx2-3,gy-17,1,1,'#e07a8a');
+    R(cx2+3,gy-7,1,7,'#2a2240');R(cx2+5,gy-7,1,7,'#2a2240');R(cx2+2,gy-17,5,11,'#3b6fc4');R(cx2+6,gy-17,1,11,'#2f5aa0');
+    R(cx2+2,gy-22,4,5,'#d9a273');R(cx2+2,gy-23,5,2,'#2b2233');R(cx2+5,gy-22,2,3,'#2b2233');
+    const uy=gy-34;R(cx2,uy-1,1,1,'#3a2622');[4,10,14,18,22].forEach((w,i)=>R(cx2-w/2,uy+i,w,1,i<2?'#ff7a6a':'#d9473b'));
+    for(let a=0;a<22;a+=4)R(cx2-11+a,uy+5,2,1,'#d9473b');R(cx2,uy+5,1,14,'#3a2622');R(cx2,uy+18,2,2,'#d9a273');
+    const hx=cx2+7,hy=uy-6;R(hx,hy,2,1,'#ff8fb8');R(hx+3,hy,2,1,'#ff8fb8');R(hx,hy+1,5,1,'#ff8fb8');R(hx+1,hy+2,3,1,'#ff8fb8');R(hx+2,hy+3,1,1,'#ff8fb8');
+    R(ax,ay+60,48,8,'#2a2240');ttext(R,'IN THEATERS',ax+3,ay+62,1,'#f4c4d4');
+    ttext(R,'ALWAYS',ax+2,ay+4,2,'#a0466e');ttext(R,'ALWAYS',ax+1,ay+3,2,'#fff0f4')}}
+/* a smaller film poster (34 x 48): 'hush' (horror), 'redline' (a car chase), 'valor' (war) or 'dusty' (the Western they're seeing) */
+function hallPoster(R,circ,x,y,kind){R(x,y,34,48,'#c99a3a');R(x,y,34,1,'#f0cf7a');R(x+1,y+1,32,46,'#6b4a1e');const ax=x+2,ay=y+2,bands=(cs,h)=>cs.forEach((c,i)=>R(ax,ay+i*h,30,h,c));
+  if(kind==='hush'){bands(['#121a18','#18221e','#1e2a24','#24322a'],11);circ(ax+21,ay+18,6,'#e8f0d0');R(ax+19,ay+16,2,2,'#c8d4b0');R(ax+23,ay+20,1,1,'#c8d4b0');
+    for(let a=0;a<30;a++){const h=ay+31+Math.round(2*Math.sin(a/4));R(ax+a,h,1,44+ay-h,'#22302a');R(ax+a,h,1,1,'#34463a')}
+    R(ax+6,ay+24,11,9,'#080c0a');for(let i=0;i<6;i++)R(ax+11-i,ay+18+i,1+2*i,1,'#080c0a');R(ax+14,ay+16,2,5,'#080c0a');R(ax+10,ay+29,3,4,'#3a2a1a');R(ax+9,ay+26,2,2,'#f2e06a');R(ax+13,ay+28,2,2,'#f2e06a');
+    [[4,15],[19,17],[25,27]].forEach(([a,b])=>{R(ax+a,ay+b,1,1,'#0c120e');R(ax+a+1,ay+b+1,1,1,'#0c120e');R(ax+a+2,ay+b,1,1,'#0c120e')});
+    R(ax+20,ay+38,1,1,'#f2e06a');R(ax+22,ay+38,1,1,'#f2e06a');
+    ttext(R,'HUSH',ax+1,ay+3,2,'#2a5a2a');ttext(R,'HUSH',ax,ay+2,2,'#7fe07a');[[1,12,2],[9,12,3],[17,12,1],[25,12,2]].forEach(([a,b,l])=>R(ax+a,ay+b,1,l,'#7fe07a'))}
+  if(kind==='redline'){bands(['#1e1638','#2a1a48','#3a2058','#4a2a62'],11);
+    [[0,10],[4,14],[9,8],[13,12],[18,9],[22,15],[27,11]].forEach(([o,h])=>{R(ax+o,ay+32-h,4,h,'#140e28');for(let b=ay+34-h;b<ay+31;b+=3)R(ax+o+1,b,1,1,'#ffe58a')});
+    R(ax,ay+32,30,12,'#2b2233');R(ax,ay+32,30,1,'#6a6080');for(let a=1;a<30;a+=8)R(ax+a,ay+39,4,1,'#ffe58a');
+    R(ax+5,ay+28,20,4,'#d9473b');R(ax+10,ay+25,9,3,'#d9473b');R(ax+11,ay+26,7,2,'#7fd0ff');R(ax+5,ay+28,20,1,'#ff7a6a');
+    R(ax+7,ay+31,3,3,'#141018');R(ax+19,ay+31,3,3,'#141018');R(ax+8,ay+32,1,1,'#9aa4b0');R(ax+20,ay+32,1,1,'#9aa4b0');
+    R(ax+25,ay+29,1,1,'#ffe58a');R(ax+26,ay+29,4,1,'#fff6c9');R(ax+26,ay+30,3,1,'#c8b86a');R(ax,ay+27,4,1,'#ff8a8a');R(ax+1,ay+30,3,1,'#ff8a8a');
+    ttext(R,'REDLINE',ax+2,ay+5,1,'#5a1020');ttext(R,'REDLINE',ax+1,ay+4,1,'#ff5a4a');R(ax+6,ay+11,18,1,'#ff5a4a')}
+  if(kind==='valor'){bands(['#e8c890','#d8a870','#b88a60','#8a6a4a'],11);circ(ax+7,ay+19,4,'#fff0c0');
+    [[14,14],[21,21]].forEach(([a,b])=>{const X=ax+a,Y=ay+b,c='#3a3226';R(X,Y,7,2,c);R(X+1,Y-2,4,1,c);R(X+1,Y+3,4,1,c);R(X+2,Y-1,1,4,c);R(X+4,Y-1,1,4,c);R(X-1,Y-2,1,3,c);R(X+7,Y-1,1,4,c)});
+    R(ax,ay+34,30,10,'#4a4a2a');R(ax,ay+34,30,1,'#5a5a34');
+    for(let j=0;j<7;j++){const w=Math.round(Math.sqrt(49-(7-j)*(7-j))*1.2);R(ax+15-w-1,ay+27+j,2*w+2,1,'#2e3a1e');R(ax+15-w,ay+28+j,2*w,1,j<2?'#7a8a50':'#5a6a3a')}
+    R(ax+4,ay+34,22,1,'#2e3a1e');R(ax+5,ay+35,20,2,'#6a7a44');R(ax+5,ay+35,20,1,'#8a9a60');R(ax+11,ay+29,4,1,'#9aaa70');R(ax+10,ay+31,1,1,'#3e4a28');R(ax+18,ay+30,1,1,'#3e4a28');R(ax+15,ay+32,1,1,'#3e4a28');R(ax+8,ay+37,1,3,'#3a2a1a');
+    R(ax+26,ay+33,1,4,'#4a8a4a');R(ax+25,ay+31,3,2,'#d9473b');R(ax+26,ay+31,1,1,'#2b2233');
+    ttext(R,'VALOR',ax+6,ay+5,1,'#f4e4b0');ttext(R,'VALOR',ax+5,ay+4,1,'#3a2a1a');R(ax+1,ay+6,2,1,'#3a2a1a');R(ax+27,ay+6,2,1,'#3a2a1a')}
+  if(kind==='dusty'){R(ax,ay,30,15,'#4a2414');ttext(R,'DUSTY',ax+6,ay+2,1,'#ffe58a');ttext(R,'TRAIL',ax+6,ay+8,1,'#ffe58a');
+    ['#ffd98a','#ffc47a','#ffab6a'].forEach((c,i)=>R(ax,ay+15+i*5,30,5,c));circ(ax+21,ay+25,4,'#fff0b0');
+    R(ax+2,ay+24,10,6,'#a84a3a');R(ax+1,ay+26,1,4,'#a84a3a');R(ax+12,ay+26,1,4,'#a84a3a');R(ax,ay+30,30,14,'#e8b070');R(ax,ay+30,30,1,'#f2c48a');
+    R(ax+2,ay+27,9,3,'#3a2a26');R(ax+11,ay+28,4,2,'#3a2a26');R(ax+12,ay+26,1,2,'#3a2a26');R(ax+12,ay+23,2,2,'#f4ece4');R(ax+14,ay+21,3,2,'#f4ece4');
+    const X=ax+20,Y=ay+40,c='#5a3420';R(X-4,Y-4,8,3,c);R(X-4,Y-1,1,3,c);R(X-2,Y-1,1,3,c);R(X+1,Y-1,1,3,c);R(X+3,Y-1,1,3,c);R(X+3,Y-7,2,3,c);R(X+4,Y-8,3,2,c);
+    R(X-1,Y-8,2,4,c);R(X-2,Y-9,4,1,c);R(X-1,Y-10,2,1,c);R(ax+26,ay+32,1,6,'#4a8a4a');R(ax+25,ay+34,1,2,'#4a8a4a');R(ax+27,ay+33,1,2,'#4a8a4a');
+    const bx=x+17;R(bx-25,y+51,50,9,'#b0303f');R(bx-24,y+52,48,7,'#d9473b');R(bx-28,y+53,4,6,'#8a1f2f');R(bx+24,y+53,4,6,'#8a1f2f');
+    ttext(R,'NOW SHOWING',bx-21,y+53,1,'#fffaf0')}}
+/* a wall light: a gold cup with a warm glow on the wallpaper */
+function sconce(R,circ,x,y){circ(x,y,11,'#843044');circ(x,y,7,'#8e3a4c');R(x-3,y-6,7,2,'#fff0b0');R(x-4,y-4,9,1,'#f3d9a0');R(x-3,y-3,7,3,'#f0c878');R(x-2,y,5,1,'#c99a3a');R(x,y+1,1,5,'#c99a3a');R(x-2,y+6,5,1,'#a07a2a')}
+/* a potted plant by the wall: a round leafy one, or a tall spiky one */
+function plant(R,circ,x,kind){
+  if(kind==='tall')for(let i=0;i<7;i++){const a=x-6+i*2,h=14+((i*5)%9);R(a,116-h,2,h,i%2?'#3c7a37':'#4f9a45');R(a,116-h,1,h,'#6cbf5a');R(a+1,116-h-1,1,1,'#4f9a45')}
+  else{circ(x-6,108,5,'#3c7a37');circ(x+6,107,5,'#3c7a37');circ(x,102,7,'#4f9a45');circ(x-3,99,4,'#6cbf5a');circ(x+5,104,3,'#6cbf5a');R(x-9,112,4,3,'#4f9a45');R(x+6,111,5,3,'#4f9a45')}
+  R(x-7,116,14,3,'#d8844a');R(x-7,116,14,1,'#f0a060');R(x-6,119,12,11,'#c06a3a');R(x+3,119,2,11,'#a0542a');R(x-6,123,12,1,'#a0542a');R(x-5,130,10,1,'#5e1420')}
+/* a cushioned bench */
+function bench(R,x){R(x,100,48,4,'#8a1f2f');R(x,100,48,1,'#c99a3a');R(x+3,104,2,10,'#6b4220');R(x+43,104,2,10,'#6b4220');
+  R(x-1,113,50,6,'#b0303f');R(x-1,113,50,1,'#e06070');R(x-1,118,50,1,'#8a1f2f');R(x+2,119,3,11,'#6b4220');R(x+43,119,3,11,'#6b4220');R(x+2,119,1,11,'#8a5a2b')}
+/* a theater door, with its number and what's showing above it */
+function theaterDoor(R,circ,x,n,title,open){R(x-4,26,64,24,'#141018');R(x-3,27,62,22,'#2b2233');for(let a=x-1;a<x+58;a+=5)R(a,28,1,1,(a/5|0)%2?'#ffe58a':'#ffb347');
+  const s='THEATER '+n;ttext(R,s,x+28-tW(s,1)/2,31,1,'#ffe58a');ttext(R,title,x+28-tW(title,1)/2,40,1,'#fff6d8');
+  R(x,54,56,72,'#3a1420');R(x,54,56,2,'#c99a3a');
+  if(open){R(x+4,58,48,68,'#24121e');R(x+8,64,40,62,'#3a1a2a');R(x+12,96,32,30,'#4a2232');R(x+4,58,4,68,'#8a2a3a');R(x+48,58,4,68,'#8a2a3a')}
+  else{R(x+4,58,23,68,'#8a2a3a');R(x+29,58,23,68,'#8a2a3a');R(x+27,58,2,68,'#5a1828');circ(x+15,74,4,'#f3d9a0');circ(x+41,74,4,'#f3d9a0');R(x+23,90,2,10,'#e8c45a');R(x+31,90,2,10,'#e8c45a')}}
+function paintHall(pt,open){const{W,R,circ}=pt,T=HALL.T;
   R(0,0,W,124,'#7a2a3a');for(let a=0;a<W;a+=30)R(a,8,1,88,'#6a2232');
   R(0,0,W,6,'#3a1420');R(0,6,W,2,'#c99a3a');for(let a=4;a<W;a+=10)R(a,2,2,2,(a/10|0)%2?'#ffe58a':'#ffb347');
   R(0,96,W,28,'#5e1e2e');R(0,96,W,2,'#c99a3a');
-  poster(R,circ,24,26,'west');poster(R,circ,70,26,'heart');poster(R,circ,116,26,'rocket');
-  /* Theater 3 */
-  R(294,34,62,15,'#141018');R(295,35,60,13,'#2b2233');ttext(R,'THEATER 3',325-tW('THEATER 3',1)/2,39,1,'#ffe58a');
-  R(298,54,56,72,'#3a1420');R(298,54,56,2,'#c99a3a');
-  if(open){R(302,58,48,68,'#24121e');R(306,64,40,62,'#3a1a2a');R(310,96,32,30,'#4a2232');R(302,58,4,68,'#8a2a3a');R(346,58,4,68,'#8a2a3a')}
-  else{R(302,58,23,68,'#8a2a3a');R(327,58,23,68,'#8a2a3a');R(325,58,2,68,'#5a1828');circ(313,74,4,'#f3d9a0');circ(339,74,4,'#f3d9a0');R(321,90,2,10,'#e8c45a');R(329,90,2,10,'#e8c45a')}
-  /* the floor, and a velvet rope along the wall */
+  [170,250,372,508,600,700,780,900,1050].forEach(a=>sconce(R,circ,a,44));
+  bigPoster(R,circ,14,12,'nova');bigPoster(R,circ,82,12,'always');
+  hallPoster(R,circ,384,30,'hush');hallPoster(R,circ,454,30,'redline');hallPoster(R,circ,618,30,'valor');hallPoster(R,circ,822,30,'dusty');
+  theaterDoor(R,circ,T[0],1,'ALWAYS',false);theaterDoor(R,circ,T[1],2,'NOVA',false);theaterDoor(R,circ,T[2],3,'DUSTY TRAIL',open);
+  /* the floor, a velvet rope by the ads, plants and a bench */
   R(0,124,W,2,'#5e1420');R(0,126,W,44,'#8a1f2f');
   for(let y=130,row=0;y<170;y+=10,row++)for(let a=(row%2)*10;a<W;a+=20){R(a+4,y,2,1,'#c99a3a');R(a+3,y+1,4,1,'#c99a3a');R(a+4,y+2,2,1,'#c99a3a')}
+  plant(R,circ,270,'round');plant(R,circ,436,'tall');plant(R,circ,676,'round');plant(R,circ,868,'tall');plant(R,circ,1022,'round');bench(R,724);
   [20,80,140].forEach(x=>{R(x,112,3,24,'#e8c45a');R(x-2,134,7,2,'#c99a3a');circ(x+1,111,2,'#fff0a0')});
   for(let x=23;x<140;x++){if(x%60<3)continue;const u=((x-20)%60)/60;R(x,114+Math.round(Math.sin(u*Math.PI)*5),1,2,'#b0303f')}
   return pt}
@@ -3146,38 +3233,48 @@ const usherSpr=()=>spr('usher',()=>{const g=personGrid(USHER,{top:2,reach:'l',sm
   o.r(0,14,4,3,'#2b2233');o.p(0,15,'#ff4a4a');o.p(1,14,'#6a7480');return toImg(o)});
 
 /* where everyone is during the walk past the ticket taker, worked out once at 60 steps a second: walk up in a line, wait for
-   the usher, the ticket is scanned and torn and the stub comes back, then on to the doors and in */
-function ticketSim(n){const{SX,DOOR}=HALL,V=92,GAP=44,SCAN=1.15,dt=1/60,fr=[],st=[...Array(n)].map((_,k)=>({x:40-GAP*k,y:166,ph:0,ts:0,ti:0,a:1}));let free=0,tEnd=0;
-  for(let i=0;i<60*40;i++){const t=i*dt;
-    st.forEach((s,k)=>{const prev=st[k-1],x0=s.x,y0=s.y;
+   the usher, the ticket is scanned and torn and the stub comes back, then gather past the stand. When all five are through,
+   they walk down the hall together (the camera following), past Theater 2, and in at Theater 3 */
+function ticketSim(n){const{SX,DOOR,W}=HALL,V=92,V2=96,GAP=44,SCAN=1.15,dt=1/60,fr=[],WX=[330,304,278,252,226],WY=[163,169,163,169,163];
+  const st=[...Array(n)].map((_,k)=>({x:40-GAP*k,y:166,ph:0,ts:0,ti:0,a:1}));let free=0,tEnd=0,tGo=0,cam=0,open=false;
+  for(let i=0;i<60*60;i++){const t=i*dt;
+    if(!tGo&&st.every(s=>s.ph===3))tGo=t+.6;
+    st.forEach((s,k)=>{const prev=st[k-1],x0=s.x,y0=s.y,to=(tx,ty,v)=>{const dx=tx-s.x,dy=ty-s.y,L=Math.hypot(dx,dy),d=v*dt;if(L<=d){s.x=tx;s.y=ty;return true}s.x+=dx/L*d;s.y+=dy/L*d;return false};
       if(s.ph===0){let lim=SX;if(prev&&prev.ph<2)lim=Math.min(lim,prev.x-GAP);s.x=Math.max(s.x,Math.min(s.x+V*dt,lim));if(s.x>=SX-.01&&t>=free){s.ph=1;s.ts=t;free=t+SCAN}}
       else if(s.ph===1){if(t>=s.ts+SCAN)s.ph=2}
-      else if(s.ph===2){const d=V*dt;if(s.x<296)s.x=Math.min(296,s.x+d);else{const dx=DOOR[0]-s.x,dy=DOOR[1]-s.y,L=Math.hypot(dx,dy);if(L<=d){s.x=DOOR[0];s.y=DOOR[1];s.ph=3;s.ti=t}else{s.x+=dx/L*d;s.y+=dy/L*d}}}
-      else if(s.ph===3)s.a=Math.max(0,1-(t-s.ti)/.35);
+      else if(s.ph===2){if(to(WX[k],WY[k],V))s.ph=3}
+      else if(s.ph===3){if(tGo&&t>=tGo+k*.12)s.ph=4}
+      else if(s.ph===4){s.x=Math.min(DOOR[0],s.x+V2*dt);if(s.x>=DOOR[0])s.ph=5}
+      else if(s.ph===5){if(to(DOOR[0],DOOR[1],V2)){s.ph=6;s.ti=t}}
+      else if(s.ph===6)s.a=Math.max(0,1-(t-s.ti)/.35);
       s.mv=s.x!==x0||s.y!==y0});
-    fr.push(st.map(s=>({x:s.x,y:s.y,ph:s.ph,a:s.a,mv:s.mv})));
-    if(st[n-1].ph===3&&!tEnd)tEnd=t+.45;if(tEnd&&t>tEnd)break}
+    if(st.some(s=>s.ph>=5||s.ph===4&&s.x>DOOR[0]-40))open=true;
+    if(tGo&&t>=tGo){const on=st.filter(s=>s.ph<6),c=on.length?on.reduce((m,s)=>m+s.x,0)/on.length:DOOR[0];cam+=(Math.max(0,Math.min(W-360,c-180))-cam)*Math.min(1,dt*2.4)}
+    fr.push({cam,open,s:st.map(s=>({x:s.x,y:s.y,ph:s.ph,a:s.a,mv:s.mv}))});
+    if(st[n-1].ph===6&&!tEnd)tEnd=t+.45;if(tEnd&&t>tEnd)break}
   return{fr,ts:st.map(s=>s.ts),SCAN,tEnd}}
 /* between the parts: the friends walk up to the usher in their jackets with their snacks. Beep, rip, here's your stub,
-   "Theater 3, on your right!", and in they go. Then it dissolves to the row of seats in Theater 3 (Part 2's board). */
+   "Theater 3, down the hall!" They gather by Theater 1 (a sniffle from the romance inside), walk past Theater 2 (kapow!)
+   and in at Theater 3. Then it dissolves to the row of seats in Theater 3 (Part 2's board). */
 const ticketFx=(done,swap)=>({layer,actor})=>{const W=360,H=170,wrap=document.createElement('div');wrap.className='gradwrap';layer.append(wrap);
   const cv=document.createElement('canvas');cv.className='fxbg';cv.width=W;cv.height=H;wrap.append(cv);const vis=cv.getContext('2d');
   const f=document.createElement('canvas');f.width=W;f.height=H;const x=f.getContext('2d');x.imageSmoothingEnabled=false;
-  const shut=paintHall(painter(),false).x.canvas,open=paintHall(painter(),true).x.canvas,usher=imgOf(usherSpr());
-  const ims=PALS.map((p,k)=>imgOf(palSpr(p,done[k].jacket,done[k].snack))),sim=ticketSim(5),{SX,UX,M}=HALL,SC=sim.SCAN;
-  const TSW=sim.tEnd,DUR=TSW+.8,R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)};
+  const shut=paintHall(hallPainter(HALL.W),false).x.canvas,open=paintHall(hallPainter(HALL.W),true).x.canvas,usher=imgOf(usherSpr());
+  const ims=PALS.map((p,k)=>imgOf(palSpr(p,done[k].jacket,done[k].snack))),sim=ticketSim(5),{SX,UX,M,T}=HALL,SC=sim.SCAN;
+  const TSW=sim.tEnd,DUR=TSW+.8;let cam=0;const R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a-cam),Math.round(b),w,h)};
   const tix=(cx,cy,half)=>{if(half!==1){R(cx-4,cy-3,4,6,'#3a2622');R(cx-3,cy-2,3,4,'#fffaf0');R(cx-3,cy-2,3,1,'#d9473b')}
     if(half!==0){R(cx,cy-3,4,6,'#3a2622');R(cx,cy-2,3,4,'#fff3c4');R(cx,cy-2,3,1,'#d9473b')}};  /* a ticket; half 0 is the stub */
   let swapped=false;
   const beep=actor('<b class="bub sb click">beep!</b>',0,wrap),rip=actor('<b class="bub sb click">rip!</b>',0,wrap);
-  const say=actor('<b class="bub sb">Theater 3, on your right!</b>',0,wrap),bye=actor('<b class="bub sb">Enjoy the show!</b>',0,wrap);
-  return{dur:DUR,msg:'Tickets, please!',step(t){const fr=sim.fr[Math.min(sim.fr.length-1,Math.floor(t*60))];
-    x.drawImage(fr.some(s=>s.ph>=2&&s.x>262&&s.ph<3||s.ph===3&&s.a>0)?open:shut,0,0);
-    putSpr(x,usher,UX-22,106);
-    R(252,144,32,22,'#8a5a2b');R(250,142,36,3,'#c98b4f');R(250,142,36,1,'#e2ad70');R(256,148,24,14,'#6b4220');R(262,152,12,2,'#2b2233');  /* the ticket stand, with a stub slot */
+  const say=actor('<b class="bub sb">Theater 3, down the hall!</b>',0,wrap),bye=actor('<b class="bub sb">Enjoy the show!</b>',0,wrap);
+  const sniff=actor('<b class="bub sb laugh">sniff…</b>',0,wrap),pow=actor('<b class="bub sb click">kapow!</b>',0,wrap),boom=actor('<b class="bub sb click">boom!</b>',0,wrap);
+  return{dur:DUR,msg:'Tickets, please!',step(t){const F=sim.fr[Math.min(sim.fr.length-1,Math.floor(t*60))],fr=F.s;cam=Math.round(F.cam);
+    x.drawImage(F.open?open:shut,-cam,0);
+    putSpr(x,usher,UX-22-cam,106);
+    R(UX-16,144,32,22,'#8a5a2b');R(UX-18,142,36,3,'#c98b4f');R(UX-18,142,36,1,'#e2ad70');R(UX-12,148,24,14,'#6b4220');R(UX-6,152,12,2,'#2b2233');  /* the ticket stand, with a stub slot */
     let bp=false,rp=false;
-    for(let k=4;k>=0;k--){const s=fr[k],u=t-sim.ts[k];if(s.ph===3&&s.a<=0)continue;
-      const bob=s.mv&&Math.floor(t/.12)%2?2:0;x.globalAlpha=s.a;putSpr(x,ims[k],s.x-24,s.y-56-bob);x.globalAlpha=1;
+    [0,1,2,3,4].sort((a,b)=>fr[a].y-fr[b].y||b-a).forEach(k=>{const s=fr[k],u=t-sim.ts[k];if(s.ph===6&&s.a<=0)return;
+      const bob=s.mv&&Math.floor(t/.12)%2?2:0;x.globalAlpha=s.a;putSpr(x,ims[k],s.x-24-cam,s.y-56-bob);x.globalAlpha=1;
       if(s.ph===1){const hx=s.x+14,hy=s.y-26;
         if(u<.2)tix(lerp(hx,M[0],u/.2),lerp(hy,M[1],u/.2)-arc(u/.2,4));
         else if(u<.55){tix(M[0],M[1]);if(u>.3&&u<.45){R(M[0]-4,M[1],8,1,'#ff4a4a');R(M[0]+4,M[1],UX-20-M[0]-4,1,'#ff8a8a')}}
@@ -3185,9 +3282,11 @@ const ticketFx=(done,swap)=>({layer,actor})=>{const W=360,H=170,wrap=document.cr
         else if(u<.95){const v=(u-.75)/.2;tix(lerp(M[0]-3,hx,v),lerp(M[1],hy,v)-arc(v,4),0);if(v<.6)tix(M[0]+3,M[1]+2+v*14,1)}
         else tix(hx,hy,0);
         if(u>.3&&u<.75)bp=true;if(u>.55&&u<1)rp=true}
-      else if(s.ph>=2&&s.a>0&&s.y>150)tix(s.x-15,s.y-14-bob,0)}  /* the stub, in hand */
-    beep.at(M[0],M[1]-8,{o:bp?1:0,z:5});rip.at(M[0],M[1]-8,{o:rp&&!bp?1:0,z:5});
-    say.at(UX-8,104,{o:t>sim.ts[0]+.85&&t<sim.ts[0]+2.6?1:0,z:5});bye.at(UX-8,104,{o:t>sim.ts[4]+.9&&t<TSW?1:0,z:5});
+      else if(s.ph>=2&&s.ph<5)tix(s.x-15,s.y-14-bob,0)});  /* the stub, in hand */
+    beep.at(M[0]-cam,M[1]-8,{o:bp?1:0,z:5});rip.at(M[0]-cam,M[1]-8,{o:rp&&!bp?1:0,z:5});
+    say.at(UX-8-cam,104,{o:t>sim.ts[0]+.85&&t<sim.ts[0]+2.6?1:0,z:5});bye.at(UX-8-cam,104,{o:t>sim.ts[4]+.9&&t<sim.ts[4]+2.6?1:0,z:5});
+    sniff.at(T[0]+28-cam,70,{o:t>sim.ts[2]+1.4&&t<sim.ts[2]+2.7?1:0,z:5});
+    const c=t>sim.ts[4]+2?fr.reduce((m,s)=>m+s.x,0)/5:0;pow.at(T[1]+16-cam,70,{o:c>T[1]-70&&c<T[1]+10?1:0,z:5});boom.at(T[1]+42-cam,86,{o:c>T[1]-30&&c<T[1]+50?1:0,z:5});
     if(t>=TSW&&!swapped){swapped=true;swap()}
     dissolve(vis,f,t<.7?t/.7:t>=TSW?1-(t-TSW)/.8:1)}}};
 
