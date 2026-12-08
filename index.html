@@ -497,6 +497,23 @@ button{font:inherit;color:inherit}
 .theater2 .zone.friend:not(.full){background:rgba(255,250,235,.7);border-color:rgba(255,250,235,.95)}
 .theater2 .badge{font-size:max(9px,1.35cqw);padding:.15cqw .6cqw}
 .token[data-kind="friend"] img{height:44px;max-width:none}
+/* Day 6, the Grand Tourney: five stalls, each one picture (knight, horse, shield, lance) with its drop spots on top.
+   The picture is 38x68 cells; the spots are placed in % of it */
+.joust .line{left:1.5%;right:1.5%;bottom:1.5%;gap:.8cqw}
+.joust .slot{gap:.4cqw;padding:0}
+.jfig{position:relative;width:18.6cqw;height:33.28cqw;flex:none}
+.jsp{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.joust .zone{position:absolute;border-radius:.6cqw}
+.joust .zone:not(.full){background:rgba(255,250,235,.45);border-color:rgba(58,42,38,.75)}
+.joust .zone:not(.full) .q{color:rgba(58,42,38,.9);font-size:max(8px,1.15cqw);background:rgba(255,250,235,.8);border-radius:.4cqw;padding:0 .3cqw}
+.joust .zone.lance{left:1.5%;width:26%;top:1.5%;height:86.8%}
+.joust .zone.knight{left:26.3%;width:47.4%;top:38.2%;height:26.5%}
+.joust .zone.horse{left:26.3%;width:31.6%;top:64.7%;height:33.8%}
+.joust .zone.shield{left:57.9%;width:39.5%;top:64.7%;height:25%}
+.joust .zone.knight .tag{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin:0 0 .3cqw}
+.joust .zone.lance .tag.ft{position:absolute;bottom:.2cqw;left:0;margin:0;font-size:max(8px,1.1cqw);padding:0 .25cqw}
+.joust .badge{white-space:nowrap;text-align:center;font-size:max(9px,1.3cqw);line-height:1.05;padding:.2cqw .5cqw}
+.token[data-kind="lance"] img{height:34px}
 .gradwrap{position:absolute;inset:0}
 .conf{position:absolute;inset:0;z-index:400;pointer-events:none}
 /* space: five orbits, sun on the left */
@@ -913,6 +930,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
  .token[data-kind="rider"] img{height:calc(var(--rh)*30px);margin-top:calc((1 - var(--rh))*30px)}.token small{font-size:9px}
  .token .ptag{font-size:10px;padding:3px 4px;border-width:2px;margin:3px 0}
  .token[data-kind="price"] .ptag{font-size:9px;padding:4px 2px;border-width:2px}.token[data-kind="friend"] img{height:32px}
+ .joust .zone:not(.full) .q{font-size:0;padding:0 2px}.joust .zone:not(.full) .q::after{content:"?";font-size:10px}.token[data-kind="knight"] span{white-space:normal;line-height:1}.token[data-kind="horse"] span{font-size:9px;letter-spacing:-.03em}  /* Day 6: just a ?, names on two lines, horse colours whole */
  .theater .zone.jacket .q,.theater .zone.snack .q{font-size:0}.theater .zone.jacket .q::after,.theater .zone.snack .q::after{content:"?";font-size:11px}  /* Day 5's small spots: just a ? */
  /* clues: a little smaller, so more fit in the box */
  aside.clues h2{padding:10px 12px 6px}
@@ -1933,6 +1951,11 @@ THEMES.theater={theme:'theater',place:'Movie Night',tray:'Lobby',slotAttr:0,make
   intro:'<p>Five friends are grabbing snacks before the movie! <b>Part 1:</b> work out <b>how much each friend paid</b>, <b>which snack they bought</b>, and <b>the color of their jacket</b>. Then it\'s showtime for a quick <b>Part 2</b>.</p>',
   rules:()=>'Each friend paid a different amount: <b>$5, $10, $15, $20 or $25</b>. <b>More</b>, <b>less</b>, <b>most</b> and <b>least</b> are always about money, never about places in line. Drop a jacket on a friend and they put it on!'};
 LEVELS.theater={...LEVELS.hard,theme:'theater',label:'Daily',daily:true};
+/* Day 6: the Grand Tourney, a 5x4 daily with hand-written clues (joustPuzzle(), below) */
+THEMES.joust={theme:'joust',place:'The Grand Tourney',tray:'Armory',slotAttr:0,make(){return{n:5,A:[]}},
+  intro:'<p>Five knights have come to the <b>Grand Tourney</b>! Each has a stall in the royal stables, one for each noble house. Work out <b>which knight is in each house\'s stall</b>, <b>which horse he rides</b>, <b>the emblem on his shield</b>, and <b>how long his lance is</b>.</p>',
+  rules:()=>'<b>Left</b> and <b>right</b> are as you face the stalls. <b>Next to</b> means in the stall right beside, on either side. <b>Directly to the left of</b> means in the very next stall to the left; <b>somewhere to the left of</b> means any stall further left. <b>Exactly one stall between</b> means two stalls apart. The lances are <b>10, 12, 14, 16 and 18 feet</b> long. A knight puts his helmet on when he takes a stall!'};
+LEVELS.joust={...LEVELS.extreme,theme:'joust',label:'Daily',daily:true};
 /*ENGINE-END*/
 
 function gridPuzzle(lv,seed,id,label){const cfg=LEVELS[lv],T=THEMES[cfg.theme],g=gridGen(seed,T,cfg),{A,n,X0}=g,sa=T.slotAttr;
@@ -2117,6 +2140,7 @@ function inner(kind,it,k){
   if(S.pz.theme==='vet'){const sl=S.slots[k];
     if(kind==='person'){const h=sl.hat!=null?cat('hat').items[sl.hat]:null;return`<img src="${vetSpr(it,h)}" alt=""><span class="tag">${it.name}</span>`}
     if(kind==='hat'&&sl.person!=null)return`<span class="sr">${it.name}</span>`}
+  if(S.pz.theme==='joust')return joustInner(kind,it);  /* Day 6: drawn into the stall's picture; the knight's name and the lance's length show as tags */
   if(kind==='jacket'||kind==='snack')return`<span class="sr">${it.aria||it.name}</span>`;  /* Day 5: put on, or in hand, in the friend's picture */
   if(kind==='friend')return`<span class="tag">${it.name}</span><img src="${friendBackSpr(it)}" alt="">`;  /* seen from behind, in their seat */
   if(S.pz.theme==='sleep'&&kind!=='plush')return kind==='girl'?`<span class="tag">${it.name}</span>`:'';  /* she and her blanket are drawn into the bed's picture */
@@ -2315,6 +2339,7 @@ function runFx(build,done){
     if(!fin&&t>=fx.dur){fin=true;off();FX.active=false;$('msg').textContent=fx.msg;done()}
     if(!fin||fx.loop)raf=requestAnimationFrame(frame)};
   FX.stop=()=>{cancelAnimationFrame(raf);off();FX.active=false};
+  if(DEV_HOST)window.__fxAt=v=>{t0=performance.now()-v*1000};  /* localhost only: jump a cutscene to v seconds, to check one moment */
   addEventListener('pointerdown',skip,true);addEventListener('keydown',skip,true);
   $('msg').textContent=fx.msg+' (Tap to skip.)';raf=requestAnimationFrame(frame)}
 const bubble=(actor,txt)=>actor(`<b class="bub">${txt}</b>`);
@@ -3397,6 +3422,542 @@ CELEBRATE.theater=({layer,P,actor})=>{const W=360,H=170,wrap=document.createElem
     if(t<CU)vis2.clearRect(0,0,W*2,H*2);
     else if(t<CU+.8){const v=(t-CU)/.8;vis2.clearRect(0,0,W*2,H*2);for(let by=0;by*20<H*2;by++)for(let bx=0;bx*20<W*2;bx++)if((BAYER4[(bx&3)+(by&3)*4]+.5)/16<v)vis2.drawImage(fb,bx*20,by*20,20,20,bx*20,by*20,20,20)}
     else vis2.drawImage(fb,0,0)}}};
+/* ---------- Day 6: the Grand Tourney (a 5x4 daily with hand-written clues) ----------
+   Five stalls in the royal stables, one per noble house, fixed left to right. Place each stall's knight, horse, shield and lance.
+   Everything in a stall is drawn into one picture (the drop spots sit on top of it). A knight takes his helmet off to wait in the
+   armory (the tray) and puts it on the moment he is placed in a stall; his name goes up over his head. The clues were checked by
+   brute force: exactly one answer, every clue is needed, and there are no giveaways: the solve takes a few case splits. */
+const HOUSES=[
+ {name:'the Order of the Dawn',short:['Order of','the Dawn'],c:'#f08a5a',e:'sun'},
+ {name:'the Wardens of the Vale',short:['Wardens of','the Vale'],c:'#4a9a4a',e:'hills'},
+ {name:'the Silent Covenant',short:['Silent','Covenant'],c:'#6a5a9a',e:'moon'},
+ {name:'the Guild of the Sea',short:['Guild of','the Sea'],c:'#2f8fb0',e:'wave'},
+ {name:'the House of Ashfield',short:['House of','Ashfield'],c:'#b8692a',e:'leaf'}];
+const KNIGHTS=[
+ {id:'loin',name:'Ser Loin',skin:'#f1c7a0',hair:'#7a4a2a',style:'bald',beard:true,plume:'#e0533f'},
+ {id:'prize',name:'Ser Prize',skin:'#f4cfae',hair:'#c0582c',style:'curly',freckles:true,plume:'#8e5bc4'},
+ {id:'real',name:'Ser Real',skin:'#7b4a2f',hair:'#1a1414',style:'short',stache:true,plume:'#3fa7a0'},
+ {id:'tainly',name:'Ser Tainly',skin:'#d9a273',hair:'#b8bcc4',style:'short',beard:true,plume:'#e8c45a'},
+ {id:'vival',name:'Ser Vival',skin:'#f8dcc4',hair:'#e8b84a',style:'long',plume:'#3b6fc4'}].map(k=>({...k,aria:k.name}));
+const HORSES=[
+ {id:'white',name:'White',c:'#f6f2ea',d:'#d4cdbf',l:'#ffffff',mane:'#e0d9cb',hoof:'#8a7a6a',muz:'#d8c8c0'},
+ {id:'black',name:'Black',c:'#3a3442',d:'#27222e',l:'#5e566c',mane:'#1a1620',hoof:'#1a1620',muz:'#2a2530'},
+ {id:'chestnut',name:'Chestnut',c:'#b0582a',d:'#8a4220',l:'#cf7a48',mane:'#74301a',hoof:'#4a2a1a',muz:'#8a4a30',blaze:true},
+ {id:'grey',name:'Grey',c:'#9ea4ad',d:'#7d838c',l:'#c3c8cf',mane:'#5c616a',hoof:'#3e3a40',muz:'#80858e',dapple:true},
+ {id:'spotted',name:'Spotted',c:'#f6f2ea',d:'#d4cdbf',l:'#ffffff',mane:'#2c2832',hoof:'#3e3a40',muz:'#d8c8c0',spots:true}].map(h=>({...h,aria:h.name+' horse'}));
+const SHIELDS=[
+ {id:'lion',name:'Lion',f:'#c8363f',rim:'#e8c45a'},
+ {id:'phoenix',name:'Phoenix',f:'#2d3a7a',rim:'#e8c45a'},
+ {id:'snake',name:'Snake',f:'#f5e6a8',rim:'#7d8894'},
+ {id:'stag',name:'Stag',f:'#3f8a4a',rim:'#f1dcb4'},
+ {id:'shark',name:'Shark',f:'#3b8fdd',rim:'#d4dbe3'}].map(s=>({...s,aria:s.name+' shield'}));
+const LANCES=[10,12,14,16,18].map(v=>({name:v+' ft',v,aria:v+'-foot lance'}));
+const STEEL={s:'#b9c3cd',l:'#e6ecf2',d:'#7f8a96',dd:'#58616d'},LEATHER='#7a4a2a',HAY={c:'#e8c45a',d:'#c99a3a',l:'#f7dc85'};
+/* the shield's emblems, 11x12 inside the rim. Letters: a colour per letter, from the table under each */
+const EMBLEM={
+ lion:{m:['...mmmmm...','..mmmmmmm..','.mmmffffmm.','.mmfffffmm.','mmfefffefmm','mmfffffffmm','mmffnnnffmm','.mmffnffmm.','.mmmfwfmmm.','..mmmfmmm..','...mmmmm...','....mmm....'],
+   c:{m:'#b8692a',f:'#f2c14e',e:'#2b2233',n:'#7a3e22',w:'#fffaf0'}},
+ phoenix:{m:['....yyy....','...y.y.y...','r...yey...r','or..yyy..ro','oor.yyy.roo','.oorryrroo.','..ooyyyoo..','...oyyyo...','....yyy....','...r.y.r...','..r.ooo.r..','.r..r.r..r.'],
+   c:{y:'#ffd34a',e:'#2b2233',o:'#f08a2a',r:'#e0533f'}},
+ snake:{m:['......gggg.','.....gGggeg','.....gg..ggt','..gggg.....','.ggGgg.....','.gg........','..gggggg...','......gGgg.','........gg.','..ggggggg..','.gGg.......','.g.........'],
+   c:{g:'#3f8a4a',G:'#6bbf5a',e:'#2b2233',t:'#e0533f'}},
+ stag:{m:['a..a...a..a','a.a.....a.a','.aa.a.a.aa.','..aa...aa..','...aa.aa...','..eeHHHee..','...HHHHH...','...HkHkH...','...HHHHH...','....HHH....','....HnH....','.....n.....'],
+   c:{a:'#f1dcb4',H:'#a0662a',e:'#7a4a2a',k:'#2b2233',n:'#4a2a1a'}},
+ shark:{m:['...........','......s....','.....ss....','....sss....','.ssssssss.t','ssessssssst','sswwwwssstt','.wkwkwwss.t','..wwwww....','...........','..b..b..b..','.b.bb.bb.b.'],
+   c:{s:'#6a7480',e:'#2b2233',w:'#f4f1ea',k:'#ffffff',t:'#6a7480',b:'#d6eef7'}}};
+/* a heater shield, 15x17: square shoulders, a point at the bottom. Every shield is the same shape */
+const SHIELD_ROWS=[[0,14],[0,14],[0,14],[0,14],[0,14],[0,14],[0,14],[0,14],[0,14],[1,13],[1,13],[2,12],[3,11],[4,10],[5,9],[6,8],[7,7]];
+function shieldInto(g,ox,oy,s){const E=EMBLEM[s.id];
+  SHIELD_ROWS.forEach(([a,b],y)=>{for(let x=a;x<=b;x++)g.p(ox+x,oy+y,s.rim)});
+  SHIELD_ROWS.forEach(([a,b],y)=>{if(y===0||y>=16)return;for(let x=a+1;x<=b-1;x++)g.p(ox+x,oy+y,s.f)});
+  for(let x=1;x<=13;x++)g.p(ox+x,oy+1,shade(s.f,.18));
+  E.m.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')g.p(ox+2+x,oy+2+y,E.c[ch])}))}
+const shieldSpr=s=>spr('sh'+s.id,()=>{const g=grid(15,17);shieldInto(g,0,0,s);return toImg(g)});
+/* the horse, facing us. Drawn upward from the ground row gy0 (gy counts up), centred on column cx (13 wide at the chest) */
+function horseInto(g,cx,gy0,h,saddle=true){const P=(x,y,c)=>g.p(x,gy0-y,c),R=(x,y,w,hh,c)=>g.r(x,gy0-y-hh+1,w,hh,c),c=h.c,d=h.d,l=h.l;
+  R(cx-3,0,2,8,d);R(cx+2,0,2,8,d);R(cx-3,0,2,1,h.hoof);R(cx+2,0,2,1,h.hoof);                       /* hind legs, behind */
+  R(cx-6,0,3,11,c);R(cx+4,0,3,11,c);R(cx-6,0,3,2,h.hoof);R(cx+4,0,3,2,h.hoof);R(cx-4,2,1,9,d);R(cx+4,2,1,9,d);  /* front legs */
+  R(cx-6,9,13,9,c);R(cx-1,10,3,3,d);R(cx-5,14,2,3,l);              /* the chest */
+  R(cx-5,16,11,5,c);R(cx+4,15,2,6,h.mane);                                                           /* neck and mane */
+  if(saddle){R(cx-5,21,11,2,LEATHER);R(cx-2,23,5,1,LEATHER);R(cx-5,21,11,1,shade(LEATHER,-.25))}    /* an empty saddle, behind the head */
+  R(cx-3,19,7,6,c);R(cx-2,25,5,1,c);R(cx-2,12,5,8,c);R(cx-2,11,5,2,h.muz);P(cx-1,12,K);P(cx+1,12,K); /* the long face */
+  P(cx-3,25,c);P(cx-3,26,c);P(cx+3,25,c);P(cx+3,26,c);P(cx-3,25,d);P(cx+3,25,d);                     /* ears */
+  P(cx-3,22,K);P(cx+3,22,K);P(cx-3,23,l);P(cx+3,23,l);                                               /* eyes, on the sides */
+  R(cx-1,24,3,2,h.mane);P(cx,23,h.mane);                                                             /* forelock */
+  if(h.blaze){R(cx,13,1,9,'#f6f2ea');P(cx-1,21,'#f6f2ea');P(cx+1,21,'#f6f2ea')}
+  if(h.dapple)[[cx-4,12],[cx+2,14],[cx-2,16],[cx+3,11],[cx-5,4],[cx+5,6],[cx-1,20],[cx+1,17]].forEach(([x,y])=>P(x,y,l));
+  if(h.spots){const S=h.mane;[[cx-5,11],[cx-4,11],[cx-5,12],[cx+2,13],[cx+3,13],[cx+3,12],[cx-1,15],[cx,15],[cx+4,9],[cx+5,10],[cx-6,4],[cx-5,5],[cx+5,3],[cx+6,4],[cx+5,4],
+    [cx-2,18],[cx+2,20],[cx+1,21],[cx-2,23],[cx-3,4],[cx+2,6],[cx-4,17],[cx-3,17]].forEach(([x,y])=>P(x,y,S))}
+  R(cx-2,15,5,1,LEATHER);R(cx-3,15,1,7,LEATHER);R(cx+3,15,1,7,LEATHER);P(cx-3,13,'#e8c45a');P(cx+3,13,'#e8c45a');R(cx-3,14,1,1,LEATHER);R(cx+3,14,1,1,LEATHER)}  /* bridle */
+const horseSpr=h=>spr('hs'+h.id,()=>{const g=grid(15,28);horseInto(g,7,27,h);return toImg(g)});
+/* a mounted knight's armor, facing us (drawn in two passes, so the horse's head can sit in front of his chest) */
+function riderBack(g,cx,gy0,k,on){const P=(x,y,c)=>g.p(x,gy0-y,c),R=(x,y,w,hh,c)=>g.r(x,gy0-y-hh+1,w,hh,c),{s,l,d,dd}=STEEL;
+  if(on){R(cx-8,9,2,10,s);R(cx+7,9,2,10,s);P(cx-8,14,l);P(cx+8,14,l);R(cx-9,8,3,2,d);R(cx+7,8,3,2,d)}  /* legs either side of the horse */
+  else{R(cx-4,10,3,9,s);R(cx+2,10,3,9,s);P(cx-3,14,l);P(cx+3,14,l);R(cx-5,9,4,2,d);R(cx+2,9,4,2,d)}       /* sitting on the hay bales */
+  R(cx-5,18,11,10,s);R(cx-5,19,11,1,LEATHER);R(cx,20,1,7,d);R(cx-3,22,2,4,l);                         /* breastplate and belt */
+  R(cx-8,25,4,4,s);R(cx+5,25,4,4,s);R(cx-8,28,4,1,l);R(cx+5,28,4,1,l);R(cx-8,25,4,1,d);R(cx+5,25,4,1,d);  /* pauldrons */
+  R(cx-2,28,5,1,d);R(cx-3,29,7,8,s);P(cx-3,36,null);P(cx+3,36,null);R(cx-2,33,5,1,K);R(cx-2,30,1,5,l);P(cx-1,31,dd);P(cx+1,31,dd);P(cx,30,dd);  /* the helm */
+  R(cx-1,37,3,2,k.plume);P(cx,39,k.plume);P(cx+1,40,k.plume);P(cx+1,38,shade(k.plume,.3));P(cx-1,37,shade(k.plume,-.25))}  /* plume */
+function riderFront(g,cx,gy0,lx,shield,lance){const R=(x,y,w,hh,c)=>g.r(x,gy0-y-hh+1,w,hh,c),{s,l,d}=STEEL;
+  if(lance){R(cx-9,21,2,5,s);R(lx+2,19,cx-9-lx-2+1,2,s);R(lx-1,19,4,3,d);R(lx,21,2,1,l)}  /* his right arm, out to the lance */
+  else{R(cx-8,21,2,5,s);R(cx-8,19,3,2,s);R(cx-8,18,3,2,d)}
+  if(!shield){R(cx+7,21,2,5,s);R(cx+6,19,3,2,s);R(cx+6,18,3,2,d)}}                  /* his left arm, if no shield covers it */
+/* the lance, upright: a red-and-cream striped shaft over a steel guard; 3 rows for every foot */
+function lanceInto(g,lx,gy0,ft,held){const P=(x,y,c)=>g.p(x,gy0-y,c),R=(x,y,w,hh,c)=>g.r(x,gy0-y-hh+1,w,hh,c),{s,l,d}=STEEL,top=12+ft*3-2;
+  R(lx,12,2,10,'#8a5a32');R(lx,12,1,10,'#a8703e');                                     /* the grip */
+  R(lx-2,22,6,2,s);R(lx-1,24,4,1,s);R(lx-2,22,1,2,l);R(lx+3,22,1,2,d);                  /* the guard */
+  for(let y=25;y<=top;y++){const thin=y>top-Math.round(ft*.9),st=Math.floor((y-25)/3)%2?'#c8363f':'#fff3dc';
+    P(lx,y,st);if(!thin)P(lx+1,y,st)}
+  P(lx,top+1,d);
+  if(!held){R(lx-3,0,1,24,'#8a5a32');R(lx-3,23,1,1,'#a8703e');R(lx-2,11,4,1,'#6a7480');R(lx-2,20,1,1,'#6a7480');R(lx+2,20,1,1,'#6a7480')}}  /* a rack, if nobody holds it */
+function hayInto(g,cx,gy0){const R=(x,y,w,hh,c)=>g.r(x,gy0-y-hh+1,w,hh,c),P=(x,y,c)=>g.p(x,gy0-y,c);
+  R(cx-7,0,15,9,HAY.c);R(cx-6,9,13,9,HAY.c);R(cx-7,8,15,1,HAY.d);R(cx-6,17,13,1,HAY.l);R(cx-7,0,15,1,HAY.d);
+  [cx-4,cx+4].forEach(x=>{R(x,0,1,9,'#a8703e');R(x,9,1,9,'#a8703e')});
+  [[cx-6,3],[cx-1,5],[cx+2,2],[cx+6,6],[cx-3,12],[cx+1,14],[cx+5,11],[cx-5,15]].forEach(([x,y])=>P(x,y,HAY.l));
+  [[cx-2,2],[cx+3,5],[cx-5,6],[cx,11],[cx+3,15],[cx-4,13]].forEach(([x,y])=>P(x,y,HAY.d))}
+/* one whole stall picture, 36x66: knight, horse, shield and lance as placed (any may be missing) */
+const JF={W:36,H:66,CX:17,LX:4,SX:21,SY:6};
+const GHOST_FILL='rgba(255,250,235,.4)',GHOST_DOT='rgba(58,42,38,.55)';
+function toImgG(g,scale=8,outline=K){const c=document.createElement('canvas');c.width=(g.w+2)*scale;c.height=(g.h+2)*scale;const x=c.getContext('2d');
+  const solid=(i,j)=>{const v=g.at(i,j);return v&&v[0]==='#'};  /* see-through pixels (the empty stall's horse) get no outline */
+  for(let j=-1;j<=g.h;j++)for(let i=-1;i<=g.w;i++){let col=g.at(i,j);if(!solid(i,j)&&(solid(i-1,j)||solid(i+1,j)||solid(i,j-1)||solid(i,j+1)))col=outline;if(col){x.fillStyle=col;x.fillRect((i+1)*scale,(j+1)*scale,scale,scale)}}
+  return c.toDataURL()}
+function stallGrid(ki,hi,si,li){const{W,H,CX,LX,SX,SY}=JF,g=grid(W,H),G=H-1,k=ki!=null?KNIGHTS[ki]:null,h=hi!=null?HORSES[hi]:null,sh=si!=null?SHIELDS[si]:null;
+  if(!h){const m=grid(W,H);horseInto(m,CX,G,{c:'#000',d:'#000',l:'#000',mane:'#000',hoof:'#000',muz:'#000'});   /* no horse yet: a dotted outline of one */
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(m.at(x,y)){const edge=!m.at(x-1,y)||!m.at(x+1,y)||!m.at(x,y-1)||!m.at(x,y+1);g.p(x,y,edge?((x+y)%2?GHOST_DOT:null):GHOST_FILL)}}
+  if(li!=null)lanceInto(g,LX,G,LANCES[li].v,!!k);
+  if(k){if(!h)hayInto(g,CX,G);riderBack(g,CX,G,k,!!h)}
+  if(h)horseInto(g,CX,G,h,!k);
+  if(k)riderFront(g,CX,G,LX,!!sh,li!=null);
+  if(sh){if(!k){g.r(SX+6,G-SY-18,3,2,LEATHER);g.p(SX+7,G-SY-19,'#6a7480')}shieldInto(g,SX,G-SY-16,sh)}  /* no knight: it hangs on a peg */
+  return g}
+const stallSpr=(ki,hi,si,li)=>spr(`st${ki}_${hi}_${si}_${li}`,()=>toImgG(stallGrid(ki,hi,si,li)));
+/* a knight waiting in the armory (the tray): helmet off and tucked under his left arm. 22x28 */
+function knightStandGrid(k,o={}){const{s,l,d,dd}=STEEL,p=personGrid({...k,style:k.style==='bald'?'none':k.style,shirt:s,pants:s,shoes:d},{top:2}),g=grid(22,28);
+  for(let y=0;y<28;y++)for(let x=0;x<16;x++){const v=p.at(x,y);if(v)g.p(x+1,y,v)}
+  const R=(x,y,w,h,c)=>g.r(x+1,y,w,h,c),P=(x,y,c)=>g.p(x+1,y,c);
+  if(k.style==='bald'){P(6,6,shade(k.skin,.3));P(7,6,shade(k.skin,.3));P(6,7,shade(k.skin,.3))}
+  if(k.freckles){P(5,11,'#c0582c');P(10,11,'#c0582c');P(4,10,'#d9805a');P(11,10,'#d9805a')}
+  if(k.stache){R(6,11,4,1,k.hair);P(5,12,k.hair);P(10,12,k.hair)}
+  R(4,14,8,1,d);R(2,14,4,3,s);R(10,14,4,3,s);R(2,14,4,1,l);R(10,14,4,1,l);R(2,16,4,1,d);R(10,16,4,1,d);  /* gorget and pauldrons */
+  R(5,16,6,4,s);R(7,15,1,6,d);R(5,16,2,3,l);R(4,20,8,1,LEATHER);P(7,20,'#e8c45a');R(4,21,8,1,d);         /* breastplate, belt */
+  R(3,17,1,4,s);R(12,17,1,4,s);P(3,21,d);P(12,21,d);                                                       /* arms */
+  P(6,23,l);P(9,23,l);                                                                                   /* knees */
+  if(o.helm!==false){const hx=14,hy=16,{dd:D}=STEEL;                                                       /* the helmet, under his arm */
+    g.r(hx,hy,6,7,s);g.p(hx,hy,null);g.p(hx+5,hy,null);g.r(hx+1,hy+3,4,1,K);g.r(hx+1,hy+1,1,2,l);g.p(hx+2,hy+5,D);g.p(hx+4,hy+5,D);
+    g.r(hx+6,hy+1,2,2,k.plume);g.p(hx+7,hy,k.plume);g.p(hx+6,hy+3,shade(k.plume,-.25));g.r(12,hy+2,2,3,s)}
+  return g}
+const knightSpr=k=>spr('kn'+k.id,()=>toImg(knightStandGrid(k)));
+/* a lance for the tray: lying corner to corner, longer for longer lances (so the five look different there too). 24x24 */
+const lanceSpr=it=>spr('ln'+it.v,()=>{const g=grid(24,24),n=it.v+4,x0=1,y0=23;
+  for(let i=0;i<n;i++){const st=Math.floor(i/2)%2?'#c8363f':'#fff3dc',thin=i>n-5;g.p(x0+i,y0-i,i<5?'#8a5a32':st);if(!thin)g.p(x0+i+1,y0-i,i<5?'#a8703e':st)}
+  g.p(x0+n,y0-n,STEEL.d);[[4,16],[5,17],[6,18],[7,19],[8,20],[5,16],[6,17],[7,18],[8,19]].forEach(([x,y])=>g.p(x,y,STEEL.s));g.p(4,16,STEEL.l);g.p(5,16,STEEL.l);return toImg(g)});
+SPRITE.knight=knightSpr;SPRITE.horse=horseSpr;SPRITE.shield=shieldSpr;SPRITE.lance=lanceSpr;
+EMPTY.knight='knight?';EMPTY.horse='horse?';EMPTY.shield='shield?';EMPTY.lance='lance?';
+LAYOUT.joust=(k,z)=>{const s=S.slots[k],hs=HOUSES[k];
+  return`<div class="jfig"><img class="jsp" src="${stallSpr(s.knight,s.horse,s.shield,s.lance)}" alt="">${z(k,'lance')}${z(k,'knight')}${z(k,'horse')}${z(k,'shield')}</div><div class="badge">${hs.short.join('<br>')}</div>`};
+const joustInner=(kind,it)=>kind==='knight'?`<span class="tag">${it.name}</span>`:kind==='lance'?`<span class="tag ft">${it.name}</span>`:`<span class="sr">${it.aria}</span>`;
+LOGO.joust=()=>shieldSpr(SHIELDS[0]);
+
+function joustPuzzle(d){const T=THEMES.joust;
+  /* the answer, stall by stall: [knight, horse, shield, lance] (indexes into the lists above) */
+  const sol=[[0,4,4,0],[4,2,1,2],[1,0,2,4],[2,3,3,1],[3,1,0,3]].map(([knight,horse,shield,lance])=>({knight,horse,shield,lance}));
+  return{id:d.id,label:d.label,level:null,theme:'joust',place:T.place,tray:T.tray,anchor:null,stage:0,
+    cats:[{key:'knight',label:'Knights',items:KNIGHTS},{key:'horse',label:'Horses',items:HORSES},{key:'shield',label:'Shields',items:SHIELDS},{key:'lance',label:'Lances',items:LANCES}],
+    slots:HOUSES.map(h=>h.name.replace(/^the /,'')),fixed:HOUSES,sol,checks:null,gen:null,tables:null,logo:LOGO.joust(),intro:T.intro,rules:T.rules(),
+    clues:['The lance of the knight with the <b>lion</b> shield is <b>exactly 6 feet longer</b> than the lance of the knight with the <b>shark</b> shield.',
+      '<b>Ser Prize</b> is in a stall <b>next to</b> the stall of the <b>Wardens of the Vale</b>.',
+      'The knight on the <b>chestnut</b> horse is <b>next to</b> the knight with the <b>10-foot</b> lance.',
+      'The lance of the knight with the <b>phoenix</b> shield is <b>exactly 2 feet longer</b> than the lance of the knight with the <b>stag</b> shield.',
+      '<b>Ser Loin</b> is <b>somewhere to the left of</b> <b>Ser Tainly</b>.',
+      'The knight on the <b>white</b> horse carries either the <b>snake</b> shield or the <b>shark</b> shield.',
+      'There is <b>exactly one stall between</b> <b>Ser Loin</b> and the knight with the <b>18-foot</b> lance.',
+      '<b>Ser Real</b>\'s lance is <b>exactly 2 feet longer</b> than the lance of the knight on the <b>spotted</b> horse.',
+      'The knight with the <b>lion</b> shield is <b>next to</b> the knight with the <b>12-foot</b> lance.',
+      '<b>Ser Vival</b> is <b>directly to the left of</b> <b>Ser Prize</b>.',
+      'The knight on the <b>black</b> horse carries either the <b>lion</b> shield or the <b>phoenix</b> shield.',
+      'The knight with the <b>phoenix</b> shield is <b>directly to the left of</b> the knight with the <b>snake</b> shield.',
+      '<b>Ser Prize</b> is <b>next to</b> <b>Ser Real</b>.',
+      'The knight with the <b>14-foot</b> lance is <b>directly to the left of</b> the knight with the <b>18-foot</b> lance.'],
+    hints:{mega:['The knight with the <b>shark</b> shield rides the <b>spotted</b> horse in the stall of the <b>Order of the Dawn</b>.','<b>Ser Real</b> carries the <b>stag</b> shield and the <b>12-foot</b> lance.'],
+      mini:['<b>Ser Prize</b> is in the stall of the <b>Silent Covenant</b>.','The knight with the <b>lion</b> shield carries the <b>16-foot</b> lance.']}}}
+/* the royal stables: plank walls, a beam of bunting, each house's banner over its stall, lanterns on the posts, straw underfoot.
+   Stall centres match the board (.joust .line): 39 + 70.4 per stall */
+const STALL_X=[0,1,2,3,4].map(i=>Math.round(39.2+70.4*i));
+function houseBanner(R,x,y,hs,w=20,h=18){const c=hs.c,d=shade(c,-.25),l=shade(c,.35),cx=x+w/2|0;
+  R(x-1,y-2,w+2,2,'#6a4426');R(x,y,w,h,c);R(x,y,w,1,l);R(x,y+h-1,w,1,d);
+  for(let i=0;i<w/2;i++){R(x+i,y+h+i/2|0,1,1,c);R(x+w-1-i,y+h+i/2|0,1,1,c)}  /* a swallowtail point */
+  for(let i=0;i<w/2;i++)R(x+i,y+h,1,Math.min(i/2|0,4),c);for(let i=0;i<w/2;i++)R(x+w-1-i,y+h,1,Math.min(i/2|0,4),c);
+  R(cx-1,y+h,2,3,c);
+  const E='#fff3dc',m=y+h/2|0;
+  if(hs.e==='sun'){R(cx-4,m+1,8,1,E);R(cx-3,m-1,6,2,E);R(cx-2,m-2,4,1,E);R(cx-1,m-5,2,2,E);R(cx-6,m-3,2,1,E);R(cx+4,m-3,2,1,E)}
+  if(hs.e==='hills'){R(cx-6,m+2,12,1,E);R(cx-5,m+1,4,1,E);R(cx-4,m,2,1,E);R(cx,m+1,6,1,E);R(cx+1,m,4,1,E);R(cx+2,m-1,2,1,E);R(cx+2,m-2,1,1,E)}
+  if(hs.e==='moon'){R(cx-2,m-4,4,1,E);R(cx-3,m-3,2,6,E);R(cx-2,m+3,4,1,E);R(cx-4,m-2,1,4,E);R(cx+3,m-3,1,1,E);R(cx+4,m-1,1,1,E)}
+  if(hs.e==='wave'){[[-6,1],[-5,0],[-4,-1],[-3,-1],[-2,0],[-1,1],[0,1],[1,0],[2,-1],[3,-1],[4,0],[5,1]].forEach(([a,b])=>{R(cx+a,m+b,1,1,E);R(cx+a,m+b+3,1,1,E)})}
+  if(hs.e==='leaf'){R(cx-1,m-4,2,8,E);R(cx-3,m-2,6,3,E);R(cx-2,m-3,4,1,E);R(cx-2,m+1,4,1,E);R(cx,m+4,1,2,E)}}
+function lantern(R,x,y,glow){if(glow){R(x-5,y-2,12,14,'rgba(255,214,120,.12)');R(x-3,y,8,10,'rgba(255,214,120,.16)')}
+  R(x,y-3,2,3,'#3a2a26');R(x-1,y,4,1,'#3a2a26');R(x-1,y+1,4,5,'#ffd36a');R(x,y+2,2,3,'#fff3c4');R(x-1,y+6,4,1,'#3a2a26');R(x-1,y+1,1,5,'#3a2a26');R(x+2,y+1,1,5,'#3a2a26')}
+function paintStables(pt){const{W,H,R}=pt,r=rngFrom('stables');
+  R(0,0,W,H,'#9a6a3e');                                                     /* the back wall: warm planks */
+  for(let x=0;x<W;x+=9){R(x,0,1,H,'#7d532e');R(x+1,0,1,H,'#a8774a');for(let y=4+ri(r,30);y<H;y+=24+ri(r,30))R(x+3+ri(r,4),y,2,1,'#7d532e')}
+  R(0,0,W,6,'#5a3a22');R(0,6,W,2,'#3e2818');R(0,5,W,1,'#6e4a2c');           /* the beam */
+  for(let a=4,i=0;a<W;a+=12,i++){const c=['#e0533f','#f2c14e','#4a9a4a','#3b6fc4','#8e5bc4'][i%5];R(a,8,8,2,c);R(a+1,10,6,2,c);R(a+2,12,4,1,c);R(a+3,13,2,1,c)}  /* bunting */
+  for(let a=0;a<W;a+=2)R(a,8,1,1,'#3e2818');
+  STALL_X.forEach((x,i)=>{R(x-31,30,62,116,'rgba(60,36,20,.16)');for(let y=34;y<146;y+=10)R(x-31,y,62,1,'rgba(60,36,20,.14)');  /* each stall a little darker inside */
+    houseBanner(R,x-10,16,HOUSES[i])});
+  [-1,0,1,2,3,4].forEach(i=>{const x=i<0?0:i>3?356:Math.round(74.3+70.4*i)-2;                 /* posts between the stalls */
+    R(x,8,4,140,'#6a4426');R(x,8,1,140,'#8a5a32');R(x+3,8,1,140,'#4e321c');R(x-1,8,6,3,'#4e321c');
+    if(i>=0&&i<=3)lantern(R,x+1,52,true)});
+  R(0,146,W,24,'#d9b86a');R(0,146,W,2,'#b8954a');                           /* straw on the floor */
+  for(let i=0;i<140;i++){const x=ri(r,W),y=148+ri(r,22),c=['#f2d68a','#c9a356','#e8c87a'][i%3];R(x,y,2+ri(r,3),1,c)}
+  return pt}
+SCENE.joust=()=>{const pt=painter();paintStables(pt);pt.flush()};
+
+/* ---------- Day 6's celebration: a day at the tourney ----------
+   Morning: the five ride in past the crowd. Two matches between them, then a sunset split screen of three more bouts, the king
+   names them his Royal Guard at dusk, and a feast under the lanterns keeps going behind the results box. Each knight keeps the
+   horse and shield he was given on the board, with his house's colours on his horse's cloth. Painted at whole pixels on a
+   360x170 canvas like the other scenes; one scene dissolves into the next. */
+/* a horse from the side, facing right, 30x19: body rows, then one of four sets of legs */
+const HSIDE=['......................ma......','.....................mcca.....','....................mmcccc....','...................mmcccecc...','...................mmccccccc..',
+ '..................mmccccccccc.','..................mcccccc.cccn','.ttt.ccccccccccccccccccc..ccc.','tt..ccccccccccccccccccccc.....','t...ccccccccccccccccccccc.....',
+ 't...ccccccccccccccccccccc.....','t...dcccccccccccccccccccd.....','....ddccccccccccccccccdd......','.....dddd..........dddd.......'];
+const HLEGS={
+ a:['.....cc............cc.........','....cc..............cc........','...cc................cc.......','..cc..................cc......','.kk....................kk.....'],
+ b:['......cc..........cc..........','.......cc........cc...........','........cc......cc............','.......cc........cc...........','......kk..........kk..........'],
+ c:['.....cc.d.........d.cc.......','.....cc.d.........d.cc.......','.....cc.d.........d.cc.......','.....cc.d.........d.cc.......','.....kk.k.........k.kk.......'],
+ d:['.....cc.d.........d.cc.......','.....cc.d.........d..cc......','.....cc.d.........d...kk.....','.....cc.d.........d..........','.....kk.k.........k..........']};
+function sideHorseInto(g,ox,oy,h,legs,cap){const{s,l}=STEEL,eye=h.id==='black'?'#9a92a8':K;
+  HSIDE.concat(HLEGS[legs]).forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='.')return;
+    let c={c:h.c,a:h.c,d:h.d,m:h.mane,t:h.mane,e:eye,n:h.muz,k:h.hoof}[ch];
+    if((ch==='c'||ch==='d')&&h.spots&&(x*7+y*13)%11<2)c=h.mane;
+    if(ch==='c'&&h.dapple&&(x*5+y*3)%9===0)c=h.l;
+    g.p(ox+x,oy+y,c)}));
+  if(!cap)return;const cd=shade(cap,-.25);                                          /* armored for the tourney: */
+  for(let y=7;y<=12;y++)for(let x=6;x<=20;x++)if(g.at(ox+x,oy+y))g.p(ox+x,oy+y,y===12?'#e8c45a':y===7?shade(cap,.2):cap);  /* the house's cloth */
+  [7,10,13,16,19].forEach(x=>g.p(ox+x,oy+13,cd));
+  g.r(ox+12,oy+6,5,1,LEATHER);g.p(ox+12,oy+5,LEATHER);g.p(ox+16,oy+5,LEATHER);       /* saddle */
+  g.r(ox+22,oy+8,3,3,s);g.r(ox+22,oy+8,3,1,l);                                        /* chest plate */
+  for(let y=1;y<=4;y++)for(let x=22;x<=26;x++){const v=g.at(ox+x,oy+y);if(v&&v!==h.mane&&v!==eye)g.p(ox+x,oy+y,y===1?l:s)}}  /* face plate */
+const EMB_DOT={lion:'#f2c14e',phoenix:'#f08a2a',snake:'#3f8a4a',stag:'#f1dcb4',shark:'#6a7480'};
+const LANCE_ST=i=>Math.floor(i/3)%2?'#c8363f':'#fff3dc';
+/* the knight on top, facing right, in a 54x40 grid (the horse sits at 8,21). lance: 'couch' (level, for the charge), 'up',
+   'broken' or 'none'. helm false shows his face */
+function sideRiderInto(g,k,sh,lance,helm=true){const{s,l,d,dd}=STEEL,P=g.p,R=g.r;
+  if(lance==='up'){for(let y=0;y<=26;y++)R(24,y,2-(y<8?1:0),1,y>=20?'#8a5a32':LANCE_ST(y));P(24,0,d);R(23,18,4,2,s);P(23,18,l)}
+  R(21,28,2,6,s);R(21,34,3,1,d);P(22,30,l);                                         /* leg */
+  R(19,19,5,10,s);R(19,19,1,10,d);R(22,20,2,6,l);R(19,27,5,1,LEATHER);R(18,19,4,3,s);R(18,19,4,1,l);  /* body, pauldron */
+  if(helm){R(19,13,5,6,s);P(19,13,null);P(23,13,null);R(22,16,2,1,K);P(23,17,dd);R(20,14,1,3,l);P(19,18,d);
+    const pl=k.plume;R(18,11,2,2,pl);P(17,12,pl);P(16,13,pl);P(19,11,shade(pl,.3));P(17,13,shade(pl,-.25))}
+  else{R(19,12,5,7,k.skin);R(19,12,5,2,k.style==='bald'?k.skin:k.hair);R(19,12,1,5,k.style==='bald'?shade(k.skin,-.15):k.hair);P(22,15,K);
+    if(k.beard)R(20,17,4,2,k.hair)}
+  if(lance==='couch'||lance==='broken'){const end=lance==='couch'?53:33;
+    for(let x=12;x<=end;x++){const c=x<19?'#8a5a32':LANCE_ST(x);P(x,24,c);if(x<=40&&x<=end)P(x,23,c)}
+    if(lance==='couch')P(53,24,d);else{P(34,22,'#f3d9a8');P(33,25,'#f3d9a8')}
+    R(25,21,1,6,s);R(26,22,1,4,s);P(25,21,l);R(23,23,2,2,d)}                       /* guard and gauntlet */
+  if(sh){[[15,20],[15,20],[15,20],[15,20],[16,19],[16,19],[17,18]].forEach(([a,b],i)=>{for(let x=a;x<=b;x++)P(x,20+i,(x===a||x===b||i===0)?sh.rim:sh.f)});
+    R(17,22,2,2,EMB_DOT[sh.id]||sh.rim)}}
+function jousterGrid(o){const g=grid(54,40);if(o.horse!==false)sideHorseInto(g,8,21,o.h,o.legs||'c',o.cap);if(o.rider!==false)sideRiderInto(g,o.k,o.sh,o.lance||'couch',o.helm!==false);return g}
+const jKey=o=>['jo',o.k&&o.k.id,o.h&&o.h.id,o.sh?o.sh.id:'-',o.cap,o.legs,o.lance,o.horse===false?0:1,o.rider===false?0:1,o.helm===false?0:1].join('_');
+const jousterSpr=o=>spr(jKey(o),()=>toImg(jousterGrid(o)));
+const jousterSil=(o,col)=>spr(jKey(o)+col,()=>toImg(silGrid(jousterGrid(o),col),8,col));
+/* a knight on one knee, helmet off, 22x28; his right shoulder (our left) is at about (5,18) */
+function kneelGrid(k){const st=knightStandGrid(k,{helm:false}),g=grid(22,31),{s,l,d}=STEEL;
+  for(let y=0;y<=20;y++)for(let x=0;x<22;x++){const v=st.at(x,y);if(v)g.p(x,y+8,v)}
+  g.r(10,27,4,3,s);g.p(11,27,l);g.p(12,27,l);g.r(10,30,5,1,d);g.r(3,28,5,2,s);g.p(4,28,l);g.r(2,30,7,1,d);return g}  /* one knee up, one on the ground */
+const kneelSpr=k=>spr('kq'+k.id,()=>toImg(kneelGrid(k)));
+const knightBareSpr=(k,up)=>spr('kb'+k.id+(up?1:0),()=>{const g=knightStandGrid(k,{helm:false});
+  if(up){const{s,d}=STEEL;for(let y=15;y<=21;y++)g.p(4,y,null);g.r(3,10,2,5,s);g.p(3,10,d);g.r(2,6,4,3,'#e8c45a');g.r(2,6,4,1,'#fff3c4');g.p(3,9,'#c99a3a')}  /* a goblet raised */
+  return toImg(g)});
+/* the king: a red robe with an ermine collar, a crown, a white beard. 16x30 */
+const kingSpr=()=>spr('king',()=>{const c={skin:'#f1c7a0',hair:'#ece6da',style:'short',beard:true,shirt:'#a8323f',pants:'#7a1f2a',shoes:'#3a2a26'},p=personGrid(c,{top:4}),g=grid(16,30);
+  for(let y=0;y<28;y++)for(let x=0;x<16;x++){const v=p.at(x,y);if(v)g.p(x,y+2,v)}
+  const G='#e8c45a',R=g.r,P=g.p;R(3,18,10,11,'#a8323f');R(4,18,1,11,'#c44a56');R(7,20,2,9,G);R(3,28,10,1,'#fffaf0');R(3,29,10,1,'#3a2a26');
+  R(4,17,8,2,'#fffaf0');P(5,17,K);P(9,18,K);P(7,17,K);R(2,19,1,5,'#a8323f');R(13,19,1,5,'#a8323f');P(2,24,c.skin);P(13,24,c.skin);
+  R(4,4,8,2,G);[4,7,8,11].forEach(x=>{P(x,3,G);P(x,2,G)});P(7,4,'#e0533f');P(5,5,'#3b6fc4');P(10,5,'#4a9a4a');return toImg(g)});
+const bardSpr=f=>spr('bard'+f,()=>{const p=personGrid({skin:'#d9a273',hair:'#5a3825',style:'cap',hat:'#4a9a4a',shirt:'#f2c14e',pants:'#3b6fc4',shoes:'#5b3a29'},{top:2,smile:true}),g=grid(18,26);
+  for(let y=0;y<26;y++)for(let x=0;x<16;x++){const v=p.at(x,y);if(v)g.p(x,y,v)}
+  const B='#a8703e',Bd='#7a4a2a';g.r(4,16,6,5,B);g.r(5,15,4,1,B);g.r(5,21,4,1,B);g.p(6,18,Bd);g.p(7,18,Bd);g.r(10,15,5,1,Bd);g.r(14,14,2,2,Bd);  /* the lute */
+  g.p(f?9:8,17,'#f1c7a0');return toImg(g)});
+/* little pixel helpers for the canvas */
+function pline(R,x0,y0,x1,y1,c){const dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx-dy,x=x0,y=y0;
+  for(let n=0;n<400;n++){R(x,y,1,1,c);if(x===x1&&y===y1)break;const e2=2*e;if(e2>-dy){e-=dy;x+=sx}if(e2<dx){e+=dx;y+=sy}}}
+const putSprF=(x,im,px,py,sc,flip)=>{if(!flip)return putSpr(x,im,px,py,sc);if(!(im.complete&&im.naturalWidth))return;const w=im.naturalWidth/8*sc,ax=Math.round(px/sc)*sc;
+  x.save();x.translate(ax+w,0);x.scale(-1,1);x.drawImage(im,0,Math.round(py/sc)*sc,w,im.naturalHeight/8*sc);x.restore()};
+/* scenery for the tourney: skies, clouds, hills, trees, castles, tents, grandstands, props. Each takes the pen R(x,y,w,h,colour) */
+const jDisc=(R,cx,cy,r,c)=>{for(let j=-r;j<=r;j++){const w=Math.floor(Math.sqrt(r*r-j*j));R(cx-w,cy+j,2*w+1,1,c)}};
+function gsky(R,y0,y1,cols){const n=cols.length,h=(y1-y0)/n;    /* bands of colour, dithered where they meet */
+  for(let i=0;i<n;i++){const a=Math.round(y0+i*h),b=Math.round(y0+(i+1)*h);R(0,a,360,b-a,cols[i]);
+    if(i>0){for(let x=0;x<360;x+=2){R(x,a,1,1,cols[i-1]);R(x+1,a+2,1,1,cols[i-1])}for(let x=1;x<360;x+=4)R(x,a+4,1,1,cols[i-1])}}}
+function jCloud(R,x,y,w,c,sh,hi){const h=Math.max(4,Math.round(w/5));
+  [[.25,.62,.55],[.5,.38,.8],[.74,.6,.5],[.42,.7,.5]].forEach(([u,v,k])=>jDisc(R,Math.round(x+u*w),Math.round(y+v*h)+1,Math.round(h*k),sh));
+  [[.25,.62,.55],[.5,.38,.8],[.74,.6,.5],[.42,.7,.5]].forEach(([u,v,k])=>jDisc(R,Math.round(x+u*w),Math.round(y+v*h),Math.round(h*k),c));
+  R(Math.round(x+w*.12),Math.round(y+h*.9),Math.round(w*.76),2,c);R(Math.round(x+w*.14),Math.round(y+h*.9)+2,Math.round(w*.72),1,sh);
+  jDisc(R,Math.round(x+w*.44),Math.round(y+h*.15),Math.max(1,Math.round(h*.35)),hi)}
+function hills(R,y,amp,base,c,seed,step=1){const r=rngFrom(seed),ph=r()*9,ph2=r()*9;
+  for(let x=0;x<360;x+=step){const top=Math.round(y+amp*Math.sin(x/47+ph)+amp*.5*Math.sin(x/19+ph2));R(x,top,step,base-top,c)}}
+function jTree(R,x,y,r,c,trunk='#6a4426'){R(x-1,y,3,Math.round(r*1.2),trunk);R(x,y,1,Math.round(r*1.2),shade(trunk,.2));
+  jDisc(R,x+1,y-r+1,r,shade(c,-.22));jDisc(R,x,y-r,r,c);jDisc(R,x-Math.round(r*.35),y-Math.round(r*1.3),Math.max(1,Math.round(r*.45)),shade(c,.22));
+  const rr=rngFrom('tr'+x+y);for(let i=0;i<r;i++)R(x-r+ri(rr,2*r),y-2*r+ri(rr,2*r),1,1,shade(c,(i%2?.3:-.3)))}
+function pine(R,x,y,h,c){R(x,y-2,1,3,'#5a3a22');for(let j=0;j<h;j++){const w=Math.round((j+2)*.45);R(x-w,y-h+j,2*w+1,1,j%3===0?shade(c,.18):c)}}
+function castle(R,cx,y,col,dk,roof,win,flag){        /* a castle on its hill: curtain wall, gatehouse, a keep, four towers with pointed roofs */
+  R(cx-46,y-20,92,20,col);for(let a=cx-46;a<cx+46;a+=4)R(a,y-23,2,3,col);
+  for(let a=cx-44;a<cx+44;a+=6)for(let b=y-18;b<y;b+=4)R(a+(b%8?3:0),b,2,1,dk);
+  R(cx-6,y-12,12,12,dk);jDisc(R,cx,y-12,6,dk);R(cx-5,y-6,10,6,'#3a2a26');
+  R(cx-16,y-42,32,22,col);for(let a=cx-16;a<cx+16;a+=4)R(a,y-45,2,3,col);R(cx+10,y-42,6,22,dk);
+  [[cx-52,10,34],[cx+42,10,34],[cx-24,8,46],[cx+16,8,46]].forEach(([tx,tw,th])=>{R(tx,y-th,tw,th,col);R(tx+tw-3,y-th,3,th,dk);
+    const h2=Math.round(tw*1.1);for(let j=0;j<h2;j++){const w=Math.round((j+1)*(tw/2+1)/h2);R(tx+tw/2-w,y-th-h2+j,2*w,1,j%3?roof:shade(roof,.2))}
+    R(tx+tw/2,y-th-h2-6,1,6,dk);R(tx+tw/2+1,y-th-h2-6,5,3,flag);R(tx+tw/2-1,y-th+8,2,3,win);R(tx+tw/2-1,y-th+18,2,3,win)});
+  [[cx-10,y-36],[cx-2,y-36],[cx+6,y-36],[cx-10,y-28],[cx+6,y-28]].forEach(([a,b])=>R(a,b,2,3,win))}
+function tent2(R,x,y,w,h,c1,c2,flag,t=0,lit){const roof=Math.round(w*.5),cd=shade(c1,-.22),c2d=shade(c2,-.12);  /* a striped pavilion */
+  for(let j=0;j<roof;j++){const hw=Math.round((j+1)*w/2/roof);for(let i=-hw;i<hw;i++){const st=Math.floor((i+hw)*4/(2*hw+1)+.5)%2;R(x+w/2+i,y+j,1,1,i>hw*.35?(st?cd:c2d):(st?c1:c2))}}
+  for(let i=0;i<w;i++)R(x+i,y+roof+(i%4<2?1:0),1,2,'#e8c45a');                        /* gold valance */
+  for(let i=0;i<w;i+=4){R(x+i,y+roof+2,2,h-roof-2,i>w*.6?cd:c1);R(x+i+2,y+roof+2,2,h-roof-2,i>w*.6?c2d:c2)}
+  R(x+w/2-4,y+roof+5,8,h-roof-5,lit?'#ffcf7a':'#3a2a26');if(lit){R(x+w/2-3,y+roof+7,6,h-roof-7,'#ffe3a0');R(x+w/2-8,y+h,16,3,'rgba(255,214,120,.25)')}
+  R(x+w/2-6,y+roof+4,3,h-roof-4,c2);R(x+w/2+3,y+roof+4,3,h-roof-4,c2d);               /* door flaps, tied back */
+  pline(R,x-1,y+roof+2,x-6,y+h,'#7a5a3a');pline(R,x+w,y+roof+2,x+w+5,y+h,'#7a5a3a');R(x-7,y+h-1,2,2,'#5a3a22');R(x+w+4,y+h-1,2,2,'#5a3a22');  /* guy ropes */
+  R(x+w/2,y-10,1,10,'#5a3a22');R(x+w/2-1,y-11,3,1,'#e8c45a');pennant(R,x+w/2+1,y-10,9,flag,t)}
+function pennant(R,x,y,len,c,t){for(let i=0;i<len;i++){const dy=Math.round(Math.sin(t*6-i*.7)*(i/len)*1.6),hh=Math.max(1,Math.round(4*(1-i/len)));R(x+i,y+dy,1,hh,i<2?shade(c,-.15):c)}}
+function flagpole(R,x,y,h,c,t){R(x,y-h,2,h,'#6a4426');R(x,y-h,1,h,'#8a5a32');jDisc(R,x+1,y-h-1,1,'#e8c45a');
+  for(let i=0;i<14;i++){const dy=Math.round(Math.sin(t*5-i*.5)*(i/14)*2);R(x+2+i,y-h+1+dy,1,7-Math.floor(i/3),i%7<1?shade(c,-.2):c)}}
+function bunting(R,x0,y0,x1,y1,sag,cols){const n=Math.round((x1-x0)/7);for(let i=0;i<=n;i++){const u=i/n,xx=Math.round(x0+(x1-x0)*u),yy=Math.round(y0+(y1-y0)*u+sag*Math.sin(Math.PI*u));
+  R(xx,yy,7,1,'#5a3a22');if(i<n){const c=cols[i%cols.length];R(xx+1,yy+1,5,1,c);R(xx+2,yy+2,3,1,c);R(xx+3,yy+3,1,1,c)}}}
+function hayBale(R,x,y,w,h){R(x,y,w,h,'#e8c45a');R(x,y,w,1,'#f7dc85');R(x,y+h-1,w,1,'#b8903a');R(x+w-2,y,2,h,'#d4a84a');
+  const r=rngFrom('hb'+x+y);for(let i=0;i<w*h/6;i++)R(x+ri(r,w-1),y+1+ri(r,h-2),2,1,i%2?'#c99a3a':'#f7dc85');
+  R(x+Math.round(w*.25),y,1,h,'#a8703e');R(x+Math.round(w*.7),y,1,h,'#a8703e')}
+function barrel(R,x,y){R(x+1,y,8,12,'#a8703e');R(x,y+2,10,8,'#a8703e');R(x+2,y,1,12,'#c9884a');R(x+7,y,2,12,'#8a5a32');
+  [2,9].forEach(b=>R(x,y+b,10,1,'#6a7480'));R(x+1,y,8,1,'#7a4a2a')}
+function lanceRack(R,x,y){R(x,y-20,2,20,'#6a4426');R(x+18,y-20,2,20,'#6a4426');R(x,y-16,20,2,'#8a5a32');R(x,y-6,20,2,'#8a5a32');
+  [3,8,13].forEach((a,i)=>{for(let j=0;j<34;j++)R(x+a+Math.round(j*.12),y-2-j,1+(j<20?1:0),1,j<6?'#8a5a32':Math.floor(j/3)%2?['#c8363f','#3b6fc4','#4a9a4a'][i]:'#fff3dc')})}
+function bucket(R,x,y){R(x,y,7,6,'#8a5a32');R(x,y+1,7,1,'#6a7480');R(x,y+4,7,1,'#6a7480');R(x+1,y-1,5,1,'#7fc4e8');pline(R,x,y,x+3,y-4,'#6a7480');pline(R,x+3,y-4,x+6,y,'#6a7480')}
+/* a grandstand: a striped awning on posts, benches of people, and the five houses' cloths hanging from the rail */
+function grandstand(R,x0,x1,y,rows,box){const w=x1-x0,bot=y+rows*7+2;
+  R(x0,y-16,w,bot-y+16,'#7a4e2c');for(let a=x0;a<x1;a+=5)R(a,y-16,1,bot-y+16,'#6a4426');
+  for(let a=x0;a<=x1;a+=36){R(a,y-18,3,bot-y+30,'#5a3a22');R(a,y-18,1,bot-y+30,'#7a4e2c')}
+  for(let i=0;i<rows;i++){R(x0,y+i*7+5,w,2,'#a8703e');R(x0,y+i*7+5,w,1,'#c9884a')}
+  for(let a=x0;a<x1;a+=6){const st=(a/6|0)%2;R(a,y-26,6,8,st?'#c8363f':'#fff3dc');R(a+1,y-18,4,1,st?'#c8363f':'#fff3dc');R(a+2,y-17,2,1,st?'#c8363f':'#fff3dc')}  /* awning, scalloped */
+  R(x0-2,y-28,w+4,2,'#e8c45a');R(x0-2,y-27,w+4,1,'#c99a3a');
+  R(x0,bot,w,4,'#8a5a32');R(x0,bot,w,1,'#c9884a');                                    /* front rail */
+  for(let a=x0+4,i=0;a<x1-14;a+=Math.round((w-8)/10),i++){const c=HOUSES[i%5].c;R(a,bot+4,12,10,c);R(a,bot+4,12,1,shade(c,.3));R(a+2,bot+14,8,1,c);R(a+4,bot+15,4,1,c);R(a+5,bot+6,2,2,'#fff3dc');R(a,bot+13,12,1,'#e8c45a')}
+  R(x0,bot+4,w,1,'#5a3a22');
+  for(let a=x0;a<x1;a+=18){pline(R,a,bot+4,a+9,bot+22,'#5a3a22');pline(R,a+18,bot+4,a+9,bot+22,'#5a3a22')}
+  if(box){const bx=(x0+x1)/2|0;R(bx-22,y-40,44,14,'#6a3a8a');for(let a=bx-22;a<bx+22;a+=4)R(a,y-26,4,2+(a/4|0)%2,'#6a3a8a');R(bx-22,y-40,44,1,'#e8c45a');R(bx-23,y-42,46,2,'#e8c45a');
+    R(bx-22,y-26,2,bot-y+26,'#e8c45a');R(bx+20,y-26,2,bot-y+26,'#e8c45a');R(bx-20,y-26,40,bot-y+26,'#4a2a5a');R(bx-6,y-44,12,4,'#e8c45a');jDisc(R,bx,y-46,2,'#e8c45a');
+    R(bx-20,bot,40,4,'#a8323f');R(bx-20,bot+4,40,12,'#a8323f');for(let a=bx-20;a<bx+20;a+=4)R(a,bot+15,2,2,'#e8c45a');R(bx-4,bot+7,8,6,'#e8c45a');R(bx-3,bot+8,6,4,'#a8323f')}}
+/* people in the stands: faces, hair, hats and pennants; they bob and some cheer */
+function crowd(R,x0,x1,y,t,seed,step=6){const r=rngFrom(seed),SK=['#f1c7a0','#d9a273','#a8714a','#7b4a2f','#f8dcc4'],SH=['#e0533f','#3b6fc4','#4a9a4a','#f2c14e','#8e5bc4','#f08a5a','#3fa7a0'],HR=['#3a2a26','#5a3825','#1a1414','#e8b84a','#a8683a','#c0582c'];
+  for(let x=x0;x<x1;x+=step){const sk=SK[ri(r,5)],sh=SH[ri(r,7)],hr=HR[ri(r,6)],hat=ri(r,9),ph=r()*6,hop=Math.sin(t*7+ph)>.55?1:0,cheer=Math.sin(t*3.1+ph*2)>.75,flag=ri(r,7)===0;
+    const xx=x+ri(r,2),yy=y-hop;R(xx,yy+3,4,4,sh);R(xx+1,yy+3,2,1,shade(sh,.25));R(xx,yy,4,3,sk);R(xx,yy,4,1,hr);R(xx+1,yy+1,1,1,'#2b2233');R(xx+3,yy+1,1,1,'#2b2233');
+    if(hat===0){R(xx-1,yy-1,6,1,'#5a3a22');R(xx,yy-2,4,1,'#5a3a22')}
+    if(hat===1){R(xx+1,yy-4,2,4,'#ff8fb8');R(xx+2,yy-6,1,2,'#ff8fb8');R(xx+3,yy-6,2,1,'#fffaf0')}  /* a tall pointed hat with a veil */
+    if(hat===2){R(xx,yy-1,4,1,'#4a9a4a');R(xx+3,yy-2,2,1,'#f2c14e')}                 /* a cap with a feather */
+    if(cheer){R(xx-1,yy-2,1,4,sk);R(xx+4,yy-2,1,4,sk)}
+    if(flag){R(xx+4,yy-5,1,8,'#5a3a22');R(xx+5,yy-5,4,3,HOUSES[ri(r,5)].c)}}}
+function meadow(R,y0,y1,base,seed,n=260){R(0,y0,360,y1-y0,base);const r=rngFrom(seed),dk=shade(base,-.2),lt=shade(base,.18);
+  for(let i=0;i<n;i++){const x=ri(r,360),y=y0+ri(r,y1-y0),k=ri(r,12);
+    if(k<5){R(x,y,1,2,dk);R(x+2,y+1,1,1,dk);R(x+1,y-1,1,1,lt)}else if(k<9)R(x,y,2,1,lt);
+    else{const fc=['#fff6f0','#ffd34a','#ff8fb8','#c8b0ff'][ri(r,4)];R(x,y,1,1,fc);R(x,y+1,1,1,dk)}}}
+function lane(R,y0,y1,seed){R(0,y0,360,y1-y0,'#c9a46a');R(0,y0,360,1,'#a8834e');R(0,y1-1,360,1,'#b8935a');const r=rngFrom(seed);
+  for(let i=0;i<90;i++){const x=ri(r,360),y=y0+1+ri(r,y1-y0-2);R(x,y,1+ri(r,2),1,i%3?'#b38f5a':'#ddbb80')}
+  for(let x=6;x<360;x+=13)R(x,y0+2+(x%3),2,1,'#9a7a48')}
+function guardSpr(){return spr('guard',()=>{const p=personGrid({skin:'#d9a273',hair:'#3a2a26',style:'short',shirt:'#a8323f',pants:'#3b4a6b',shoes:'#3a2a26'},{top:2}),g=grid(20,34),{s,l,d}=STEEL;
+  for(let y=0;y<26;y++)for(let x=0;x<16;x++){const v=p.at(x,y);if(v)g.p(x+2,y+8,v)}
+  g.r(5,8,10,4,s);g.r(4,11,12,1,d);g.r(6,8,3,2,l);g.r(9,7,2,1,s);                     /* helmet */
+  g.r(8,21,4,4,'#e8c45a');g.r(9,22,2,2,'#a8323f');                                    /* tabard badge */
+  g.r(16,0,1,34,'#6a4426');g.r(15,2,4,5,s);g.r(14,3,1,3,l);g.p(16,0,l);return toImg(g)})}
+function brazier(R,x,y,t){R(x-1,y,3,12,'#4a4a52');R(x-4,y+11,9,2,'#4a4a52');R(x-6,y-4,13,5,'#5a5a64');R(x-6,y-4,13,1,'#8a8a96');
+  R(x-14,y-22,29,22,'rgba(255,170,80,.10)');R(x-9,y-16,19,14,'rgba(255,190,90,.14)');
+  for(let i=0;i<5;i++){const hh=5+Math.round(4*Math.abs(Math.sin(t*9+i*1.3)));R(x-5+i*2,y-4-hh,2,hh,i%2?'#ff8a3a':'#ffb347');R(x-5+i*2,y-4-Math.round(hh*.5),2,Math.round(hh*.5),'#fff0a0')}}
+function torch(R,x,y,t){R(x,y,2,14,'#5a3a22');R(x-1,y,4,2,'#6a7480');const fl=Math.round(Math.sin(t*13+x)*1.2);R(x-6,y-12,14,12,'rgba(255,190,90,.14)');R(x-1,y-5+fl,4,5,'#ff8a3a');R(x,y-7+fl,2,4,'#ffb347');R(x,y-3,2,2,'#fff0a0')}
+const dogSpr=w=>spr('dog'+w,()=>{const g=grid(16,9),c='#c9884a',d='#8a5a32';g.r(3,3,9,4,c);g.r(11,1,4,4,c);g.p(14,4,K);g.p(13,2,K);g.r(11,0,2,2,d);g.r(3,7,2,2,c);g.r(9,7,2,2,c);g.r(4,3,5,1,shade(c,.2));
+  if(w){g.r(0,1,3,1,c);g.p(2,2,c)}else{g.r(0,4,3,1,c);g.p(2,3,c)}g.p(15,4,'#2b2233');return toImg(g)});
+CELEBRATE.joust=({layer,actor})=>{const W=360,H=170,wrap=document.createElement('div');wrap.className='gradwrap';layer.append(wrap);
+  const cv=document.createElement('canvas');cv.className='fxbg';cv.width=W;cv.height=H;wrap.append(cv);const vis=cv.getContext('2d');
+  const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},buf=mk(),x=buf.getContext('2d'),pv=mk(),xp=pv.getContext('2d');
+  [x,vis,xp].forEach(c=>c.imageSmoothingEnabled=false);let tg=x;const R=(a,b,w,h,c)=>{tg.fillStyle=c;tg.fillRect(Math.round(a),Math.round(b),w,h)};
+  /* the five, as the board has them: knight, horse, shield, and the colours of the house whose stall he took */
+  const team=S.slots.map((s,i)=>({k:KNIGHTS[s.knight],h:HORSES[s.horse],sh:SHIELDS[s.shield],cap:HOUSES[i].c}));
+  const J=(i,o)=>imgOf(jousterSpr({...team[i],...o})),guestH=[HORSES[3],HORSES[2],HORSES[0],HORSES[1]];
+  const GUEST=[{id:'g1',plume:'#d9473b',skin:'#f1c7a0'},{id:'g2',plume:'#f2c14e',skin:'#d9a273'},{id:'g3',plume:'#4a9a4a',skin:'#a8714a'}];
+  const guest=(i,o)=>({k:GUEST[i%3],h:guestH[i%4],sh:{id:'plain',f:['#6a5a9a','#d9473b','#2f8fb0'][i%3],rim:'#e6ecf2'},cap:['#8e5bc4','#c8363f','#3b8fdd'][i%3],...o});
+  /* everything drawn ahead of time, so no frame waits on an image */
+  const IM={};const im=(key,src)=>IM[key]||(IM[key]=imgOf(src));
+  team.forEach((m,i)=>{['c','d'].forEach(l=>im(`p${i}${l}`,jousterSpr({...m,legs:l,lance:'up'})));['a','b'].forEach(l=>{im(`c${i}${l}`,jousterSpr({...m,legs:l,lance:'couch'}));im(`b${i}${l}`,jousterSpr({...m,legs:l,lance:'broken'}))});
+im(`nh${i}a`,jousterSpr({...m,legs:'a',rider:false}));im(`nh${i}b`,jousterSpr({...m,legs:'b',rider:false}));
+    im(`fly${i}`,jousterSpr({...m,horse:false,lance:'none',sh:null}));im(`kn${i}`,kneelSpr(m.k));im('dog0',dogSpr(0));im('dog1',dogSpr(1));im(`kb${i}`,knightBareSpr(m.k,false));im(`ku${i}`,knightBareSpr(m.k,true))});
+  const SIL='#2a1628';const sil=o=>imgOf(jousterSil(o,SIL));
+  const SB=[{a:sil(guest(0,{legs:'a'})),b:sil(guest(1,{legs:'a'})),a2:sil(guest(0,{legs:'b'})),b2:sil(guest(1,{legs:'b'})),bn:sil(guest(1,{legs:'a',rider:false})),bf:sil(guest(1,{horse:false,lance:'none',sh:null}))},
+    {a:sil({...team[0],legs:'a'}),b:sil({...team[1],legs:'a'}),a2:sil({...team[0],legs:'b'}),b2:sil({...team[1],legs:'b'}),ak:sil({...team[0],legs:'a',lance:'broken'}),bk:sil({...team[1],legs:'a',lance:'broken'}),ak2:sil({...team[0],legs:'b',lance:'broken'}),bk2:sil({...team[1],legs:'b',lance:'broken'})},
+    {a:sil({...team[4],legs:'a'}),b:sil(guest(2,{legs:'a'})),a2:sil({...team[4],legs:'b'}),b2:sil(guest(2,{legs:'b'})),ar:sil({...team[4],legs:'c',lance:'up'})}];
+  im('guard',guardSpr());const king=im('king',kingSpr()),bard=[im('bd0',bardSpr(0)),im('bd1',bardSpr(1))],helm=im('helm',toImg((()=>{const g=grid(6,7),{s,l}=STEEL;g.r(0,0,6,7,s);g.p(0,0,null);g.p(5,0,null);g.r(1,3,4,1,K);g.r(1,1,1,2,l);return g})()));
+  /* speech: bubbles over the canvas */
+  const B=(txt,cls='')=>actor(`<b class="bub sb${cls}">${txt}</b>`,0,wrap),card=t=>actor(`<b class="bub sb click">${t}</b>`,0,wrap);
+  const T0=[0,5,9.6,14.2,19,26.4],DUR=29.6,SC=t=>T0.reduce((a,v,i)=>t>=v?i:a,0);
+  const bubs=[],say=(txt,cls,t0,t1,pos)=>bubs.push({a:B(txt,cls),t0,t1,pos});
+  const cards=[[card(`${team[0].k.name} vs ${team[1].k.name}`),T0[1]+.2,T0[2]-.3],[card(`${team[2].k.name} vs ${team[3].k.name}`),T0[2]+.2,T0[3]-.3],[card('Sunset bouts!'),T0[3]+.2,T0[4]-.6]];
+  let par=[];  /* positions set by the scenes as they draw, for the bubbles to follow */
+  say('Huzzah!','',1.4,2.7,()=>[70,96]);say('Here they come!','',2.6,4.2,()=>[292,92]);
+  say('CRACK!',' laugh',T0[1]+2.25,T0[1]+3.4,()=>[180,86]);
+  say('oof!','',T0[2]+3.15,T0[2]+4.3,()=>[318,112]);say("I'm okay!",' click',T0[2]+3.9,T0[2]+4.6,()=>[300,96]);
+  say('Hear ye, hear ye!','',T0[4]+.3,T0[4]+1.6,()=>par.king||[0,0]);say('These five shall join my Royal Guard!','',T0[4]+1.6,T0[4]+3.1,()=>par.king||[0,0]);
+  for(let i=0;i<5;i++)say('tap!',' click',T0[4]+3.45+i*.62,T0[4]+3.85+i*.62,()=>par.kn?[par.kn[i]-6,par.kny]:[0,0]);
+  const FEAST=[['Huzzah!','',0,1.6,1],['To the Royal Guard!','',1.4,3.2,3],['More pie!',' click',3.4,4.6,0],['Huzzah!','',4.2,5.6,4],['*munch*',' click',5.2,6.2,2]];
+  FEAST.forEach(([txt,cls,a,b,who])=>bubs.push({a:B(txt,cls),feast:true,t0:a,t1:b,pos:()=>par.fk?[par.fk[who],par.fky]:[0,0]}));
+  /* splinters for the broken lances and the split shield */
+  const shards=n=>{const r=rngFrom('sh'+n);return Array.from({length:n},()=>({vx:(r()-.5)*90,vy:-30-r()*60,c:r()<.5?'#fff3dc':'#c8363f',w:1+ri(r,2)}))},SH1=shards(14),SH2=shards(16);
+  const fly=(list,x0,y0,dt,col)=>list.forEach(p=>{if(dt<0||dt>1.2)return;R(x0+p.vx*dt,y0+p.vy*dt+90*dt*dt,p.w+1,1,col||p.c)});
+  const legsOf=(t,f=.11)=>['a','b'][Math.floor(t/f)%2];
+  /* ---- the scenes ---- */
+  /* the still parts of each setting are painted once and kept; clouds, crowds, flags and flames move on top every frame */
+  const baked={},bake=(k,fn)=>{if(!baked[k]){const c=mk(),cx=c.getContext('2d'),old=tg;tg=cx;fn();tg=old;baked[k]=c}x.drawImage(baked[k],0,0)};
+  const birds=(t,y0,col='#4a4a5a')=>{for(let i=0;i<3;i++){const bx=(t*16+i*46)%440-40,by=y0+i*6+Math.round(Math.sin(t*2+i)*2),f=Math.floor(t*6+i)%2;R(bx,by,2,1,col);R(bx+3,by,2,1,col);R(bx+2,by+(f?1:-1),1,1,col)}};
+  const clouds=(t,list,c,sh,hi)=>list.forEach(([a,b,w,sp])=>{const cx=(a+t*sp)%(400+w)-w;jCloud(R,cx,b,w,c,sh,hi)});
+  function field(t){bake('field',()=>{gsky(R,0,100,['#74c0f0','#86cbf3','#99d4f6','#acdcf8','#bfe4f9','#d2ecfa']);
+      jDisc(R,322,20,11,'#fff0b8');jDisc(R,322,20,8,'#fff6c9');for(let i=0;i<8;i++){const a=i*Math.PI/4;R(322+Math.round(Math.cos(a)*15),20+Math.round(Math.sin(a)*15),2,2,'#fff6c9')}
+      hills(R,52,4,100,'#a9c9dc','fh0');castle(R,262,62,'#c2ccda','#a4b0c4','#8094b8','#fff3c4','#e0533f');
+      hills(R,66,5,100,'#93c47c','fh1');[[18,70,6,'#4f8a45'],[34,72,5,'#5c9a4e'],[226,68,5,'#4f8a45'],[318,70,6,'#5c9a4e'],[340,72,5,'#4f8a45']].forEach(([a,b,r,c])=>jTree(R,a,b,r,c));
+      tent2(R,8,52,36,30,'#e0533f','#fff3dc','#f2c14e');tent2(R,312,50,40,32,'#3b6fc4','#fff3dc','#e0533f');
+      grandstand(R,64,296,84,3,false);
+      meadow(R,98,170,'#86c866','fm');lane(R,146,162,'fl');
+      for(let a=2;a<360;a+=30){R(a,132,2,12,'#6a4426');R(a,132,2,1,'#8a5a32')}for(let a=2;a<330;a+=30)for(let i=0;i<30;i++)R(a+2+i,134+Math.round(Math.sin(i/30*Math.PI)*3),1,1,'#c9a46a');  /* rope line */
+      hayBale(R,6,120,18,10);hayBale(R,10,112,12,8);barrel(R,30,120);bucket(R,46,126);lanceRack(R,312,130);hayBale(R,336,122,18,10)});
+    clouds(t,[[20,12,34,3],[150,6,26,5],[250,24,30,4]],'#ffffff','#d6e8f4','#ffffff');birds(t,30);
+    for(let i=0;i<3;i++)crowd(R,66+(i%2)*3,294,84+i*7,t,'fs'+i);
+    flagpole(R,60,84,30,'#a8323f',t);flagpole(R,296,84,30,'#3b4a8a',t);pennant(R,27,42,9,'#f2c14e',t);pennant(R,333,40,9,'#e0533f',t)}
+  function list(t,warm){bake('list'+(warm?1:0),()=>{gsky(R,0,90,warm?['#86cbf3','#9ad4f6','#b0ddf8','#c6e6f9','#daeffa']:['#7cc6f2','#90cff5','#a4d8f7','#b8e1f9','#cce9fa']);
+      hills(R,62,4,96,'#a9c9dc','lh0');castle(R,30,70,'#c2ccda','#a4b0c4','#8094b8','#fff3c4','#3b6fc4');
+      hills(R,72,3,96,'#93c47c','lh1');[[330,80,6,'#4f8a45'],[346,82,5,'#5c9a4e'],[68,80,5,'#4f8a45']].forEach(([a,b,r,c])=>jTree(R,a,b,r,c));
+      tent2(R,-6,30,40,40,'#8e5bc4','#fff3dc','#f2c14e');tent2(R,322,32,38,38,'#e0533f','#fff3dc','#3b6fc4');
+      grandstand(R,50,310,50,4,true);
+      const bx=180;R(bx-14,58,8,12,'#a8323f');R(bx-14,58,8,2,'#fffaf0');R(bx-13,51,6,6,'#f1c7a0');R(bx-13,55,6,2,'#ece6da');R(bx-13,48,6,3,'#e8c45a');[0,2,5].forEach(a=>R(bx-13+a,47,1,1,'#e8c45a'));R(bx-12,53,1,1,K);R(bx-9,53,1,1,K);  /* the king and queen in the royal box */
+      R(bx+6,58,8,12,'#d06a9a');R(bx+6,58,8,1,'#fffaf0');R(bx+7,51,6,6,'#f8dcc4');R(bx+7,50,6,2,'#a8683a');R(bx+6,52,1,5,'#a8683a');R(bx+13,52,1,5,'#a8683a');R(bx+8,47,4,3,'#e8c45a');R(bx+8,53,1,1,K);R(bx+11,53,1,1,K);
+      meadow(R,92,170,'#86c866','lm',120);lane(R,100,170,'ll');R(0,100,360,1,'#6fae58');
+      lanceRack(R,6,116);bucket(R,30,112);barrel(R,340,104);barrel(R,330,108)});
+    clouds(t,[[60,8,30,3],[220,14,36,2],[330,4,22,4]],'#ffffff','#d6e8f4','#ffffff');birds(t,22);
+    for(let i=0;i<4;i++){crowd(R,52+(i%2)*3,156,50+i*7,t,'la'+i);crowd(R,204+(i%2)*3,308,50+i*7,t,'lb'+i)}
+    flagpole(R,46,50,30,'#a8323f',t);flagpole(R,312,50,30,'#3b4a8a',t);pennant(R,15,20,10,'#f2c14e',t);pennant(R,342,22,9,'#3b6fc4',t)}
+  function barrier(){R(0,145,360,3,'rgba(60,40,20,.22)');
+    R(0,121,360,4,'#a8703e');R(0,121,360,1,'#c9884a');R(0,124,360,1,'#7a4a2a');for(let a=8;a<360;a+=23)R(a,122,5,1,'#8a5a32');
+    for(let a=0;a<360;a+=12){R(a,125,6,14,'#c8363f');R(a+6,125,6,14,'#fff3dc');R(a,125,6,1,'#a82a32');R(a+6,125,6,1,'#e8dcc4')}
+    for(let a=0;a<360;a+=3)R(a,139,2,2,'#e8c45a');
+    for(let a=4;a<360;a+=40){R(a,117,4,29,'#6a4426');R(a,117,1,29,'#8a5a32');jDisc(R,a+2,116,2,'#e8c45a');R(a+1,115,1,1,'#fff3c4')}}
+  /* sunset: three strips, each with its own sky, sun and far-off tents, stands and crowd in silhouette */
+  function sunset(){bake('sunset',()=>{[['#f8c27a','#f6a26a','#f08a5a','#e0705a'],['#fbd08a','#f8b06a','#f29060','#e0705a'],['#f6a26a','#e0705a','#c45a6a','#8a4a6a']].forEach((tint,b)=>{const y0=b*57,far=mix(tint[2],SIL,.5),mid=mix(tint[3],SIL,.7);
+      tint.forEach((c,i)=>R(0,y0+i*14,360,15,c));for(let i=1;i<4;i++)for(let a=(i%2);a<360;a+=2)R(a,y0+i*14,1,1,tint[i-1]);
+      const sx=[262,226,300][b];jDisc(R,sx,y0+30,12,mix(tint[1],'#fff0c0',.5));jDisc(R,sx,y0+30,9,'#ffe6a8');
+      [[20,10,40],[140,6,52],[300,14,34]].forEach(([a,bb,w],i)=>{R(a+b*30,y0+bb,w,2,'#ffd8a8');R(a+b*30+6,y0+bb-1,w-14,1,'#ffe8c0');R(a+b*30+4,y0+bb+2,w-6,1,mix(tint[2],'#c45a6a',.4))});
+      hills(R,y0+36,3,y0+51,far,'sh'+b);
+      [[30,26],[318,24]].forEach(([a,s])=>{for(let j=0;j<12;j++){const w=Math.round((j+1)*s/24);R(a+s/2-w,y0+28+j,2*w,1,mid)}R(a,y0+40,s,10,mid);R(a+s/2,y0+20,1,8,mid);R(a+s/2+1,y0+20,5,2,mid)});
+      R(90,y0+34,180,16,mid);for(let a=92;a<268;a+=4){R(a,y0+31+(a*7%3),3,3,mid)}for(let a=90;a<=270;a+=30){R(a,y0+24,2,10,mid);R(a+2,y0+24,5,3,mid)}
+      R(0,y0+51,360,6,SIL);R(0,y0+40,360,2,SIL);for(let a=4;a<360;a+=22)R(a,y0+40,2,11,SIL);
+      [[60,y0+12],[180,y0+8],[330,y0+18]].forEach(([a,c])=>{R(a,c,2,1,SIL);R(a+3,c,2,1,SIL);R(a+2,c+1,1,1,SIL)})});
+      R(0,56,360,1,'#1a0e1c');R(0,113,360,1,'#1a0e1c')})}
+  /* dusk at the castle: the dais, the throne under its canopy, braziers, guards and the royal standards */
+  function dusk(t){bake('dusk',()=>{gsky(R,0,112,['#2a1e4e','#3a2462','#522c6e','#703678','#9a4480','#c45a80','#e47676','#f89a6c']);
+      const r=rngFrom('dstar');for(let i=0;i<26;i++)R(ri(r,360),ri(r,30),1,1,'#fff6c9');
+      jDisc(R,64,88,16,'#ffc890');jDisc(R,64,88,12,'#ffe0a8');
+      [[10,24,50,'#e88a9a','#9c4480','#ffc89a'],[200,16,64,'#e88a9a','#9c4480','#ffc89a'],[300,34,44,'#f0a090','#c45a80','#ffd0a0']].forEach(([a,b,w,c,sh,hi])=>jCloud(R,a,b,w,c,sh,hi));
+      hills(R,84,4,112,'#4a3062','dh0');castle(R,180,96,'#5e4676','#4a3462','#3a2a5a','#ffd36a','#e0533f');
+      [[20,100,16],[34,102,12],[330,100,16],[346,102,12],[110,98,10],[252,98,10]].forEach(([a,b,h])=>pine(R,a,b,h,'#2e2446'));
+      meadow(R,104,170,'#4e6e48','dm',200);
+      for(let a=0;a<64;a+=5){R(a,98+(a%3),4,6,'#2a1e3a')}for(let a=300;a<360;a+=5){R(a,98+(a%3),4,6,'#2a1e3a')}  /* onlookers */
+      R(36,108,288,46,'#8a8094');R(36,108,288,2,'#b4acc0');for(let b=112;b<154;b+=6)for(let a=36+(b%12?0:8);a<324;a+=16){R(a,b,1,6,'#6e667a');R(a,b+5,16,1,'#6e667a')}
+      R(36,152,288,2,'#5e566a');R(30,154,300,4,'#9a92a6');R(30,154,300,1,'#c0b8cc');R(24,158,312,4,'#a8a0b4');R(24,158,312,1,'#ccc4d8');  /* the dais and its steps */
+      R(150,108,60,54,'#a8323f');R(150,108,2,54,'#e8c45a');R(208,108,2,54,'#e8c45a');for(let b=110;b<162;b+=8)R(156,b,48,1,'#b8404c');
+      R(156,58,48,8,'#6a3a8a');R(154,56,52,2,'#e8c45a');for(let a=156;a<204;a+=4)R(a,66,4,2+(a/4|0)%2,'#6a3a8a');R(156,66,6,42,'#6a3a8a');R(198,66,6,42,'#6a3a8a');R(162,66,2,42,'#e8c45a');R(196,66,2,42,'#e8c45a');  /* canopy */
+      R(170,72,20,36,'#e8c45a');R(172,76,16,28,'#a8323f');R(173,77,3,26,'#c44a56');jDisc(R,170,72,2,'#e8c45a');jDisc(R,189,72,2,'#e8c45a');R(178,70,4,3,'#e8c45a');R(170,104,20,4,'#c99a3a')});  /* throne */
+    birds(t,20,'#2a1e3a');flagpole(R,40,108,56,'#3b4a8a',t);flagpole(R,318,108,56,'#a8323f',t);
+    brazier(R,46,96,t);brazier(R,314,96,t);torch(R,128,90,t);torch(R,230,90,t);
+    putSpr(x,IM.guard,4,104,2);putSprF(x,IM.guard,316,104,2,true)}
+  function night(t){bake('night',()=>{gsky(R,0,112,['#0c0c26','#121230','#18183a','#1e1e44','#26264e','#2e2e58']);
+      const r=rngFrom('mw');for(let i=0;i<160;i++){const u=r(),xx=Math.round(u*360),yy=Math.round(70-u*50+(r()-.5)*22);R(xx,yy,1,1,r()<.3?'#8a8ac0':'#4a4a82')}  /* the milky way */
+      for(let j=-12;j<=12;j+=2)for(let i=-12;i<=12;i+=2)if(i*i+j*j<150&&i*i+j*j>50)R(304+i,20+j,1,1,'#3a3a6a');
+      for(let j=-6;j<=6;j++){const w=Math.floor(Math.sqrt(36-j*j)),w2=Math.floor(Math.sqrt(Math.max(0,30-(j+1)*(j+1))));R(304-w,20+j,2*w+1,1,'#fff6c9');if(j>-6)R(307-w2,20+j,2*w2+1,1,'#121230')}
+      hills(R,86,4,112,'#1a1a36','nh0');[[60,96,18],[76,98,14],[250,96,16],[270,98,12],[150,94,12]].forEach(([a,b,h])=>pine(R,a,b,h,'#141428'));
+      meadow(R,108,170,'#2c3c2e','nm',160);
+      tent2(R,-10,64,44,44,'#3a2f5e','#2e2650','#5a4a8a',0,true);tent2(R,318,66,44,42,'#3a2f5e','#2e2650','#8a4a5a',0,true)});
+    const r=rngFrom('stars');for(let i=0;i<40;i++){const sx=ri(r,360),sy=ri(r,70);if(Math.sin(t*3+i*1.7)>.2)R(sx,sy,1,1,'#fff6c9')}
+    const ss=(t%7)/1.2;if(ss<1){for(let i=0;i<8;i++)R(Math.round(60+ss*120-i*2),Math.round(10+ss*30-i),1,1,i<2?'#ffffff':'#8a8ac0')}  /* a shooting star now and then */
+    for(let i=0;i<=24;i++){const lx=i*15,ly=20+Math.round(8*Math.sin(i/24*Math.PI)),c=['#ffd36a','#ff8f6a','#8fd0f5','#9ae08a'][i%4];
+      if(i<24)pline(R,lx,ly,lx+15,20+Math.round(8*Math.sin((i+1)/24*Math.PI)),'#3a3050');R(lx-3,ly-1,7,7,'rgba(255,214,120,.14)');R(lx-1,ly+1,3,3,c)}
+    for(let i=0;i<7;i++){const fx=(i*53+Math.sin(t*.7+i)*14+360)%360,fy=100+((i*29)%40)+Math.sin(t*1.3+i*2)*5;if(Math.sin(t*4+i*3)>-.2)R(fx,fy,1,1,'#e8ff9a')}}  /* fireflies */
+  /* the feast: the five and the king behind a long table, a bard playing, goblets going up */
+  function feast(t){night(t);const seats=[36,88,140,220,272],up=i=>Math.sin(t*2.2+i*1.7)>.55;par.fk=seats;par.fky=66;
+    putSpr(x,king,180-18,56,2);
+    seats.forEach((cx,i)=>putSpr(x,up(i)?IM['ku'+i]:IM['kb'+i],cx-24,64,2));
+    R(6,150,300,14,'rgba(255,200,120,.08)');
+    R(12,112,288,8,'#fff3dc');R(12,112,288,1,'#ffffff');R(12,120,288,6,'#e8dcc0');for(let a=12;a<300;a+=12)R(a,120,6,6,'#f2e6cc');for(let a=14;a<300;a+=12)R(a,125,2,2,'#d8ccb0');
+    R(132,112,96,14,'#a8323f');R(132,112,96,1,'#c44a56');R(132,119,96,1,'#e8c45a');for(let a=134;a<228;a+=6)R(a,125,3,2,'#e8c45a');  /* an embroidered runner */
+    R(16,126,280,26,'#7a4a2a');R(16,126,280,2,'#5a3420');for(let a=22;a<290;a+=46){R(a,131,38,16,'#6a3e22');R(a,131,38,1,'#8a5a32');R(a,146,38,1,'#5a3420');R(a+17,136,4,6,'#c99a3a');R(a+18,137,2,4,'#e8c45a')}  /* carved panels */
+    R(24,152,6,10,'#5a3420');R(286,152,6,10,'#5a3420');
+    putSpr(x,IM['dog'+(Math.floor(t*5)%2)],96,146,2);R(134,162,7,2,'#fff3dc');R(133,161,2,2,'#fff3dc');R(140,161,2,2,'#fff3dc');  /* a dog with a bone */
+    barrel(R,340,148);barrel(R,350,136);hayBale(R,318,154,20,10);
+    const food=[[24,'candle'],[40,'pie'],[62,'gob'],[78,'bread'],[100,'plate'],[124,'roast'],[150,'gob'],[166,'pitcher'],[194,'cheese'],[210,'gob'],[232,'fruit'],[252,'plate'],[270,'pie'],[292,'candle']];
+    food.forEach(([fx,f])=>{if(f==='pie'){R(fx-6,106,13,6,'#d99a3a');R(fx-5,105,11,1,'#f2c14e');R(fx-4,107,9,1,'#b8692a');R(fx-6,111,13,1,'#a8703e')}
+      if(f==='gob'){R(fx-2,104,5,4,'#e8c45a');R(fx-1,108,3,3,'#c99a3a');R(fx-2,111,5,1,'#e8c45a');R(fx-2,104,5,1,'#fff3c4')}
+      if(f==='bread'){R(fx-5,107,11,5,'#c9853a');R(fx-4,106,9,1,'#d99a4a');R(fx-3,108,1,2,'#f2c14e');R(fx+1,108,1,2,'#f2c14e')}
+      if(f==='roast'){R(fx-7,105,15,7,'#b8692a');R(fx-6,104,13,1,'#cf7a48');R(fx+7,103,3,2,'#fff3dc');R(fx-10,103,3,2,'#fff3dc');R(fx-9,111,19,1,'#d4dbe3')}
+      if(f==='fruit'){R(fx-7,110,15,2,'#d4dbe3');R(fx-6,107,4,3,'#e0533f');R(fx-2,106,4,4,'#4a9a4a');R(fx+2,107,4,3,'#8e5bc4')}
+      if(f==='plate'){R(fx-6,110,13,2,'#e6ecf2');R(fx-5,109,11,1,'#ffffff');R(fx-3,107,4,2,'#b8692a');R(fx+1,107,3,2,'#4a9a4a');R(fx-2,106,2,1,'#cf7a48')}
+      if(f==='pitcher'){R(fx-3,101,7,10,'#6a7480');R(fx-3,101,7,1,'#c3ccd8');R(fx-2,102,2,8,'#9aa4b0');R(fx+4,103,2,5,'#6a7480');R(fx-4,100,2,2,'#6a7480')}
+      if(f==='cheese'){R(fx-6,108,12,4,'#f2c14e');R(fx-4,106,8,2,'#f2c14e');R(fx-2,105,4,1,'#f7dc85');R(fx-3,109,2,1,'#d99a3a');R(fx+2,110,2,1,'#d99a3a');R(fx-7,111,14,1,'#a8703e')}
+      if(f==='candle'){const fl=Math.sin(t*14+fx)>0?1:0;R(fx-1,102,3,10,'#fff3dc');R(fx-1,98-fl,3,4,'#ffb347');R(fx,97-fl,1,2,'#fff3c4');R(fx-5,94,11,12,'rgba(255,214,120,.12)')}});
+    const bf=Math.floor(t*4)%2;putSpr(x,bard[bf],300,104,2);           /* the bard, at the end of the table */
+    for(let i=0;i<3;i++){const u=((t*.7+i/3)%1),nx=330-i*6+Math.round(Math.sin(u*6+i)*4),ny=112-u*50;if(u<.9){R(nx,ny,2,2,'#fff3c4');R(nx+1,ny-4,1,4,'#fff3c4');R(nx+2,ny-4,1,1,'#fff3c4')}}}
+  const step=t=>{const sc=SC(t),u=t-T0[sc];
+    if(sc!==step.last){xp.clearRect(0,0,W,H);xp.drawImage(cv,0,0);step.last=sc;step.from=t}
+    x.clearRect(0,0,W,H);par={};
+    if(sc===0){field(t);
+      for(let i=0;i<5;i++){const px=70+u*62-i*66,f=Math.floor(t/.22+i)%2?'c':'d';putSpr(x,IM[`p${i}${f}`],px,116,1)}
+      if(u<3.4){const tt='THE GRAND TOURNEY',o=Math.min(1,u*2);x.globalAlpha=o;R(180-tW(tt,2)/2-6,20,tW(tt,2)+12,16,'#fffaf0');R(180-tW(tt,2)/2-6,20,tW(tt,2)+12,1,'#3a2622');R(180-tW(tt,2)/2-6,35,tW(tt,2)+12,1,'#3a2622');
+        ttext(R,tt,180-tW(tt,2)/2,23,2,'#a8323f');x.globalAlpha=1}}
+    else if(sc===1){list(t);const tc=2.2,v=120,ax=72+v*(u-tc),bx=112-v*(u-tc),f=legsOf(u);
+      putSprF(x,IM[`c1${f}`],bx,152-80,2,true);barrier();
+      putSpr(x,IM[u<tc?`c0${f}`:`b0${f}`],ax,156-80,2);
+      fly(SH1,180,126,u-tc)}
+    else if(sc===2){list(t,true);const tc=2.1,v=120,ax=72+v*(u-tc),bx=112-v*(u-tc),f=legsOf(u),hit=u>=tc;
+      putSprF(x,IM[hit?`nh3${f}`:`c3${f}`],bx,152-80,2,true);barrier();
+      putSpr(x,IM[`c2${f}`],ax,156-80,2);
+      for(let j=0;j<18;j++){const w=Math.round(26*Math.sqrt(1-((17-j)/18)**2));R(320-w,128+j,2*w,1,j<3?'#f7dc85':j%4?'#e8c45a':'#d4a84a')}  /* a haystack, in front */
+      {const r=rngFrom('hay2');for(let i=0;i<40;i++)R(298+ri(r,44),131+ri(r,14),2,1,i%2?'#c99a3a':'#f7dc85')}R(294,145,52,2,'rgba(90,60,20,.3)');
+      if(hit){const d=u-tc;
+        if(d<1){const sx=176+d*30,sy=110+d*d*60;R(sx-d*40,sy,5,8,team[3].sh.f);R(sx-d*40,sy,5,1,team[3].sh.rim);R(sx+4+d*40,sy-6+d*20,5,8,team[3].sh.f);R(sx+4+d*40,sy-6+d*20,5,1,team[3].sh.rim)}  /* the shield, in two halves */
+        fly(SH2,182,120,d,'#d4dbe3');
+        if(d<1.05){const v2=d/1.05,fx=lerp(180,322,v2),fy=lerp(122,132,v2)-arc(v2,40),q=Math.floor(d*6)%4;x.save();x.translate(Math.round(fx),Math.round(fy));x.rotate(q*Math.PI/2);putSprF(x,IM.fly3,-68,-50,2,true);x.restore()}  /* tumbling into the hay */
+        else{const{s,d:dd}=STEEL;R(312,126,3,9,s);R(320,124,3,11,s);R(311,124,5,2,dd);R(319,122,5,2,dd);if(d>1.7){R(324,132,6,6,team[3].k.skin);R(324,131,6,2,team[3].k.hair)}}}}
+    else if(sc===3){sunset();birds(t,10,SIL);birds(t+3,70,SIL);const bh=56;for(let b=0;b<3;b++){const y0=b*57;
+        x.save();x.beginPath();x.rect(0,y0,W,bh);x.clip();
+        const tc=1.4+b*.35,ux=u-tc,ax=150+70*ux,bx=170-70*ux,f=legsOf(u),s=SB[b],gy=y0+52;
+        if(b===0){putSprF(x,ux<0?(f==='a'?s.b:s.b2):(f==='a'?s.bn:s.bn),bx-28,gy-42,1,true);putSpr(x,f==='a'?s.a:s.a2,ax-26,gy-41,1);
+          if(ux>0&&ux<1.4){x.save();x.translate(Math.round(bx-4+ux*40),Math.round(gy-30-arc(ux/1.4,16)+ux*18));x.rotate(Math.floor(ux*6)*Math.PI/2);putSpr(x,s.bf,-27,-20,1);x.restore()}}
+        if(b===1){putSprF(x,ux<0?(f==='a'?s.b:s.b2):(f==='a'?s.bk:s.bk2),bx-28,gy-41,1,true);putSpr(x,ux<0?(f==='a'?s.a:s.a2):(f==='a'?s.ak:s.ak2),ax-26,gy-41,1);
+          fly(SH1,178,gy-17,ux,SIL);fly(SH2,182,gy-17,ux*1.1,SIL)}
+        if(b===2){putSprF(x,f==='a'?s.b:s.b2,bx-28+(ux>0?-ux*40:0),gy-41,1,true);
+          if(ux<=0)putSpr(x,f==='a'?s.a:s.a2,ax-26,gy-41,1);
+          else{const ang=ux<1.6?-Math.min(1,ux*3,(1.6-ux)*3)*.6:0;x.save();x.translate(124+12,gy);x.rotate(ang);putSpr(x,s.ar,-12,-41,1);x.restore()}}  /* the horse rears, then stands */
+        x.restore()}
+      R(0,56,W,1,'#1a0e1c');R(0,113,W,1,'#1a0e1c')}
+    else if(sc===4){dusk(t);const kx0=[92,136,180,224,268],ky=156,TP=3.3,DT=.62;par.kn=kx0;par.kny=ky-64;
+      /* the king speaks from the dais, then walks along the row and taps each knight's right shoulder with his sword */
+      const tapI=Math.floor((u-TP)/DT),ph=(u-TP)-tapI*DT,spot=i=>kx0[i]-26;
+      let kingX=180,kingY=112;
+      if(u>=3.0&&u<TP){kingX=lerp(180,spot(0),(u-3)/.3);kingY=lerp(112,120,(u-3)/.3)}
+      else if(u>=TP&&tapI<=4){kingY=120;kingX=tapI<4&&ph>.45?lerp(spot(tapI),spot(tapI+1),(ph-.45)/(DT-.45)):spot(tapI)}
+      else if(u>=TP){const v2=Math.min(1,(u-TP-5*DT)/.5);kingX=lerp(spot(4),180,v2);kingY=lerp(120,112,v2)}
+      putSpr(x,king,kingX-18,kingY-64,2);par.king=[kingX,kingY-66];
+      if(u>=3.0){const hx=Math.round(kingX+12),hy=kingY-10,down=u>=TP&&tapI<=4&&ph>.1&&ph<.4;
+        if(down)pline(R,hx,hy,hx,ky-20,'#e6ecf2');else pline(R,hx,hy,hx+5,hy-24,'#e6ecf2');R(hx-2,hy,5,2,'#e8c45a')}
+      kx0.forEach((kx,i)=>{const kneel=u>1.2;putSpr(x,kneel?IM['kn'+i]:IM['kb'+i],kx-24,ky-(kneel?66:60),2);if(kneel)putSpr(x,helm,kx+12,ky-16,2)})}
+    else{feast(t)}
+    /* hand over: the new scene dissolves in over the last frame of the old one */
+    const d=(t-T0[sc])/.45;
+    if(sc>0&&d<1){vis.clearRect(0,0,W,H);vis.drawImage(pv,0,0);for(let by=0;by*10<H;by++)for(let bx=0;bx*10<W;bx++)if((BAYER4[(bx&3)+(by&3)*4]+.5)/16<d)vis.drawImage(buf,bx*10,by*10,10,10,bx*10,by*10,10,10)}
+    else if(sc===0&&t<.4)dissolve(vis,buf,t/.4);
+    else{vis.clearRect(0,0,W,H);vis.drawImage(buf,0,0)}
+    const ft=(t-T0[5])%6.4;
+    bubs.forEach(b=>{let on,p;if(b.feast){on=t>=T0[5]+.4&&ft>=b.t0&&ft<b.t1}else on=t>=b.t0&&t<b.t1;p=on?b.pos():[0,0];b.a.at(p[0],p[1],{o:on?1:0,z:5})});
+    cards.forEach(([a,t0,t1])=>a.at(180,22,{o:t>=t0&&t<t1?1:0,z:5}))};
+  return{msg:'Huzzah! Welcome to the Royal Guard!',dur:DUR,loop:true,step}};
 /* replay: watch the solved celebration again, then the results box comes back */
 function replay(){if(!S||!S.solved||FX.active)return;closeAll();$('replayBtn').disabled=true;celebrate(()=>{$('replayBtn').disabled=false;showWin(S.already)})}
 $('replayBtn').onclick=replay;$('winReplay').onclick=replay;
@@ -3407,7 +3968,7 @@ function celebrate(done){const f=CELEBRATE[S.pz.theme];
 /* ---------- results box ---------- */
 /* Simulated player times until real ones exist: a log-normal hill around a typical (median) time per puzzle,
    from about a quarter of it (fastest) to about 3.5 times it (slowest). */
-const PACE={theater:270,sleep:180,coaster:240,lab:180,potion:80,tree:170,vet:180,shop:390,space:660},SIG=.5;
+const PACE={joust:480,theater:270,sleep:180,coaster:240,lab:180,potion:80,tree:170,vet:180,shop:390,space:660},SIG=.5;
 const erf=v=>{const sg=Math.sign(v),a=Math.abs(v),t=1/(1+.3275911*a);return sg*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a))};
 const nice=s=>s<120?Math.round(s/5)*5:Math.round(s/15)*15;
 function simPace(theme){const m=PACE[theme]||180;
@@ -3613,7 +4174,8 @@ const SCHEDULE=[
  {date:'2026-12-04',label:'Day 2',lv:'lab',seed:'lab-17',id:'day-2-lab',diff:'Medium',size:'4×3',msg:'Prepping the lab…'},
  {date:'2026-12-05',label:'Day 3',lv:'coaster',seed:'coaster-16',id:'day-3-coaster',diff:'Hard',size:'2 parts',msg:'Queuing for the coaster…'},
  {date:'2026-12-06',label:'Day 4',lv:'sleep',seed:'sleep-0',id:'day-4-sleepover',diff:'Medium',size:'4×3',msg:'Fluffing the pillows…'},
- {date:'2026-12-07',label:'Day 5',lv:'theater',seed:'theater-0',id:'day-5-theater',diff:'Hard',size:'2 parts',msg:'Popping the popcorn…'}];
+ {date:'2026-12-07',label:'Day 5',lv:'theater',seed:'theater-0',id:'day-5-theater',diff:'Hard',size:'2 parts',msg:'Popping the popcorn…'},
+ {date:'2026-12-08',label:'Day 6',lv:'joust',seed:'joust-0',id:'day-6-joust',diff:'Extreme',size:'5×4',msg:'Polishing the armor…'}];
 /* today's date in US Central time, as YYYY-MM-DD (handles daylight saving) */
 const ctDate=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
 /* DAYS = the puzzles released so far; the last one is today's, the rest are in the Archive */
@@ -3625,7 +4187,7 @@ function checkNewDay(){const d=released();if(d[d.length-1].id===TODAY.id)return;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDay()});setInterval(checkNewDay,60000);
 /* a day's number for its permanent link: Day 1 is logixels.io/?day=1 */
 const dayNum=id=>(SCHEDULE.find(d=>d.id===id)||{label:''}).label.replace(/\D/g,'');
-const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):d.lv==='theater'?theaterPuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;if(pz.next)pz.next.level=pz.level;return pz};  /* difficulty and size, shown like the practice levels */
+const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):d.lv==='theater'?theaterPuzzle(d):d.lv==='joust'?joustPuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;if(pz.next)pz.next.level=pz.level;return pz};  /* difficulty and size, shown like the practice levels */
 /* every new daily starts timed: the first time a player opens a new day's puzzle, cozy mode switches off
    (unless they've already begun or finished that day in cozy). They can switch it back on any time before starting. */
 let cozyNews=false;
@@ -4855,7 +5417,7 @@ document.addEventListener('visibilitychange',()=>{if(!open)return;if(document.hi
 addEventListener('resize',()=>{if(open){T.bg=null;townSize();ZEN.size()}});
 tab.querySelector('img').src=sc('tabicon',()=>G(9,9,0,(R,P)=>{R(1,3,6,5,'#fffaf0');R(2,8,4,1,'#d8ccb8');R(7,4,2,1,'#fffaf0');R(8,5,1,2,'#fffaf0');R(2,4,4,1,'#c98b4f');P(3,1,'#cdd6de');P(4,0,'#cdd6de');P(5,1,'#cdd6de')})).toDataURL();
 }
-window.PixelLogic={gridPuzzle,gridGen,THEMES,LEVELS,PRACTICE,coasterPuzzle,theaterPuzzle,SCHEDULE};
+window.PixelLogic={gridPuzzle,gridGen,THEMES,LEVELS,PRACTICE,coasterPuzzle,theaterPuzzle,joustPuzzle,SCHEDULE};
 }
 </script>
 </body>
