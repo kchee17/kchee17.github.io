@@ -2027,6 +2027,22 @@ function drawCatBed(){const W=32,H=24,g=grid(W,H),P=g.p;
   [[25,0],[26,0],[27,0],[28,0],[29,0],[28,1],[27,2],[26,3],[25,4],[26,4],[27,4],[28,4],[29,4]].forEach(([x,y])=>P(x,y,'#9cc8ff'));
   return g}
 const catLogo=()=>spr('catlogo',()=>toImg(drawCatBed()));
+/* the logo cat again, curled up on the banquet table and munching: head down at the left, eyes shut happily, tail wrapped
+   round the front. f=1 is the chewing frame (head dipped, mouth open). 18x12 */
+function drawCatMunch(f){const W=18,H=12,g=grid(W,H),P=g.p;
+  const gy='#a8b1bc',gL='#d6dce3',gD='#808a97',ln='#5a6270',pk='#ffaec0',ink='#3a2a3a';
+  const E=(cx,cy,rx,ry)=>(x,y)=>((x-cx)/rx)**2+((y-cy)/ry)**2<=1,Rw=o=>(x,y)=>!!o[y]&&x>=o[y][0]&&x<=o[y][1],U=(...ms)=>(x,y)=>ms.some(m=>m(x,y));
+  const fill=(m,c,fl=()=>true)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(m(x,y)&&fl(x,y))P(x,y,c)};
+  const ring=(m,c)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!m(x,y)&&g.at(x,y)&&(m(x-1,y)||m(x+1,y)||m(x,y-1)||m(x,y+1)))P(x,y,c)};
+  const body=E(11.5,7.6,6,3.9);ring(body,ln);fill(body,gy);fill(body,gD,(x,y)=>y>=10);[[10,4],[13,4],[15,5]].forEach(([x,y])=>{P(x,y,gD);P(x,y+1,gD)});
+  const d=f?1:0,head=U(E(4.5,6+d,3.9,3.3),Rw({[2+d]:[1,2],[3+d]:[1,3]}),Rw({[2+d]:[6,7],[3+d]:[5,7]}));
+  ring(head,ln);fill(head,gy);P(2,3+d,pk);P(6,3+d,pk);P(4,4+d,gD);P(4,5+d,gD);
+  fill(Rw({[7+d]:[3,6],[8+d]:[3,6]}),gL);
+  [[2,6],[3,5],[5,5],[6,6]].forEach(([x,y])=>P(x,y+d,ink));                           /* eyes shut, smiling */
+  P(1,7+d,pk);P(7,7+d,pk);P(4,7+d,'#ff7f9a');P(5,7+d,'#ff7f9a');
+  if(f){P(4,9,ink);P(5,9,'#c84a6a');P(3,9,ink)}else{P(3,8,ink);P(4,8,ink);P(5,8,ink)}   /* chewing */
+  const tail=Rw({10:[3,15],11:[2,13]});ring(tail,ln);fill(tail,gy);fill(tail,gD,(x,y)=>x<=4);P(8,10,gD);P(12,10,gD);
+  const paws=Rw({10:[0,1],11:[0,1]});fill(paws,gL);return g}
 /* shape helpers for the contact-box cats: rounded box, row spans, union */
 const pxKit=g=>{const{w:W,h:H,p:P}=g,SE=(cx,cy,rx,ry,k=2.4)=>(x,y)=>Math.abs((x-cx)/rx)**k+Math.abs((y-cy)/ry)**k<=1,Rw=o=>(x,y)=>!!o[y]&&x>=o[y][0]&&x<=o[y][1],U=(...ms)=>(x,y)=>ms.some(m=>m(x,y));
   const fill=(m,c,f=()=>true)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(m(x,y)&&f(x,y))P(x,y,c)};
@@ -3813,7 +3829,7 @@ im(`nh${i}a`,jousterSpr({...m,legs:'a',rider:false}));im(`nh${i}b`,jousterSpr({.
   im('guard',guardSpr());const king=im('king',kingSpr()),queen=im('queen',queenSpr()),bard=[im('bd0',bardSpr(0)),im('bd1',bardSpr(1))],helm=im('helm',toImg((()=>{const g=grid(6,7),{s,l}=STEEL;g.r(0,0,6,7,s);g.p(0,0,null);g.p(5,0,null);g.r(1,3,4,1,K);g.r(1,1,1,2,l);return g})()));
   /* speech: bubbles over the canvas */
   const B=(txt,cls='')=>actor(`<b class="bub sb${cls}">${txt}</b>`,0,wrap),card=t=>actor(`<b class="bub sb click">${t}</b>`,0,wrap);
-  const T0=[0,5,9.6,14.2,19,26.4],DUR=29.6,SC=t=>T0.reduce((a,v,i)=>t>=v?i:a,0);
+  const T0=[0,5,9.6,14.2,19,26.4],DUR=31.2,SC=t=>T0.reduce((a,v,i)=>t>=v?i:a,0);
   const bubs=[],say=(txt,cls,t0,t1,pos)=>bubs.push({a:B(txt,cls),t0,t1,pos});
   const FXS=(txt,cls='')=>actor(`<b class="bub fxs${cls}">${txt}</b>`,0,wrap),sfx=(txt,cls,t0,t1,pos)=>bubs.push({a:FXS(txt,cls),t0,t1,pos});
   const cards=[[card(`${team[0].k.name} vs ${team[1].k.name}`),T0[1]+.2,T0[2]-.3],[card(`${team[2].k.name} vs ${team[3].k.name}`),T0[2]+.2,T0[3]-.3]];
@@ -3823,8 +3839,12 @@ im(`nh${i}a`,jousterSpr({...m,legs:'a',rider:false}));im(`nh${i}b`,jousterSpr({.
   sfx('*CRASH!*','',T0[2]+2.1,T0[2]+3,()=>[180,112]);sfx('*THUD*','',T0[2]+3.15,T0[2]+3.9,()=>[318,130]);
   say('Hear ye, hear ye!','',T0[4]+.3,T0[4]+1.6,()=>par.king||[0,0]);say('These five shall join my Royal Guard!','',T0[4]+1.6,T0[4]+3.1,()=>par.king||[0,0]);
   for(let i=0;i<5;i++)sfx('*tap*',' sm',T0[4]+3.45+i*.62,T0[4]+3.85+i*.62,()=>par.kn?[par.kn[i]-6,par.kny]:[0,0]);
-  const FEAST=[['Huzzah!','',0,1.6,1],['To the Royal Guard!','',1.4,3.2,3],['More pie!',' click',3.4,4.6,0],['Huzzah!','',4.2,5.6,4],['*munch*',' fxs sm',5.2,6.2,2]];
-  FEAST.forEach(([txt,cls,a,b,who])=>bubs.push({a:cls.startsWith(' fxs')?FXS(txt,cls.slice(4)):B(txt,cls),feast:true,t0:a,t1:b,pos:()=>par.fk?[par.fk[who]+(cls.startsWith(' fxs')?13:0),par.fky+(cls.startsWith(' fxs')?13:0)]:[0,0]}));
+  /* the banquet's chatter, on a 6.4s cycle: who is a seat (0-2 knights, 3 king, 4 queen, 5-6 knights), 'crowd' or 'band' */
+  const FEAST=[['*TA-RAAA!*',' fxs',0,1.3,'band'],['Huzzah!','',.3,1.7,0],['Long live the King!','',1.3,2.9,'crowd'],['To my Royal Guard!','',2.6,4.2,3],
+    ['*clink*',' fxs sm',4.0,4.7,5],['Shall we dance?','',4.4,5.8,4],['Huzzah!','',5.2,6.4,6],['*munch munch*',' fxs sm',1.6,3.2,'cat']];
+  FEAST.forEach(([txt,cls,a,b,who])=>{const fx=cls.startsWith(' fxs');bubs.push({a:fx?FXS(txt,cls.slice(4)):B(txt,cls),feast:true,t0:a,t1:b,pos:()=>{
+    if(!par.fk)return[0,0];if(who==='band')return[42,40];if(who==='cat')return[332,104];if(who==='crowd')return[186,50];
+    return[par.fk[who]+(fx?12:0),(who===3||who===4?par.fky-8:par.fky)+(fx?12:0)]}})});
   /* splinters for the broken lances and the split shield */
   const shards=n=>{const r=rngFrom('sh'+n);return Array.from({length:n},()=>({vx:(r()-.5)*90,vy:-30-r()*60,c:r()<.5?'#fff3dc':'#c8363f',w:1+ri(r,2)}))},SH1=shards(14),SH2=shards(16);
   const fly=(list,x0,y0,dt,col)=>list.forEach(p=>{if(dt<0||dt>1.2)return;R(x0+p.vx*dt,y0+p.vy*dt+90*dt*dt,p.w+1,1,col||p.c)});
@@ -3901,41 +3921,124 @@ im(`nh${i}a`,jousterSpr({...m,legs:'a',rider:false}));im(`nh${i}b`,jousterSpr({.
     birds(t,20,'#2a1e3a');flagpole(R,40,108,56,'#3b4a8a',t);flagpole(R,318,108,56,'#a8323f',t);
     brazier(R,46,96,t);brazier(R,314,96,t);torch(R,128,90,t);torch(R,230,90,t);
     putSpr(x,IM.guard,4,104,2);putSprF(x,IM.guard,316,104,2,true)}
-  function night(t){bake('night',()=>{gsky(R,0,112,['#0c0c26','#121230','#18183a','#1e1e44','#26264e','#2e2e58']);
-      const r=rngFrom('mw');for(let i=0;i<160;i++){const u=r(),xx=Math.round(u*360),yy=Math.round(70-u*50+(r()-.5)*22);R(xx,yy,1,1,r()<.3?'#8a8ac0':'#4a4a82')}  /* the milky way */
-      for(let j=-12;j<=12;j+=2)for(let i=-12;i<=12;i+=2)if(i*i+j*j<150&&i*i+j*j>50)R(304+i,20+j,1,1,'#3a3a6a');
-      for(let j=-6;j<=6;j++){const w=Math.floor(Math.sqrt(36-j*j)),w2=Math.floor(Math.sqrt(Math.max(0,30-(j+1)*(j+1))));R(304-w,20+j,2*w+1,1,'#fff6c9');if(j>-6)R(307-w2,20+j,2*w2+1,1,'#121230')}
-      hills(R,86,4,112,'#1a1a36','nh0');[[60,96,18],[76,98,14],[250,96,16],[270,98,12],[150,94,12]].forEach(([a,b,h])=>pine(R,a,b,h,'#141428'));
-      meadow(R,108,170,'#2c3c2e','nm',160);
-      tent2(R,-10,64,44,44,'#3a2f5e','#2e2650','#5a4a8a',0,true);tent2(R,318,66,44,42,'#3a2f5e','#2e2650','#8a4a5a',0,true)});
-    const r=rngFrom('stars');for(let i=0;i<40;i++){const sx=ri(r,360),sy=ri(r,70);if(Math.sin(t*3+i*1.7)>.2)R(sx,sy,1,1,'#fff6c9')}
-    const ss=(t%7)/1.2;if(ss<1){for(let i=0;i<8;i++)R(Math.round(60+ss*120-i*2),Math.round(10+ss*30-i),1,1,i<2?'#ffffff':'#8a8ac0')}  /* a shooting star now and then */
-    for(let i=0;i<=24;i++){const lx=i*15,ly=20+Math.round(8*Math.sin(i/24*Math.PI)),c=['#ffd36a','#ff8f6a','#8fd0f5','#9ae08a'][i%4];
-      if(i<24)pline(R,lx,ly,lx+15,20+Math.round(8*Math.sin((i+1)/24*Math.PI)),'#3a3050');R(lx-3,ly-1,7,7,'rgba(255,214,120,.14)');R(lx-1,ly+1,3,3,c)}
-    for(let i=0;i<7;i++){const fx=(i*53+Math.sin(t*.7+i)*14+360)%360,fy=100+((i*29)%40)+Math.sin(t*1.3+i*2)*5;if(Math.sin(t*4+i*3)>-.2)R(fx,fy,1,1,'#e8ff9a')}}  /* fireflies */
-  /* the feast: the five and the king behind a long table, a bard playing, goblets going up */
-  function feast(t){night(t);const seats=[36,88,140,220,272],up=i=>Math.sin(t*2.2+i*1.7)>.55;par.fk=seats;par.fky=66;
-    putSpr(x,king,180-18,56,2);
-    seats.forEach((cx,i)=>putSpr(x,up(i)?IM['ku'+i]:IM['kb'+i],cx-24,64,2));
-    R(6,150,300,14,'rgba(255,200,120,.08)');
-    R(12,112,288,8,'#fff3dc');R(12,112,288,1,'#ffffff');R(12,120,288,6,'#e8dcc0');for(let a=12;a<300;a+=12)R(a,120,6,6,'#f2e6cc');for(let a=14;a<300;a+=12)R(a,125,2,2,'#d8ccb0');
-    R(132,112,96,14,'#a8323f');R(132,112,96,1,'#c44a56');R(132,119,96,1,'#e8c45a');for(let a=134;a<228;a+=6)R(a,125,3,2,'#e8c45a');  /* an embroidered runner */
-    R(16,126,280,26,'#7a4a2a');R(16,126,280,2,'#5a3420');for(let a=22;a<290;a+=46){R(a,131,38,16,'#6a3e22');R(a,131,38,1,'#8a5a32');R(a,146,38,1,'#5a3420');R(a+17,136,4,6,'#c99a3a');R(a+18,137,2,4,'#e8c45a')}  /* carved panels */
-    R(24,152,6,10,'#5a3420');R(286,152,6,10,'#5a3420');
-    putSpr(x,IM['dog'+(Math.floor(t*5)%2)],96,146,2);R(134,162,7,2,'#fff3dc');R(133,161,2,2,'#fff3dc');R(140,161,2,2,'#fff3dc');  /* a dog with a bone */
-    barrel(R,340,148);barrel(R,350,136);hayBale(R,318,154,20,10);
-    const food=[[24,'candle'],[40,'pie'],[62,'gob'],[78,'bread'],[100,'plate'],[124,'roast'],[150,'gob'],[166,'pitcher'],[194,'cheese'],[210,'gob'],[232,'fruit'],[252,'plate'],[270,'pie'],[292,'candle']];
-    food.forEach(([fx,f])=>{if(f==='pie'){R(fx-6,106,13,6,'#d99a3a');R(fx-5,105,11,1,'#f2c14e');R(fx-4,107,9,1,'#b8692a');R(fx-6,111,13,1,'#a8703e')}
-      if(f==='gob'){R(fx-2,104,5,4,'#e8c45a');R(fx-1,108,3,3,'#c99a3a');R(fx-2,111,5,1,'#e8c45a');R(fx-2,104,5,1,'#fff3c4')}
-      if(f==='bread'){R(fx-5,107,11,5,'#c9853a');R(fx-4,106,9,1,'#d99a4a');R(fx-3,108,1,2,'#f2c14e');R(fx+1,108,1,2,'#f2c14e')}
-      if(f==='roast'){R(fx-7,105,15,7,'#b8692a');R(fx-6,104,13,1,'#cf7a48');R(fx+7,103,3,2,'#fff3dc');R(fx-10,103,3,2,'#fff3dc');R(fx-9,111,19,1,'#d4dbe3')}
-      if(f==='fruit'){R(fx-7,110,15,2,'#d4dbe3');R(fx-6,107,4,3,'#e0533f');R(fx-2,106,4,4,'#4a9a4a');R(fx+2,107,4,3,'#8e5bc4')}
-      if(f==='plate'){R(fx-6,110,13,2,'#e6ecf2');R(fx-5,109,11,1,'#ffffff');R(fx-3,107,4,2,'#b8692a');R(fx+1,107,3,2,'#4a9a4a');R(fx-2,106,2,1,'#cf7a48')}
-      if(f==='pitcher'){R(fx-3,101,7,10,'#6a7480');R(fx-3,101,7,1,'#c3ccd8');R(fx-2,102,2,8,'#9aa4b0');R(fx+4,103,2,5,'#6a7480');R(fx-4,100,2,2,'#6a7480')}
-      if(f==='cheese'){R(fx-6,108,12,4,'#f2c14e');R(fx-4,106,8,2,'#f2c14e');R(fx-2,105,4,1,'#f7dc85');R(fx-3,109,2,1,'#d99a3a');R(fx+2,110,2,1,'#d99a3a');R(fx-7,111,14,1,'#a8703e')}
-      if(f==='candle'){const fl=Math.sin(t*14+fx)>0?1:0;R(fx-1,102,3,10,'#fff3dc');R(fx-1,98-fl,3,4,'#ffb347');R(fx,97-fl,1,2,'#fff3c4');R(fx-5,94,11,12,'rgba(255,214,120,.12)')}});
-    const bf=Math.floor(t*4)%2;putSpr(x,bard[bf],300,104,2);           /* the bard, at the end of the table */
-    for(let i=0;i<3;i++){const u=((t*.7+i/3)%1),nx=330-i*6+Math.round(Math.sin(u*6+i)*4),ny=112-u*50;if(u<.9){R(nx,ny,2,2,'#fff3c4');R(nx+1,ny-4,1,4,'#fff3c4');R(nx+2,ny-4,1,1,'#fff3c4')}}}
+  /* ---------- the banquet ----------
+     One long table across the front: three knights, the king and queen in the middle, two knights. A pig roast in front of
+     the royals, turkeys, fish, vegetables, bread, cheese, grapes, wine. Behind them, on the grass, the whole town: a band on
+     a little stage with two heralds blowing the fanfare, a cheering crowd raising mugs, villagers dancing round a bonfire,
+     and fireworks overhead. Background folk are drawn at 1x with the same sprite maker (and outline) as everyone else. */
+  const FOLK=[['#f1c7a0','#5a3825','short','#3f7a5a'],['#d9a273','#1a1414','bun','#a8443a',1],['#7b4a2f','#1a1414','curly','#e8b04a'],['#f8dcc4','#c0582c','ponytail','#4a6ab0',1],
+    ['#a8714a','#3a2a26','spiky','#8e5bc4'],['#f1c7a0','#e8b84a','long','#3fa7a0',1],['#d9a273','#5a3825','bob','#c9884a',1],['#7b4a2f','#3a2a26','short','#b8574a'],
+    ['#f8dcc4','#a8683a','short','#6a8a4a'],['#a8714a','#1a1414','long','#e07a8a',1],['#f1c7a0','#3a2a26','curly','#4a6ab0'],['#d9a273','#c0582c','bun','#8e5bc4',1]]
+    .map(([skin,hair,style,shirt,dress])=>({skin,hair,style,shirt,pants:dress?shade(shirt,-.15):'#5a4a3a',shoes:'#3a2a26',dress:!!dress}));
+  const FK=FOLK.map(p=>{const o={};['a','b','c'].forEach(v=>o[v]=imgOf(toImg(personGrid(p,{top:2,smile:true,dress:p.dress,...(v==='b'?{cheer:true}:v==='c'?{wave:2}:{})}))));return o});  /* a: arms down, b: both arms up, c: one hand raised */
+  const folk=(i,v,cx,fy)=>putSpr(x,FK[i%FK.length][v],cx-9,fy-27,1);
+  const mug=(a,b)=>{R(a-1,b-1,5,5,OL);R(a,b,3,3,'#c9884a');R(a,b,3,1,'#fffaf0');R(a+3,b+1,1,2,OL)};
+  const OL='#3a2622';
+  function festBg(){bake('fest',()=>{gsky(R,0,56,['#0c0c26','#121230','#18183a','#1e1e44','#26264e','#2e2e58']);
+      const r=rngFrom('mw');for(let i=0;i<120;i++){const u=r(),xx=Math.round(u*360),yy=Math.round(44-u*34+(r()-.5)*16);if(yy<50)R(xx,yy,1,1,r()<.3?'#8a8ac0':'#4a4a82')}
+      for(let j=-6;j<=6;j++){const w=Math.floor(Math.sqrt(36-j*j)),w2=Math.floor(Math.sqrt(Math.max(0,30-(j+1)*(j+1))));R(232-w,22+j,2*w+1,1,'#fff6c9');if(j>-6)R(235-w2,22+j,2*w2+1,1,'#121230')}
+      hills(R,46,3,58,'#1a1a36','fh0');[[120,52,12],[134,54,9],[200,52,11],[262,53,10]].forEach(([a,b,h])=>pine(R,a,b,h,'#141428'));
+      meadow(R,52,170,'#33452f','fm',220);
+      /* the dance ring, trodden flat round the bonfire */
+      for(let j=-6;j<=6;j++){const w=Math.round(38*Math.sqrt(1-(j/6.5)**2));R(312-w,82+j,2*w,1,'#4a5236')}
+      /* the band's stage: plank floor, posts, a striped awning with a scalloped edge */
+      R(2,26,2,50,OL);R(3,26,1,50,'#8a5a32');R(80,26,2,50,OL);R(80,26,1,50,'#8a5a32');
+      R(0,22,84,7,OL);for(let a=1;a<83;a+=8){R(a,23,4,5,'#c8363f');R(a+4,23,4,5,'#f2e6c8')}for(let a=1;a<83;a+=4)R(a,28,3,2,(a>>2)%2?'#f2e6c8':'#c8363f');
+      R(0,74,84,9,OL);R(1,75,82,7,'#8a5a32');R(1,75,82,1,'#b07a4a');for(let a=10;a<82;a+=12)R(a,76,1,6,'#6a4426');R(5,83,3,4,OL);R(76,83,3,4,OL);
+      /* a pennant line over the crowd */
+      bunting(R,86,36,280,36,8,['#c8363f','#f2c14e','#3b6fc4','#4a9a4a','#8e5bc4'])})}
+  /* fireworks: two shells, staggered; each climbs, bursts into a ring of sparks, and drifts down as it fades */
+  const fireworks=t=>{for(let k=0;k<2;k++){const P=2.8,tt=t+k*1.4,n=Math.floor(tt/P),u=(tt%P)/P,r=rngFrom('fw'+k+'_'+n);
+    const bx=96+ri(r,200),by=10+ri(r,16),col=['#ff8fb8','#ffe58a','#8fd0f5','#9ae08a','#ff9a5a'][ri(r,5)];
+    if(u<.22){const v=u/.22;R(bx,Math.round(54-(54-by)*v),1,2,'#fff3c4')}
+    else if(u<.8){const v=(u-.22)/.58,rad=3+v*13;for(let j=0;j<12;j++){const an=j/12*Math.PI*2,px=bx+Math.cos(an)*rad,py=by+Math.sin(an)*rad+v*v*6;
+      R(px,py,1,1,v<.6?col:shade(col,-.35));if(v<.5)R(bx+Math.cos(an)*rad*.55,by+Math.sin(an)*rad*.55+v*v*4,1,1,'#fffaf0')}}}};
+  /* the food, all with the sprites' dark outline */
+  const oval=(cx,cy,rx,ry,c)=>{for(let j=-ry;j<=ry;j++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(j/(ry+.5))**2)));if(w>0)R(cx-w,cy+j,2*w,1,c)}};
+  const platter=(cx,w)=>{oval(cx,131,w/2+1,2,OL);oval(cx,131,w/2,1,'#d4dbe3');R(cx-w/2+3,130,w-6,1,'#f2f6fa')};
+  /* the roast pig: one body from rump to snout, crackling on its back, ears flopped forward, eyes shut, an apple in its mouth,
+     legs tucked under, a curly tail; on a silver platter with greens and orange slices */
+  const pig=cx=>{platter(cx,50);[[-22,'#4a9a4a'],[-17,'#f2a03a'],[-12,'#4a9a4a'],[12,'#4a9a4a'],[17,'#f2a03a']].forEach(([d,c])=>{R(cx+d,128,4,2,c);R(cx+d+1,128,2,1,shade(c,.25))});
+    oval(cx-4,123,16,7,OL);oval(cx+12,122,8,7,OL);R(cx+18,119,7,8,OL);
+    oval(cx-4,123,15,6,'#c8743c');oval(cx+12,122,7,6,'#c8743c');R(cx-17,127,26,2,'#9a4a24');R(cx+6,126,12,2,'#a85a2c');
+    for(let k=0;k<6;k++){R(cx-14+k*5,118+(k%2),3,1,'#e8a060');R(cx-13+k*5,119+(k%2),1,1,'#f4c48a')}R(cx-12,121,18,1,'#d88a4c');
+    R(cx+19,120,5,6,'#e09a70');R(cx+19,120,5,1,'#f0b890');R(cx+23,121,1,1,OL);                                 /* the snout */
+    R(cx+22,123,6,6,OL);R(cx+23,124,4,4,'#d9473b');R(cx+23,124,2,1,'#ff8a7a');R(cx+25,121,1,3,'#6a4426');R(cx+26,121,2,1,'#4a9a4a');  /* the apple */
+    R(cx+9,113,7,4,OL);R(cx+10,114,5,2,'#9a4a24');R(cx+14,116,3,2,OL);R(cx+14,116,2,1,'#9a4a24');                  /* the ear, flopped forward */
+    R(cx+14,120,3,1,OL);                                                                                            /* eye shut */
+    R(cx+5,128,5,3,OL);R(cx+6,128,3,2,'#b8642e');R(cx-17,128,5,3,OL);R(cx-16,128,3,2,'#b8642e');                  /* legs tucked under */
+    R(cx-21,121,2,1,OL);R(cx-22,119,1,2,OL);R(cx-21,118,2,1,OL);R(cx-20,119,1,1,OL)};                              /* a curly tail */
+  const turkey=cx=>{platter(cx,26);oval(cx,125,9,4,OL);oval(cx,125,8,3,'#c9853a');oval(cx-1,123,5,1,'#e0a050');
+    [[-10,-1],[8,1]].forEach(([d,s])=>{R(cx+d,120,4,6,OL);R(cx+d+1,121,2,4,'#b8692a');R(cx+d+(s<0?-1:1),118,3,3,OL);R(cx+d+(s<0?0:2),119,1,1,'#fffaf0')})};
+  const fish=cx=>{platter(cx,26);R(cx-10,125,17,6,OL);R(cx-9,126,15,4,'#9ab0c4');R(cx-9,126,15,1,'#6a8aa8');R(cx-9,129,15,1,'#d4e0ea');R(cx-7,127,1,1,OL);
+    R(cx+6,124,4,8,OL);R(cx+7,125,2,6,'#7a94ac');R(cx-12,129,3,2,'#f2e05a');R(cx+9,129,3,2,'#f2e05a');R(cx-2,125,3,1,'#4a9a4a')};
+  const veg=cx=>{R(cx-8,127,16,6,OL);R(cx-7,128,14,4,'#8a5a32');R(cx-7,128,14,1,'#a8703e');R(cx-6,125,4,3,'#f2a03a');R(cx-1,124,3,4,'#4a9a4a');R(cx+2,125,4,3,'#7ab84a');R(cx-3,126,2,2,'#e0533f');R(cx+4,124,1,1,'#9ad06a')};
+  const bread=cx=>{R(cx-7,125,14,7,OL);R(cx-6,126,12,5,'#c9853a');R(cx-5,126,10,1,'#e0a050');R(cx-3,127,1,2,'#f2d08a');R(cx+1,127,1,2,'#f2d08a')};
+  const cheese=cx=>{R(cx-7,126,14,7,OL);R(cx-6,127,12,5,'#f2c14e');R(cx-6,127,12,1,'#f7dc85');R(cx+2,126,5,3,OL);R(cx+3,127,4,2,'#f7dc85');R(cx-3,129,2,1,'#d99a3a')};
+  const grapes=cx=>{R(cx-2,131,5,2,OL);R(cx,128,1,3,'#c99a3a');[[-3,121],[0,121],[3,121],[-2,124],[1,124],[4,124],[-1,127],[2,127]].forEach(([d,y])=>{R(cx+d-1,y-1,3,3,OL)});
+    [[-3,121],[0,121],[3,121],[-2,124],[1,124],[4,124],[-1,127],[2,127]].forEach(([d,y])=>{R(cx+d,y,1,1,'#8e5bc4');R(cx+d,y,1,1,(d+y)%2?'#a87ad8':'#8e5bc4')});R(cx,118,1,2,'#4a9a4a')};
+  const goblet=(cx,b=133)=>{R(cx-3,b-11,7,6,OL);R(cx-2,b-10,5,4,'#e8c45a');R(cx-2,b-10,5,1,'#8a1a2a');R(cx-1,b-5,3,3,OL);R(cx,b-5,1,3,'#c99a3a');R(cx-3,b-2,7,2,OL);R(cx-2,b-2,5,1,'#e8c45a')};
+  const flagon=cx=>{R(cx-4,118,9,15,OL);R(cx-3,119,7,13,'#8a96a6');R(cx-3,119,7,1,'#c3ccd8');R(cx-2,120,2,11,'#aab4c2');R(cx+5,121,2,7,OL);R(cx-5,117,3,2,OL)};
+  const bottle=cx=>{R(cx-3,119,7,14,OL);R(cx-2,120,5,12,'#2e5a3a');R(cx-1,121,1,9,'#4a8a5a');R(cx-1,114,3,6,OL);R(cx,115,1,4,'#2e5a3a');R(cx,113,1,1,'#c9884a');R(cx-2,125,5,3,'#f2e6c8')};
+  const candelabra=(cx,t)=>{R(cx-4,131,9,3,OL);R(cx-3,132,7,1,'#e8c45a');R(cx-1,110,3,22,OL);R(cx,111,1,20,'#e8c45a');R(cx-8,113,17,3,OL);R(cx-7,114,15,1,'#e8c45a');
+    [-7,0,7].forEach((d,i)=>{const h=d?7:9;R(cx+d-2,113-h,5,h+1,OL);R(cx+d-1,114-h,3,h,'#fff3dc');const fl=Math.sin(t*14+i*2+cx)>0?1:0;R(cx+d-1,108-h-fl,3,4,'#ffb347');R(cx+d,107-h-fl,1,2,'#fff3c4')})};
+  /* the cat's own supper: a little blue fish on a plate, the near half eaten down to the bones */
+  const CATM=[imgOf(toImg(drawCatMunch(0))),imgOf(toImg(drawCatMunch(1)))];
+  const catFish=t=>{R(284,128,30,5,OL);R(285,129,28,3,'#fffaf0');R(287,129,24,1,'#ffffff');R(285,131,28,1,'#e0d6c4');          /* the plate */
+    oval(290,125,4,3,OL);oval(290,125,3,2,'#4a8ad8');R(288,123,3,1,'#7ab0f0');R(288,124,2,2,'#ffffff');R(289,125,1,1,OL);R(292,123,1,4,'#3a6ab0');  /* its head */
+    R(293,121,6,1,OL);R(293,129,6,1,OL);R(293,122,6,7,'#4a8ad8');R(293,122,6,1,'#7ab0f0');R(293,127,6,2,'#9ac8f8');R(295,121,2,1,'#3a6ab0');    /* the half still to eat */
+    R(299,122,1,7,'#f2b8a8');R(299,122,1,1,OL);R(299,128,1,1,OL);                                                                        /* where the bites stop */
+    R(300,125,9,1,'#f4f4f0');for(let a=301;a<308;a+=2){R(a,122,1,3,'#f4f4f0');R(a,126,1,3,'#f4f4f0')}                                  /* spine and ribs */
+    R(308,123,2,5,OL);R(310,120,3,4,OL);R(310,126,3,4,OL);R(309,124,1,3,'#4a8ad8');R(311,121,1,2,'#4a8ad8');R(311,127,1,2,'#4a8ad8');      /* the tail */
+    const chew=Math.floor(t*4)%2;putSpr(x,CATM[chew],312,104,2)};
+  const tableFront=()=>bake('ftab',()=>{R(4,120,352,1,OL);R(4,121,352,13,'#f2e8d2');R(4,121,352,1,'#fffaf0');R(4,133,352,1,'#d8ccb0');
+      R(4,134,352,24,'#e8dcc0');for(let a=10;a<356;a+=12){R(a,135,2,22,'#d8ccb0');R(a+2,135,1,22,'#f4ecd8')}for(let a=4;a<356;a+=6)R(a+1,157,4,2,'#e8dcc0');R(4,159,352,1,'rgba(58,38,34,.35)');
+      R(3,120,1,39,OL);R(356,120,1,39,OL);
+      /* the red runner down the middle, with a gold crown on it */
+      R(150,121,60,38,'#a8323f');R(150,121,60,1,'#c44a56');R(150,121,2,38,'#e8c45a');R(208,121,2,38,'#e8c45a');for(let a=152;a<208;a+=4)R(a,157,2,3,'#e8c45a');
+      R(172,142,16,7,'#e8c45a');[172,177,182,187].forEach(a=>R(a,139,1,3,'#e8c45a'));R(179,144,2,2,'#c8363f');
+      /* each knight's house shield hangs on the cloth in front of his seat */
+      KSEAT.forEach((cx,i)=>{const c=HOUSES[i].c;R(cx-6,138,12,11,OL);R(cx-5,139,10,8,c);R(cx-4,147,8,2,c);R(cx-3,149,6,1,c);R(cx-5,139,10,1,shade(c,.3));R(cx-1,141,2,5,'#e8c45a');R(cx-3,142,6,2,'#e8c45a')})});
+  const ROW=[26,70,114,158,202,246,290],KSEAT=[26,70,114,246,290],KY=84;
+  /* the band: a lute player, a drummer, two heralds with long trumpets hung with the house colours */
+  const band=t=>{const beat=Math.floor(t*4)%2,blow=(t%3.2)<1.4;
+    /* the two heralds face outward, trumpets raised away from the band, each hung with a house banner */
+    [[12,0],[68,1]].forEach(([cx,i])=>{const d=i?1:-1,l=cx-9,hop=blow&&Math.floor(t*6)%2?1:0;putSprF(x,FK[i?8:0].c,l,47-hop,1,!i);
+      const mx=cx+d,ex=cx+d*13;pline(R,mx,60-hop,ex,52-hop,'#e8c45a');R(ex-1,49-hop,3,5,OL);R(ex-1+(d>0?0:0),50-hop,2,3,'#e8c45a');
+      const bx=cx+d*4-(d<0?6:0);R(bx-1,56-hop,8,7,OL);R(bx,57-hop,6,4,HOUSES[i?3:1].c);R(bx,61-hop,6,1,'#e8c45a')});
+    putSpr(x,bard[beat],30-9,74-27,1);
+    folk(7,'a',50,74);R(43,64,14,8,OL);R(44,65,12,6,'#a8323f');R(44,65,12,1,'#e8c45a');R(44,70,12,1,'#e8c45a');for(let a=45;a<56;a+=3)R(a,66,1,4,'#e8c45a');
+    pline(R,44,62,beat?47:46,beat?64:58,'#e8d8b0');pline(R,56,62,beat?54:53,beat?58:64,'#e8d8b0')};
+  const crowdRow=t=>{for(let i=0;i<10;i++){const cx=96+i*19+(i%2?3:0),fy=81+(i%3),ph=i*1.3,cheer=Math.sin(t*3+ph)>.2,hop=cheer&&Math.floor(t*6+i)%2?1:0;
+    folk(i+2,cheer?'b':'a',cx,fy-hop);if(cheer&&i%2===0)mug(cx-8,fy-hop-17)}};
+  /* the dance: four villagers circle the bonfire, hopping; those behind it are drawn first */
+  const dance=t=>{const cx=312,D=[0,1,2,3].map(k=>{const an=t*1.6+k*Math.PI/2;return{k,x:cx+Math.round(Math.cos(an)*28),y:82+Math.round(Math.sin(an)*4),back:Math.sin(an)<0}});
+    const one=d=>folk([1,3,5,9][d.k],Math.floor(t*4+d.k)%2?'b':'c',d.x,d.y-(Math.floor(t*6+d.k)%2));
+    D.filter(d=>d.back).forEach(one);
+    R(cx-9,78,18,4,OL);R(cx-8,79,16,2,'#6a4426');R(cx-6,76,12,3,OL);R(cx-5,77,10,1,'#8a5a32');
+    for(let i=0;i<4;i++){const hh=8+Math.round(4*Math.abs(Math.sin(t*9+i*1.3)));for(let j=0;j<hh;j++){const w=Math.max(1,Math.round((1-j/hh)*4)),o=Math.round(Math.sin(t*12+i+j*.7));
+      R(cx-6+i*4-(w>>1)+o,77-j,w,1,'#e0533f');if(w>2)R(cx-6+i*4-(w>>1)+o+1,77-j,w-2,1,'#ffb347')}}
+    for(let i=0;i<3;i++){const u=(t*.9+i/3)%1;R(cx-3+i*3+Math.round(Math.sin(u*9+i)*3),62-u*20,1,1,u<.5?'#ffe58a':'#ff8a3a')}
+    D.filter(d=>!d.back).forEach(one)};
+  function feast(t){festBg();
+    const r=rngFrom('stars');for(let i=0;i<34;i++){const sx=ri(r,360),sy=ri(r,44);if(Math.sin(t*3+i*1.7)>.2)R(sx,sy,1,1,'#fff6c9')}
+    fireworks(t);
+    for(let i=0;i<=24;i++){const lx=i*15,ly=8+Math.round(6*Math.sin(i/24*Math.PI)),c=['#ffd36a','#ff8f6a','#8fd0f5','#9ae08a'][i%4];
+      if(i<24)pline(R,lx,ly,lx+15,8+Math.round(6*Math.sin((i+1)/24*Math.PI)),'#3a3050');R(lx-1,ly+1,3,3,c);R(lx,ly+1,1,1,'#fffaf0')}
+    band(t);crowdRow(t);dance(t);
+    for(let i=0;i<3;i++){const u=((t*.7+i/3)%1),nx=34+i*12+Math.round(Math.sin(u*6+i)*4),ny=44-u*30;if(u<.9){R(nx,ny,2,2,'#fff3c4');R(nx+1,ny-4,1,4,'#fff3c4');R(nx+2,ny-4,1,1,'#fff3c4')}}
+    /* the high table */
+    const up=i=>Math.sin(t*2.2+i*1.7)>.55;par.fk=ROW;par.fky=KY-2;
+    putSpr(x,king,158-18,KY-8,2);putSpr(x,queen,202-18,KY-8,2);
+    KSEAT.forEach((cx,i)=>putSpr(x,up(i)?IM['ku'+i]:IM['kb'+i],cx-24,KY,2));
+    tableFront();
+    candelabra(92,t);candelabra(268,t);
+    /* laid out so no two dishes overlap: each knight's goblet sits just right of his seat */
+    cheese(12);fish(51);flagon(68);veg(108);turkey(136);pig(176);bottle(217);turkey(235);catFish(t);
+    KSEAT.forEach((cx,i)=>{if(!up(i))goblet(i===4?cx-9:cx+9)});goblet(150);goblet(209);
+    /* steam off the roast */
+    for(let i=0;i<3;i++){const u=(t*.6+i/3)%1;R(170+i*6+Math.round(Math.sin(u*7+i)*2),116-u*14,1,2,'rgba(255,255,255,'+(.6-u*.6).toFixed(2)+')')}
+    putSpr(x,IM['dog'+(Math.floor(t*5)%2)],96,150,2);R(134,166,7,2,'#fff3dc');R(133,165,2,2,'#fff3dc');R(140,165,2,2,'#fff3dc')}  /* a dog with a bone */
   const step=t=>{const sc=SC(t),u=t-T0[sc];
     if(sc!==step.last){xp.clearRect(0,0,W,H);xp.drawImage(cv,0,0);step.last=sc;step.from=t}
     x.clearRect(0,0,W,H);par={};
