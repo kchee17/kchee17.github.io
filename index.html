@@ -511,6 +511,11 @@ button{font:inherit;color:inherit}
 .joust .zone.horse{left:26.3%;width:31.6%;top:64.7%;height:33.8%}
 .joust .zone.shield{left:57.9%;width:39.5%;top:64.7%;height:25%}
 .joust .zone.knight .tag{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin:0 0 .3cqw}
+.joust .zone.horse .htip{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);margin:0;opacity:0;pointer-events:none;transition:opacity .12s;white-space:nowrap;z-index:3}
+@media (hover:hover){.joust .zone.horse.full:hover .htip{opacity:1}}  /* Day 6: point at a horse to see its colour */
+.joust .zone.horse.sel .htip{opacity:1}.joust .zone.horse.sel,.joust .zone.horse.full:hover{z-index:4}                                 /* and it shows while that horse is picked up */
+.gwrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.gwrap .glab{order:-1;font:500 14px/1.2 "Logixels C","Pixelify Sans",sans-serif;color:var(--ink);background:#fffaf0;border:2px solid var(--ink);border-radius:6px;padding:1px 7px;white-space:nowrap}
 .joust .zone.lance .tag.ft{position:absolute;bottom:.2cqw;left:0;margin:0;font-size:max(8px,1.1cqw);padding:0 .25cqw}
 .joust .badge{white-space:nowrap;text-align:center;font-size:max(9px,1.3cqw);line-height:1.05;padding:.2cqw .5cqw}
 .token[data-kind="lance"] img{height:34px}
@@ -2220,6 +2225,7 @@ document.addEventListener('pointermove',e=>{if(!drag)return;
     const it=cat(drag.kind).items[drag.idx],src=sprite(drag.kind,it),im=drag.src.querySelector('img');let g;
     if(src){g=document.createElement('img');g.src=src;g.style.width=(im?im.getBoundingClientRect().width*1.15:60)+'px'}
     else{g=document.createElement('span');g.className='ptag'+(drag.kind==='coin'?' coin':'');g.style.fontSize='14px';g.textContent=drag.kind==='coin'?it.short:it.name}
+    if(drag.kind==='horse'&&S.pz.theme==='joust'&&src){const w=document.createElement('div'),l=document.createElement('span');l.className='glab';l.textContent=it.name;const nt=document.querySelector('.joust .zone .tag');if(nt)l.style.fontSize=getComputedStyle(nt).fontSize;w.className='gwrap';w.append(g,l);g=w}  /* Day 6: the horse's colour rides along */
     g.classList.add('ghost');document.body.append(g);drag.ghost=g;document.body.classList.add('dragging')}
   e.preventDefault();drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
   const el=document.elementFromPoint(e.clientX,e.clientY),slot=el&&el.closest('.slot');
@@ -3561,7 +3567,7 @@ SPRITE.knight=knightSpr;SPRITE.horse=horseSpr;SPRITE.shield=shieldSpr;SPRITE.lan
 EMPTY.knight='knight?';EMPTY.horse='horse?';EMPTY.shield='shield?';EMPTY.lance='lance?';
 LAYOUT.joust=(k,z)=>{const s=S.slots[k],hs=HOUSES[k];
   return`<div class="jfig"><img class="jsp" src="${stallSpr(s.knight,s.horse,s.shield,s.lance)}" alt="">${z(k,'lance')}${z(k,'knight')}${z(k,'horse')}${z(k,'shield')}</div><div class="badge">${hs.short.join('<br>')}</div>`};
-const joustInner=(kind,it)=>kind==='knight'?`<span class="tag">${it.name}</span>`:kind==='lance'?`<span class="tag ft">${it.name}</span>`:`<span class="sr">${it.aria}</span>`;
+const joustInner=(kind,it)=>kind==='knight'?`<span class="tag">${it.name}</span>`:kind==='lance'?`<span class="tag ft">${it.name}</span>`:kind==='horse'?`<span class="sr">${it.aria}</span><span class="tag htip" aria-hidden="true">${it.name}</span>`:`<span class="sr">${it.aria}</span>`;
 LOGO.joust=()=>shieldSpr(SHIELDS[0]);
 
 function joustPuzzle(d){const T=THEMES.joust;
