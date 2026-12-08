@@ -3968,7 +3968,7 @@ function celebrate(done){const f=CELEBRATE[S.pz.theme];
 /* ---------- results box ---------- */
 /* Simulated player times until real ones exist: a log-normal hill around a typical (median) time per puzzle,
    from about a quarter of it (fastest) to about 3.5 times it (slowest). */
-const PACE={joust:480,theater:270,sleep:180,coaster:240,lab:180,potion:80,tree:170,vet:180,shop:390,space:660},SIG=.5;
+const PACE={joust:300,theater:270,sleep:180,coaster:240,lab:180,potion:80,tree:170,vet:180,shop:390,space:660},SIG=.5;
 const erf=v=>{const sg=Math.sign(v),a=Math.abs(v),t=1/(1+.3275911*a);return sg*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a))};
 const nice=s=>s<120?Math.round(s/5)*5:Math.round(s/15)*15;
 function simPace(theme){const m=PACE[theme]||180;
