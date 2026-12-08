@@ -556,6 +556,7 @@ button{font:inherit;color:inherit}
 #submitBtn:not(:disabled){animation:ready 1s ease-in-out infinite alternate}
 @keyframes ready{to{box-shadow:0 4px 0 var(--ink),0 0 0 5px rgba(242,193,78,.85)}}
 .btn.replay{background:var(--gold)}
+@media(max-width:520px){#replayCutBtn:not([hidden])+#replayBtn,#replayCutBtn{flex:1 1 140px;font-size:13px;padding:8px 6px;white-space:nowrap}}  /* the two replays share a row on phones */
 .actions .msg{font:600 16px "Logixels C","Pixelify Sans",sans-serif;color:#1d2e14;background:rgba(255,250,235,.8);border-radius:8px;padding:6px 10px;min-height:36px;flex:1 1 220px}
 .actions .msg:empty{background:none}
 .clues .rules{margin:0 16px 8px;padding:10px 12px;background:var(--paper2);border-radius:8px;font-size:14px;line-height:1.45}
@@ -1050,6 +1051,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   <div class="actions" id="actions">
       <button class="btn" id="resetBtn">Clear board</button>
       <button class="btn primary" id="submitBtn" disabled>Submit answer</button>
+      <button class="btn replay" id="replayCutBtn" hidden>&#9654; Replay cutscene</button>
       <button class="btn replay" id="replayBtn" hidden>&#9654; Replay celebration</button>
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
     </div>
@@ -2189,7 +2191,7 @@ function render(){
       return`<button class="token${u?' used':''}${isSel(c.key,i)?' sel':''}" ${u?'disabled':'data-drag'} data-kind="${c.key}" data-idx="${i}" aria-label="${it.aria||it.name}${u?' (placed)':''}" aria-pressed="${isSel(c.key,i)}">${src?`<img src="${src}" alt=""${c.key==='rider'?` style="--rh:${(riderRows(it.h)/36).toFixed(3)};aspect-ratio:24/${riderRows(it.h)}"`:''}><span>${it.name}</span>${it.sub?`<small>${it.sub}</small>`:''}`:ptagHtml(c.key,it)}</button>`}).join('')+'</div></div>'}).join('');
   const full=slots.every(s=>pz.cats.every(c=>s[c.key]!=null));
   $('submitBtn').disabled=!full||!S.started||S.solved;
-  $('resetBtn').disabled=!S.started||S.solved;$('replayBtn').hidden=!S.solved;$('replayBtn').disabled=FX.active;
+  $('resetBtn').disabled=!S.started||S.solved;$('replayBtn').hidden=!S.solved;$('replayBtn').disabled=FX.active;$('replayCutBtn').hidden=!S.solved||!S.pz.prev;$('replayCutBtn').disabled=FX.active;
   const parts=[];if(S.mistakes)parts.push(`${S.mistakes} wrong`);const nh=paid('mini')+paid('mega');if(nh)parts.push(`${nh} hint${nh>1?'s':''}`);
   if(S.cozy)parts.length=0;
   $('pen').textContent=parts.length?`+${fmt(curWrongPen()+hintPen())} penalty`:'';$('pen').title=parts.length?`Penalty: ${parts.join(', ')}`:'';$('pauseBtn').disabled=!S.started||S.solved;
@@ -3998,8 +4000,19 @@ im(`nh${i}a`,jousterSpr({...m,legs:'a',rider:false}));im(`nh${i}b`,jousterSpr({.
     cards.forEach(([a,t0,t1])=>a.at(180,22,{o:t>=t0&&t<t1?1:0,z:5}))};
   return{msg:'Huzzah! Welcome to the Royal Guard!',dur:DUR,loop:true,step}};
 /* replay: watch the solved celebration again, then the results box comes back */
-function replay(){if(!S||!S.solved||FX.active)return;closeAll();$('replayBtn').disabled=true;celebrate(()=>{$('replayBtn').disabled=false;showWin(S.already)})}
+function replay(){if(!S||!S.solved||FX.active)return;closeAll();$('replayBtn').disabled=$('replayCutBtn').disabled=true;celebrate(()=>{$('replayBtn').disabled=$('replayCutBtn').disabled=false;showWin(S.already)})}
 $('replayBtn').onclick=replay;$('winReplay').onclick=replay;
+/* a two-part puzzle, solved: watch the scene between Part 1 and Part 2 again. Part 1's answer goes back on the board for the
+   scene to start from, then Part 2's finished board returns. Nothing is saved meanwhile (a solved puzzle never saves). */
+function replayCut(){if(!S||!S.solved||FX.active||!S.pz.prev)return;const p1=S.pz.prev,p2=S.pz,keep={slots:S.slots,marks:S.marks},sol=p1.sol.map(s=>({...s}));
+  closeAll();$('replayBtn').disabled=$('replayCutBtn').disabled=true;
+  const toP2=()=>{setScene(p2);render()};
+  S.pz=p1;S.slots=sol.map(s=>({...s}));S.marks={};setScene(p1);render();          /* Part 1's finished board, as it looked */
+  const fx=p1.toFx?p1.toFx(sol,toP2):boardFx(p1.fixed.map((p,k)=>({...p,h:sol[k].height,item:sol[k].item})),toP2);
+  S.pz=p2;S.slots=keep.slots;S.marks=keep.marks;                                     /* the game is back on Part 2 before the scene runs, as when it first played */
+  const end=()=>{setScene(p2);restoreBoard(true);$('replayBtn').disabled=$('replayCutBtn').disabled=false;showWin(S.already)};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return setTimeout(end,700);setTimeout(()=>runFx(fx,end),350)}
+$('replayCutBtn').onclick=replayCut;
 function celebrate(done){const f=CELEBRATE[S.pz.theme];
   if(!f||matchMedia('(prefers-reduced-motion: reduce)').matches)return setTimeout(done,700);
   setTimeout(()=>runFx(f,done),350)}
@@ -4226,7 +4239,7 @@ function checkNewDay(){const d=released();if(d[d.length-1].id===TODAY.id)return;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDay()});setInterval(checkNewDay,60000);
 /* a day's number for its permanent link: Day 1 is logixels.io/?day=1 */
 const dayNum=id=>(SCHEDULE.find(d=>d.id===id)||{label:''}).label.replace(/\D/g,'');
-const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):d.lv==='theater'?theaterPuzzle(d):d.lv==='joust'?joustPuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;if(pz.next)pz.next.level=pz.level;return pz};  /* difficulty and size, shown like the practice levels */
+const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):d.lv==='theater'?theaterPuzzle(d):d.lv==='joust'?joustPuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;if(pz.next){pz.next.level=pz.level;pz.next.prev=pz}return pz};  /* difficulty and size, shown like the practice levels */
 /* every new daily starts timed: the first time a player opens a new day's puzzle, cozy mode switches off
    (unless they've already begun or finished that day in cozy). They can switch it back on any time before starting. */
 let cozyNews=false;
