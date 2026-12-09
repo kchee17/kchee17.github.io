@@ -2156,13 +2156,13 @@ function init(pz,mode){
   const done=(mode==='daily'||mode==='archive')&&store.get('pixellogic:'+pz.id);S.already=!!done;
   const prog=!done&&loadProg(pz);$('modePick').hidden=!(mode==='daily'&&!prog);if(mode==='daily'&&!done&&cozyDays().includes(pz.id))S.cozy=true;  /* begun cozy on another device */
   $('startBtn').textContent=prog?'Resume':'Start';$('resumeNote').hidden=!prog;
-  if(prog){S.slots=prog.slots;S.mistakes=prog.mistakes;S.hints=prog.hints;S.raw=prog.raw;S.struck=new Set(prog.struck);S.freeHints=prog.freeHints||null;S.hintLog=prog.hintLog;if(prog.cozy&&!S.cozy){if(mode==='daily')S.cozy=true;else cozyOff()}  /* cozy switched off since: today's daily stays cozy; practice and archive restart the clock */renderClues();
+  if(prog){S.slots=prog.slots;S.mistakes=prog.mistakes;S.hints=prog.hints;S.raw=prog.raw;S.struck=new Set(prog.struck);S.freeHints=prog.freeHints||null;S.hintLog=prog.hintLog;S.began=prog.began;S.act=prog.act;S.progAt=prog.at;if(mode==='daily')S.cozy=!!prog.cozy;else if(prog.cozy&&!S.cozy)cozyOff();  /* the daily keeps the mode it was begun in, on every device; archive: cozy switched off since restarts the clock */renderClues();
     $('resumeNote').textContent=S.cozy?'Welcome back! Your pieces are where you left them.':`Welcome back! Your pieces are where you left them, and the clock picks up at ${fmt(total())}.`;
     if(mode==='daily'&&S.cozy)markCozyDay(pz.id)}
   setRules();
   if(done){S.slots=pz.sol.map(s=>({...s}));S.started=S.solved=true;S.mistakes=done.mistakes;S.raw=done.raw;S.hints=done.hints||S.hints;S.cozy=!!done.cozy;
     $('layout').classList.remove('locked');$('layout').classList.add('solved');render();tick();showWin(true)}
-  else{render();tick();openModal('startModal')}
+  else{render();tick();openModal('startModal');gateStart()}
   fit()
 }
 
@@ -2291,14 +2291,14 @@ document.addEventListener('pointercancel',e=>endDrag(e,true));
 const total=()=>S.raw+curWrongPen()+hintPen();
 function tick(){if(!S)return;if(S.started&&!S.solved)S.raw=(performance.now()-S.t0)/1000;$('clock').textContent=fmt(total())}
 setInterval(tick,250);
-function pause(){if(!S||!S.started||S.solved)return;tick();saveProg();S.started=false;S.sel=null;
+function pause(){if(!S||!S.started||S.solved)return;tick();saveProg();flushSync();S.started=false;S.sel=null;
   $('layout').classList.add('locked');$('startBtn').textContent='Resume';$('resumeNote').hidden=false;
   $('resumeNote').textContent=S.cozy?'Paused! Your pieces are where you left them.':`Paused! Your pieces are where you left them, and the clock picks up at ${fmt(total())} when you press Resume.`;
   render();tick();openModal('startModal')}
 $('pauseBtn').onclick=pause;
 $('startBtn').onclick=()=>{$('startModal').classList.remove('open');$('modePick').hidden=true;
   if(!S.raw&&!S.pz.stage&&!S.gaStarted&&gaOnce(S,'s')){S.gaStarted=true;track('puzzle_start',gaPz());adStart()}  /* a fresh start only: not Resume, not Part 2's Go!, not again after a reload */
-  S.started=true;S.t0=performance.now()-S.raw*1000;$('layout').classList.remove('locked');render();
+  S.started=true;S.act=Date.now();S.t0=performance.now()-S.raw*1000;$('layout').classList.remove('locked');render();saveProg();flushSync();  /* other devices signed in to the same account pick this game up */
   if(innerWidth<=600)scrollTo({top:Math.max(0,document.querySelector('.top .timer').getBoundingClientRect().top+scrollY-6),behavior:'smooth'})};  /* phones: timer, board, items and clues fill the screen */
 $('resetBtn').onclick=()=>{S.slots.forEach(s=>{for(const k in s)s[k]=null});S.sel=null;$('msg').textContent='';render()};
 $('submitBtn').onclick=()=>{
@@ -5321,7 +5321,7 @@ $('moreClues').onclick=()=>setExpanded(true);setExpanded(!!store.get('pixellogic
 /* ---------- saved on this device: unfinished puzzles, results, streaks, stats and badges ----------
    Everything lives in localStorage under pixellogic:* keys, so it is kept without an account (like the NYT games).
    A daily record notes whether it was solved on its day (mode 'daily') or caught up on later (mode 'archive'). */
-const progKey=id=>'pixellogic:prog:'+id;
+const progKey=id=>'pixellogic:prog:'+id;let progMoved=false;
 /* dailies begun in cozy mode, synced with the account: a day started cozy on one device stays cozy on the others */
 function cozyDays(){const v=store.get('pixellogic:cozydays');return Array.isArray(v)?v:[]}
 function markCozyDay(id){const d=cozyDays();if(!d.includes(id))store.set('pixellogic:cozydays',[...d,id].slice(-7))}
@@ -5329,9 +5329,15 @@ function loadProg(pz){if(S.mode!=='daily'&&S.mode!=='archive')return null;const 
   if(p&&pz.stage!=null&&(p.stage||0)!==pz.stage)return null;
   const ok=p&&Array.isArray(p.slots)&&p.slots.length===pz.slots.length&&p.slots.every(s=>s&&pz.cats.every(c=>s[c.key]===null||(Number.isInteger(s[c.key])&&s[c.key]>=0&&s[c.key]<c.items.length)));
   return ok?{slots:p.slots.map(s=>Object.fromEntries(pz.cats.map(c=>[c.key,s[c.key]]))),mistakes:Math.max(0,+p.mistakes||0),
-    hints:{mini:Math.min(2,+(p.hints&&p.hints.mini)||0),mega:Math.min(2,+(p.hints&&p.hints.mega)||0)},raw:Math.max(0,+p.raw||0),struck:(p.struck||[]).filter(Number.isInteger),cozy:!!p.cozy,hintLog:(Array.isArray(p.hintLog)?p.hintLog:[]).filter(e=>e&&HINT[e.h]&&(e.st===0||e.st===1)).map(e=>({h:e.h,st:e.st})),freeHints:p.freeHints&&{mini:Math.min(2,+p.freeHints.mini||0),mega:Math.min(2,+p.freeHints.mega||0)}}:null}
-function saveProg(force){if(!S||(!S.started&&force!==true)||S.solved||(S.mode!=='daily'&&S.mode!=='archive'))return;tick();
-  store.set(progKey(S.pz.id),{...(S.pz.stage!=null?{stage:S.pz.stage,hintLog:S.hintLog}:{}),slots:S.slots,mistakes:S.mistakes,hints:S.hints,raw:S.raw,struck:[...S.struck],cozy:!!S.cozy,...(S.freeHints?{freeHints:S.freeHints}:{})});if(S.cozy&&S.mode==='daily')markCozyDay(S.pz.id)}
+    hints:{mini:Math.min(2,+(p.hints&&p.hints.mini)||0),mega:Math.min(2,+(p.hints&&p.hints.mega)||0)},raw:Math.max(0,+p.raw||0),struck:(p.struck||[]).filter(Number.isInteger),cozy:!!p.cozy,hintLog:(Array.isArray(p.hintLog)?p.hintLog:[]).filter(e=>e&&HINT[e.h]&&(e.st===0||e.st===1)).map(e=>({h:e.h,st:e.st})),freeHints:p.freeHints&&{mini:Math.min(2,+p.freeHints.mini||0),mega:Math.min(2,+p.freeHints.mega||0)},began:+p.began||0,act:+p.act||0,at:+p.at||0}:null}
+/* began: when this game was first started, on whichever device (0 for games saved before it was noted); act: the player's
+   last touch or key while playing; at: when it last changed. With an account, they decide which game wins when two devices meet (pickProg) */
+function saveProg(force){if(!S||(!S.started&&force!==true)||S.solved||(S.mode!=='daily'&&S.mode!=='archive'))return;tick();if(S.began==null)S.began=Date.now();
+  const k=progKey(S.pz.id),old=store.get(k),p={...(S.pz.stage!=null?{stage:S.pz.stage,hintLog:S.hintLog}:{}),slots:S.slots,mistakes:S.mistakes,hints:S.hints,raw:S.raw,struck:[...S.struck],cozy:!!S.cozy,...(S.freeHints?{freeHints:S.freeHints}:{}),began:S.began,act:S.act||0};
+  const sig=o=>JSON.stringify({...o,at:0,raw:0});if(old&&sig(old)===sig(p)&&old.raw===p.raw)S.progAt=+old.at||0;
+  else{p.at=S.progAt=Date.now();progMoved=!old||sig(old)!==sig(p);store.set(k,p)}  /* progMoved: more than the clock changed */
+  if(S.cozy&&S.mode==='daily')markCozyDay(S.pz.id)}
+['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{if(S&&S.started)S.act=Date.now()},true));  /* the device being played on */
 setInterval(saveProg,2000);addEventListener('pagehide',saveProg);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProg()});
 const recTotal=r=>r.raw+wrongPen(r.mistakes)+Object.keys(HINT).reduce((t,h)=>t+(r.hints?+r.hints[h]||0:0)*HINT[h].pen,0);
 const noHint=r=>!(r.hints&&(r.hints.mini||r.hints.mega));
@@ -5552,18 +5558,24 @@ $('puzzlerToggle').onclick=()=>setMode('puzzler',!settings().puzzler);
    Everything is still saved in this browser exactly as before; a signed-in player's account keeps a copy at users/<uid>,
    which only that player can read or write (see firestore.rules). Only game progress and settings go there.
    Guests never download the sign-in code: it loads when someone presses "Sign in with Google", and on later visits
-   only if they signed in on this device. Puzzles in progress, music and layout choices stay on each device. */
+   only if they signed in on this device. Puzzles in progress sync too (one game per puzzle, see pickProg); music and layout choices stay on each device. */
 const FB_SDK='https://www.gstatic.com/firebasejs/13.4.0/';
 const ACCT_KEY='pixellogic:acct',SYNC_DIRTY='pixellogic:syncdirty';  /* this device only: who's signed in, and whether local changes still need sending */
 const SYNC_FIXED=new Set(['pixellogic:settings','pixellogic:avatar','pixellogic:practice']);
-const isSynced=k=>SYNC_FIXED.has(k)||k==='pixellogic:cozydays'||SCHEDULE.some(d=>'pixellogic:'+d.id===k);
+const PROG_P='pixellogic:prog:',isProgKey=k=>k.startsWith(PROG_P)&&SCHEDULE.some(d=>d.id===k.slice(PROG_P.length));
+const isSynced=k=>SYNC_FIXED.has(k)||k==='pixellogic:cozydays'||isProgKey(k)||SCHEDULE.some(d=>'pixellogic:'+d.id===k);
+/* one game per puzzle, whichever device it's played on: the game begun first wins (a device that started its own before
+   hearing about it gives way); of the same game, the one last played (touched), so a device left open with its clock running
+   gives way to the one in the player's hands; then the latest save. A solved puzzle has no game in progress */
+const pickProg=(a,b)=>{const n=(o,f)=>+o[f]||0;for(const[f,lo]of[['began',1],['act',0],['at',0]])if(n(a,f)!==n(b,f))return(n(a,f)<n(b,f))===!!lo?a:b;return n(a,'raw')>=n(b,'raw')?a:b};
 const syncedKeys=()=>Object.keys(localStorage).filter(isSynced);
 const snapshot=()=>Object.fromEntries(syncedKeys().map(k=>[k,store.get(k)]).filter(([,v])=>v!=null));
 /* two devices' saves become one: every solve from either (the on-the-day one if both have it, else the first),
    the best practice records, and settings and avatar from whichever side changed last */
 const firstSolve=(a,b)=>{const onDay=r=>r.mode!=='archive';if(onDay(a)!==onDay(b))return onDay(a)?a:b;return(a.at||0)<=(b.at||0)?a:b};
-function mergeSaves(L,C,prefer){const out={};
-  for(const k of new Set([...Object.keys(L),...Object.keys(C)])){const a=L[k],b=C[k];let v;
+function mergeSaves(L,C,prefer){const out={},keys=new Set([...Object.keys(L),...Object.keys(C)]);
+  for(const k of keys){if(isProgKey(k)){if(!out['pixellogic:'+k.slice(PROG_P.length)]&&!L['pixellogic:'+k.slice(PROG_P.length)]&&!C['pixellogic:'+k.slice(PROG_P.length)]){const a=L[k],b=C[k],v=a==null?b:b==null?a:pickProg(a,b);if(v!=null)out[k]=v}continue}
+    const a=L[k],b=C[k];let v;
     if(k==='pixellogic:cozydays')v=[...new Set([...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])])].slice(-7);
     else if(SYNC_FIXED.has(k)&&k!=='pixellogic:practice')v=prefer==='local'?a:(b??a);
     else if(a==null||b==null)v=a??b;
@@ -5600,26 +5612,45 @@ function syncNow(prefer='cloud'){if(!me)return Promise.resolve();if(syncing){syn
       if(same||await cloudPut(u,M,time)){try{localStorage.removeItem(SYNC_DIRTY)}catch(e){}syncState='ok';break}}
     if(changed)savesChanged()})()
     .catch(()=>{syncState='err'})
-    .finally(()=>{syncing=null;paintAcct();if(syncAgain&&me){const p=syncAgain;syncAgain=null;syncNow(p)}});
+    .finally(()=>{syncing=null;paintAcct();endWait();if(syncAgain&&me){const p=syncAgain;syncAgain=null;syncNow(p)}});
   return syncing}
 /* a synced save changed on this device: send it shortly (several quick changes go together) */
-function acctChanged(k){if(!isSynced(k)||!(me||store.get(ACCT_KEY)))return;store.set(SYNC_DIRTY,true);if(!me)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow('local'),1500)}
+let syncDue=0;
+function acctChanged(k){if(!isSynced(k)||!(me||store.get(ACCT_KEY)))return;store.set(SYNC_DIRTY,true);if(!me)return;
+  const ms=isProgKey(k)?(progMoved?5000:20000):1500;  /* a game in progress saves every 2 s: a move goes out within 5 s, the clock alone every 20 s, and everything at once on start, pause and leaving */
+  if(syncTimer&&syncDue<=Date.now()+ms)return;clearTimeout(syncTimer);syncDue=Date.now()+ms;syncTimer=setTimeout(()=>{syncTimer=0;syncNow('local')},ms)}
+function flushSync(){if(!me)return;clearTimeout(syncTimer);syncTimer=0;syncNow('local')}
 {const set=store.set;store.set=(k,v)=>{set(k,v);if(k!==SYNC_DIRTY)acctChanged(k)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)syncNow()});
+/* signed in: leaving the page pauses the puzzle, like the Pause button, so a game left open on one device doesn't keep its clock
+   running (and keep looking newer) while it's played on another */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden||!(me||store.get(ACCT_KEY)))return;
+  if(S&&S.started&&!S.solved&&(S.mode==='daily'||S.mode==='archive'))pause();flushSync()});
+addEventListener('pagehide',()=>{if(me)flushSync()});
+/* while a start screen waits, look for a game begun on another device now and then */
+setInterval(()=>{if(me&&!document.hidden&&!syncing&&S&&!S.started&&!S.solved&&(S.mode==='daily'||S.mode==='archive')&&$('startModal').classList.contains('open'))syncNow()},30000);
+/* opening the page signed in: hold the Start button until the account has been read (5 s at most), so a game already begun
+   on another device is resumed here instead of a second one being started */
+var syncWait=false;
+function gateStart(){const b=$('startBtn');if(syncWait){if(b.textContent!=='Syncing…')b.dataset.label=b.textContent;b.disabled=true;b.textContent='Syncing…'}
+  else if(b.textContent==='Syncing…'){b.disabled=false;b.textContent=b.dataset.label||'Start'}}
+function endWait(){if(!syncWait)return;syncWait=false;gateStart()}
 /* saves arrived from another device: redraw what shows them */
 function savesChanged(){
-  if(S&&S.mode==='daily'&&!S.solved&&!S.cozy&&cozyDays().includes(S.pz.id)){  /* today's daily was begun cozy on another device */
-    S.cozy=true;setRules();const n=document.querySelector('.cozynews');if(n)n.remove();
-    if(!$('resumeNote').hidden)$('resumeNote').textContent='Welcome back! Your pieces are where you left them.';saveProg();renderClues();render();tick()}
   paintAvatar();paintModes();
   if($('acctModal').classList.contains('open'))renderAcct();
   if($('archiveModal').classList.contains('open'))openArchive();
-  if($('acctModal').classList.contains('open'))refreshDaily=true;else showSolvedToday()}
-/* today's puzzle was solved on another device: if it's just sitting at its start screen here, show it solved */
+  syncPuzzle()}
+/* the puzzle on screen changed on another device: solved there (show it solved here, so it can't be solved and counted twice),
+   or a game begun or played on there (pick it up here: same pieces, clock, mode and hints). Left alone while this device
+   is the one playing it (its own saves are the newest), during a scene, or until a dialog closes */
 let refreshDaily=false;
-function showSolvedToday(){const idle=S&&S.mode==='daily'&&!S.started&&!S.solved&&!S.acctPaused&&!document.querySelector('.modal.open:not(#startModal)');
-  if(idle&&S.pz.id===TODAY.id&&store.get('pixellogic:'+TODAY.id))daily()}
-new MutationObserver(()=>{if(refreshDaily&&!$('acctModal').classList.contains('open')){refreshDaily=false;showSolvedToday()}}).observe($('acctModal'),{attributes:true,attributeFilter:['class']});
+function syncPuzzle(){if(!S||(S.mode!=='daily'&&S.mode!=='archive')||S.solved||document.querySelector('.scene.fxon'))return;
+  if(document.querySelector('.modal.open:not(#startModal)')){refreshDaily=true;return}refreshDaily=false;
+  const id=S.pz.id,done=store.get('pixellogic:'+id),p=!done&&store.get(progKey(id));
+  if(!done&&(!p||((+p.began||0)===S.began&&((+p.act||0)<(S.act||0)||((+p.act||0)===(S.act||0)&&(+p.at||0)<=(S.progAt||0))))))return;  /* still this device's game */
+  closeAll();init(S.pz.prev||S.pz,S.mode)}
+setInterval(()=>{if(refreshDaily&&!document.querySelector('.modal.open:not(#startModal)'))syncPuzzle()},1000);
 /* ---------- analytics: Google Analytics 4 through Firebase Analytics (property G-6N8LL665YF) ----------
    Loaded only once the page has finished loading and the browser is idle, and any failure is silent, so it never slows
    or breaks a puzzle. Not loaded at all on this computer (localhost: events are only listed in window.__gaEvents, so
@@ -5699,12 +5730,12 @@ const authLib=()=>authP||(authP=Promise.all([fbApp(),import(FB_SDK+'firebase-aut
 const firstName=u=>((u&&u.displayName)||'').trim().split(/\s+/)[0].slice(0,24);
 function acctUser(u){if(u&&me&&u.uid===me.uid)return;me=u||null;syncState='';if(u)signedOut=false;
   try{u?localStorage.setItem(ACCT_KEY,JSON.stringify({name:firstName(u)})):localStorage.removeItem(ACCT_KEY)}catch(e){}
-  paintAcct();if(u)syncNow()}
+  paintAcct();if(u)syncNow();else endWait()}
 function paintAcct(){const a=store.get(ACCT_KEY),inn=!!(me||a),name=me?firstName(me):a&&a.name;
   $('acctWho').textContent=inn?(name?`Hello, ${name}!`:'Signed in'):'Playing as a guest';
   $('acctMsg').textContent=!inn?(signedOut?"You're signed out. Your progress is still saved in this browser.":'Your streaks, scores and badges are saved in this browser on this device. Sign in to keep them in sync on all your devices.')
     :syncState==='err'?"Couldn't reach your account just now. Everything is still saved on this device and will sync when you're back online."
-    :'Your streaks, scores, badges and avatar sync across your devices.';
+    :'Your streaks, scores, badges, avatar and puzzles in progress sync across your devices.';
   $('signInBtn').hidden=inn;$('signOutBtn').hidden=!inn}
 const signErr=e=>{const c=e&&e.code||'';
   if(/popup-closed-by-user|cancelled-popup-request|user-cancelled/.test(c))return'';
@@ -5717,7 +5748,7 @@ $('signInBtn').onclick=async()=>{const b=$('signInBtn');b.disabled=true;b.textCo
   finally{b.disabled=false;b.textContent='Sign in with Google'}};
 $('signOutBtn').onclick=async()=>{signedOut=true;acctUser(null);try{await(await authLib()).signOut()}catch(e){}};  /* this browser keeps everything; only the syncing stops */
 paintAcct();
-if(store.get(ACCT_KEY))authLib().catch(()=>{syncState='err';paintAcct()});  /* signed in here before: restore the session */
+if(store.get(ACCT_KEY)){syncWait=true;gateStart();setTimeout(endWait,5000);authLib().catch(()=>{syncState='err';paintAcct();endWait()})}  /* signed in here before: restore the session */
 
 /* ---------- music: an original, cozy café loop played live with Web Audio (no audio files) ----------
    F major, 86 bpm with a gentle swing, 32 bars (about 90 seconds): a twinkly celesta melody, a warm electric piano comping
