@@ -627,20 +627,19 @@ button{font:inherit;color:inherit}
 .clue.hinted{background:#fff3c4;border:2px solid #e8c45a;border-radius:8px;margin:6px 0;cursor:default;align-items:center}
 .clue.hinted:hover{background:#fff3c4}
 .clue.hinted img{width:30px;image-rendering:pixelated;flex:none}
-/* Day 4's speech bubbles: the round pixel font, a soft card with a stepped pixel tail; clicks are lamp-yellow, laughs pink and wiggly */
-.bub.sb{position:relative;font:700 max(11px,2cqw)/1 "Logixels C","Pixelify Sans",sans-serif;letter-spacing:.03em;color:#4a3a33;background:#fffaf0;
+/* speech bubbles, in every puzzle: the round pixel font, white with dark ink and a stepped pixel tail. All alike; laughs just bounce */
+.bub.sb{position:relative;font:700 max(11px,2cqw)/1 "Logixels C","Pixelify Sans",sans-serif;letter-spacing:.03em;color:#3a2622;background:#ffffff;
   border:.3cqw solid #3a2622;border-radius:1cqw;padding:.5cqw 1cqw .6cqw;box-shadow:0 .3cqw 0 rgba(20,16,40,.35);margin-bottom:1.4cqw}
 .bub.sb::before,.bub.sb::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%)}
 .bub.sb::before{width:1.75cqw;height:1.05cqw;background:#3a2622;clip-path:polygon(0 0,100% 0,100% 33.4%,80% 33.4%,80% 66.7%,60% 66.7%,60% 100%,40% 100%,40% 66.7%,20% 66.7%,20% 33.4%,0 33.4%)}
 .bub.sb::after{width:1.05cqw;height:.7cqw;background:inherit;clip-path:polygon(0 0,100% 0,100% 50%,66.7% 50%,66.7% 100%,33.3% 100%,33.3% 50%,0 50%)}
-.bub.sb.click{background:#fff3c4;color:#8a5a12;font-size:max(10px,1.7cqw)}
 .bub.fxs{background:none;border:0;border-radius:0;padding:0;font:max(10px,1.9cqw)/1 "Press Start 2P",monospace;color:#ffe58a;letter-spacing:.04em;
   --o:max(1.5px,.22cqw);text-shadow:var(--o) 0 0 #3a2622,calc(-1*var(--o)) 0 0 #3a2622,0 var(--o) 0 #3a2622,0 calc(-1*var(--o)) 0 #3a2622,var(--o) var(--o) 0 #3a2622,calc(-1*var(--o)) var(--o) 0 #3a2622,var(--o) calc(-1*var(--o)) 0 #3a2622,calc(-1*var(--o)) calc(-1*var(--o)) 0 #3a2622,0 calc(2.5*var(--o)) 0 rgba(58,38,34,.35);
   transform:rotate(-7deg);animation:fxwig .16s steps(2) infinite alternate}  /* Day 6 sound effects: comic lettering, no bubble */
 .bub.fxs.sm{font:600 max(12px,2.1cqw)/1 "Pixelify Sans",sans-serif;color:#ffffff;letter-spacing:.05em;transform:none;animation:none;
   --o:max(1px,.14cqw);text-shadow:var(--o) 0 0 #3a2622,calc(-1*var(--o)) 0 0 #3a2622,0 var(--o) 0 #3a2622,0 calc(-1*var(--o)) 0 #3a2622}  /* quiet sounds (purr, munch, tap): plain white pixel text with a thin edge, not comic lettering */
 @keyframes fxwig{to{transform:rotate(-3deg) scale(1.06)}}
-.bub.sb.laugh{background:#ffe3ef;color:#b0406e;animation:bubwig .28s steps(2) infinite alternate}
+.bub.sb.laugh{animation:bubwig .28s steps(2) infinite alternate}
 @keyframes bubwig{to{transform:translateY(-.4cqw)}}
 .scene.fxon .zone.mk::before{display:none}
 .zone.ok{outline:.3cqw solid #3fbf5a;outline-offset:.1cqw}
