@@ -4400,8 +4400,7 @@ function paintLoft(R,circ,ell){const{W,F,CT,FX}=LOFT;
   R(FX,60,34,F-60,'#a8d8c4');R(FX,60,34,1,'#d2f0e2');R(FX,60,1,F-60,'#d2f0e2');R(FX+33,60,1,F-60,'#7fb8a2');R(FX+16,61,2,F-66,'#5a7a70');R(FX,F-5,34,5,'#8ab8a4');R(FX+2,F-4,30,2,'#6a8a80');
   R(FX+13,72,1,24,'#e6ecf0');R(FX+20,72,1,24,'#e6ecf0');
   [[3,64,'#d9473b'],[6,70,'#ffffff',4,5],[2,82,'#3b7ddd'],[7,90,'#fff6b0',5,6],[23,64,'#ffc8dc',6,5],[27,76,'#f2c14e'],[24,88,'#ffffff',5,6],[29,98,'#ff8fb0']].forEach(([a,b,c,w=3,h=3])=>R(FX+a,b,w,h,c));
-  R(FX+5,55,13,5,'#a8b1bc');R(FX+4,56,1,4,'#a8b1bc');R(FX+5,59,13,1,'#8a929c');circ(FX+19,56,3,'#a8b1bc');R(FX+17,52,1,2,'#a8b1bc');R(FX+21,52,1,2,'#a8b1bc');
-  R(FX+18,56,1,1,'#3a2622');R(FX+20,56,1,1,'#3a2622');R(FX+3,58,2,2,'#a8b1bc');R(FX+8,56,3,1,'#c6ccd4');
+  R(FX+4,54,12,6,'#c8955e');R(FX+4,54,12,1,'#e0b07a');for(let xx=FX+5;xx<FX+16;xx+=3)R(xx,55,1,5,'#a8703e');R(FX+19,56,9,4,'#e8e0d4');R(FX+20,55,7,1,'#fafafa');   /* a basket and a cake stand on top */
   /* a chalkboard, a stool, a crate of onions and potatoes */
   R(256,34,40,28,'#6a4a32');R(258,36,36,24,'#2f3a36');ktext(R,'TONIGHT',261,39,1,'#f6f1e8');ktext(R,'ROAST',266,46,1,'#ffd98a');ktext(R,'+ WINE',263,53,1,'#ff9ab0');R(258,58,36,1,'#4a5a54');
   R(262,98,14,3,'#a8703e');R(262,98,14,1,'#c08a52');R(263,101,2,F-102,'#8a5a32');R(273,101,2,F-102,'#8a5a32');R(264,109,10,1,'#8a5a32');
@@ -4423,6 +4422,15 @@ function paintLoft(R,circ,ell){const{W,F,CT,FX}=LOFT;
   R(629,78,4,11,'#c8963a');R(627,88,8,1,'#a8782a');R(622,68,14,10,'#f4e4c0');R(622,68,14,1,'#fff6d8');R(623,77,12,1,'#e0c890');
   [[576,32,18,22,0],[600,26,22,28,3],[630,36,14,18,5]].forEach(([a,b,w,h,i])=>{R(a,b,w,h,'#3a2622');R(a+2,b+2,w-4,h-4,'#fffaf0');R(a+3,b+3,w-6,h-6,['#cfe6ff','#ffd0e0','#d8f0d0','#fff0b0'][i%4]);
     photoFace(R,a+(w>>1)-2-(w>20?3:0),b+h-11,DINERS[i]);if(w>20)photoFace(R,a+(w>>1)+2,b+h-10,DINERS[(i+1)%6])});
+  /* the cat (the logo's), curled up asleep in its pink bed in front of the sideboard drawers, a stuffed mouse tucked by its chin */
+  {const cx=607,by=124,gy='#a8b1bc',gL='#d6dce3',gD='#808a97',ln='#5a6270',pk='#ffaec0',ink='#3a2a3a';
+   R(cx-14,by,29,1,'rgba(60,30,20,.25)');ell(cx,by-5,14,5,'#c95c78');ell(cx,by-6,14,4,'#ee7d97');ell(cx,by-8,13,2,'#ffadc0');ell(cx,by-6,11,3,'#fff3e4');ell(cx,by-5,10,2,'#f1dcc6');
+   ell(cx+4,by-9,8,4,ln);ell(cx+4,by-9,7,3,gy);ell(cx+4,by-7,6,1,gL);[[cx+1,by-12],[cx+4,by-12],[cx+7,by-11]].forEach(([a,c])=>{R(a,c,1,2,gD)});
+   R(cx+10,by-7,2,1,gy);R(cx+11,by-8,1,1,gD);
+   ell(cx-6,by-9,5,4,ln);ell(cx-6,by-9,4,3,gy);R(cx-10,by-14,2,2,ln);R(cx-3,by-14,2,2,ln);R(cx-10,by-13,2,2,gy);R(cx-3,by-13,2,2,gy);R(cx-10,by-13,1,1,pk);R(cx-2,by-13,1,1,pk);
+   R(cx-8,by-8,4,2,gL);R(cx-9,by-10,2,1,ink);R(cx-5,by-10,2,1,ink);R(cx-7,by-9,1,1,'#ff7f9a');R(cx-10,by-8,1,1,pk);R(cx-3,by-8,1,1,pk);
+   R(cx-1,by-8,4,3,'#c8b8a8');R(cx,by-9,1,1,'#ffaec0');R(cx+2,by-9,1,1,'#ffaec0');R(cx+2,by-7,1,1,ink);R(cx+3,by-7,1,1,'#ff9ab0');R(cx-2,by-6,2,1,'#ff9ab0');R(cx-1,by-8,1,3,'#a89888');
+   R(cx-13,by-4,27,3,'#ee7d97');R(cx-12,by-4,25,1,'#ffadc0');R(cx-12,by-1,25,1,'#c95c78');R(cx-14,by-3,1,2,'#c95c78');R(cx+14,by-3,1,2,'#c95c78')}
   /* a rug under the table */
   R(384,F+8,172,170-F-8,'#b85a3a');R(386,F+10,168,1,'#e8c890');R(386,F+10,1,170-F-10,'#e8c890');R(553,F+10,1,170-F-10,'#e8c890');for(let x=392;x<550;x+=8)R(x,F+13,4,1,'#d88a5a')}
 /* the dining table (a wooden top, seen from a little above) and the near bench, in world coordinates */
@@ -4432,7 +4440,7 @@ function paintRunner(R,x0,x1,y0,y1,s){R(x0,y0,x1-x0,y1-y0,'#efe6d4');R(x0,y0,x1-
 function paintTableW(R){const{x0,x1,tf,tn}=DTW;R(x0,tf,x1-x0,tn-tf,'#b87a48');paintRunner(R,x0,x1,tf+3,tf+11,1);for(let y=tf+3;y<tn;y+=4)R(x0,y,x1-x0,1,'#a86c3e');for(let x=x0+37;x<x1;x+=46)R(x,tf+1,1,tn-tf-1,'#a06438');
   R(x0,tf,x1-x0,1,'#d09a62');R(x0,tn,x1-x0,4,'#8a5a32');R(x0,tn+4,x1-x0,1,'#6a4226');R(x0+3,tn+5,4,18,'#7a4b2a');R(x1-7,tn+5,4,18,'#7a4b2a')}
 /* in front: the kitchen island (its sink on the far side, facing the fridge and the back counters; three bar stools on our
-   side), and a cat tree in front of the sideboard. Painted over everyone, since everyone stands behind them */
+   side). Painted over everyone, since everyone stands behind it */
 function paintFrontW(R,circ,ell){const x0=56,x1=196,top=122;
   R(x0+2,top+9,x1-x0-4,26,'#8fae8a');for(let x=x0+5;x<x1-3;x+=5)R(x,top+11,1,24,'#7f9e7a');R(x0+2,top+9,x1-x0-4,2,'#5a6e58');R(x0+2,top+35,x1-x0-4,2,'#5a4a3a');
   R(x0,top,x1-x0,8,'#c8955e');for(let x=x0+9;x<x1;x+=14)R(x,top+1,1,6,'#b8854e');R(x0,top,x1-x0,1,'#e0b07a');R(x0,top+7,x1-x0,2,'#8a5a32');
@@ -4444,12 +4452,7 @@ function paintFrontW(R,circ,ell){const x0=56,x1=196,top=122;
   R(148,top-2,16,2,'#fffaf0');R(148,top-2,16,1,'#e8e0d0');R(155,top-2,2,2,'#d8d0c0');                                                       /* an open cookbook */
   [86,126,166].forEach(cx=>{R(cx-7,148,2,20,'#2e2e34');R(cx+6,148,2,20,'#2e2e34');R(cx-6,160,13,1,'#2e2e34');R(cx-1,148,2,12,'#2e2e34');   /* bar stools */
     ell(cx,146,9,2,'#a8703e');R(cx-8,145,17,1,'#c08a52');R(cx-7,148,15,1,'#7a4b2a')});
-  /* the cat tree: a carpeted base and cubby, a sisal post, a platform with a dangling toy, a cradle on top */
-  R(580,160,40,4,'#d8c8a8');R(580,163,40,1,'#b8a888');R(580,160,40,1,'#e8dcc0');
-  R(582,142,22,18,'#d8c8a8');R(582,142,22,1,'#e8dcc0');R(603,142,1,18,'#b8a888');circ(593,152,5,'#5a4a3a');R(589,156,9,2,'#5a4a3a');
-  R(608,118,6,42,'#c8a878');for(let y=119;y<160;y+=2)R(608,y,6,1,'#a88a5a');R(608,118,1,42,'#d8bc8c');
-  R(586,132,28,4,'#d8c8a8');R(586,132,28,1,'#e8dcc0');R(586,135,28,1,'#b8a888');R(590,136,1,6,'#e8e0d4');circ(590,143,2,'#ff8fb0');R(589,142,1,1,'#ffc0d0');
-  R(598,112,26,6,'#d8c8a8');R(598,110,26,2,'#e8dcc0');R(600,112,22,2,'#c8b898');R(598,117,26,1,'#b8a888')}
+}
 function paintBenchW(R){R(402,161,136,4,'#a8703e');R(402,161,136,1,'#c08a52');R(402,164,136,1,'#7a4b2a');R(406,165,3,5,'#7a4b2a');R(531,165,3,5,'#7a4b2a')}
 /* the close-up: the same nook at 3x (seats at x 70, 180, 290) */
 const CSEAT=[70,180,290],CT2={tf:100,tn:142};
@@ -4489,7 +4492,7 @@ CELEBRATE.fridge=({layer,actor})=>{const W=360,H=170,wrap=document.createElement
   const mk=(w=W)=>{const c=document.createElement('canvas');c.width=w;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return c};
   const kit=c=>{const x=c.getContext('2d');const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),w,h)};
     const circ=(cx,cy,rad,col)=>{x.fillStyle=col;for(let j=-rad;j<=rad;j++){const w=Math.floor(Math.sqrt(rad*rad-j*j));x.fillRect(Math.round(cx)-w,Math.round(cy)+j,w*2+1,1)}};
-    const ell=(cx,cy,rx,ry,col)=>{x.fillStyle=col;for(let j=-ry;j<=ry;j++){const w=Math.floor(rx*Math.sqrt(1-j*j/(ry*ry||1)));x.fillRect(Math.round(cx)-w,Math.round(cy)+j,2*w+1,1)}};return{x,R,circ,ell}};
+    const ell=(cx,cy,rx,ry,col)=>{x.fillStyle=col;for(let j=-ry;j<=ry;j++){const w=Math.floor(rx*Math.sqrt(1-j*j/(ry*ry||1)));if(w||!j)x.fillRect(Math.round(cx)-w,Math.round(cy)+j,2*w+1,1)}};return{x,R,circ,ell}};  /* (no lone pixel at the tips) */
   const buf=mk(),pv=mk(),{x,R,circ,ell}=kit(buf);vis.imageSmoothingEnabled=false;
   /* everything still, painted once */
   const inside=mk(),dL=mk(),dR=mk(),faces=mk(),shelfImg=mk(),loft=mk(LOFT.W),tableW=mk(LOFT.W),benchW=mk(LOFT.W),frontW=mk(LOFT.W),nookBack=mk(),nookTable=mk();
