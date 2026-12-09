@@ -5056,12 +5056,17 @@ const OUTBOX='pixellogic:outbox';let flushing=null;
 function flushOutbox(){if(!DB_ON)return Promise.resolve();if(flushing)return flushing;
   flushing=(async()=>{const box=store.get(OUTBOX)||[],left=[];
     for(const it of box){try{const r=await fetch(dbURL(`projects/${RESULTS_DB.projectId}/databases/(default)/documents:commit`),{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({writes:[{update:{name:dbPath(it.id),fields:{last:{stringValue:it.k}}},updateMask:{fieldPaths:['last']},
+        body:JSON.stringify({writes:[it.cozy?{update:{name:cozyPath(it.id),fields:{}},updateMask:{fieldPaths:[]},updateTransforms:[{fieldPath:'n',increment:{integerValue:'1'}}]}  /* a cozy solve: just counted */
+          :{update:{name:dbPath(it.id),fields:{last:{stringValue:it.k}}},updateMask:{fieldPaths:['last']},
           updateTransforms:[{fieldPath:'n',increment:{integerValue:'1'}},{fieldPath:it.k,increment:{integerValue:'1'}}]}]})});
-      if(!r.ok&&(r.status>=500||(r.status===403&&it.id.startsWith('practice-'))))left.push(it)}catch(e){left.push(it)}}  /* offline or a server hiccup: try again next visit */
+      if(!r.ok&&(r.status>=500||(r.status===403&&(it.cozy||it.id.startsWith('practice-')))))left.push(it)}catch(e){left.push(it)}}  /* offline, a server hiccup, or rules not yet published: try again next visit */
     store.set(OUTBOX,left.concat((store.get(OUTBOX)||[]).filter(x=>!box.some(y=>y.id===x.id))))})().finally(()=>{flushing=null});
   return flushing}
 const DEV_HOST=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|.+\.localhost)$/.test(location.hostname);  /* test copies on this computer never add to the real tally */
+/* cozy solves have no time, so they're only counted, in cozy/<day id> (one per player per puzzle, like the times), so the
+   number of players who finished a day is days/<id>.n (timed) + cozy/<id>.n (cozy) */
+const cozyPath=id=>`projects/${RESULTS_DB.projectId}/databases/(default)/documents/cozy/${id}`;
+function sendCozy(id){if(!DB_ON||DEV_HOST)return;const box=store.get(OUTBOX)||[];if(box.some(x=>x.id===id))return;box.push({id,cozy:1});store.set(OUTBOX,box);flushOutbox()}
 function sendTime(id,t){if(!DB_ON||DEV_HOST)return;const box=store.get(OUTBOX)||[];if(box.some(x=>x.id===id))return;box.push({id,k:bucketOf(t)});store.set(OUTBOX,box);
   flushOutbox().then(()=>pullTally(id))}
 /* Compare against real times, blended with the estimate until there are plenty: the estimate counts as PRIOR players,
@@ -5343,7 +5348,7 @@ const recTotal=r=>r.raw+wrongPen(r.mistakes)+Object.keys(HINT).reduce((t,h)=>t+(
 const noHint=r=>!(r.hints&&(r.hints.mini||r.hints.mega));
 function saveSolve(){const before=new Set(earned(stats()).map(b=>b.id)),lv=S.pz.id.startsWith('practice-')&&S.pz.id.slice(9);
   if(S.mode==='daily'||S.mode==='archive'){store.set('pixellogic:'+S.pz.id,{raw:S.raw,mistakes:S.mistakes,hints:S.cozy?S.hints:{mini:paid('mini'),mega:paid('mega')},mode:S.mode,at:Date.now(),tier:result().tier,...(S.cozy?{cozy:true}:{}),...(settings().puzzler?{puzzler:true}:{}),...(DB_ON&&!S.cozy?{sent:bucketOf(total())}:{})});
-    if(!S.cozy)sendTime(S.pz.id,total());  /* every timed solve, on the day or later from the Archive, goes into that puzzle's tally (once per player: a puzzle is only solved once) */
+    if(!S.cozy)sendTime(S.pz.id,total());else sendCozy(S.pz.id);  /* every timed solve, on the day or later from the Archive, goes into that puzzle's tally (once per player: a puzzle is only solved once) */
     try{localStorage.removeItem(progKey(S.pz.id))}catch(e){}}
   else if(lv&&PRACTICE[lv]){const P=store.get('pixellogic:practice')||{},q=P[lv]||{n:0,best:null},t=total();q.n++;if(!S.cozy)q.best=q.best==null?t:Math.min(q.best,t);if(S.cozy)q.cozy=(q.cozy||0)+1;if(settings().puzzler)q.puzzler=(q.puzzler||0)+1;
     const first=DB_ON&&!S.cozy&&!q.sent;if(first)q.sent=bucketOf(t);P[lv]=q;store.set('pixellogic:practice',P);

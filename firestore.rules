@@ -38,6 +38,18 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Cozy solves have no time, so each one just adds 1 to cozy/<day id>.n (players who finished that day in cozy mode).
+    match /cozy/{day} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if day.matches('day-[0-9]+-[a-z0-9-]+')
+        && request.resource.data.keys().hasOnly(['n'])
+        && request.resource.data.n == 1;
+      allow update: if request.resource.data.keys().hasOnly(['n'])
+        && request.resource.data.n == resource.data.n + 1;
+      allow delete: if false;
+    }
+
     // Accounts: users/<uid> holds a signed-in player's saved progress and settings, as one JSON string (data),
     // plus when it was last written (updated) and a format number (v). Only that player can read or change it.
     match /users/{uid} {
