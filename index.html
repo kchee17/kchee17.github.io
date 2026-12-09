@@ -4181,13 +4181,15 @@ function fridgePuzzle(d){const T=THEMES.fridge;
   return{id:d.id,label:d.label,level:null,theme:'fridge',place:T.place,tray:T.tray,anchor:null,
     cats:[{key:'food',label:'Groceries',items:FOODS}],slots:SHELVES.flatMap(s=>SPOTS.map(p=>`${s} shelf, ${p}`)),fixed:null,sol,checks:null,gen:null,tables:null,
     logo:LOGO.fridge(),intro:T.intro,rules:T.rules(),
+    /* clue 7 (the leftovers in a top corner) was cut on Dec 9: it was the only clue the puzzle could do without, as the leftovers
+       take the last spot left. clueV 1 = the 10-clue list; clueMap renumbers a save's crossed-off clues from the 11-clue list */
+    clueV:1,clueMap:[0,1,2,3,4,5,-1,6,7,8,9],
     clues:['The <b>jello</b> sits <b>between</b> the <b>cake</b> and the <b>pickles</b>, wobbling nervously.',
       'The <b>wine</b> is chilling in a <b>corner</b> of the <b>bottom shelf</b>, saved for something special.',
       'The stinky <b>cheese</b> is <b>directly to the left of</b> the <b>eggs</b>. The eggs are not thrilled about it.',
       'The <b>pickles</b> are at one <b>end of their shelf</b>. Nobody remembers buying them.',
       'The <b>ketchup</b> is <b>next to</b> the <b>wine</b>, trying very hard to look fancy.',
       'The birthday <b>cake</b> is <b>directly above</b> the <b>eggs</b>, who are very proud they helped bake it.',
-      'The <b>leftovers</b> are in a <b>corner</b> of the <b>top shelf</b>, slowly being forgotten.',
       'The <b>juice</b> is <b>directly below</b> the <b>eggs</b>. Breakfast, sorted!',
       'The <b>pizza</b> is <b>directly above</b> the <b>ketchup</b>, ready for a midnight dip.',
       'The <b>watermelon</b> is <b>directly below</b> the stinky <b>cheese</b>, and it\'s holding its breath.',
@@ -5334,11 +5336,11 @@ function loadProg(pz){if(S.mode!=='daily'&&S.mode!=='archive')return null;const 
   if(p&&pz.stage!=null&&(p.stage||0)!==pz.stage)return null;
   const ok=p&&Array.isArray(p.slots)&&p.slots.length===pz.slots.length&&p.slots.every(s=>s&&pz.cats.every(c=>s[c.key]===null||(Number.isInteger(s[c.key])&&s[c.key]>=0&&s[c.key]<c.items.length)));
   return ok?{slots:p.slots.map(s=>Object.fromEntries(pz.cats.map(c=>[c.key,s[c.key]]))),mistakes:Math.max(0,+p.mistakes||0),
-    hints:{mini:Math.min(2,+(p.hints&&p.hints.mini)||0),mega:Math.min(2,+(p.hints&&p.hints.mega)||0)},raw:Math.max(0,+p.raw||0),struck:(p.struck||[]).filter(Number.isInteger),cozy:!!p.cozy,hintLog:(Array.isArray(p.hintLog)?p.hintLog:[]).filter(e=>e&&HINT[e.h]&&(e.st===0||e.st===1)).map(e=>({h:e.h,st:e.st})),freeHints:p.freeHints&&{mini:Math.min(2,+p.freeHints.mini||0),mega:Math.min(2,+p.freeHints.mega||0)},began:+p.began||0,act:+p.act||0,at:+p.at||0}:null}
+    hints:{mini:Math.min(2,+(p.hints&&p.hints.mini)||0),mega:Math.min(2,+(p.hints&&p.hints.mega)||0)},raw:Math.max(0,+p.raw||0),struck:(p.struck||[]).filter(Number.isInteger).map(i=>pz.clueV&&(+p.cv||0)<pz.clueV?(pz.clueMap[i]??-1):i).filter(i=>i>=0&&i<pz.clues.length),cozy:!!p.cozy,hintLog:(Array.isArray(p.hintLog)?p.hintLog:[]).filter(e=>e&&HINT[e.h]&&(e.st===0||e.st===1)).map(e=>({h:e.h,st:e.st})),freeHints:p.freeHints&&{mini:Math.min(2,+p.freeHints.mini||0),mega:Math.min(2,+p.freeHints.mega||0)},began:+p.began||0,act:+p.act||0,at:+p.at||0}:null}
 /* began: when this game was first started, on whichever device (0 for games saved before it was noted); act: the player's
    last touch or key while playing; at: when it last changed. With an account, they decide which game wins when two devices meet (pickProg) */
 function saveProg(force){if(!S||(!S.started&&force!==true)||S.solved||(S.mode!=='daily'&&S.mode!=='archive'))return;tick();if(S.began==null)S.began=Date.now();
-  const k=progKey(S.pz.id),old=store.get(k),p={...(S.pz.stage!=null?{stage:S.pz.stage,hintLog:S.hintLog}:{}),slots:S.slots,mistakes:S.mistakes,hints:S.hints,raw:S.raw,struck:[...S.struck],cozy:!!S.cozy,...(S.freeHints?{freeHints:S.freeHints}:{}),began:S.began,act:S.act||0};
+  const k=progKey(S.pz.id),old=store.get(k),p={...(S.pz.stage!=null?{stage:S.pz.stage,hintLog:S.hintLog}:{}),slots:S.slots,mistakes:S.mistakes,hints:S.hints,raw:S.raw,struck:[...S.struck],...(S.pz.clueV?{cv:S.pz.clueV}:{}),cozy:!!S.cozy,...(S.freeHints?{freeHints:S.freeHints}:{}),began:S.began,act:S.act||0};
   const sig=o=>JSON.stringify({...o,at:0,raw:0});if(old&&sig(old)===sig(p)&&old.raw===p.raw)S.progAt=+old.at||0;
   else{p.at=S.progAt=Date.now();progMoved=!old||sig(old)!==sig(p);store.set(k,p)}  /* progMoved: more than the clock changed */
   if(S.cozy&&S.mode==='daily')markCozyDay(S.pz.id)}
