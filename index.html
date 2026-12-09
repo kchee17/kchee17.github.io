@@ -1998,7 +1998,7 @@ LEVELS.joust={...LEVELS.extreme,theme:'joust',label:'Daily',daily:true};
 THEMES.fridge={theme:'fridge',place:'Stocking the Fridge',tray:'Grocery Bags',slotAttr:0,make(){return{n:12,A:[]}},
   intro:'<p>The groceries are in, and friends are coming over for a dinner party tonight! Work out <b>where everything goes in the fridge</b>: three shelves with four spots on each, one spot for each of the twelve groceries.</p>',
   rules:()=>'The shelves are the <b>top</b>, <b>middle</b> and <b>bottom</b> shelf, with four spots on each, left to right as you face the fridge. <b>Directly above</b> and <b>directly below</b> mean in the same spot, one shelf up or down. <b>Next to</b> means right beside, on the same shelf. <b>Directly to the left of</b> means the very next spot to the left, on the same shelf. <b>Between</b> means right beside both of them, on the same shelf. The <b>corners</b> are the two end spots of the top and bottom shelves, and the <b>ends of a shelf</b> are its leftmost and rightmost spots.'};
-LEVELS.fridge={...LEVELS.hard,theme:'fridge',label:'Daily',daily:true};
+LEVELS.fridge={...LEVELS.medium,theme:'fridge',label:'Daily',daily:true};
 /*ENGINE-END*/
 
 function gridPuzzle(lv,seed,id,label){const cfg=LEVELS[lv],T=THEMES[cfg.theme],g=gridGen(seed,T,cfg),{A,n,X0}=g,sa=T.slotAttr;
@@ -5253,7 +5253,7 @@ const SCHEDULE=[
  {date:'2026-12-06',label:'Day 4',lv:'sleep',seed:'sleep-0',id:'day-4-sleepover',diff:'Medium',size:'4×3',msg:'Fluffing the pillows…'},
  {date:'2026-12-07',label:'Day 5',lv:'theater',seed:'theater-0',id:'day-5-theater',diff:'Hard',size:'2 parts',msg:'Popping the popcorn…'},
  {date:'2026-12-08',label:'Day 6',lv:'joust',seed:'joust-0',id:'day-6-joust',diff:'Extreme',size:'5×4',msg:'Polishing the armor…'},
- {date:'2026-12-09',label:'Day 7',lv:'fridge',seed:'fridge-0',id:'day-7-fridge',diff:'Hard',size:'3×4',msg:'Chilling the wine…'}];
+ {date:'2026-12-09',label:'Day 7',lv:'fridge',seed:'fridge-0',id:'day-7-fridge',diff:'Medium',size:'3×4',msg:'Chilling the wine…'}];
 /* today's date in US Central time, as YYYY-MM-DD (handles daylight saving) */
 const ctDate=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
 /* DAYS = the puzzles released so far; the last one is today's, the rest are in the Archive */
