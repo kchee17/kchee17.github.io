@@ -627,7 +627,8 @@ button{font:inherit;color:inherit}
 .clue.hinted{background:#fff3c4;border:2px solid #e8c45a;border-radius:8px;margin:6px 0;cursor:default;align-items:center}
 .clue.hinted:hover{background:#fff3c4}
 .clue.hinted img{width:30px;image-rendering:pixelated;flex:none}
-/* speech bubbles, in every puzzle: the round pixel font, white with dark ink and a stepped pixel tail. All alike; laughs just bounce */
+/* speech bubbles, in every puzzle: the round pixel font, white with dark ink and a stepped pixel tail. Laughs are the same white bubble, just bouncing;
+   only loud bangs (kapow!, boom!) get the yellow bubble. Small noises (click, beep, rip, clink) are bubble-less white *sound text* (.fxs.sm) */
 .bub.sb{position:relative;font:700 max(11px,2cqw)/1 "Logixels C","Pixelify Sans",sans-serif;letter-spacing:.03em;color:#3a2622;background:#ffffff;
   border:.3cqw solid #3a2622;border-radius:1cqw;padding:.5cqw 1cqw .6cqw;box-shadow:0 .3cqw 0 rgba(20,16,40,.35);margin-bottom:1.4cqw}
 .bub.sb::before,.bub.sb::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%)}
@@ -640,6 +641,7 @@ button{font:inherit;color:inherit}
   --o:max(1px,.14cqw);text-shadow:var(--o) 0 0 #3a2622,calc(-1*var(--o)) 0 0 #3a2622,0 var(--o) 0 #3a2622,0 calc(-1*var(--o)) 0 #3a2622}  /* quiet sounds (purr, munch, tap): plain white pixel text with a thin edge, not comic lettering */
 @keyframes fxwig{to{transform:rotate(-3deg) scale(1.06)}}
 .bub.sb.laugh{animation:bubwig .28s steps(2) infinite alternate}
+.bub.sb.bang{background:#fff3c4;color:#8a5a12}
 @keyframes bubwig{to{transform:translateY(-.4cqw)}}
 .scene.fxon .zone.mk::before{display:none}
 .zone.ok{outline:.3cqw solid #3fbf5a;outline-offset:.1cqw}
@@ -2985,7 +2987,7 @@ CELEBRATE.sleep=({layer,actor})=>{const W=360,H=170,wrap=document.createElement(
   const gs=S.slots.map((s,k)=>{const{x:bx,y:by,left}=BUNK_XY(k),c=GIRLS[s.girl],top=k<2,lx=left?14:346,sx=SPOT[k];
     const o={k,bx,by,left,top,c,sx,full:imgOf(bunkSpr(s.girl,s.blanket,left)),empty:imgOf(bunkSpr(null,s.blanket,left)),plush:imgOf(plushSpr(PLUSH[s.plush])),pl:PLUSH[s.plush],
       st:[imgOf(pjLightSpr(c,false)),imgOf(pjLightSpr(c,true))],cl:[imgOf(pjClimbSpr(c,0)),imgOf(pjClimbSpr(c,1))],on:ON[[1,2,0,3][k]],
-      click:actor('<b class="bub sb click">click!</b>'),hx:bx+(left?116-51:51),hy:by+22};
+      click:actor('<b class="bub fxs sm">*click!*</b>'),hx:bx+(left?116-51:51),hy:by+22};
     o.legs=[];let t=top?3.5+(k?.3:0):3.2+(k===3?.3:0);o.out=t;
     const walk=(x0,x1,y)=>{const dt=Math.abs(x1-x0)/V;o.legs.push({t0:t,t1:t+dt,x0,x1,y0:y,y1:y,m:'walk'});t+=dt};
     if(top){const x0=left?136:224,x1=left?38:322;walk(x0,x1,92);o.legs.push({t0:t,t1:t+.25,x0:x1,x1:lx,y0:92,y1:100,m:'hop'});t+=.25;
@@ -2993,7 +2995,7 @@ CELEBRATE.sleep=({layer,actor})=>{const W=360,H=170,wrap=document.createElement(
     else walk(left?157:203,sx,167);
     o.legs.push({t0:t,t1:1e9,x0:sx,x1:sx,y0:167,y1:167,m:'stand'});o.here=t;return o});
   const chat=[actor('<b class="bub sb">Card game?</b>'),actor('<b class="bub sb">Yes!!</b>')];
-  const lampClick=actor('<b class="bub sb click">click!</b>');
+  const lampClick=actor('<b class="bub fxs sm">*click!*</b>');
   /* the card game: back row from the top bunks, front row from the bottom bunks; each plays a card in turn, then they all crack up */
   const SEAT=[[148,112],[212,112],[82,166],[278,166]],PSEAT=[[112,112],[248,112],[38,166],[322,166]],ORD=[0,1,3,2];
   const sit=gs.map((g,k)=>({g,x:SEAT[k][0],y:SEAT[k][1],sp:[imgOf(sitSpr(g.c,false)),imgOf(sitSpr(g.c,true))],px:PSEAT[k][0],py:PSEAT[k][1],
@@ -3340,9 +3342,9 @@ const ticketFx=(done,swap)=>({layer,actor})=>{const W=360,H=170,wrap=document.cr
   const tix=(cx,cy,half)=>{if(half!==1){R(cx-4,cy-3,4,6,'#3a2622');R(cx-3,cy-2,3,4,'#fffaf0');R(cx-3,cy-2,3,1,'#d9473b')}
     if(half!==0){R(cx,cy-3,4,6,'#3a2622');R(cx,cy-2,3,4,'#fff3c4');R(cx,cy-2,3,1,'#d9473b')}};  /* a ticket; half 0 is the stub */
   let swapped=false;
-  const beep=actor('<b class="bub sb click">beep!</b>',0,wrap),rip=actor('<b class="bub sb click">rip!</b>',0,wrap);
+  const beep=actor('<b class="bub fxs sm">*beep!*</b>',0,wrap),rip=actor('<b class="bub fxs sm">*rip!*</b>',0,wrap);
   const say=actor('<b class="bub sb">Theater 3, down the hall!</b>',0,wrap),bye=actor('<b class="bub sb">Enjoy the show!</b>',0,wrap);
-  const sniff=actor('<b class="bub sb laugh">sniff…</b>',0,wrap),pow=actor('<b class="bub sb click">kapow!</b>',0,wrap),boom=actor('<b class="bub sb click">boom!</b>',0,wrap);
+  const sniff=actor('<b class="bub sb laugh">sniff…</b>',0,wrap),pow=actor('<b class="bub sb bang">kapow!</b>',0,wrap),boom=actor('<b class="bub sb bang">boom!</b>',0,wrap);
   return{dur:DUR,msg:'Tickets, please!',step(t){const F=sim.fr[Math.min(sim.fr.length-1,Math.floor(t*60))],fr=F.s;cam=Math.round(F.cam);
     x.drawImage(F.open?open:shut,-cam,0);
     putSpr(x,usher,UX-22-cam,106);
@@ -3846,7 +3848,7 @@ im(`nh${i}a`,jousterSpr({...m,legs:'a',rider:false}));im(`nh${i}b`,jousterSpr({.
     {a:sil({...team[4],legs:'a'}),b:sil(guest(2,{legs:'a'})),a2:sil({...team[4],legs:'b'}),b2:sil(guest(2,{legs:'b'})),ar:sil({...team[4],legs:'c',lance:'up'})}];
   im('guard',guardSpr());const king=im('king',kingSpr()),queen=im('queen',queenSpr()),bard=[im('bd0',bardSpr(0)),im('bd1',bardSpr(1))],helm=im('helm',toImg((()=>{const g=grid(6,7),{s,l}=STEEL;g.r(0,0,6,7,s);g.p(0,0,null);g.p(5,0,null);g.r(1,3,4,1,K);g.r(1,1,1,2,l);return g})()));
   /* speech: bubbles over the canvas */
-  const B=(txt,cls='')=>actor(`<b class="bub sb${cls}">${txt}</b>`,0,wrap),card=t=>actor(`<b class="bub sb click">${t}</b>`,0,wrap);
+  const B=(txt,cls='')=>actor(`<b class="bub sb${cls}">${txt}</b>`,0,wrap),card=t=>actor(`<b class="bub sb">${t}</b>`,0,wrap);
   const T0=[0,5,9.6,14.2,19,26.4],DUR=31.2,SC=t=>T0.reduce((a,v,i)=>t>=v?i:a,0);
   const bubs=[],say=(txt,cls,t0,t1,pos)=>bubs.push({a:B(txt,cls),t0,t1,pos});
   const FXS=(txt,cls='')=>actor(`<b class="bub fxs${cls}">${txt}</b>`,0,wrap),sfx=(txt,cls,t0,t1,pos)=>bubs.push({a:FXS(txt,cls),t0,t1,pos});
