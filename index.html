@@ -528,7 +528,7 @@ button{font:inherit;color:inherit}
 .fridge .zone:not(.full) .q{color:rgba(60,100,120,.7)}
 .fridge .zone img{width:9.6cqw}
 .fridge .zone .tag{font-size:max(9px,1.3cqw);margin:-.5cqw 0 0}
-.fridge .shelf{position:absolute;left:-10.3cqw;top:.2cqw;transform:translateX(-50%);z-index:3;pointer-events:none}  /* on the open left door, level with its shelf */
+.fridge .shelf{position:absolute;left:-10.3cqw;bottom:3.25cqw;transform:translateX(-50%);z-index:3;pointer-events:none}  /* on the open left door, level with its shelf; pinned to the spot's bottom, since a filled spot grows upward */
 .fridge .zone.food.full img[src]{transform-origin:50% 100%}
 .tokens:has(.token[data-kind="food"]){max-width:560px}
 .gradwrap{position:absolute;inset:0}
