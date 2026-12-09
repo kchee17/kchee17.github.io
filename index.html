@@ -720,6 +720,7 @@ button{font:inherit;color:inherit}
 .hillaxis{position:relative;height:20px;margin:4px 3px 0;font:600 13px "Logixels C","Pixelify Sans",sans-serif;color:#5b4a40}
 .hillaxis span{position:absolute;top:0;white-space:nowrap}
 .hillaxis .avg{transform:translateX(-50%);color:#c4553f}
+.hillaxis.two{height:38px}.hillaxis.two .avg{top:18px}  /* no room between the end labels: the average drops to its own line, still under its flag */
 .hillnote{margin:2px 0 0;font-size:12px;color:#8a7466}
 .rows{margin:14px 0 0;padding:0;text-align:left}
 .rows div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 2px;border-bottom:2px dashed #e6d2ab}
@@ -4454,7 +4455,7 @@ function celebrate(done){const f=CELEBRATE[S.pz.theme];
 /* ---------- results box ---------- */
 /* Simulated player times until real ones exist: a log-normal hill around a typical (median) time per puzzle,
    from about a quarter of it (fastest) to about 3.5 times it (slowest). */
-const PACE={joust:300,theater:270,sleep:180,coaster:240,lab:180,potion:80,tree:170,vet:180,shop:390,space:660},SIG=.5;
+const PACE={joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:80,tree:170,vet:180,shop:390,space:660},SIG=.5;
 const erf=v=>{const sg=Math.sign(v),a=Math.abs(v),t=1/(1+.3275911*a);return sg*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a))};
 const nice=s=>s<120?Math.round(s/5)*5:Math.round(s/15)*15;
 function simPace(theme){const m=PACE[theme]||180;
@@ -4560,12 +4561,18 @@ function paintRank(res){const pc=res.pc,n=pc.n||0;
   const h=drawHill($('hill'),pc),f=h.at(res.tot),fc=Math.max(.07,Math.min(.93,f));
   $('hillBun').src=bunnySpr();$('hillMe').style.left=fc*100+'%';$('hillMe').style.top=h.y(fc)*100+'%';
   $('axLo').textContent=fmt(pc.lo);$('axHi').textContent=fmt(pc.hi);
-  $('axAvg').textContent=`${res.est?'Est. avg':'Avg'} ${fmt(pc.med)}`;$('axAvg').style.left=h.at(pc.med)*100+'%';
+  $('axAvg').textContent=`${res.est?'Est. avg':'Avg'} ${fmt(pc.med)}`;$('axAvg').dataset.f=h.at(pc.med);placeAvg();requestAnimationFrame(placeAvg);
   $('winNote').textContent=!DB_ON?"Estimated: other players' times are simulated for now."
     :!TALLY[S.pz.id]?"Estimated: couldn't reach other players' times just now, so this uses a model of typical times."
     :!n?`Estimated: you're one of the first to finish! This uses a model of typical times until ${REAL_MIN} players have finished.`
     :!pc.real?`Estimated: only ${n} other player${n>1?'s have':' has'} finished so far, so this blends their times with a model. Real comparisons start at ${REAL_MIN} players.`
     :`Real data: based on ${n.toLocaleString()} other players' times for this puzzle.`}
+/* the average's label sits under its flag on the hill; if it would touch the fastest or slowest time at the ends, it drops
+   to a line of its own below them (kept inside the box) */
+function placeAvg(){const ax=$('winAxis'),a=$('axAvg'),W=ax.clientWidth;if(!W||a.dataset.f==null)return;
+  const w=a.offsetWidth,x=+a.dataset.f*W,gap=8,fits=x-w/2>=$('axLo').offsetWidth+gap&&x+w/2<=W-$('axHi').offsetWidth-gap;
+  ax.classList.toggle('two',!fits);a.style.left=(fits?x:Math.max(w/2,Math.min(W-w/2,x)))+'px'}
+addEventListener('resize',placeAvg);if(document.fonts)document.fonts.ready.then(placeAvg);
 /* the comparison line, worded so an estimate never passes for real data */
 const rankText=res=>res.est?`Estimated: faster than ~${res.faster}% of players`:`Faster than ${res.faster}% of players`;
 /* ---------- sharing: a pixel result card (like the solved screen) plus a text summary with a link to the same puzzle ---------- */
@@ -4606,7 +4613,9 @@ async function resultCard(){
     const f=Math.max(.07,Math.min(.93,h.at(res.tot))),bx=hx+f*160*k,by=hy+h.y(f)*64*k;
     await pic(bunnySpr(),bx,by-62,62);txt('YOU',bx+2,by-74,'20px '+P,INK);txt('YOU',bx,by-76,'20px '+P,'#fffaf0');
     txt(fmt(res.pc.lo),hx,hy+64*k+38,'600 26px '+F,'#6b5a48','left');txt(fmt(res.pc.hi),hx+160*k,hy+64*k+38,'600 26px '+F,'#6b5a48','right');
-    txt('Avg '+fmt(res.pc.med),hx+h.at(res.pc.med)*160*k,hy+64*k+38,'700 26px '+F,INK);
+    {const aw=(x.font='700 26px '+F,x.measureText('Avg '+fmt(res.pc.med)).width),ax=hx+h.at(res.pc.med)*160*k;x.font='600 26px '+F;
+     const lw=x.measureText(fmt(res.pc.lo)).width,hw=x.measureText(fmt(res.pc.hi)).width,fits=ax-aw/2>=hx+lw+12&&ax+aw/2<=hx+160*k-hw-12;
+     txt('Avg '+fmt(res.pc.med),fits?ax:Math.max(hx+lw+12+aw/2,Math.min(hx+160*k-hw-12-aw/2,ax)),hy+64*k+38,'700 26px '+F,INK)}  /* nudged clear of the end labels */
     const hints=used('mini')+used('mega');
     [['Solve time',fmt(S.raw)],['Penalties',pen?'+'+fmt(pen):'none'],['Hints',hints?String(hints):'none'],['Wrong tries',String(S.mistakes)]].forEach(([l,v],i)=>cell(i,4,1090,96,l,v))}
   else{
