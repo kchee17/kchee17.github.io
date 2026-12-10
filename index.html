@@ -4784,11 +4784,11 @@ function qWeaponGrid(ci,wi,ei,f){const{W,H}=QF,g=grid(W,H),R=g.r,P=g.p,e=ei!=nul
     const arc=y=>Math.round(28+3*Math.sin(Math.PI*(y-15)/24));                                 /* the limbs bow out to the right */
     for(let y=15;y<=39;y++){R(arc(y),y,2,1,lw);P(arc(y),y,lL)}
     const st=e==='water'?'#bfe9ff':e==='air'?'#ffffff':e==='fire'?'#ffd36a':'#fff3dc';
-    for(let y=16;y<=38;y++)P(24+(e==='water'&&((y+f)%6<2)?1:0),y,st);                          /* the string (a rippling thread of water) */
+    [[28,15],[28,39]].forEach(([tx,ty])=>{const n=Math.abs(ty-28);for(let i=0;i<=n;i++)P(Math.round(21+(tx-21)*i/n),Math.round(28+(ty-28)*i/n),e==='water'&&(i+f)%4<2?'#7fd0ff':st)});   /* the string: tip to the nock at the drawing hand to tip (shimmering water, for water) */
     R(29,26,3,5,'#5a3a22');R(29,27,3,1,'#8a5a32');                                              /* the leather grip */
-    R(18,28,12,1,'#c8a878');R(16,27,2,1,'#e8e0d0');R(16,29,2,1,'#e8e0d0');                       /* the arrow, fletching on the left */
+    R(21,28,9,1,'#c8a878');R(21,27,3,1,'#e8e0d0');R(21,29,3,1,'#e8e0d0');                        /* the arrow, nocked on the string, fletching at its tail */
     const head=e==='fire'?'#ffb347':e==='earth'?'#8a7a6a':e==='water'?'#7fd0ff':e==='air'?'#ffffff':'#c8d0da';R(30,27,2,3,head);P(32,28,head);
-    R(27,27,2,3,sk);P(23,28,sk);R(22,29,2,2,sk);                                                  /* hands on grip and string */
+    R(27,27,2,3,sk);R(19,28,2,2,sk);P(20,27,sk);                                                   /* hands on grip and string */
     if(e==='fire'){flame(31,27,3+Math.round(rr(4)*2),1);flame(28,14,2+Math.round(rr(5)*2));flame(28,39,2);ember(30+f%2,22-((f*3)%6))}
     if(e==='earth'){leaf(31,18);leaf(31,35);leaf(30,23);P(27,16,'#9cc85a');leaf(27-f%2,19+f*4)}
     if(e==='water'){drop(29,32+(f*3)%6);drop(31,30+(f*2)%6);P(30,15,f%2?'#e0f6ff':'#7fd0ff')}
@@ -4942,7 +4942,7 @@ function qBackGrid(ci,ei,wi,pose,f=0){const c=CHAMPS[ci],e=ELEMS[ei],g=grid(28,4
       const o=id==='fire'?['#ff7a2a','#ffe066']:id==='earth'?['#9a8a6a','#c8b890']:id==='water'?['#3fa8ec','#d8f4ff']:['#e8fbff','#ffffff'];R(12,-14,4,4,o[0]);P(12,-14,null);P(15,-14,null);P(13,-13,o[1]);R(11,-11,1,2,wd);R(16,-11,1,2,wd);flair(14,-15)}
     if(wi===1){const b=id==='fire'?['#ff8a3a','#ffe066']:id==='earth'?['#9a8a72','#e8b84a']:id==='water'?['#5ec8f0','#e0f6ff']:['#e8f6fa','#ffffff'];R(13,-13,2,15,b[0]);R(13,-13,1,15,b[1]);P(13,-14,b[1]);R(11,2,6,1,id==='earth'?'#6a4a2a':'#e8c45a');R(13,5,2,2,'#5a3a22');flair(13,-15)}
     if(wi===2){const lw=id==='fire'?'#6a2418':id==='earth'?'#6a4a2a':id==='water'?'#3f8ac8':'#f4f8fa';for(let y=-12;y<=10;y++){const x=Math.round(15+2.5*Math.sin(Math.PI*(y+12)/22));R(x,y,2,1,lw)}
-      for(let y=-11;y<=9;y++)P(13,y,id==='fire'?'#ffd36a':'#fff3dc');flair(16,-13)}
+      for(let y=-11;y<=9;y++)P(15,y,id==='fire'?'#ffd36a':'#fff3dc');flair(16,-13)}
     if(wi===3){const hw=id==='earth'?'#6a4a2a':id==='water'?'#4a5a6a':id==='air'?'#d8c8a8':'#4a2418';R(13,-10,2,24,hw);
       const hd=id==='fire'?['#ff6a2a','#ffe066']:id==='earth'?['#8a7a6a','#c8b890']:id==='water'?['#9ad8f4','#ffffff']:['#e8eef4','#ffffff'];
       for(let i=0;i<5;i++){const h=3+i;R(12-i,-8-(h>>1),1,h,hd[0]);R(15+i,-8-(h>>1),1,h,hd[0])}R(8,-12,1,7,hd[1]);R(19,-12,1,7,hd[1]);flair(14,-13)}
