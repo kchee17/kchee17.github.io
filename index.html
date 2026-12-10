@@ -541,7 +541,7 @@ button{font:inherit;color:inherit}
 .quest .zone.element,.quest .zone.weapon,.quest .zone.champ{position:absolute}
 .quest .zone.champ{left:16.7%;width:43.3%;top:35%;height:30%}
 .quest .zone.champ.full{border-color:transparent;background:none}
-.qbadge{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.qbadge{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;min-height:2.2em;box-sizing:content-box}   /* the same height with or without a name, so nothing moves */
 .qbadge b{font-weight:700;color:#7a2a1a}
 .quest .zone.element{left:16.7%;width:43.3%;top:66.7%;height:23.8%}
 .quest .zone.weapon{left:61%;width:39%;top:4.8%;height:92.9%}
@@ -2024,7 +2024,7 @@ LEVELS.fridge={...LEVELS.medium,theme:'fridge',label:'Daily',daily:true};
 /* Day 8: the dragon hunt, four champions with an element, a weapon and a DPS each, hand-written clues (questPuzzle(), below) */
 THEMES.quest={theme:'quest',place:'The Dragon Hunt',tray:'War Chest',slotAttr:0,make(){return{n:4,A:[]}},
   intro:'<p>A great red dragon has been spotted beyond the hills, and four champions, <b>Bram</b>, <b>Wren</b>, <b>Finn</b> and <b>Sable</b>, are gearing up to face it! Work out <b>where each champion stands</b>, <b>which element they fight with</b>, <b>which weapon they carry</b>, and <b>how much damage per second (DPS)</b> they deal.</p>',
-  rules:()=>'Positions <b>1 to 4</b> go from <b>left to right</b> as you face the champions. <b>Next to</b> means right beside, on either side. <b>Somewhere to the left of</b> means any position further left. Each spot gets one champion, one element, one weapon and one DPS. The champions deal <b>250, 500, 750 and 1000 DPS</b>, one each; <b>more</b> is always about DPS. Give a champion an element and their armor and weapon take it on!'};
+  rules:()=>'Positions <b>1 to 4</b> go from <b>left to right</b> as you face the champions. <b>Next to</b> means right beside, on either side. <b>Directly to the left of</b> means the very next spot to the left; <b>somewhere to the left of</b> means any position further left. The <b>two middle</b> positions are 2 and 3. Each spot gets one champion, one element, one weapon and one DPS. The champions deal <b>250, 500, 750 and 1000 DPS</b>, one each; <b>more</b> is always about DPS. Give a champion an element and their armor and weapon take it on!'};
 LEVELS.quest={...LEVELS.hard,theme:'quest',label:'Daily',daily:true};
 /*ENGINE-END*/
 
@@ -4826,7 +4826,7 @@ const champSpr=c=>spr('qc'+c.name,()=>toImg(champTrayGrid(CHAMPS.indexOf(c))));
 SPRITE.champ=champSpr;SPRITE.element=elemSpr;SPRITE.weapon=weaponSpr;EMPTY.champ='who?';
 EMPTY.element='element?';EMPTY.weapon='weapon?';EMPTY.dps='DPS?';
 LAYOUT.quest=(k,z)=>{const s=S.slots[k],ci=s.champ??null,w=s.weapon!=null?`<img class="qwp" data-q="${ci??''},${s.weapon},${s.element??''}" src="${qWeaponSpr(ci,s.weapon,s.element,QANIM.f)}" alt="">`:'';
-  return`${z(k,'dps')}<div class="qfig"><img class="qbody" src="${qBodySpr(ci,s.element)}" alt="">${w}${z(k,'champ')}${z(k,'element')}${z(k,'weapon')}</div><div class="badge qbadge">Position ${k+1}<b>${ci!=null?CHAMPS[ci].name:'?'}</b></div>`};
+  return`${z(k,'dps')}<div class="qfig"><img class="qbody" src="${qBodySpr(ci,s.element)}" alt="">${w}${z(k,'champ')}${z(k,'element')}${z(k,'weapon')}</div><div class="badge qbadge">Position ${k+1}${ci!=null?`<b>${CHAMPS[ci].name}</b>`:''}</div>`};
 LOGO.quest=()=>weaponSpr(WEAPONS[1]);
 /* the elemental weapons on the board flicker, drip, swirl and crumble: four frames, about six a second */
 const QANIM={f:0};
@@ -4840,20 +4840,21 @@ function questPuzzle(d){const T=THEMES.quest;
     cats:[{key:'champ',label:'Champions',items:CHAMPS},{key:'element',label:'Elements',items:ELEMS},{key:'weapon',label:'Weapons',items:WEAPONS},{key:'dps',label:'DPS',items:DPSV}],
     slots:[1,2,3,4].map(v=>'Position '+v),fixed:null,sol,checks:null,gen:null,tables:null,logo:LOGO.quest(),intro:T.intro,rules:T.rules(),
     clues:QUEST_CLUES.map(c=>c.t),
-    hints:{mega:['<b>Wren</b> is the <b>fire</b> champion, with the <b>magic staff</b>.','<b>Sable</b> stands in <b>position 4</b>, with the <b>bow</b>.'],
-      mini:['<b>Finn</b> deals either <b>250</b> or <b>500 DPS</b>.','The <b>water</b> champion stands in either <b>position 2</b> or <b>position 3</b>.']}}}
+    hints:{mega:['The <b>battleaxe</b> is in <b>position 3</b>, so <b>Sable</b> stands in <b>position 4</b>.','<b>Wren</b> deals <b>500 DPS</b> and <b>Finn</b> deals <b>250 DPS</b>.'],
+      mini:['The champion with the <b>battleaxe</b> deals either <b>250</b> or <b>500 DPS</b>.','<b>Sable</b> stands in either <b>position 3</b> or <b>position 4</b>.']}}}
 /* the clues, each with a check (s = [{element,weapon,dps}] by position) so the uniqueness test can read them too */
 const QUEST_CLUES=(()=>{const at=(s,k,v)=>s.findIndex(x=>x[k]===v),dps=(s,p)=>DPSV[s[p].dps].v;
   return[
-  {t:'The champion with the <b>bow</b> deals <b>exactly 750 more DPS</b> than <b>Finn</b>.',f:s=>dps(s,at(s,'weapon',2))-dps(s,at(s,'champ',2))===750},
-  {t:'The <b>earth</b> champion is either <b>Bram</b> or <b>Wren</b>.',f:s=>[0,1].includes(s[at(s,'element',1)].champ)},
-  {t:'The champion with the <b>longsword</b> stands <b>directly to the left of</b> the champion with the <b>magic staff</b>.',f:s=>at(s,'weapon',1)+1===at(s,'weapon',0)},
-  {t:'<b>Sable</b> deals <b>exactly 500 more DPS</b> than <b>Wren</b>.',f:s=>dps(s,at(s,'champ',3))-dps(s,at(s,'champ',1))===500},
-  {t:'The <b>water</b> champion stands <b>somewhere to the left of</b> the champion with the <b>bow</b>.',f:s=>at(s,'element',2)<at(s,'weapon',2)},
-  {t:'The <b>air</b> champion is either <b>Bram</b> or <b>Sable</b>.',f:s=>[0,3].includes(s[at(s,'element',3)].champ)},
-  {t:'The champion dealing <b>500 DPS</b> is either the <b>fire</b> or the <b>air</b> champion.',f:s=>[0,3].includes(s[at(s,'dps',1)].element)},
-  {t:'The champion with the <b>magic staff</b> stands <b>somewhere to the left of</b> the <b>water</b> champion.',f:s=>at(s,'weapon',0)<at(s,'element',2)},
-  {t:'The <b>earth</b> champion wields either the <b>longsword</b> or the <b>battleaxe</b>.',f:s=>[1,3].includes(s[at(s,'element',1)].weapon)}]})();
+  {t:'The champion dealing <b>750 DPS</b> is either the <b>earth</b> or the <b>air</b> champion.',f:s=>[1,3].includes(s[at(s,'dps',2)].element)},
+  {t:'<b>Bram</b> stands <b>somewhere to the left of</b> the champion with the <b>magic staff</b>.',f:s=>at(s,'champ',0)<at(s,'weapon',0)},
+  {t:'<b>Wren</b> deals <b>exactly 250 more DPS</b> than <b>Finn</b>.',f:s=>dps(s,at(s,'champ',1))-dps(s,at(s,'champ',2))===250},
+  {t:'The champion with the <b>longsword</b> deals <b>exactly 500 more DPS</b> than the champion with the <b>battleaxe</b>.',f:s=>dps(s,at(s,'weapon',1))-dps(s,at(s,'weapon',3))===500},
+  {t:'The champion dealing <b>250 DPS</b> stands <b>directly to the left of</b> the champion with the <b>bow</b>.',f:s=>at(s,'dps',0)+1===at(s,'weapon',2)},
+  {t:'The champion with the <b>battleaxe</b> stands <b>directly to the left of</b> <b>Sable</b>.',f:s=>at(s,'weapon',3)+1===at(s,'champ',3)},
+  {t:'The champion dealing <b>250 DPS</b> stands <b>somewhere to the left of</b> the <b>air</b> champion.',f:s=>at(s,'dps',0)<at(s,'element',3)},
+  {t:'<b>Wren</b> stands in one of the <b>two middle</b> positions.',f:s=>[1,2].includes(at(s,'champ',1))},
+  {t:'The <b>fire</b> champion stands <b>next to</b> the <b>earth</b> champion.',f:s=>Math.abs(at(s,'element',0)-at(s,'element',1))===1},
+  {t:'The champion with the <b>battleaxe</b> stands in one of the <b>two middle</b> positions.',f:s=>[1,2].includes(at(s,'weapon',3))}]})();
 
 /* the battlefield at morning: a sky warming to the horizon, the sun and its rays, clouds, snowy peaks, a castle on a far hill,
    rolling hills and a pine forest, then a wide meadow of grass, flowers and boulders with a dirt road and the champions' banners */
