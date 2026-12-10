@@ -538,10 +538,14 @@ button{font:inherit;color:inherit}
 .qfig img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
 .quest .zone:not(.full){background:rgba(255,250,235,.6);border-color:rgba(58,42,38,.8)}
 .quest .zone:not(.full) .q{color:rgba(58,42,38,.9)}
-.quest .zone.element,.quest .zone.weapon{position:absolute}
+.quest .zone.element,.quest .zone.weapon,.quest .zone.champ{position:absolute}
+.quest .zone.champ{left:16.7%;width:43.3%;top:35%;height:30%}
+.quest .zone.champ.full{border-color:transparent;background:none}
+.qbadge{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.qbadge b{font-weight:700;color:#7a2a1a}
 .quest .zone.element{left:16.7%;width:43.3%;top:66.7%;height:23.8%}
 .quest .zone.weapon{left:61%;width:39%;top:4.8%;height:92.9%}
-.quest .zone.element .q,.quest .zone.weapon .q{font-size:max(8px,1.15cqw)}
+.quest .zone.element .q,.quest .zone.weapon .q,.quest .zone.champ .q{font-size:max(8px,1.15cqw)}
 .quest .zone.element.full,.quest .zone.weapon.full{border-color:transparent;background:none}
 .quest .zone.dps{width:max(58px,13cqw);height:max(24px,4.6cqw);flex:none;justify-content:center;border-radius:.6cqw}
 .quest .zone.dps .q{font-size:max(9px,1.5cqw)}
@@ -2019,8 +2023,8 @@ THEMES.fridge={theme:'fridge',place:'Stocking the Fridge',tray:'Grocery Bags',sl
 LEVELS.fridge={...LEVELS.medium,theme:'fridge',label:'Daily',daily:true};
 /* Day 8: the dragon hunt, four champions with an element, a weapon and a DPS each, hand-written clues (questPuzzle(), below) */
 THEMES.quest={theme:'quest',place:'The Dragon Hunt',tray:'War Chest',slotAttr:0,make(){return{n:4,A:[]}},
-  intro:'<p>A great red dragon has been spotted beyond the hills, and four champions are gearing up to face it! Work out <b>which element each champion fights with</b>, <b>which weapon they carry</b>, and <b>how much damage per second (DPS)</b> they deal.</p>',
-  rules:()=>'Positions <b>1 to 4</b> go from <b>left to right</b> as you face the champions. <b>Next to</b> means right beside, on either side. <b>Somewhere to the left of</b> means any position further left. The <b>two middle</b> positions are 2 and 3. The champions deal <b>250, 500, 750 and 1000 DPS</b>, one each; <b>more</b> is always about DPS. Give a champion an element and their armor and weapon take it on!'};
+  intro:'<p>A great red dragon has been spotted beyond the hills, and four champions, <b>Bram</b>, <b>Wren</b>, <b>Finn</b> and <b>Sable</b>, are gearing up to face it! Work out <b>where each champion stands</b>, <b>which element they fight with</b>, <b>which weapon they carry</b>, and <b>how much damage per second (DPS)</b> they deal.</p>',
+  rules:()=>'Positions <b>1 to 4</b> go from <b>left to right</b> as you face the champions. <b>Next to</b> means right beside, on either side. <b>Somewhere to the left of</b> means any position further left. Each spot gets one champion, one element, one weapon and one DPS. The champions deal <b>250, 500, 750 and 1000 DPS</b>, one each; <b>more</b> is always about DPS. Give a champion an element and their armor and weapon take it on!'};
 LEVELS.quest={...LEVELS.hard,theme:'quest',label:'Daily',daily:true};
 /*ENGINE-END*/
 
@@ -2223,7 +2227,7 @@ function inner(kind,it,k){
     if(kind==='person'){const h=sl.hat!=null?cat('hat').items[sl.hat]:null;return`<img src="${vetSpr(it,h)}" alt=""><span class="tag">${it.name}</span>`}
     if(kind==='hat'&&sl.person!=null)return`<span class="sr">${it.name}</span>`}
   if(S.pz.theme==='joust')return joustInner(kind,it);  /* Day 6: drawn into the stall's picture; the knight's name and the lance's length show as tags */
-  if(kind==='jacket'||kind==='snack'||kind==='element'||kind==='weapon')return`<span class="sr">${it.aria||it.name}</span>`;  /* Day 5: put on, or in hand; Day 8: worn and wielded, in the champion's picture */  /* Day 5: put on, or in hand, in the friend's picture */
+  if(kind==='jacket'||kind==='snack'||kind==='element'||kind==='weapon'||kind==='champ')return`<span class="sr">${it.aria||it.name}</span>`;  /* Day 5: put on, or in hand; Day 8: worn and wielded, in the champion's picture */  /* Day 5: put on, or in hand, in the friend's picture */
   if(kind==='friend')return`<span class="tag">${it.name}</span><img src="${friendBackSpr(it)}" alt="">`;  /* seen from behind, in their seat */
   if(S.pz.theme==='sleep'&&kind!=='plush')return kind==='girl'?`<span class="tag">${it.name}</span>`:'';  /* she and her blanket are drawn into the bed's picture */
   const src=sprite(kind,it);
@@ -4710,21 +4714,25 @@ const WEAPONS=[{id:'staff',name:'Staff',aria:'Magic staff'},{id:'sword',name:'Lo
 const DPSV=[250,500,750,1000].map(v=>({name:v+' DPS',v,aria:v+' damage per second'}));
 /* the four champions, as you face them, positions 1-4 */
 const CHAMPS=[
-  {skin:'#8d5a3b',hair:'#2b1d16',style:'short',beard:true},
-  {skin:'#f6d0ae',hair:'#c8501e',style:'long',braid:true},
-  {skin:'#e8b88a',hair:'#f2d16b',style:'spiky'},
-  {skin:'#6a4430',hair:'#e6e4ee',style:'ponytail'}];
+  {name:'Bram',aria:'Bram, the bearded champion',skin:'#8d5a3b',hair:'#2b1d16',style:'short',beard:true},
+  {name:'Wren',aria:'Wren, the champion with the red braid',skin:'#f6d0ae',hair:'#c8501e',style:'long',braid:true},
+  {name:'Finn',aria:'Finn, the champion with spiky blond hair',skin:'#e8b88a',hair:'#f2d16b',style:'spiky'},
+  {name:'Sable',aria:'Sable, the champion with the white ponytail',skin:'#6a4430',hair:'#e6e4ee',style:'ponytail'}];
+/* a spot with no champion yet: a grey stand-in with a question mark, who still wears the element and holds the weapon given */
+const QGHOST={skin:'#9a94ac',hair:'#7a748c',style:'short',ghost:true},qChamp=ci=>ci==null||!CHAMPS[ci]?QGHOST:CHAMPS[ci];
 const QF={W:34,H:40,OX:9,OY:16};   /* figure grid; a person's local (x,y) sits at (x+OX, y+OY) */
 /* a champion, standing, facing us: plain traveller's clothes, or dressed in their element's colors with a cape behind */
-function qBodyGrid(ci,ei,expr='smile'){const c=CHAMPS[ci],e=ei!=null?ELEMS[ei]:null,{W,H,OX,OY}=QF,g=grid(W,H);
+function qBodyGrid(ci,ei,expr='smile'){const c=qChamp(ci),e=ei!=null?ELEMS[ei]:null,{W,H,OX,OY}=QF,g=grid(W,H);
   const R=(x,y,w,h,col)=>g.r(x+OX,y+OY,w,h,col),P=(x,y,col)=>g.p(x+OX,y+OY,col);
   if(e){R(1,13,14,11,e.cape);R(0,15,1,8,e.cape);R(15,15,1,8,e.cape);R(1,22,14,1,shade(e.cape,-.25));P(1,13,shade(e.cape,.2));P(14,13,shade(e.cape,.2))}  /* the cape, hanging behind */
   const p=personGrid({...c,shirt:e?e.cloth:'#d9c9a3',pants:e?shade(e.clothD,-.25):'#6a4a32',shoes:'#3a2a20'},{top:2});
-  for(let y=0;y<p.h;y++)for(let x=0;x<16;x++){const v=p.at(x,y);if(v)g.p(x+OX,y-2+OY,v)}
+  const gt=v=>{const n=parseInt(v.slice(1),16),l=((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)/255;return l>.62?'#b4aec4':l>.36?'#9a94ac':'#7e7892'};
+  for(let y=0;y<p.h;y++)for(let x=0;x<16;x++){const v=p.at(x,y);if(v)g.p(x+OX,y-2+OY,c.ghost?gt(v):v)}
+  if(c.ghost){R(5,3,6,7,'#9a94ac');[[6,4],[7,4],[8,4],[9,5],[9,6],[8,7],[7,7],[7,9]].forEach(([x,y])=>P(x,y,'#f4f0fa'))}   /* a question mark for a face */
   const hD=shade(c.hair,-.25);
   if(c.beard){R(4,9,1,3,c.hair);R(11,9,1,3,c.hair);R(4,11,8,1,c.hair);R(5,12,6,1,c.hair);R(5,10,2,1,c.hair);R(9,10,2,1,c.hair);P(6,12,hD);P(9,12,hD)}
   if(c.braid){R(13,12,2,7,c.hair);[13,15,17].forEach(y=>P(13,y,hD));P(14,19,'#f2c14e')}
-  if(!e){R(5,13,6,5,'#8a5a32');R(7,13,2,5,'#d9c9a3');R(4,18,8,1,'#5a3a22');P(7,18,'#c8a060');R(5,21,2,2,'#5a3a22');R(9,21,2,2,'#5a3a22')}   /* a leather vest and belt */
+  if(!e){if(!c.ghost){R(5,13,6,5,'#8a5a32');R(7,13,2,5,'#d9c9a3');R(4,18,8,1,'#5a3a22');P(7,18,'#c8a060');R(5,21,2,2,'#5a3a22');R(9,21,2,2,'#5a3a22')}}   /* a leather vest and belt */
   else{const m=e.metal,mL=shade(m,.35),mD=shade(m,-.3);
     R(2,12,3,3,m);R(11,12,3,3,m);R(2,12,3,1,mL);R(11,12,3,1,mL);R(2,14,3,1,mD);R(11,14,3,1,mD);                 /* pauldrons */
     R(5,13,6,1,e.trim);R(7,13,2,5,e.clothL);R(4,18,8,1,shade(e.clothD,-.3));P(7,18,e.trim);P(8,18,e.trim);   /* collar, a lighter panel, the belt */
@@ -4736,10 +4744,10 @@ function qBodyGrid(ci,ei,expr='smile'){const c=CHAMPS[ci],e=ei!=null?ELEMS[ei]:n
   if(expr==='talk'){R(7,10,2,2,'#7a2a3a')}
   return g}
 const qCrop=g=>{const o=grid(28,40);for(let y=0;y<40;y++)for(let x=0;x<28;x++){const v=g.at(x+6,y);if(v)o.p(x,y,v)}return o};  /* the board shows columns 6-33 of the frame */
-const qBodySpr=(ci,ei,expr='smile')=>spr(`qb${ci}_${ei}_${expr}`,()=>toImg(qCrop(qBodyGrid(ci,ei,expr))));
+const qBodySpr=(ci,ei,expr='smile')=>spr(`qb${ci??'g'}_${ei}_${expr}`,()=>toImg(qCrop(qBodyGrid(ci,ei,expr))));
 /* the weapons, in the same frame as the body (so the two pictures stack), held in the champion's hand on your right.
    f is the animation frame, 0-3. Without an element: plain steel and wood */
-function qWeaponGrid(ci,wi,ei,f){const{W,H}=QF,g=grid(W,H),R=g.r,P=g.p,e=ei!=null?ELEMS[ei].id:null,sk=CHAMPS[ci].skin;
+function qWeaponGrid(ci,wi,ei,f){const{W,H}=QF,g=grid(W,H),R=g.r,P=g.p,e=ei!=null?ELEMS[ei].id:null,sk=qChamp(ci).skin;
   const rr=n=>((f*7+n*13)%17)/17;                                                            /* a steady pseudo-random flicker per frame */
   const flame=(x,y,h,w=1)=>{for(let i=0;i<h;i++){const c=i<h*.35?'#ffe066':i<h*.7?'#ff9a2a':'#e8452c';R(x-(i<h*.5?w-1:0),y-i,1+(i<h*.5?(w-1)*2:0),1,c)}};
   const ember=(x,y)=>P(x,y,f%2?'#ffb347':'#ffe066');
@@ -4796,7 +4804,7 @@ function qWeaponGrid(ci,wi,ei,f){const{W,H}=QF,g=grid(W,H),R=g.r,P=g.p,e=ei!=nul
     if(e==='air'){gust(24.5,11,9,f*.8);for(let i=0;i<2;i++){const y=34-((f*5+i*10)%22);P(20,y,'#ffffff');P(29,y+3,'#ffffff')}}
     grip(33)}
   return g}
-const qWeaponSpr=(ci,wi,ei,f)=>spr(`qw${ci}_${wi}_${ei}_${f}`,()=>toImg(qCrop(qWeaponGrid(ci,wi,ei,f))));
+const qWeaponSpr=(ci,wi,ei,f)=>spr(`qw${ci??'g'}_${wi}_${ei}_${f}`,()=>toImg(qCrop(qWeaponGrid(ci,wi,ei,f))));
 /* the tray: the four elements as little emblems, and the four weapons, plain */
 function elemIconGrid(e){const g=grid(14,14),R=g.r,P=g.p;
   if(e.id==='fire'){[[6,0,2],[5,1,3],[5,2,4],[4,3,5],[3,4,7],[2,5,9],[2,6,10],[1,7,11],[1,8,12],[1,9,12],[2,10,10],[3,11,8],[4,12,6]].forEach(([x,y,w])=>R(x,y,w,1,'#e8452c'));
@@ -4813,36 +4821,39 @@ function weaponTrayGrid(wi){const big=qWeaponGrid(0,wi,null,0),g=grid(18,34);  /
   for(let y=0;y<34;y++)for(let x=0;x<18;x++){const v=big.at(x+16,y+6);if(v&&v!==CHAMPS[0].skin&&v!==shade(CHAMPS[0].skin,.15))g.p(x,y,v)}
   return g}
 const weaponSpr=w=>spr('qt'+w.id,()=>toImg(weaponTrayGrid(WEAPONS.indexOf(w))));
-SPRITE.element=elemSpr;SPRITE.weapon=weaponSpr;
+function champTrayGrid(ci){const b=qBodyGrid(ci,null),g=grid(18,19);for(let y=0;y<19;y++)for(let x=0;x<18;x++){const v=b.at(x+QF.OX-1,y+QF.OY-1);if(v)g.p(x,y,v)}return g}   /* head and shoulders */
+const champSpr=c=>spr('qc'+c.name,()=>toImg(champTrayGrid(CHAMPS.indexOf(c))));
+SPRITE.champ=champSpr;SPRITE.element=elemSpr;SPRITE.weapon=weaponSpr;EMPTY.champ='who?';
 EMPTY.element='element?';EMPTY.weapon='weapon?';EMPTY.dps='DPS?';
-LAYOUT.quest=(k,z)=>{const s=S.slots[k],w=s.weapon!=null?`<img class="qwp" data-q="${k},${s.weapon},${s.element??''}" src="${qWeaponSpr(k,s.weapon,s.element,QANIM.f)}" alt="">`:'';
-  return`${z(k,'dps')}<div class="qfig"><img class="qbody" src="${qBodySpr(k,s.element)}" alt="Champion ${k+1}">${w}${z(k,'element')}${z(k,'weapon')}</div><div class="badge">Position ${k+1}</div>`};
+LAYOUT.quest=(k,z)=>{const s=S.slots[k],ci=s.champ??null,w=s.weapon!=null?`<img class="qwp" data-q="${ci??''},${s.weapon},${s.element??''}" src="${qWeaponSpr(ci,s.weapon,s.element,QANIM.f)}" alt="">`:'';
+  return`${z(k,'dps')}<div class="qfig"><img class="qbody" src="${qBodySpr(ci,s.element)}" alt="">${w}${z(k,'champ')}${z(k,'element')}${z(k,'weapon')}</div><div class="badge qbadge">Position ${k+1}<b>${ci!=null?CHAMPS[ci].name:'?'}</b></div>`};
 LOGO.quest=()=>weaponSpr(WEAPONS[1]);
 /* the elemental weapons on the board flicker, drip, swirl and crumble: four frames, about six a second */
 const QANIM={f:0};
 setInterval(()=>{if(!S||S.pz.theme!=='quest'||document.hidden)return;QANIM.f=(QANIM.f+1)%4;
-  document.querySelectorAll('.qwp[data-q]').forEach(im=>{const[k,w,e]=im.dataset.q.split(',');im.src=qWeaponSpr(+k,+w,e===''?null:+e,QANIM.f)})},170);
+  document.querySelectorAll('.qwp[data-q]').forEach(im=>{const[k,w,e]=im.dataset.q.split(',');im.src=qWeaponSpr(k===''?null:+k,+w,e===''?null:+e,QANIM.f)})},170);
 
 function questPuzzle(d){const T=THEMES.quest;
   /* the answer, position by position: [element, weapon, dps] (indexes into the lists above) */
-  const sol=[[1,1,2],[0,0,1],[2,3,0],[3,2,3]].map(([element,weapon,dps])=>({element,weapon,dps}));
+  const sol=[[0,1,1,2],[1,0,0,1],[2,2,3,0],[3,3,2,3]].map(([champ,element,weapon,dps])=>({champ,element,weapon,dps}));
   return{id:d.id,label:d.label,level:null,theme:'quest',place:T.place,tray:T.tray,anchor:null,stage:0,
-    cats:[{key:'element',label:'Elements',items:ELEMS},{key:'weapon',label:'Weapons',items:WEAPONS},{key:'dps',label:'DPS',items:DPSV}],
-    slots:[1,2,3,4].map(v=>'Position '+v),fixed:CHAMPS,sol,checks:null,gen:null,tables:null,logo:LOGO.quest(),intro:T.intro,rules:T.rules(),
+    cats:[{key:'champ',label:'Champions',items:CHAMPS},{key:'element',label:'Elements',items:ELEMS},{key:'weapon',label:'Weapons',items:WEAPONS},{key:'dps',label:'DPS',items:DPSV}],
+    slots:[1,2,3,4].map(v=>'Position '+v),fixed:null,sol,checks:null,gen:null,tables:null,logo:LOGO.quest(),intro:T.intro,rules:T.rules(),
     clues:QUEST_CLUES.map(c=>c.t),
-    hints:{mega:['The <b>water</b> champion wields the <b>battleaxe</b> in <b>position 3</b>.','The <b>air</b> champion deals <b>1000 DPS</b>.'],
-      mini:['The <b>water</b> champion stands in either <b>position 2</b> or <b>position 3</b>.','The champion with the <b>longsword</b> deals either <b>750</b> or <b>1000 DPS</b>.']}}}
+    hints:{mega:['<b>Wren</b> is the <b>fire</b> champion, with the <b>magic staff</b>.','<b>Sable</b> stands in <b>position 4</b>, with the <b>bow</b>.'],
+      mini:['<b>Finn</b> deals either <b>250</b> or <b>500 DPS</b>.','The <b>water</b> champion stands in either <b>position 2</b> or <b>position 3</b>.']}}}
 /* the clues, each with a check (s = [{element,weapon,dps}] by position) so the uniqueness test can read them too */
 const QUEST_CLUES=(()=>{const at=(s,k,v)=>s.findIndex(x=>x[k]===v),dps=(s,p)=>DPSV[s[p].dps].v;
   return[
-  {t:'The champion with the <b>staff</b> stands <b>next to</b> the champion with the <b>longsword</b>.',f:s=>Math.abs(at(s,'weapon',0)-at(s,'weapon',1))===1},
-  {t:'The champion dealing <b>750 DPS</b> stands <b>somewhere to the left of</b> the <b>water</b> champion.',f:s=>at(s,'dps',2)<at(s,'element',2)},
-  {t:'The champion with the <b>longsword</b> deals <b>exactly 500 more DPS</b> than the champion with the <b>battleaxe</b>.',f:s=>dps(s,at(s,'weapon',1))-dps(s,at(s,'weapon',3))===500},
-  {t:'The <b>fire</b> champion stands <b>next to</b> the champion with the <b>longsword</b>.',f:s=>Math.abs(at(s,'element',0)-at(s,'weapon',1))===1},
-  {t:'The champion dealing <b>500 DPS</b> stands in one of the <b>two middle</b> positions.',f:s=>[1,2].includes(at(s,'dps',1))},
-  {t:'The <b>air</b> champion deals <b>exactly 250 more DPS</b> than the <b>earth</b> champion.',f:s=>dps(s,at(s,'element',3))-dps(s,at(s,'element',1))===250},
-  {t:'The champion with the <b>staff</b> stands <b>somewhere to the left of</b> the champion with the <b>battleaxe</b>.',f:s=>at(s,'weapon',0)<at(s,'weapon',3)},
-  {t:'The <b>water</b> champion stands <b>somewhere to the left of</b> the champion dealing <b>1000 DPS</b>.',f:s=>at(s,'element',2)<at(s,'dps',3)}]})();
+  {t:'The champion with the <b>bow</b> deals <b>exactly 750 more DPS</b> than <b>Finn</b>.',f:s=>dps(s,at(s,'weapon',2))-dps(s,at(s,'champ',2))===750},
+  {t:'The <b>earth</b> champion is either <b>Bram</b> or <b>Wren</b>.',f:s=>[0,1].includes(s[at(s,'element',1)].champ)},
+  {t:'The champion with the <b>longsword</b> stands <b>directly to the left of</b> the champion with the <b>magic staff</b>.',f:s=>at(s,'weapon',1)+1===at(s,'weapon',0)},
+  {t:'<b>Sable</b> deals <b>exactly 500 more DPS</b> than <b>Wren</b>.',f:s=>dps(s,at(s,'champ',3))-dps(s,at(s,'champ',1))===500},
+  {t:'The <b>water</b> champion stands <b>somewhere to the left of</b> the champion with the <b>bow</b>.',f:s=>at(s,'element',2)<at(s,'weapon',2)},
+  {t:'The <b>air</b> champion is either <b>Bram</b> or <b>Sable</b>.',f:s=>[0,3].includes(s[at(s,'element',3)].champ)},
+  {t:'The champion dealing <b>500 DPS</b> is either the <b>fire</b> or the <b>air</b> champion.',f:s=>[0,3].includes(s[at(s,'dps',1)].element)},
+  {t:'The champion with the <b>magic staff</b> stands <b>somewhere to the left of</b> the <b>water</b> champion.',f:s=>at(s,'weapon',0)<at(s,'element',2)},
+  {t:'The <b>earth</b> champion wields either the <b>longsword</b> or the <b>battleaxe</b>.',f:s=>[1,3].includes(s[at(s,'element',1)].weapon)}]})();
 
 /* the battlefield at morning: a sky warming to the horizon, the sun and its rays, clouds, snowy peaks, a castle on a far hill,
    rolling hills and a pine forest, then a wide meadow of grass, flowers and boulders with a dirt road and the champions' banners */
