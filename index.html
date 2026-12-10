@@ -530,6 +530,24 @@ button{font:inherit;color:inherit}
 .fridge .zone .tag{font-size:max(9px,1.3cqw);margin:-.5cqw 0 0}
 .fridge .shelf{position:absolute;left:-10.3cqw;bottom:3.25cqw;transform:translateX(-50%);z-index:3;pointer-events:none}  /* on the open left door, level with its shelf; pinned to the spot's bottom, since a filled spot grows upward */
 .fridge .zone.food.full img[src]{transform-origin:50% 100%}
+/* Day 8, the dragon hunt: four champions on a battlefield, a DPS tag over each head, the element worn and the weapon held
+   (both drawn into the champion's two stacked pictures, with the drop spots on top). Picture 30x42 px = 21 x 29.4 cqw */
+.quest .line{left:4%;right:4%;bottom:2%;gap:1.2cqw}
+.quest .slot{gap:.4cqw}
+.qfig{position:relative;width:21cqw;height:29.4cqw;flex:none}
+.qfig img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.quest .zone:not(.full){background:rgba(255,250,235,.6);border-color:rgba(58,42,38,.8)}
+.quest .zone:not(.full) .q{color:rgba(58,42,38,.9)}
+.quest .zone.element,.quest .zone.weapon{position:absolute}
+.quest .zone.element{left:16.7%;width:43.3%;top:66.7%;height:23.8%}
+.quest .zone.weapon{left:61%;width:39%;top:4.8%;height:92.9%}
+.quest .zone.element .q,.quest .zone.weapon .q{font-size:max(8px,1.15cqw)}
+.quest .zone.element.full,.quest .zone.weapon.full{border-color:transparent;background:none}
+.quest .zone.dps{width:max(58px,13cqw);height:max(24px,4.6cqw);flex:none;justify-content:center;border-radius:.6cqw}
+.quest .zone.dps .q{font-size:max(9px,1.5cqw)}
+.quest .zone.dps.full{border:none;background:none}
+.quest .zone .ptag,.token[data-kind="dps"] .ptag{font:max(9px,1.55cqw)/1 "Press Start 2P",monospace;background:#fff3c4;color:#b0301f;border:max(2px,.3cqw) solid var(--ink);border-radius:.5cqw;padding:.5cqw .7cqw;box-shadow:0 max(2px,.3cqw) 0 rgba(0,0,0,.3);pointer-events:none;white-space:nowrap}
+.token[data-kind="dps"] .ptag{font-size:10px;padding:5px 5px}
 .tokens:has(.token[data-kind="food"]){max-width:560px}
 .gradwrap{position:absolute;inset:0}
 .conf{position:absolute;inset:0;z-index:400;pointer-events:none}
@@ -1999,6 +2017,11 @@ THEMES.fridge={theme:'fridge',place:'Stocking the Fridge',tray:'Grocery Bags',sl
   intro:'<p>The groceries are in, and friends are coming over for a dinner party tonight! Work out <b>where everything goes in the fridge</b>: three shelves with four spots on each, one spot for each of the twelve groceries.</p>',
   rules:()=>'The shelves are the <b>top</b>, <b>middle</b> and <b>bottom</b> shelf, with four spots on each, left to right as you face the fridge. <b>Directly above</b> and <b>directly below</b> mean in the same spot, one shelf up or down. <b>Next to</b> means right beside, on the same shelf. <b>Directly to the left of</b> means the very next spot to the left, on the same shelf. <b>Between</b> means right beside both of them, on the same shelf. The <b>corners</b> are the two end spots of the top and bottom shelves, and the <b>ends of a shelf</b> are its leftmost and rightmost spots.'};
 LEVELS.fridge={...LEVELS.medium,theme:'fridge',label:'Daily',daily:true};
+/* Day 8: the dragon hunt, four champions with an element, a weapon and a DPS each, hand-written clues (questPuzzle(), below) */
+THEMES.quest={theme:'quest',place:'The Dragon Hunt',tray:'War Chest',slotAttr:0,make(){return{n:4,A:[]}},
+  intro:'<p>A great red dragon has been spotted beyond the hills, and four champions are gearing up to face it! Work out <b>which element each champion fights with</b>, <b>which weapon they carry</b>, and <b>how much damage per second (DPS)</b> they deal.</p>',
+  rules:()=>'Positions <b>1 to 4</b> go from <b>left to right</b> as you face the champions. <b>Next to</b> means right beside, on either side. <b>Somewhere to the left of</b> means any position further left. The <b>two middle</b> positions are 2 and 3. The champions deal <b>250, 500, 750 and 1000 DPS</b>, one each; <b>more</b> is always about DPS. Give a champion an element and their armor and weapon take it on!'};
+LEVELS.quest={...LEVELS.hard,theme:'quest',label:'Daily',daily:true};
 /*ENGINE-END*/
 
 function gridPuzzle(lv,seed,id,label){const cfg=LEVELS[lv],T=THEMES[cfg.theme],g=gridGen(seed,T,cfg),{A,n,X0}=g,sa=T.slotAttr;
@@ -2193,14 +2216,14 @@ const ptagHtml=(kind,it)=>kind==='coin'?`<span class="ptag coin">${it.short}</sp
 const TAGTOP=new Set(['student','person','pet','animal','astro']);
 function inner(kind,it,k){
   if(!it)return`<span class="q">${EMPTY[kind]||'?'}</span>`;
-  if(kind==='price'||kind==='coin')return ptagHtml(kind,it);
+  if(kind==='price'||kind==='coin'||kind==='dps')return ptagHtml(kind,it);
   if(kind==='height')return`<span class="htag">${it.name}</span>`;  /* a big height tag that fills its spot, easy to grab again */
   if(kind==='rider')return`<span class="tag">${it.name}</span><img src="${seatedSpr(it)}" alt="" style="height:${(riderRows(it.h)*PXU).toFixed(2)}cqw;width:${(24*PXU).toFixed(2)}cqw">`;  /* name tag rides just above the head */
   if(S.pz.theme==='vet'){const sl=S.slots[k];
     if(kind==='person'){const h=sl.hat!=null?cat('hat').items[sl.hat]:null;return`<img src="${vetSpr(it,h)}" alt=""><span class="tag">${it.name}</span>`}
     if(kind==='hat'&&sl.person!=null)return`<span class="sr">${it.name}</span>`}
   if(S.pz.theme==='joust')return joustInner(kind,it);  /* Day 6: drawn into the stall's picture; the knight's name and the lance's length show as tags */
-  if(kind==='jacket'||kind==='snack')return`<span class="sr">${it.aria||it.name}</span>`;  /* Day 5: put on, or in hand, in the friend's picture */
+  if(kind==='jacket'||kind==='snack'||kind==='element'||kind==='weapon')return`<span class="sr">${it.aria||it.name}</span>`;  /* Day 5: put on, or in hand; Day 8: worn and wielded, in the champion's picture */  /* Day 5: put on, or in hand, in the friend's picture */
   if(kind==='friend')return`<span class="tag">${it.name}</span><img src="${friendBackSpr(it)}" alt="">`;  /* seen from behind, in their seat */
   if(S.pz.theme==='sleep'&&kind!=='plush')return kind==='girl'?`<span class="tag">${it.name}</span>`:'';  /* she and her blanket are drawn into the bed's picture */
   const src=sprite(kind,it);
@@ -4671,6 +4694,203 @@ CELEBRATE.fridge=({layer,actor})=>{const W=360,H=170,wrap=document.createElement
     const ft=(t-fstart)%FC;
     bubs.forEach(b=>{const on=b.feast?t>=fstart&&ft>=b.t0&&ft<b.t1:t>=b.t0&&t<b.t1,p=on?(b.pos()||[0,0]):[0,0];b.a.at(p[0],p[1],{o:on?1:0,z:5})})};
   return{msg:'Dinner is served! Cheers!',dur:DUR,loop:true,step}};
+
+/* ---------- Day 8: the Dragon Hunt. Four champions in a row, each to be given an element, a weapon and a damage per second ----------
+   Positions 1-4 are the slots (left to right as you face them). A champion's element dresses them (tunic, pauldrons, cape)
+   and charges whatever weapon they hold: 4 weapons x 4 elements = 16 elemental weapons, each with its own 4-frame animation
+   (plus the plain weapon before an element is given). Board sprite pixel = 21/36 cqw. */
+const ELEMS=[
+  {id:'fire',name:'Fire',aria:'Fire element',cloth:'#c8341f',clothL:'#e8583a',clothD:'#8a2216',trim:'#f2c14e',metal:'#e8a040',cape:'#9a2418',glow:'#ffb347',hot:'#ffe066'},
+  {id:'earth',name:'Earth',aria:'Earth element',cloth:'#5a7a34',clothL:'#7a9a48',clothD:'#3e5624',trim:'#c8a060',metal:'#9a8a6a',cape:'#4a3a22',glow:'#9cc85a',hot:'#e8c060'},
+  {id:'water',name:'Water',aria:'Water element',cloth:'#2a6fb8',clothL:'#4a90d8',clothD:'#1d4f8a',trim:'#bfe9ff',metal:'#8ab8d8',cape:'#1a3a6a',glow:'#7fd0ff',hot:'#e0f6ff'},
+  {id:'air',name:'Air',aria:'Air element',cloth:'#dbeef5',clothL:'#ffffff',clothD:'#a8c8d8',trim:'#7fc8e0',metal:'#d8e4ee',cape:'#8fb8d0',glow:'#e8fbff',hot:'#ffffff'}];
+const WEAPONS=[{id:'staff',name:'Staff',aria:'Magic staff'},{id:'sword',name:'Longsword',aria:'Longsword'},{id:'bow',name:'Bow',aria:'Bow and arrows'},{id:'axe',name:'Battleaxe',aria:'Battleaxe'}];
+const DPSV=[250,500,750,1000].map(v=>({name:v+' DPS',v,aria:v+' damage per second'}));
+/* the four champions, as you face them, positions 1-4 */
+const CHAMPS=[
+  {skin:'#8d5a3b',hair:'#2b1d16',style:'short',beard:true},
+  {skin:'#f6d0ae',hair:'#c8501e',style:'long',braid:true},
+  {skin:'#e8b88a',hair:'#f2d16b',style:'spiky'},
+  {skin:'#6a4430',hair:'#e6e4ee',style:'ponytail'}];
+const QF={W:34,H:40,OX:9,OY:16};   /* figure grid; a person's local (x,y) sits at (x+OX, y+OY) */
+/* a champion, standing, facing us: plain traveller's clothes, or dressed in their element's colors with a cape behind */
+function qBodyGrid(ci,ei,expr='smile'){const c=CHAMPS[ci],e=ei!=null?ELEMS[ei]:null,{W,H,OX,OY}=QF,g=grid(W,H);
+  const R=(x,y,w,h,col)=>g.r(x+OX,y+OY,w,h,col),P=(x,y,col)=>g.p(x+OX,y+OY,col);
+  if(e){R(1,13,14,11,e.cape);R(0,15,1,8,e.cape);R(15,15,1,8,e.cape);R(1,22,14,1,shade(e.cape,-.25));P(1,13,shade(e.cape,.2));P(14,13,shade(e.cape,.2))}  /* the cape, hanging behind */
+  const p=personGrid({...c,shirt:e?e.cloth:'#d9c9a3',pants:e?shade(e.clothD,-.25):'#6a4a32',shoes:'#3a2a20'},{top:2});
+  for(let y=0;y<p.h;y++)for(let x=0;x<16;x++){const v=p.at(x,y);if(v)g.p(x+OX,y-2+OY,v)}
+  const hD=shade(c.hair,-.25);
+  if(c.beard){R(4,9,1,3,c.hair);R(11,9,1,3,c.hair);R(4,11,8,1,c.hair);R(5,12,6,1,c.hair);R(5,10,2,1,c.hair);R(9,10,2,1,c.hair);P(6,12,hD);P(9,12,hD)}
+  if(c.braid){R(13,12,2,7,c.hair);[13,15,17].forEach(y=>P(13,y,hD));P(14,19,'#f2c14e')}
+  if(!e){R(5,13,6,5,'#8a5a32');R(7,13,2,5,'#d9c9a3');R(4,18,8,1,'#5a3a22');P(7,18,'#c8a060');R(5,21,2,2,'#5a3a22');R(9,21,2,2,'#5a3a22')}   /* a leather vest and belt */
+  else{const m=e.metal,mL=shade(m,.35),mD=shade(m,-.3);
+    R(2,12,3,3,m);R(11,12,3,3,m);R(2,12,3,1,mL);R(11,12,3,1,mL);R(2,14,3,1,mD);R(11,14,3,1,mD);                 /* pauldrons */
+    R(5,13,6,1,e.trim);R(7,13,2,5,e.clothL);R(4,18,8,1,shade(e.clothD,-.3));P(7,18,e.trim);P(8,18,e.trim);   /* collar, a lighter panel, the belt */
+    R(5,19,6,1,e.cloth);R(6,20,4,1,e.trim);                                                                   /* the tabard's hem */
+    const em={fire:[[7,15],[8,14],[8,15],[7,16],[8,16],[6,16],[9,16]],earth:[[7,14],[8,14],[6,15],[9,15],[7,16],[8,16]],water:[[8,14],[7,15],[8,15],[7,16],[8,16],[9,16]],air:[[6,15],[7,14],[8,14],[9,15],[8,16],[7,16]]}[e.id];
+    em.forEach(([x,y])=>P(x,y,e.hot===e.cloth?e.trim:e.id==='air'?e.trim:e.hot));                           /* the element's sign on the chest */
+    R(4,23,3,1,shade(m,-.15));R(9,23,3,1,shade(m,-.15))}                                                       /* boot cuffs */
+  if(expr==='laugh'){R(6,7,1,2,c.skin);R(9,7,1,2,c.skin);P(5,8,K);P(6,7,K);P(7,8,K);P(8,8,K);P(9,7,K);P(10,8,K);R(6,10,4,2,'#7a2a3a');R(7,11,2,1,'#ff8fa8')}
+  if(expr==='talk'){R(7,10,2,2,'#7a2a3a')}
+  return g}
+const qCrop=g=>{const o=grid(28,40);for(let y=0;y<40;y++)for(let x=0;x<28;x++){const v=g.at(x+6,y);if(v)o.p(x,y,v)}return o};  /* the board shows columns 6-33 of the frame */
+const qBodySpr=(ci,ei,expr='smile')=>spr(`qb${ci}_${ei}_${expr}`,()=>toImg(qCrop(qBodyGrid(ci,ei,expr))));
+/* the weapons, in the same frame as the body (so the two pictures stack), held in the champion's hand on your right.
+   f is the animation frame, 0-3. Without an element: plain steel and wood */
+function qWeaponGrid(ci,wi,ei,f){const{W,H}=QF,g=grid(W,H),R=g.r,P=g.p,e=ei!=null?ELEMS[ei].id:null,sk=CHAMPS[ci].skin;
+  const rr=n=>((f*7+n*13)%17)/17;                                                            /* a steady pseudo-random flicker per frame */
+  const flame=(x,y,h,w=1)=>{for(let i=0;i<h;i++){const c=i<h*.35?'#ffe066':i<h*.7?'#ff9a2a':'#e8452c';R(x-(i<h*.5?w-1:0),y-i,1+(i<h*.5?(w-1)*2:0),1,c)}};
+  const ember=(x,y)=>P(x,y,f%2?'#ffb347':'#ffe066');
+  const drop=(x,y)=>{P(x,y,'#7fd0ff');P(x,y+1,'#2f86d6')};
+  const gust=(cx,cy,r,ph)=>{for(let a=0;a<10;a++){const t=ph+a*.42,x=Math.round(cx+Math.cos(t)*r),y=Math.round(cy+Math.sin(t)*r*.5);P(x,y,a>6?'#ffffff':'#bfe9f5')}};
+  const pebble=(x,y)=>{P(x,y,'#8a7a6a');P(x+1,y,'#6a5a4a')};
+  const leaf=(x,y)=>{P(x,y,'#6aa84a');P(x+1,y-1,'#9cc85a')};
+  const grip=y=>{R(22,y,2,2,sk);P(22,y,shade(sk,.15))};
+  if(wi===0){  /* the magic staff: a gnarled pole, an orb in a claw at the top */
+    const wood=e==='earth'?'#6a4a2a':e==='air'?'#d8c8a8':e==='water'?'#5a6a7a':e==='fire'?'#5a2a1a':'#8a5a32',woodL=shade(wood,.3);
+    R(24,9,2,31,wood);R(24,9,1,31,woodL);[14,22,30].forEach(y=>P(25,y,shade(wood,-.3)));
+    R(22,6,1,4,wood);R(27,6,1,4,wood);P(23,9,wood);P(26,9,wood);                               /* the claw */
+    const orb=e==='fire'?['#ff7a2a','#ffe066','#c8341f']:e==='earth'?['#9a8a6a','#c8b890','#6a5a4a']:e==='water'?['#3fa8ec','#d8f4ff','#1d5f9a']:e==='air'?['#e8fbff','#ffffff','#9ad0e4']:['#c8d0e0','#ffffff','#8a94a8'];
+    R(23,3,4,5,orb[0]);R(22,4,6,3,orb[0]);P(23,4,orb[1]);P(24,3,orb[1]);R(23,7,4,1,orb[2]);P(27,5,orb[2]);
+    if(e==='fire'){flame(25,2,4+Math.round(rr(1)*3),2);flame(23,3,2+Math.round(rr(2)*2));flame(27,3,2+Math.round(rr(3)*2));ember(22+f,0+((f*3)%4));ember(28-f%3,1+f%2)}
+    if(e==='earth'){R(22,3,1,2,'#6aa84a');R(27,4,1,2,'#6aa84a');P(24,2,'#9cc85a');for(let y=12;y<36;y+=4)P(y%8?23:26,y+((y/4)%2),'#6aa84a');
+      const a=f*Math.PI/2;[0,2.1,4.2].forEach(o=>pebble(Math.round(24.5+Math.cos(a+o)*6),Math.round(5+Math.sin(a+o)*3)))}
+    if(e==='water'){P(23+f%3,5,'#ffffff');drop(25,8+(f*3)%10);drop(23,12+(f*4+5)%12);P(24,39,'#7fd0ff');P(26,39,'#7fd0ff');R(21,2,1,1,f%2?'#d8f4ff':null)}
+    if(e==='air'){gust(24.5,5,6,f*.8);gust(24.5,22,4,-f*.8+1);P(21,8+f,'#ffffff');P(29,10-f,'#ffffff')}
+    grip(33)}
+  if(wi===1){  /* the longsword, point up */
+    const bl=e==='fire'?['#ff8a3a','#ffe066','#c8341f']:e==='earth'?['#9a8a72','#e8b84a','#6a5a4a']:e==='water'?['#5ec8f0','#e0f6ff','#2f86d6']:e==='air'?['#e8f6fa','#ffffff','#9ad0e4']:['#c8d0da','#eef2f6','#8a94a8'];
+    R(22,10,3,22,bl[0]);R(23,10,1,22,bl[1]);R(24,10,1,22,bl[2]);R(23,7,1,3,bl[0]);R(22,9,3,1,bl[0]);P(23,6,bl[1]);   /* blade and point */
+    const gd=e==='earth'?'#6a4a2a':e==='water'?'#bfe9ff':e==='air'?'#c8d8e8':'#e8c45a';R(19,32,9,2,gd);P(19,32,shade(gd,.3));P(27,33,shade(gd,-.3));  /* crossguard */
+    R(23,34,1,4,'#5a3a22');R(22,38,3,2,gd);                                                    /* grip, pommel */
+    if(e==='fire'){for(let y=12;y<31;y+=3){const h=1+Math.round(rr(y)*3);flame(21,y,h);flame(25,y+1,1+Math.round(rr(y+1)*3))}ember(20+(f%2)*6,4+((f*5)%7));ember(26-(f%2)*5,2+((f*3)%6))}
+    if(e==='earth'){[[22,15],[24,20],[22,25]].forEach(([x,y])=>P(x,y,'#e8b84a'));R(22,34,3,1,'#6aa84a');P(21,35,'#6aa84a');P(25,36,'#6aa84a');
+      pebble(19,8+(f*3)%14);pebble(26,20-(f*4)%12);if(f%2)P(20,30,'#c8b890')}
+    if(e==='water'){const y=10+(f*5)%20;R(22,y,3,2,'#e0f6ff');drop(19,34+(f%2));drop(27,35-(f%2));drop(21,4-(f%2)+4);P(26,12+f*4,'#7fd0ff')}
+    if(e==='air'){for(let i=0;i<3;i++){const y=28-((f*4+i*8)%24);R(i%2?26:19,y,1,3,'#ffffff');P(i%2?27:18,y+1,'#bfe9f5')}P(23,4-f%2,'#ffffff');gust(23,20,5,f*.9)}
+    grip(34)}
+  if(wi===2){  /* the bow, held at chest height, an arrow ready on the string */
+    const lw=e==='fire'?'#6a2418':e==='earth'?'#6a4a2a':e==='water'?'#3f8ac8':e==='air'?'#f4f8fa':'#a8703e',lL=shade(lw,.3);
+    const arc=y=>Math.round(28+3*Math.sin(Math.PI*(y-15)/24));                                 /* the limbs bow out to the right */
+    for(let y=15;y<=39;y++){R(arc(y),y,2,1,lw);P(arc(y),y,lL)}
+    const st=e==='water'?'#bfe9ff':e==='air'?'#ffffff':e==='fire'?'#ffd36a':'#fff3dc';
+    for(let y=16;y<=38;y++)P(24+(e==='water'&&((y+f)%6<2)?1:0),y,st);                          /* the string (a rippling thread of water) */
+    R(29,26,3,5,'#5a3a22');R(29,27,3,1,'#8a5a32');                                              /* the leather grip */
+    R(18,28,12,1,'#c8a878');R(16,27,2,1,'#e8e0d0');R(16,29,2,1,'#e8e0d0');                       /* the arrow, fletching on the left */
+    const head=e==='fire'?'#ffb347':e==='earth'?'#8a7a6a':e==='water'?'#7fd0ff':e==='air'?'#ffffff':'#c8d0da';R(30,27,2,3,head);P(32,28,head);
+    R(27,27,2,3,sk);P(23,28,sk);R(22,29,2,2,sk);                                                  /* hands on grip and string */
+    if(e==='fire'){flame(31,27,3+Math.round(rr(4)*2),1);flame(28,14,2+Math.round(rr(5)*2));flame(28,39,2);ember(30+f%2,22-((f*3)%6))}
+    if(e==='earth'){leaf(31,18);leaf(31,35);leaf(30,23);P(27,16,'#9cc85a');leaf(27-f%2,19+f*4)}
+    if(e==='water'){drop(29,32+(f*3)%6);drop(31,30+(f*2)%6);P(30,15,f%2?'#e0f6ff':'#7fd0ff')}
+    if(e==='air'){for(let i=0;i<3;i++){const x=19+((f*3+i*5)%14);P(x,25,'#ffffff');P(x+1,25,'#bfe9f5')}P(29,17,'#ffffff');P(31,14,'#e8f0f4');P(32,15,'#e8f0f4');gust(25,28,6,f*.9)}}
+  if(wi===3){  /* the battleaxe: a double head on a long haft */
+    const hw=e==='earth'?'#6a4a2a':e==='water'?'#4a5a6a':e==='air'?'#d8c8a8':e==='fire'?'#4a2418':'#8a5a32';R(24,9,2,31,hw);R(24,9,1,31,shade(hw,.3));
+    const hd=e==='fire'?['#ff6a2a','#ffe066','#9a2418']:e==='earth'?['#8a7a6a','#c8b890','#5a4a3a']:e==='water'?['#9ad8f4','#ffffff','#3f8ac8']:e==='air'?['#e8eef4','#ffffff','#9ab0c4']:['#b8c0ca','#eef2f6','#6a7480'];
+    for(let i=0;i<7;i++){const h=3+i;R(23-i-1,12-((h>>1)),1,h,hd[0]);R(26+i,12-((h>>1)),1,h,hd[0])}   /* two blades fanning out */
+    R(16,8,1,9,hd[1]);R(33,8,1,9,hd[1]);R(16,8,1,1,hd[2]);R(33,16,1,1,hd[2]);R(22,10,4,5,hd[2]);R(23,9,2,1,hd[0]);
+    if(e==='fire'){flame(17,7,2+Math.round(rr(6)*3));flame(32,7,2+Math.round(rr(7)*3));flame(25,7,3+Math.round(rr(8)*2),2);ember(19+(f*2)%10,3-((f)%3)+2)}
+    if(e==='earth'){P(19,11,'#e8b84a');P(20,12,'#e8b84a');P(29,10,'#e8b84a');P(30,12,'#e8b84a');R(18,8,2,1,'#6aa84a');R(30,8,2,1,'#6aa84a');pebble(18,19+(f*4)%16);pebble(30,24-(f*3)%10)}
+    if(e==='water'){P(16+(f%2),7,'#ffffff');P(33-(f%2),17,'#ffffff');[17,20,29,32].forEach((x,i)=>R(x,16+((i+f)%2),1,2,'#bfe9ff'));drop(20,19+(f*4)%14);drop(29,22+(f*3)%10)}
+    if(e==='air'){gust(24.5,11,9,f*.8);for(let i=0;i<2;i++){const y=34-((f*5+i*10)%22);P(20,y,'#ffffff');P(29,y+3,'#ffffff')}}
+    grip(33)}
+  return g}
+const qWeaponSpr=(ci,wi,ei,f)=>spr(`qw${ci}_${wi}_${ei}_${f}`,()=>toImg(qCrop(qWeaponGrid(ci,wi,ei,f))));
+/* the tray: the four elements as little emblems, and the four weapons, plain */
+function elemIconGrid(e){const g=grid(14,14),R=g.r,P=g.p;
+  if(e.id==='fire'){[[6,0,2],[5,1,3],[5,2,4],[4,3,5],[3,4,7],[2,5,9],[2,6,10],[1,7,11],[1,8,12],[1,9,12],[2,10,10],[3,11,8],[4,12,6]].forEach(([x,y,w])=>R(x,y,w,1,'#e8452c'));
+    [[6,5,2],[5,6,4],[5,7,5],[4,8,6],[4,9,6],[5,10,4]].forEach(([x,y,w])=>R(x,y,w,1,'#ff9a2a'));[[6,8,2],[6,9,3],[6,10,2]].forEach(([x,y,w])=>R(x,y,w,1,'#ffe066'));P(3,2,'#ffb347');P(10,3,'#ffb347')}
+  if(e.id==='earth'){[[3,6,8],[2,7,10],[1,8,12],[1,9,12],[1,10,12],[2,11,10],[3,12,8]].forEach(([x,y,w])=>R(x,y,w,1,'#8a7a6a'));R(2,7,4,1,'#b0a088');R(3,8,2,1,'#c8b890');R(8,10,4,1,'#6a5a4a');P(6,9,'#6a5a4a');
+    R(6,2,1,5,'#5a8a3a');R(3,2,3,2,'#6aa84a');R(7,1,3,2,'#6aa84a');P(4,2,'#9cc85a');P(8,1,'#9cc85a')}
+  if(e.id==='water'){[[6,0,2],[6,1,2],[5,2,4],[5,3,4],[4,4,6],[3,5,8],[3,6,8],[2,7,10],[2,8,10],[2,9,10],[3,10,8],[4,11,6],[5,12,4]].forEach(([x,y,w])=>R(x,y,w,1,'#2f86d6'));
+    R(4,6,2,3,'#7fd0ff');P(4,5,'#d8f4ff');P(5,6,'#d8f4ff');R(8,9,2,2,'#1d5f9a')}
+  if(e.id==='air'){const c='#9ad0e4',l='#ffffff';R(2,3,7,1,c);P(9,2,c);P(10,1,c);P(11,2,c);P(11,3,c);P(10,4,c);R(1,6,10,1,c);P(11,7,c);P(12,8,c);P(11,9,c);P(10,9,c);R(3,10,6,1,c);P(2,9,c);
+    R(4,12,6,1,c);P(10,11,c);R(3,3,3,1,l);R(3,6,4,1,l);R(4,10,2,1,l)}
+  return g}
+const elemSpr=e=>spr('qe'+e.id,()=>toImg(elemIconGrid(e)));
+function weaponTrayGrid(wi){const big=qWeaponGrid(0,wi,null,0),g=grid(18,34);  /* the plain weapon, cropped out of the figure frame, no hand */
+  for(let y=0;y<34;y++)for(let x=0;x<18;x++){const v=big.at(x+16,y+6);if(v&&v!==CHAMPS[0].skin&&v!==shade(CHAMPS[0].skin,.15))g.p(x,y,v)}
+  return g}
+const weaponSpr=w=>spr('qt'+w.id,()=>toImg(weaponTrayGrid(WEAPONS.indexOf(w))));
+SPRITE.element=elemSpr;SPRITE.weapon=weaponSpr;
+EMPTY.element='element?';EMPTY.weapon='weapon?';EMPTY.dps='DPS?';
+LAYOUT.quest=(k,z)=>{const s=S.slots[k],w=s.weapon!=null?`<img class="qwp" data-q="${k},${s.weapon},${s.element??''}" src="${qWeaponSpr(k,s.weapon,s.element,QANIM.f)}" alt="">`:'';
+  return`${z(k,'dps')}<div class="qfig"><img class="qbody" src="${qBodySpr(k,s.element)}" alt="Champion ${k+1}">${w}${z(k,'element')}${z(k,'weapon')}</div><div class="badge">Position ${k+1}</div>`};
+LOGO.quest=()=>weaponSpr(WEAPONS[1]);
+/* the elemental weapons on the board flicker, drip, swirl and crumble: four frames, about six a second */
+const QANIM={f:0};
+setInterval(()=>{if(!S||S.pz.theme!=='quest'||document.hidden)return;QANIM.f=(QANIM.f+1)%4;
+  document.querySelectorAll('.qwp[data-q]').forEach(im=>{const[k,w,e]=im.dataset.q.split(',');im.src=qWeaponSpr(+k,+w,e===''?null:+e,QANIM.f)})},170);
+
+function questPuzzle(d){const T=THEMES.quest;
+  /* the answer, position by position: [element, weapon, dps] (indexes into the lists above) */
+  const sol=[[1,1,2],[0,0,1],[2,3,0],[3,2,3]].map(([element,weapon,dps])=>({element,weapon,dps}));
+  return{id:d.id,label:d.label,level:null,theme:'quest',place:T.place,tray:T.tray,anchor:null,stage:0,
+    cats:[{key:'element',label:'Elements',items:ELEMS},{key:'weapon',label:'Weapons',items:WEAPONS},{key:'dps',label:'DPS',items:DPSV}],
+    slots:[1,2,3,4].map(v=>'Position '+v),fixed:CHAMPS,sol,checks:null,gen:null,tables:null,logo:LOGO.quest(),intro:T.intro,rules:T.rules(),
+    clues:QUEST_CLUES.map(c=>c.t),
+    hints:{mega:['The <b>water</b> champion wields the <b>battleaxe</b> in <b>position 3</b>.','The <b>air</b> champion deals <b>1000 DPS</b>.'],
+      mini:['The <b>water</b> champion stands in either <b>position 2</b> or <b>position 3</b>.','The champion with the <b>longsword</b> deals either <b>750</b> or <b>1000 DPS</b>.']}}}
+/* the clues, each with a check (s = [{element,weapon,dps}] by position) so the uniqueness test can read them too */
+const QUEST_CLUES=(()=>{const at=(s,k,v)=>s.findIndex(x=>x[k]===v),dps=(s,p)=>DPSV[s[p].dps].v;
+  return[
+  {t:'The champion with the <b>staff</b> stands <b>next to</b> the champion with the <b>longsword</b>.',f:s=>Math.abs(at(s,'weapon',0)-at(s,'weapon',1))===1},
+  {t:'The champion dealing <b>750 DPS</b> stands <b>somewhere to the left of</b> the <b>water</b> champion.',f:s=>at(s,'dps',2)<at(s,'element',2)},
+  {t:'The champion with the <b>longsword</b> deals <b>exactly 500 more DPS</b> than the champion with the <b>battleaxe</b>.',f:s=>dps(s,at(s,'weapon',1))-dps(s,at(s,'weapon',3))===500},
+  {t:'The <b>fire</b> champion stands <b>next to</b> the champion with the <b>longsword</b>.',f:s=>Math.abs(at(s,'element',0)-at(s,'weapon',1))===1},
+  {t:'The champion dealing <b>500 DPS</b> stands in one of the <b>two middle</b> positions.',f:s=>[1,2].includes(at(s,'dps',1))},
+  {t:'The <b>air</b> champion deals <b>exactly 250 more DPS</b> than the <b>earth</b> champion.',f:s=>dps(s,at(s,'element',3))-dps(s,at(s,'element',1))===250},
+  {t:'The champion with the <b>staff</b> stands <b>somewhere to the left of</b> the champion with the <b>battleaxe</b>.',f:s=>at(s,'weapon',0)<at(s,'weapon',3)},
+  {t:'The <b>water</b> champion stands <b>somewhere to the left of</b> the champion dealing <b>1000 DPS</b>.',f:s=>at(s,'element',2)<at(s,'dps',3)}]})();
+
+/* the battlefield at morning: a sky warming to the horizon, the sun and its rays, clouds, snowy peaks, a castle on a far hill,
+   rolling hills and a pine forest, then a wide meadow of grass, flowers and boulders with a dirt road and the champions' banners */
+function paintBattlefield(R,circ,ell,o={}){const W=o.w||360,H=170,r=rngFrom(o.seed||'battlefield'),HZ=o.hz||98;
+  const sky=['#6fb6ec','#7fc0ef','#90caf1','#a2d3f2','#b6dcf1','#cbe4ee','#e0ecea','#f2efdc','#fbe9c4'];const bh=Math.ceil(HZ/sky.length);
+  sky.forEach((c,i)=>R(0,i*bh,W,bh,c));for(let i=1;i<sky.length;i++)for(let a=(i%2);a<W;a+=2){R(a,i*bh-1,1,1,sky[i]);R(a+1,i*bh,1,1,sky[i-1])}   /* dithered seams */
+  /* the sun: a soft glow, the disc, and rays */
+  const sx=o.sun?o.sun[0]:288,sy=o.sun?o.sun[1]:30;
+  for(let j=-34;j<=34;j+=2)for(let i=-34;i<=34;i+=2){const d=Math.hypot(i,j)/34,th=(BAYER4[((i/2)&3)+((j/2)&3)*4]+.5)/16;if(d<1&&th<(1-d)*.55)R(sx+i,sy+j,2,2,'#fff6d8')}
+  for(let a=0;a<16;a++){const t=a*Math.PI/8,l=a%2?20:26;for(let k=17;k<l;k++)R(Math.round(sx+Math.cos(t)*k),Math.round(sy+Math.sin(t)*k),1,1,k%3?'#ffeaa0':'#fff6c9')}
+  circ(sx,sy,14,'#ffe58a');circ(sx,sy,12,'#fff2b0');circ(sx,sy,9,'#fffbe0');circ(sx-4,sy-4,3,'#ffffff');
+  /* clouds */
+  const cloud=(cx,cy,s)=>{ell(cx,cy+3*s,14*s,3*s,'#d6e6f2');circ(cx-8*s,cy+1*s,5*s,'#f4f9fc');circ(cx,cy-3*s,7*s,'#ffffff');circ(cx+8*s,cy,5*s,'#f8fbfd');R(cx-13*s,cy+1*s,26*s,3*s,'#ffffff');R(cx-12*s,cy+4*s,24*s,1,'#c8dcea')};
+  (o.clouds||[[70,22,1],[150,14,1],[214,34,1],[330,52,1],[40,48,1]]).forEach(([a,b,s])=>cloud(a,b,s));
+  [[118,30],[124,27],[130,31],[248,18],[254,16]].forEach(([a,b])=>{R(a,b,2,1,'#3a4a5a');R(a+2,b+1,1,1,'#3a4a5a');R(a-1,b+1,1,1,'#3a4a5a')});   /* birds */
+  /* far mountains, snow on the peaks */
+  const ridge=(y0,amp,col,snow,seed)=>{const rr=rngFrom(seed);let y=y0,v=0;const ys=[];for(let x=0;x<W;x++){v+=(rr()-.5)*1.6;v*=.92;y+=v;y=Math.max(y0-amp,Math.min(y0+amp*.4,y));ys.push(Math.round(y))}
+    ys.forEach((y,x)=>{R(x,y,1,HZ-y,col);if(snow&&y<y0-amp*.45){const s=Math.round((y0-amp*.45-y)*.7)+1;R(x,y,1,s,snow);if((x+y)%3===0)R(x,y+s,1,1,snow)}});return ys};
+  ridge(70,30,'#8f9cc8','#f4f8ff','peaks1');const near=ridge(80,18,'#7a8ab8',null,'peaks2');near.forEach((y,x)=>{if(x%5===0)R(x,y,1,2,'#8f9cc8')});
+  /* a castle on a far hill, banners flying */
+  const cx0=o.castle??62;if(cx0!=null&&cx0>-60){ell(cx0+12,HZ-6,40,10,'#6e9a6a');const st='#9aa0b8',sd='#7a809a',sl='#b8bed4';
+    R(cx0,HZ-30,24,16,st);R(cx0-6,HZ-38,8,24,st);R(cx0+22,HZ-38,8,24,st);R(cx0+8,HZ-44,8,30,st);
+    for(let a=0;a<4;a++){R(cx0-6+a*2,HZ-40,1,2,st);R(cx0+22+a*2,HZ-40,1,2,st);R(cx0+8+a*2,HZ-46,1,2,st)}
+    R(cx0-6,HZ-38,1,24,sl);R(cx0+29,HZ-38,1,24,sd);R(cx0+10,HZ-26,4,12,'#4a3a4a');R(cx0-3,HZ-32,2,3,'#3a2a3a');R(cx0+25,HZ-32,2,3,'#3a2a3a');R(cx0+11,HZ-38,2,3,'#3a2a3a');
+    [[cx0-2,HZ-46,'#e8452c'],[cx0+12,HZ-53,'#f2c14e'],[cx0+26,HZ-46,'#2f86d6']].forEach(([a,b,c])=>{R(a,b,1,8,'#5a4a3a');R(a+1,b,4,2,c);R(a+1,b+2,3,1,c)})}
+  /* rolling hills */
+  ell(90,HZ+2,140,16,'#78b05a');ell(300,HZ+4,150,18,'#6ea852');ell(200,HZ+8,120,14,'#82ba62');
+  /* the forest edge: a band of pines and round oaks */
+  for(let x=-4,i=0;x<W+8;i++){const big=r()<.35,h=big?18+ri(r,8):12+ri(r,6),y=HZ+4+ri(r,5);
+    if(r()<.3){circ(x+5,y-h*.55,Math.round(h*.42),'#3f7f45');circ(x+3,y-h*.6,Math.round(h*.3),'#5a9a50');R(x+4,y-4,2,5,'#5a3a22')}
+    else{for(let k=0;k<h;k++){const w=Math.round((k/h)*6)+1;R(x+5-w,y-h+k,w*2,1,k%4===0?'#2a5a32':'#2f6a3a');R(x+5-w,y-h+k,1,1,'#3f8045')}R(x+4,y,2,3,'#4a2e1a')}
+    x+=6+ri(r,5)}
+  /* the meadow */
+  const gr=['#86c45e','#7cbc56','#72b44e','#68ac48'];const FB=H-HZ;for(let i=0;i<4;i++){const y=HZ+6+Math.round(FB*(i/4)**1.4);R(0,y,W,H-y,gr[i])}
+  for(let i=1;i<4;i++){const y=HZ+6+Math.round(FB*(i/4)**1.4);for(let a=i%2;a<W;a+=2)R(a,y-1,1,1,gr[i])}
+  R(0,HZ+6,W,1,'#5a9a44');
+  /* the road, winding in from the bottom toward the hills */
+  if(o.road!==false)for(let y=HZ+7;y<H;y++){const t=(y-HZ-7)/(H-HZ-7),w=Math.round(2+t*34),c=Math.round(W*.5+Math.sin(t*3+1)*(20+t*40)-t*20);R(c-w,y,w*2,1,'#d8b878');if(y%3===0)R(c-w,y,1,1,'#b8985a');R(c+w-1,y,1,1,'#b8985a');
+    if(r()<.25)R(c-w+ri(r,w*2),y,2,1,'#e8cc90')}
+  /* tufts, flowers and pebbles, smaller toward the horizon */
+  for(let i=0;i<420;i++){const y=HZ+8+Math.round((H-HZ-8)*r()**.8),t=(y-HZ)/(H-HZ),x=ri(r,W),c=['#5ea444','#9ad86a','#4e943c'][i%3];
+    if(t>.35){R(x,y,1,2,c);R(x+1,y-1,1,3,c);R(x+2,y,1,2,c)}else R(x,y,1,1,c)}
+  for(let i=0;i<70;i++){const y=HZ+14+ri(r,H-HZ-16),x=ri(r,W),c=['#fff6c9','#ffd84a','#ff9ab8','#ffffff','#b8a0ff'][i%5];R(x,y,1,1,c);if(y>HZ+40){R(x-1,y,1,1,c);R(x+1,y,1,1,c);R(x,y-1,1,1,c);R(x,y,1,1,'#f2c14e')}}
+  const rock=(x,y,s)=>{ell(x,y+1,7*s,2*s,'rgba(40,60,30,.3)');ell(x,y-2*s,6*s,4*s,'#8a8f98');ell(x-s,y-3*s,4*s,2*s,'#a8adb6');R(x-2*s,y-5*s,2*s,1,'#c8ccd4');R(x+2*s,y-s,3*s,1,'#6a707a');R(x-5*s,y,2,1,'#5ea444');R(x+5*s,y-1,1,2,'#9ad86a')};
+  (o.rocks||[[30,150,2],[332,146,2],[118,124,1],[262,120,1],[176,112,1],[352,118,1]]).forEach(([a,b,s])=>rock(a,b,s));
+  /* the champions' banners, one in each element's colors */
+  if(o.banners!==false)[[12,'#c8341f','#f2c14e'],[24,'#5a7a34','#c8a060'],[336,'#2a6fb8','#bfe9ff'],[348,'#dbeef5','#7fc8e0']].forEach(([x,c,t],i)=>{const y0=104-(i%2)*4;
+    R(x,y0,2,52,'#6a4426');R(x,y0,1,52,'#8a5a32');R(x-1,y0-2,4,2,'#e8c45a');R(x+2,y0+2,10,16,c);R(x+2,y0+2,10,1,t);R(x+2,y0+17,10,1,t);for(let k=0;k<5;k++)R(x+2+k,y0+18+(k>>1),1,1,c),R(x+11-k,y0+18+(k>>1),1,1,c);
+    R(x+6,y0+7,2,6,t);R(x+5,y0+8,4,1,t)})}
+SCENE.quest=()=>{const pt=painter();paintBattlefield(pt.R,pt.circ,pt.ell);pt.flush()};
 /* ---------- Day 1's celebration: into the clinic, four exam rooms, then four cozy homes ----------
    Everyone keeps the size they have on the board's own scale (people and pets at 2x), so nothing shrinks or zooms:
    1. outside the clinic, close up: the line walks to a door built to their size, steps onto the threshold and goes in;
@@ -5032,7 +5252,7 @@ function celebrate(done){const f=CELEBRATE[S.pz.theme];
 /* ---------- results box ---------- */
 /* Simulated player times until real ones exist: a log-normal hill around a typical (median) time per puzzle,
    from about a quarter of it (fastest) to about 3.5 times it (slowest). */
-const PACE={fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:80,tree:170,vet:180,shop:390,space:660},SIG=.5;
+const PACE={quest:360,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:80,tree:170,vet:180,shop:390,space:660},SIG=.5;
 const erf=v=>{const sg=Math.sign(v),a=Math.abs(v),t=1/(1+.3275911*a);return sg*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a))};
 const nice=s=>s<120?Math.round(s/5)*5:Math.round(s/15)*15;
 function simPace(theme){const m=PACE[theme]||180;
@@ -5253,7 +5473,8 @@ const SCHEDULE=[
  {date:'2026-12-06',label:'Day 4',lv:'sleep',seed:'sleep-0',id:'day-4-sleepover',diff:'Medium',size:'4×3',msg:'Fluffing the pillows…'},
  {date:'2026-12-07',label:'Day 5',lv:'theater',seed:'theater-0',id:'day-5-theater',diff:'Hard',size:'2 parts',msg:'Popping the popcorn…'},
  {date:'2026-12-08',label:'Day 6',lv:'joust',seed:'joust-0',id:'day-6-joust',diff:'Extreme',size:'5×4',msg:'Polishing the armor…'},
- {date:'2026-12-09',label:'Day 7',lv:'fridge',seed:'fridge-0',id:'day-7-fridge',diff:'Medium',size:'3×4',msg:'Chilling the wine…'}];
+ {date:'2026-12-09',label:'Day 7',lv:'fridge',seed:'fridge-0',id:'day-7-fridge',diff:'Medium',size:'3×4',msg:'Chilling the wine…'},
+ {date:'2026-12-10',label:'Day 8',lv:'quest',seed:'quest-0',id:'day-8-quest',diff:'Hard',size:'4×4',msg:'Sharpening the swords…'}];
 /* today's date in US Central time, as YYYY-MM-DD (handles daylight saving) */
 const ctDate=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
 /* DAYS = the puzzles released so far; the last one is today's, the rest are in the Archive */
@@ -5265,7 +5486,7 @@ function checkNewDay(){const d=released();if(d[d.length-1].id===TODAY.id)return;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDay()});setInterval(checkNewDay,60000);
 /* a day's number for its permanent link: Day 1 is logixels.io/?day=1 */
 const dayNum=id=>(SCHEDULE.find(d=>d.id===id)||{label:''}).label.replace(/\D/g,'');
-const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):d.lv==='theater'?theaterPuzzle(d):d.lv==='joust'?joustPuzzle(d):d.lv==='fridge'?fridgePuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;if(pz.next){pz.next.level=pz.level;pz.next.prev=pz}return pz};  /* difficulty and size, shown like the practice levels */
+const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):d.lv==='theater'?theaterPuzzle(d):d.lv==='joust'?joustPuzzle(d):d.lv==='fridge'?fridgePuzzle(d):d.lv==='quest'?questPuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;if(pz.next){pz.next.level=pz.level;pz.next.prev=pz}return pz};  /* difficulty and size, shown like the practice levels */
 /* every new daily starts timed: the first time a player opens a new day's puzzle, cozy mode switches off
    (unless they've already begun or finished that day in cozy). They can switch it back on any time before starting. */
 let cozyNews=false;
