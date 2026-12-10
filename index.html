@@ -5024,7 +5024,7 @@ function qDragonDen(pose,m){return qOutlined(360,170,(R,circ,ell)=>{const D=DRG,
   qTube(circ,[[290,100],[296,120],[294,134],[288,142]],12,8,D.dark);qTube(circ,[[289,99],[295,119],[293,133],[287,141]],11,7,D.body);R(292,104,3,16,D.light);
   qTube(circ,[[288,142],[282,148],[276,151],[268,152]],7,6,D.body);ell(266,153,10,4,D.body);R(258,150,12,1,D.light);[-7,-3,1].forEach(o=>poly([[266+o-4,153],[266+o-8,158],[266+o-3,157]],D.horn));
   /* the neck, out to the head: plates down its front, spines along the top */
-  const hp=pose==='chew'?[224,112]:pose==='laugh'?[226,58]:[216,70],[hx,hy]=hp,NK=[[268,98],[256,86],[hx+30,hy+(pose==='chew'?-14:18)],[hx+10,hy+2]];
+  const hp=pose==='chew'?[230,116]:pose==='laugh'?[226,58]:[216,70],[hx,hy]=hp,NK=[[268,98],[256,86],[hx+30,hy+(pose==='chew'?-14:18)],[hx+10,hy+2]];
   qTube(circ,NK,17,10,D.deep,46);for(let i=0;i<=46;i++){const t=i/46,p=qBez(...NK,t);circ(p[0],p[1]-1,16-t*7,D.body)}
   for(let i=0;i<=46;i++){const t=i/46,p=qBez(...NK,t),q=qBez(...NK,Math.min(1,t+.02)),dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,s=ny>0?1:-1,r=16-t*7;
     R(p[0]+nx*s*r*.55-2,p[1]+ny*s*r*.55-2,4,4,i%5===0?D.bellyD:D.belly);R(p[0]-nx*s*r*.6,p[1]-ny*s*r*.6,2,2,D.light);
@@ -5180,13 +5180,14 @@ CELEBRATE.quest=({layer,actor})=>{const W=360,H=170,wrap=document.createElement(
   sfx('BOOM!',' bang',HIT,HIT+1,()=>[180,96]);say('Aaah!','',HIT+.3,HIT+1.2,()=>[96,88]);sfx('*clang!*',' sm',HIT+.6,HIT+1.1,()=>[262,64]);
   say('Hot hot hot!','',HIT+.9,HIT+1.8,()=>[250,118]);sfx('*cough cough*',' sm',HIT+1.1,HIT+1.8,()=>[110,132]);sfx('*whoosh*',' sm',HIT+1.3,HIT+1.9,()=>[200,40]);
   /* ----- scene 1: the dragon's den ----- */
-  const SEAT=[{k:0,x:34,back:true},{k:1,x:78,front:true},{k:2,x:146,front:true},{k:3,x:184,back:true}];   /* two facing us behind the fire, two with their backs to us */
-  const DL1=2.4,DL2=5.6,LAUGH=7.4,FST=T1+9.6,FC=6.4,DUR=FST+FC;
-  const DLN=[['*crackle*',' sm',.4,1.1,'fire'],['Hahaha!',' laugh',.8,2,1],['Hehehe!',' laugh',1.1,2.2,2],
+  const SEAT=[{k:0,x:42,back:true},{k:1,x:78,front:true},{k:2,x:146,front:true},{k:3,x:170,back:true}];   /* two facing us behind the fire, two with their backs to us */
+  const DL1=2.4,DL2=5.6,LAUGH=7.4,FST=T1+9.8,FC=10,DUR=FST+FC;
+  const DLN=[['*crackle*',' sm',.4,1.1,'fire'],['Hahaha!',' laugh',.8,2,1],
     ['Honestly… I can\'t believe you thought','',DL1,DL1+1.6,'D'],['I wanted to eat you guys…','',DL1+1.6,DL2-.1,'D'],['I\'m a vegetarian!','',DL2,DL2+1.6,'D'],
-    ['Hahaha!',' laugh',LAUGH,LAUGH+1.3,1],['Bwahaha!',' laugh',LAUGH+.2,LAUGH+1.5,3],['Hahaha!',' laugh',LAUGH+.4,LAUGH+1.6,2],['Ha! A vegetarian!',' laugh',LAUGH+.6,LAUGH+1.9,0],['*munch munch*',' sm',LAUGH+1.2,LAUGH+2.1,'V']];
-  const LOOP=[['*munch munch*',' sm',0,.9,'V'],['Hahaha!',' laugh',.6,1.8,1],['Pass the roast!','',1.4,2.8,3],['*crunch*',' sm',2.4,3,'V'],['Hehehe!',' laugh',3,4.1,2],['*crackle*',' sm',3.6,4.2,'fire'],['Best. Quest. Ever.','',4.2,5.6,0],['*nom*',' sm',5.2,5.8,'V']];
-  const headD=w=>{if(w==='fire')return[FIRE.x+16,FIRE.y-30];if(w==='V')return[212,112];if(w==='D')return[204,42];const s=SEAT.find(s=>s.k===w);return s.front?[s.x,76]:[s.x,120]};
+    ['Hahaha!',' laugh',LAUGH,LAUGH+1.3,1],['Honest mistake!','',LAUGH+.3,LAUGH+1.7,3],['A vegetarian dragon?!','',LAUGH+.9,LAUGH+2.3,0],['*munch munch*',' sm',LAUGH+1.4,LAUGH+2.3,'V']];
+  const LOOP=[['*munch munch*',' sm',0,.9,'V'],['We should do this more often!','',.5,2.1,2],['*crunch*',' sm',2.1,2.7,'V'],['Love what you\'ve done with the place!','',2.5,4.1,1],
+    ['Thanks! It\'s mostly gold.','',4.2,5.6,'D'],['Hahaha!',' laugh',5.6,6.6,3],['Pass the roast!','',6.6,7.9,0],['*crackle*',' sm',7.2,7.8,'fire'],['Best. Quest. Ever.','',8.2,9.6,3],['*nom*',' sm',9.2,9.8,'V']];
+  const headD=w=>{if(w==='fire')return[FIRE.x+16,FIRE.y-30];if(w==='V')return[196,112];if(w==='D')return[204,42];const s=SEAT.find(s=>s.k===w);return s.front?[s.x,76]:[s.x,120]};
   DLN.forEach(([t,c,a,b,w])=>(c===' sm'?sfx:say)(t,c,T1+a,T1+b,()=>headD(w)));
   LOOP.forEach(([t,c,a,b,w])=>bubs.push({a:c===' sm'?FXS(t,c):SB(t,c),loop:true,t0:a,t1:b,pos:()=>headD(w)}));
   const talking=(w,u)=>{const lp=u+T1>=FST?(u+T1-FST)%FC:-1,L=lp>=0?LOOP.filter(e=>lp>=e[2]&&lp<e[3]):DLN.filter(e=>u>=e[2]&&u<e[3]);const e=L.find(e=>e[4]===w);return e?e[1]:null};
@@ -5197,7 +5198,7 @@ CELEBRATE.quest=({layer,actor})=>{const W=360,H=170,wrap=document.createElement(
     else if(u<DL1){pose='talk';m=0}
     x.drawImage(dDen(pose,m),0,0);
     HOARD_GLINT.forEach(([a,b],i)=>{const ph=(u*.9+i*.37)%1;if(ph<.18){R(a,b-2,1,5,'#fffbe0');R(a-2,b,5,1,'#fffbe0')}});   /* glints on the gold */
-    paintVeg(R,circ,ell,236,154);
+    paintVeg(R,circ,ell,214,154);
     /* the champions round the fire */
     SEAT.filter(s=>s.front).forEach(s=>{const tk=talking(s.k,u),lg=tk===' laugh'||(u>=LAUGH&&u<LAUGH+1.9),p=lg?'laugh':tk!==null?'talk':'smile';pp(`f${s.k}${p}`,s.x,124-80+(lg&&Math.floor(u*8)%2?-2:0))});
     paintCampfire(R,circ,ell,u);
