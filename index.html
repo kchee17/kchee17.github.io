@@ -2169,6 +2169,9 @@ try{if(store.get('pixellogic:datav')!==DATA_V){const keep=new Set(['pixellogic:m
 let S;
 
 function setScene(pz){stopTrain();$('scene').className='scene '+pz.theme+(pz.layout?' '+pz.layout:'');SCENE[pz.scene||pz.theme]()}
+/* a practice level solved before full records were kept: rebuilt from the best time saved then (or a cozy solve), and kept */
+function oldPractice(id){if(!id.startsWith('practice-'))return null;const q=(store.get('pixellogic:practice')||{})[id.slice(9)];if(!q||!(+q.n>0))return null;
+  const r=q.best!=null?{raw:q.best,mistakes:0,hints:{mini:0,mega:0},mode:'practice',at:0}:{raw:0,mistakes:0,hints:{mini:0,mega:0},mode:'practice',at:0,cozy:true};store.set('pixellogic:'+id,r);return r}
 function init(pz,mode){
   if(pz.next&&!pz.stage&&(mode==='daily'||mode==='archive')){const pr=store.get(progKey(pz.id));if(store.get('pixellogic:'+pz.id)||(pr&&pr.stage===1))pz=pz.next}
   S={pz,mode,hintLog:[],slots:pz.slots.map(()=>Object.fromEntries(pz.cats.map(c=>[c.key,null]))),sel:null,started:false,solved:false,mistakes:0,t0:0,raw:0,struck:new Set(),hints:{mini:0,mega:0},marks:{},cozy:settings().cozy};
@@ -2180,7 +2183,7 @@ function init(pz,mode){
   $('clueCount').textContent=`${pz.clues.length} clues`;
   $('msg').textContent='';$('layout').classList.add('locked');$('layout').classList.remove('solved');
   renderClues();
-  const done=(mode==='daily'||mode==='archive')&&store.get('pixellogic:'+pz.id);S.already=!!done;
+  const done=(mode==='daily'||mode==='archive'||mode==='practice')&&(store.get('pixellogic:'+pz.id)||oldPractice(pz.id));S.already=!!done;
   const prog=!done&&loadProg(pz);$('modePick').hidden=!(mode==='daily'&&!prog);if(mode==='daily'&&!done&&cozyDays().includes(pz.id))S.cozy=true;  /* begun cozy on another device */
   $('startBtn').textContent=prog?'Resume':'Start';$('resumeNote').hidden=!prog;
   if(prog){S.slots=prog.slots;S.mistakes=prog.mistakes;S.hints=prog.hints;S.raw=prog.raw;S.struck=new Set(prog.struck);S.freeHints=prog.freeHints||null;S.hintLog=prog.hintLog;S.began=prog.began;S.act=prog.act;S.progAt=prog.at;if(mode==='daily')S.cozy=!!prog.cozy;else if(prog.cozy&&!S.cozy)cozyOff();  /* the daily keeps the mode it was begun in, on every device; archive: cozy switched off since restarts the clock */renderClues();
@@ -5684,7 +5687,7 @@ function drawHill(cv,pc){const W=160,H=64,B=56,x=cv.getContext('2d'),R=(a,b,c,d,
   return{at,y:f=>top[col(f)]/H}}
 function showWin(already){const pz=S.pz,res=result(),T=TIER[res.tier],pc=res.pc,pen=curWrongPen()+hintPen();$('winCard').classList.toggle('cozywin',!!S.cozy);
   $('winCard').dataset.tier=res.tier;$('winIcon').src=winIcon(T.icon);$('winTitle').textContent=T.title;
-  $('winText').textContent=already?`You've already solved ${pz.label}. A new puzzle is on the way!`:res.est&&T.subEst||T.sub;
+  $('winText').textContent=already?(S.mode==='practice'?'You\'ve already solved this practice puzzle. Try another level, or today\'s puzzle!':`You've already solved ${pz.label}. A new puzzle is on the way!`):res.est&&T.subEst||T.sub;
   $('winPz').textContent=`${pz.label} · ${pz.place}${pz.level?' · '+pz.level.split(' · ')[0]:''}`;
   const chips=[];if(res.flawless&&res.tier!=='flawless')chips.push('Flawless');if(settings().puzzler&&!S.sawMarks)chips.push('Blind solve');if(already)chips.push('Already solved');
   if(!already&&S.newBadges)S.newBadges.forEach(b=>chips.push('New badge: '+b.name));
@@ -5911,6 +5914,8 @@ function saveSolve(){const before=new Set(earned(stats()).map(b=>b.id)),lv=S.pz.
     try{localStorage.removeItem(progKey(S.pz.id))}catch(e){}}
   else if(lv&&PRACTICE[lv]){const P=store.get('pixellogic:practice')||{},q=P[lv]||{n:0,best:null},t=total();q.n++;if(!S.cozy)q.best=q.best==null?t:Math.min(q.best,t);if(S.cozy)q.cozy=(q.cozy||0)+1;if(settings().puzzler)q.puzzler=(q.puzzler||0)+1;
     const first=DB_ON&&!S.cozy&&!q.sent;if(first)q.sent=bucketOf(t);P[lv]=q;store.set('pixellogic:practice',P);
+    store.set('pixellogic:'+S.pz.id,{raw:S.raw,mistakes:S.mistakes,hints:S.cozy?S.hints:{mini:paid('mini'),mega:paid('mega')},mode:'practice',at:Date.now(),tier:result().tier,...(S.cozy?{cozy:true}:{}),...(settings().puzzler?{puzzler:true}:{})});  /* the solve itself, so the puzzle reopens solved, with its time, on every device */
+    try{localStorage.removeItem(progKey(S.pz.id))}catch(e){}
     if(first)sendTime(S.pz.id,t)}  /* practice puzzles are the same for everyone: a player's first timed solve of each goes into its tally (replays would know the answer) */
   S.newBadges=earned(stats()).filter(b=>!before.has(b.id));
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}  /* ask the browser not to clear our data */
@@ -6127,7 +6132,7 @@ const FB_SDK='https://www.gstatic.com/firebasejs/13.4.0/';
 const ACCT_KEY='pixellogic:acct',SYNC_DIRTY='pixellogic:syncdirty';  /* this device only: who's signed in, and whether local changes still need sending */
 const SYNC_FIXED=new Set(['pixellogic:settings','pixellogic:avatar','pixellogic:practice']);
 const PROG_P='pixellogic:prog:',isProgKey=k=>k.startsWith(PROG_P)&&SCHEDULE.some(d=>d.id===k.slice(PROG_P.length));
-const isSynced=k=>SYNC_FIXED.has(k)||k==='pixellogic:cozydays'||isProgKey(k)||SCHEDULE.some(d=>'pixellogic:'+d.id===k);
+const isSynced=k=>SYNC_FIXED.has(k)||k==='pixellogic:cozydays'||isProgKey(k)||SCHEDULE.some(d=>'pixellogic:'+d.id===k)||Object.keys(PRACTICE).some(l=>k==='pixellogic:practice-'+l);
 /* one game per puzzle, whichever device it's played on: the game begun first wins (a device that started its own before
    hearing about it gives way); of the same game, the one last played (touched), so a device left open with its clock running
    gives way to the one in the player's hands; then the latest save. A solved puzzle has no game in progress */
@@ -6197,7 +6202,7 @@ setInterval(()=>{if(me&&!document.hidden&&!syncing&&S&&!S.started&&!S.solved&&(S
    on another device is resumed here instead of a second one being started */
 var syncWait=false;
 function gateStart(){const b=$('startBtn');if(syncWait){if(b.textContent!=='Syncing…')b.dataset.label=b.textContent;b.disabled=true;b.textContent='Syncing…'}
-  else if(b.textContent==='Syncing…'){b.disabled=false;b.textContent=b.dataset.label||'Start'}}
+  else{b.disabled=false;if(b.textContent==='Syncing…')b.textContent=b.dataset.label||'Start'}}   /* always re-enabled: a puzzle opened while syncing has already relabeled it */
 function endWait(){if(!syncWait)return;syncWait=false;gateStart()}
 /* saves arrived from another device: redraw what shows them */
 function savesChanged(){
@@ -6209,7 +6214,7 @@ function savesChanged(){
    or a game begun or played on there (pick it up here: same pieces, clock, mode and hints). Left alone while this device
    is the one playing it (its own saves are the newest), during a scene, or until a dialog closes */
 let refreshDaily=false;
-function syncPuzzle(){if(!S||(S.mode!=='daily'&&S.mode!=='archive')||S.solved||document.querySelector('.scene.fxon'))return;
+function syncPuzzle(){if(!S||(S.mode!=='daily'&&S.mode!=='archive'&&S.mode!=='practice')||S.solved||document.querySelector('.scene.fxon'))return;
   if(document.querySelector('.modal.open:not(#startModal)')){refreshDaily=true;return}refreshDaily=false;
   const id=S.pz.id,done=store.get('pixellogic:'+id),p=!done&&store.get(progKey(id));
   if(!done&&(!p||((+p.began||0)===S.began&&((+p.act||0)<(S.act||0)||((+p.act||0)===(S.act||0)&&(+p.at||0)<=(S.progAt||0))))))return;  /* still this device's game */
