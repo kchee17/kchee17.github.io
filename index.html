@@ -552,6 +552,25 @@ button{font:inherit;color:inherit}
 .quest .zone.dps.full{border:none;background:none}
 .quest .zone .ptag,.token[data-kind="dps"] .ptag{font:max(9px,1.55cqw)/1 "Press Start 2P",monospace;background:#fff3c4;color:#b0301f;border:max(2px,.3cqw) solid var(--ink);border-radius:.5cqw;padding:.5cqw .7cqw;box-shadow:0 max(2px,.3cqw) 0 rgba(0,0,0,.3);pointer-events:none;white-space:nowrap}
 .token[data-kind="dps"] .ptag{font-size:10px;padding:5px 5px}
+/* Day 9, the dig site: four archaeologists in front of the skeleton, a role tag over each head, the hat worn and the tool held
+   (drawn into two stacked pictures, as on Day 8, with the drop spots on top) */
+.dig .line{left:4%;right:4%;bottom:2%;gap:1.2cqw}
+.dig .slot{gap:.4cqw}
+.dig .zone:not(.full){background:rgba(255,250,235,.6);border-color:rgba(58,42,38,.8)}
+.dig .zone:not(.full) .q{color:rgba(58,42,38,.9)}
+.dig .zone.dhat,.dig .zone.dtool,.dig .zone.digger{position:absolute}
+.dig .zone.dhat{left:13.3%;width:50%;top:27%;height:16%}
+.dig .zone.digger{left:16.7%;width:43.3%;top:45%;height:45%}
+.dig .zone.dtool{left:65%;width:35%;top:4.8%;height:92.9%}
+.dig .zone.dhat .q,.dig .zone.dtool .q,.dig .zone.digger .q{font-size:max(8px,1.15cqw)}
+.dig .zone.dhat.full,.dig .zone.dtool.full,.dig .zone.digger.full{border-color:transparent;background:none}
+.dig .zone.rank{width:17cqw;min-width:0;height:max(24px,4.6cqw);flex:none;justify-content:center;border-radius:.6cqw}
+.dig .zone.rank .q{font-size:max(9px,1.5cqw)}
+.dig .zone.rank.full{border:none;background:none}
+.dig .zone .ptag,.token[data-kind="rank"] .ptag{font:max(7px,1.2cqw)/1.25 "Press Start 2P",monospace;text-align:center;background:#fff3c4;color:#7a4a12;border:max(2px,.3cqw) solid var(--ink);border-radius:.5cqw;padding:.5cqw .6cqw;box-shadow:0 max(2px,.3cqw) 0 rgba(0,0,0,.3);pointer-events:none}
+.dig .zone .ptag{white-space:normal;max-width:17cqw;padding:.4cqw .3cqw;letter-spacing:-.04em}   /* "Field Director" goes onto two lines when the board is small */
+.token[data-kind="rank"] .ptag{font:700 clamp(9px,2.7vw,11.5px)/1.15 "Logixels C","Pixelify Sans",sans-serif;padding:4px 2px;white-space:nowrap;letter-spacing:-.03em;max-width:none;overflow:visible}   /* the tray's role names in the narrower type, so they fit on a phone */
+.token[data-kind="dhat"] img{width:44px}
 .tokens:has(.token[data-kind="food"]){max-width:560px}
 .gradwrap{position:absolute;inset:0}
 .conf{position:absolute;inset:0;z-index:400;pointer-events:none}
@@ -2026,6 +2045,11 @@ THEMES.quest={theme:'quest',place:'The Dragon Hunt',tray:'War Chest',slotAttr:0,
   intro:'<p>A great red dragon has been spotted beyond the hills, and four champions, <b>Bram</b>, <b>Wren</b>, <b>Finn</b> and <b>Sable</b>, are gearing up to face it! Work out <b>where each champion stands</b>, <b>which element they fight with</b>, <b>which weapon they carry</b>, and <b>how much damage per second (DPS)</b> they deal.</p>',
   rules:()=>'Positions <b>1 to 4</b> go from <b>left to right</b> as you face the champions. <b>Next to</b> means right beside, on either side. <b>Directly to the left of</b> means the very next spot to the left; <b>somewhere to the left of</b> means any position further left. The <b>two middle</b> positions are 2 and 3. Each spot gets one champion, one element, one weapon and one DPS. The champions deal <b>250, 500, 750 and 1000 DPS</b>, one each; <b>more</b> is always about DPS. Give a champion an element and watch their armor and weapons change!'};
 LEVELS.quest={...LEVELS.hard,theme:'quest',label:'Daily',daily:true};
+/* Day 9: the dig site, four archaeologists at the four parts of a stegosaurus skeleton, each with a hat, a tool and a role (digPuzzle(), below) */
+THEMES.dig={theme:'dig',place:'The Dig Site',tray:'Field Kit',slotAttr:0,make(){return{n:4,A:[]}},
+  intro:'<p>Deep in a dig site, a <b>stegosaurus skeleton</b> is coming out of the ground! Four archaeologists, <b>Rosa</b>, <b>Otis</b>, <b>Priya</b> and <b>Hank</b>, are each working on one part of it. Work out <b>who is digging at each part</b>, <b>the color of their hat</b>, <b>which tool they have</b>, and <b>their role</b> on the team.</p>',
+  rules:()=>DIG_RULES};
+LEVELS.dig={...LEVELS.hard,theme:'dig',label:'Daily',daily:true};
 /*ENGINE-END*/
 
 /* practice levels given new clue sets on 2026-12-10, answers unchanged (solved records and shared times stay valid): each clue pool is
@@ -2237,14 +2261,14 @@ const ptagHtml=(kind,it)=>kind==='coin'?`<span class="ptag coin">${it.short}</sp
 const TAGTOP=new Set(['student','person','pet','animal','astro']);
 function inner(kind,it,k){
   if(!it)return`<span class="q">${EMPTY[kind]||'?'}</span>`;
-  if(kind==='price'||kind==='coin'||kind==='dps')return ptagHtml(kind,it);
+  if(kind==='price'||kind==='coin'||kind==='dps'||kind==='rank')return ptagHtml(kind,it);
   if(kind==='height')return`<span class="htag">${it.name}</span>`;  /* a big height tag that fills its spot, easy to grab again */
   if(kind==='rider')return`<span class="tag">${it.name}</span><img src="${seatedSpr(it)}" alt="" style="height:${(riderRows(it.h)*PXU).toFixed(2)}cqw;width:${(24*PXU).toFixed(2)}cqw">`;  /* name tag rides just above the head */
   if(S.pz.theme==='vet'){const sl=S.slots[k];
     if(kind==='person'){const h=sl.hat!=null?cat('hat').items[sl.hat]:null;return`<img src="${vetSpr(it,h)}" alt=""><span class="tag">${it.name}</span>`}
     if(kind==='hat'&&sl.person!=null)return`<span class="sr">${it.name}</span>`}
   if(S.pz.theme==='joust')return joustInner(kind,it);  /* Day 6: drawn into the stall's picture; the knight's name and the lance's length show as tags */
-  if(kind==='jacket'||kind==='snack'||kind==='element'||kind==='weapon'||kind==='champ')return`<span class="sr">${it.aria||it.name}</span>`;  /* Day 5: put on, or in hand; Day 8: worn and wielded, in the champion's picture */  /* Day 5: put on, or in hand, in the friend's picture */
+  if(kind==='jacket'||kind==='snack'||kind==='element'||kind==='weapon'||kind==='champ'||kind==='digger'||kind==='dhat'||kind==='dtool')return`<span class="sr">${it.aria||it.name}</span>`;  /* Day 5: put on, or in hand; Day 8: worn and wielded, in the champion's picture */  /* Day 5: put on, or in hand, in the friend's picture */
   if(kind==='friend')return`<span class="tag">${it.name}</span><img src="${friendBackSpr(it)}" alt="">`;  /* seen from behind, in their seat */
   if(S.pz.theme==='sleep'&&kind!=='plush')return kind==='girl'?`<span class="tag">${it.name}</span>`:'';  /* she and her blanket are drawn into the bed's picture */
   const src=sprite(kind,it);
@@ -2265,7 +2289,7 @@ function render(){
   const{pz,slots}=S;
   const z=(k,kind)=>{const occ=slots[k][kind],it=occ!=null?cat(kind).items[occ]:null;
     const m=spotMark(k),mk=m&&kind===pz.cats[0].key;  /* the whole spot is green or red; its first piece carries the ✓ or ✗ */
-    return`<button class="zone ${kind}${it?' full':''}${it&&isSel(kind,occ)?' sel':''}${m?' '+m:''}${mk?' mk':''}" data-slot="${k}" data-kind="${kind}" ${it?`data-drag data-idx="${occ}"`:''} aria-label="${pz.slots[k]}, ${kind}: ${it?it.name:'empty'}${m==='ok'?' (this spot is all right)':m==='bad'?' (something in this spot is wrong)':''}">${inner(kind,it,k)}</button>`};
+    return`<button class="zone ${kind}${it?' full':''}${it&&isSel(kind,occ)?' sel':''}${m?' '+m:''}${mk?' mk':''}" data-slot="${k}" data-kind="${kind}" ${it?`data-drag data-idx="${occ}"`:''} aria-label="${pz.slots[k]}, ${cat(kind).aria||kind}: ${it?it.name:'empty'}${m==='ok'?' (this spot is all right)':m==='bad'?' (something in this spot is wrong)':''}">${inner(kind,it,k)}</button>`};
   $('line').innerHTML=slots.map((s,k)=>`<div class="slot" data-slot="${k}">${LAYOUT[pz.layout||pz.theme](k,z)}</div>`).join('');
   $('trayRows').innerHTML=pz.cats.map(c=>{const used=new Set(slots.map(s=>s[c.key]));
     return`<div class="row"><b>${c.label}</b><div class="tokens">`+c.items.map((it,i)=>{const u=used.has(i),src=sprite(c.key,it);
@@ -5244,6 +5268,394 @@ CELEBRATE.quest=({layer,actor})=>{const W=360,H=170,wrap=document.createElement(
     const lt=(t-FST)%FC;
     bubs.forEach(b=>{const on=b.loop?t>=FST&&lt>=b.t0&&lt<b.t1:t>=b.t0&&t<b.t1,p=on?(b.pos()||[0,0]):[0,0];b.a.at(p[0],p[1],{o:on?1:0,z:5})})};
   return{msg:'The dragon was a friend all along!',dur:DUR,loop:true,step}};
+/* ---------- Day 9: the Dig Site. A stegosaurus skeleton lies on its side in a deep pit; four archaeologists, one at each part of it,
+   each to be given a hat, a tool and a role. The slots are the parts of the skeleton, head to tail (left to right as you face it).
+   The figures share Day 8's frame (34x40, cropped to 28 columns on the board), so the hat, the person and the tool stack as pictures. */
+const DHATS=[
+  {id:'red',name:'Red',aria:'Red hat',c:'#d8432f',l:'#f06a50',d:'#9a2a1e'},
+  {id:'green',name:'Green',aria:'Green hat',c:'#4f9a45',l:'#72bf5e',d:'#2f6a2a'},
+  {id:'blue',name:'Blue',aria:'Blue hat',c:'#3a78c8',l:'#5e9ae0',d:'#24508a'},
+  {id:'orange',name:'Orange',aria:'Orange hat',c:'#f08a2a',l:'#ffb050',d:'#b05a14'}];
+const DTOOLS=[{id:'shovel',name:'Shovel',aria:'Shovel'},{id:'glass',name:'Magnifier',aria:'Magnifying glass'},{id:'brush',name:'Brush',aria:'Brush'},{id:'pick',name:'Pickaxe',aria:'Pickaxe'}];
+const DRANKS=[{name:'Intern',aria:'Intern (lowest rank)'},{name:'Associate',aria:'Associate'},{name:'Supervisor',aria:'Supervisor'},{name:'Director',aria:'Director (highest rank)'}];   /* lowest to highest: a role's index is its rank */
+const DPARTS=['Head','Front Legs','Back Legs','Tail'];
+const DIGGERS=[
+  {name:'Rosa',aria:'Rosa, with dark curly hair',skin:'#8d5a3b',hair:'#2b1d16',style:'curly',shirt:'#d8c8a0',pants:'#6a5a40'},
+  {name:'Otis',aria:'Otis, with a red beard',skin:'#f1c7a0',hair:'#c0582c',style:'short',beard:true,shirt:'#b8a27a',pants:'#5a5a48'},
+  {name:'Priya',aria:'Priya, with a long black braid',skin:'#c68a5e',hair:'#1a1414',style:'long',braid:true,shirt:'#e8dcc0',pants:'#7a6448'},
+  {name:'Hank',aria:'Hank, with grey hair and glasses',skin:'#e8b88a',hair:'#d4d0c8',style:'short',glasses:true,stache:true,shirt:'#a89070',pants:'#4e4a3e'}];
+const DGHOST={skin:'#9a94ac',hair:'#7a748c',style:'short',shirt:'#b4aec4',pants:'#7e7892',ghost:true},dDig=pi=>pi==null||!DIGGERS[pi]?DGHOST:DIGGERS[pi];
+/* the bush hat, drawn with the frame's R and P at the person's own coordinates: crown, band, brim */
+function dHatAt(R,P,h,dy=0){R(4,-3+dy,8,4,h.c);R(5,-4+dy,6,1,h.c);R(5,-3+dy,2,1,h.l);P(6,-4+dy,h.l);R(4,0+dy,8,1,'#5a3a22');P(10,0+dy,'#c8a060');
+  R(1,1+dy,14,1,h.c);R(0,2+dy,16,1,h.c);R(1,1+dy,5,1,h.l);R(0,2+dy,1,1,h.d);R(15,2+dy,1,1,h.d);R(2,3+dy,12,1,h.d);P(11,-3+dy,h.d);P(11,-2+dy,h.d)}
+/* an archaeologist, standing, facing us: work shirt with pockets, a tool belt, dusty knees, boots; the hat if one is given */
+function dBodyGrid(pi,hi,expr='smile'){const c=dDig(pi),h=hi!=null?DHATS[hi]:null,{W,H,OX,OY}=QF,g=grid(W,H);
+  const R=(x,y,w,hh,col)=>g.r(x+OX,y+OY,w,hh,col),P=(x,y,col)=>g.p(x+OX,y+OY,col);
+  const p=personGrid({...c,shoes:'#4a3020'},{top:2});
+  const gt=v=>{const n=parseInt(v.slice(1),16),l=((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)/255;return l>.62?'#b4aec4':l>.36?'#9a94ac':'#7e7892'};
+  for(let y=0;y<p.h;y++)for(let x=0;x<16;x++){const v=p.at(x,y);if(v)g.p(x+OX,y-2+OY,c.ghost?gt(v):v)}
+  const sh=c.shirt,sD=shade(sh,-.2);
+  if(!c.ghost){R(5,13,2,2,sD);R(9,13,2,2,sD);P(5,13,shade(sh,-.32));P(9,13,shade(sh,-.32));R(7,12,2,1,sD);   /* chest pockets, the open collar */
+    R(3,13,1,2,sD);R(12,13,1,2,sD);                                                                            /* rolled sleeves */
+    R(4,18,8,1,'#5a3a22');P(7,18,'#c8a060');R(10,18,2,2,'#7a5030');P(10,18,'#946038');R(4,18,1,2,'#7a5030');  /* belt, buckle, pouches */
+    P(5,21,shade(c.pants,.25));P(10,21,shade(c.pants,.25));P(6,22,'#a08a68');P(9,21,'#a08a68');               /* dusty knees */
+    R(4,23,3,1,'#6a4428');R(9,23,3,1,'#6a4428')}                                                              /* boot tops */
+  else{R(5,3,6,7,'#9a94ac');[[6,4],[7,4],[8,4],[9,5],[9,6],[8,7],[7,7],[7,9]].forEach(([x,y])=>P(x,y,'#f4f0fa'))}   /* a question mark for a face */
+  const hD=shade(c.hair,-.25);
+  if(c.braid){R(13,12,2,7,c.hair);[13,15,17].forEach(y=>P(13,y,hD));P(14,19,'#e8c060')}
+  if(c.beard){R(4,9,1,3,c.hair);R(11,9,1,3,c.hair);R(4,11,8,1,c.hair);R(5,12,6,1,c.hair);R(5,10,2,1,c.hair);R(9,10,2,1,c.hair);P(6,12,hD);P(9,12,hD)}
+  if(c.stache){R(6,9,4,1,shade(c.hair,-.1));P(5,10,shade(c.hair,-.1));P(10,10,shade(c.hair,-.1))}
+  if(expr==='laugh'){R(6,7,1,2,c.skin);R(9,7,1,2,c.skin);P(5,8,K);P(6,7,K);P(7,8,K);P(8,8,K);P(9,7,K);P(10,8,K);R(6,10,4,2,'#7a2a3a');R(7,11,2,1,'#ff8fa8');if(c.glasses){P(5,7,'#d6eef7');P(10,7,'#d6eef7')}}
+  if(expr==='talk')R(7,10,2,2,'#7a2a3a');
+  if(expr==='wow'){R(7,10,2,2,'#7a2a3a');P(7,10,'#5a1a2a');R(6,6,1,1,c.skin);R(9,6,1,1,c.skin)}
+  if(h)dHatAt(R,P,h);
+  return g}
+const dBodySpr=(pi,hi,expr='smile')=>spr(`db${pi??'g'}_${hi}_${expr}`,()=>toImg(qCrop(dBodyGrid(pi,hi,expr))));
+/* the tools, in the same frame, held in the hand on your right (the hand is at 21-22, 33-34).
+   pose 'up' (the celebration's work loop) raises it; f is a work frame */
+function dToolGrid(pi,ti,pose='hold',f=0){const{W,H}=QF,g=grid(W,H),R=g.r,P=g.p,sk=dDig(pi).skin;
+  const wood='#a8703e',woodL='#c8905a',woodD='#7a4a26',steel='#aeb6c0',steelL='#e4eaf0',steelD='#6e7884';
+  const grip=(x,y)=>{R(x,y,2,2,sk);P(x,y,shade(sk,.15))};
+  if(ti===0){  /* the shovel: a D-handle, a long wooden shaft, a pointed steel blade resting on the ground */
+    R(24,17,2,18,wood);R(24,17,1,18,woodL);[21,27,31].forEach(y=>P(25,y,woodD));
+    R(22,12,6,1,woodD);R(22,12,1,4,woodD);R(27,12,1,4,woodD);R(22,15,6,1,woodD);R(23,13,4,1,woodL);   /* the D-grip */
+    R(23,34,4,1,steelD);R(21,35,8,3,steel);R(22,38,6,1,steel);R(23,39,4,1,steelD);R(21,35,8,1,steelL);R(22,36,2,2,steelL);R(28,36,1,2,steelD);P(25,37,'#8a7058');P(27,36,'#8a7058');  /* blade, a little dirt on it */
+    grip(22,32)}
+  if(ti===1){  /* the magnifying glass, held up beside the chest: a brass ring, the lens catching the light, a wooden handle */
+    R(22,29,2,6,woodD);R(22,29,1,6,wood);R(22,28,2,1,'#c8a040');
+    const cx=23,cy=23;for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){const d=Math.hypot(i,j);if(d<=5.4&&d>4.2)P(cx+i,cy+j,i+j<0?'#f2d27a':'#b8862a');else if(d<=4.2)P(cx+i,cy+j,(i+j)<-2?'#e8f8ff':'#bfe6f4')}
+    P(cx-2,cy-2,'#ffffff');P(cx-1,cy-3,'#ffffff');P(cx-3,cy-1,'#ffffff');P(cx+2,cy+2,'#9ad0e4');
+    grip(21,33)}
+  if(ti===2){  /* the brush: a wide dig brush, bristles down, held at the side */
+    R(23,26,2,7,wood);R(23,26,1,7,woodL);P(24,28,woodD);R(23,25,2,1,woodD);
+    R(21,33,6,2,'#c0c4cc');R(21,33,6,1,'#e4eaf0');                                                   /* the ferrule */
+    R(21,35,6,4,'#e8c070');R(21,35,1,4,'#f6dc98');[22,24,26].forEach(x=>R(x,36,1,3,'#c89a48'));R(21,39,6,1,'#b8883a');
+    grip(22,32)}
+  if(ti===3){  /* the pickaxe: a long haft, the curved double-pointed head on top */
+    R(24,12,2,27,wood);R(24,12,1,27,woodL);[18,26,33].forEach(y=>P(25,y,woodD));
+    const head=[[16,13],[17,12],[18,11],[19,11],[20,10],[21,10],[22,10],[23,10],[26,10],[27,10],[28,10],[29,10],[30,11],[31,11],[32,12],[33,13]];
+    head.forEach(([x,y])=>{R(x,y,1,2,steel);P(x,y,steelL)});R(22,9,6,4,steelD);R(23,9,4,1,steel);P(16,15,steelD);P(33,15,steelD);
+    grip(22,33)}
+  return g}
+const dToolSpr=(pi,ti)=>spr(`dt${pi??'g'}_${ti}`,()=>toImg(qCrop(dToolGrid(pi,ti))));
+/* the tray: the hats, the tools on their own, and the archaeologists' heads and shoulders */
+function dHatTrayGrid(hi){const g=grid(18,9),R=(x,y,w,hh,c)=>g.r(x+1,y+5,w,hh,c),P=(x,y,c)=>g.p(x+1,y+5,c);dHatAt(R,P,DHATS[hi]);return g}
+const dHatSpr=h=>spr('dh'+h.id,()=>toImg(dHatTrayGrid(DHATS.indexOf(h))));
+function dToolTrayGrid(ti){const g=grid(16,16),R=g.r,P=g.p,wood='#a8703e',woodL='#c8905a',woodD='#7a4a26',st='#aeb6c0',stL='#e4eaf0',stD='#6e7884';   /* a tray icon, drawn on the slant */
+  const diag=(x0,y0,n,c,cl)=>{for(let i=0;i<n;i++){P(x0-i,y0+i,c);P(x0-i+1,y0+i,cl||c)}};
+  if(ti===0){diag(13,2,9,wood,woodL);R(12,0,4,1,woodD);P(12,1,woodD);P(15,1,woodD);R(12,3,1,1,woodD);   /* the shovel: D-grip, shaft, blade */
+    [[4,10,3],[2,11,5],[1,12,6],[1,13,5],[1,14,4],[2,15,2]].forEach(([x,y,w])=>R(x,y,w,1,st));P(3,11,stL);P(2,12,stL);P(2,13,stL);P(5,13,stD);P(4,14,stD)}
+  if(ti===1){for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){const d=Math.hypot(i,j);if(d<=5.4&&d>4.1)P(6+i,6+j,i+j<0?'#f2d27a':'#b8862a');else if(d<=4.1)P(6+i,6+j,i+j<-2?'#e8f8ff':'#bfe6f4')}
+    P(4,4,'#ffffff');P(5,3,'#ffffff');P(3,5,'#ffffff');[[10,10],[11,11],[12,12],[13,13],[14,14]].forEach(([x,y],i)=>{R(x,y,2,1,i?woodD:'#c8a040');P(x,y,i?wood:'#e8c45a')})}
+  if(ti===2){diag(14,1,8,wood,woodL);R(6,8,3,3,'#c0c4cc');P(6,8,'#e4eaf0');   /* the brush: handle, ferrule, a wedge of bristles */
+    [[3,10,4],[2,11,5],[1,12,5],[1,13,4],[1,14,3]].forEach(([x,y,w])=>R(x,y,w,1,'#e8c070'));P(2,12,'#c89a48');P(3,13,'#c89a48');P(4,11,'#f6dc98');P(1,14,'#b8883a')}
+  if(ti===3){diag(12,4,11,wood,woodL);                                                     /* the pickaxe: a diagonal haft, the curved head across the top */
+    [[1,4],[2,3],[3,2],[4,2],[5,1],[6,1],[7,1],[8,1],[9,1],[10,1],[11,2],[12,2],[13,3],[14,4],[15,5]].forEach(([x,y])=>{P(x,y,st);P(x,y-1,stL)});R(10,1,3,3,stD);P(11,2,st);P(1,5,stD);P(15,6,stD)}
+  return g}
+const dToolTraySpr=t=>spr('dtt'+t.id,()=>toImg(dToolTrayGrid(DTOOLS.indexOf(t))));
+function digTrayGrid(pi){const b=dBodyGrid(pi,null),g=grid(18,19);for(let y=0;y<19;y++)for(let x=0;x<18;x++){const v=b.at(x+QF.OX-1,y+QF.OY-1);if(v)g.p(x,y,v)}return g}
+const digSpr=c=>spr('dd'+c.name,()=>toImg(digTrayGrid(DIGGERS.indexOf(c))));
+SPRITE.digger=digSpr;SPRITE.dhat=dHatSpr;SPRITE.dtool=dToolTraySpr;
+EMPTY.digger='who?';EMPTY.dhat='hat?';EMPTY.dtool='tool?';EMPTY.rank='role?';
+LAYOUT.dig=(k,z)=>{const s=S.slots[k],pi=s.digger??null,t=s.dtool!=null?`<img src="${dToolSpr(pi,s.dtool)}" alt="">`:'';
+  return`${z(k,'rank')}<div class="qfig"><img src="${dBodySpr(pi,s.dhat)}" alt="">${t}${z(k,'digger')}${z(k,'dhat')}${z(k,'dtool')}</div><div class="badge qbadge">${DPARTS[k]}${pi!=null?`<b>${DIGGERS[pi].name}</b>`:''}</div>`};
+LOGO.dig=()=>spr('dlogo',()=>{const g=grid(16,16),R=g.r,P=g.p,b='#efe2c0',d='#a8906a';   /* a dinosaur bone */
+  for(let i=0;i<10;i++){R(3+i,11-i,2,2,b)}circ1(g,3,12,2,b);circ1(g,5,14,2,b);circ1(g,12,1,2,b);circ1(g,14,3,2,b);for(let i=0;i<9;i++)P(4+i,13-i,d);P(2,11,'#fbf3dc');P(12,0,'#fbf3dc');return toImg(g)});
+function circ1(g,cx,cy,r,c){for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r+.5)g.p(cx+i,cy+j,c)}
+/* the stegosaurus, lying on its side (head on the left, tail on the right, back and plates up, legs toward us).
+   o.dug: 0 = as found, half in the ground; 1 = fully uncovered and brushed clean. ox/oy shift it. */
+const BONE={b:'#efe2c0',l:'#fbf4de',s:'#d4be92',d:'#a8906a',o:'#5a4030'};
+function paintSteg(R,circ,ell,o={}){const dug=o.dug||0,X=o.ox||0,Y=o.oy||0,B=BONE;
+  const bone=(x,y,w,h)=>{R(X+x,Y+y,w,h,B.b);R(X+x,Y+y,w,1,B.l);R(X+x,Y+y+h-1,w,1,B.s)};
+  const outl=(x,y,w,h)=>{R(X+x-1,Y+y-1,w+2,h+2,B.o)};
+  const seg=(x0,y0,x1,y1,t,c=B.b)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0));for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;R(X+Math.round(x)-(t>>1),Y+Math.round(y)-(t>>1),t,t,c)}};
+  const limb=(pts,t)=>{for(let i=0;i<pts.length-1;i++)seg(...pts[i],...pts[i+1],t+2,B.o);for(let i=0;i<pts.length-1;i++)seg(...pts[i],...pts[i+1],t,B.b);
+    for(let i=0;i<pts.length-1;i++)seg(pts[i][0]-1,pts[i][1]-1,pts[i+1][0]-1,pts[i+1][1]-1,1,B.l);pts.slice(1,-1).forEach(([a,b])=>{circ(X+a,Y+b,(t>>1)+2,B.o);circ(X+a,Y+b,(t>>1)+1,B.b);R(X+a-1,Y+b-1,2,1,B.l)})};
+  const spine=x=>Math.round(72-24*Math.sin(Math.PI*Math.min(1,Math.max(0,(x-56)/230)))+(x>286?(x-286)*.18:0));   /* the back arches high over the hips */
+  /* the back plates, two staggered rows, tallest over the hips */
+  for(let i=0;i<13;i++){const x=70+i*17+(i%2)*4,y=spine(x),hgt=Math.round((8+18*Math.sin(Math.PI*(x-56)/236))*(i%2?.82:1)),w=Math.round(5+hgt*.32),bk=i%2;
+    for(let j=0;j<hgt;j++){const t=j/hgt,hw=Math.max(1,Math.round(w*(t<.55?.55+t*.8:1-(t-.55)*1.6)));R(X+x-hw-1,Y+y-j-1,hw*2+2,1,B.o)}
+    for(let j=0;j<hgt-1;j++){const t=j/hgt,hw=Math.max(0,Math.round(w*(t<.55?.55+t*.8:1-(t-.55)*1.6))-1);R(X+x-hw,Y+y-j-1,hw*2+1,1,bk?B.s:B.b);if(hw>1)R(X+x-hw,Y+y-j-1,1,1,B.l)}
+    for(let j=3;j<hgt-3;j+=3)R(X+x-1,Y+y-j,2,1,bk?B.d:B.s)}
+  /* the backbone: a row of vertebrae from the skull to the tip of the tail */
+  for(let x=40;x<=352;x+=4){const y=spine(Math.min(x,350))+(x>300?Math.round((x-300)*-.05):0);outl(x,y-2,4,5);bone(x,y-2,3,5);R(X+x+1,Y+y-4,1,2,B.b)}
+  /* ribs, curving down toward us from the back */
+  for(let i=0;i<12;i++){const x=104+i*11,y=spine(x)+2,len=Math.round(18+10*Math.sin(Math.PI*i/11));
+    const pts=[[x,y],[x+3,y+len*.45],[x+1,y+len]];for(let k=0;k<pts.length-1;k++)seg(...pts[k],...pts[k+1],4,B.o);for(let k=0;k<pts.length-1;k++)seg(...pts[k],...pts[k+1],2,i%2?B.b:B.s)}
+  /* the hips and the shoulder blade */
+  ell(X+228,Y+spine(228)+8,18,9,B.o);ell(X+228,Y+spine(228)+8,16,7,B.b);ell(X+224,Y+spine(228)+5,9,3,B.l);ell(X+232,Y+spine(228)+10,5,2,B.s);
+  ell(X+102,Y+spine(102)+10,10,13,B.o);ell(X+102,Y+spine(102)+10,8,11,B.b);ell(X+100,Y+spine(102)+6,4,5,B.l);
+  /* the legs: short front legs, long back legs, toes spread */
+  const foot=(x,y)=>{[[-5,2],[-1,4],[3,3]].forEach(([a,b])=>{seg(x,y,x+a,y+b,3,B.o);seg(x,y,x+a,y+b,1,B.b)})};
+  limb([[102,96],[94,114],[100,128]],5);foot(100,128);limb([[112,98],[120,116],[116,130]],5);foot(116,130);
+  limb([[226,84],[214,108],[224,132]],6);foot(224,132);limb([[238,86],[246,110],[240,134]],6);foot(240,134);
+  /* the neck and the little skull: a long low head, a beak, an eye socket, teeth */
+  for(let x=44;x<64;x+=4){const y=spine(56)+2+Math.round((64-x)*.35);outl(x,y-2,4,5);bone(x,y-2,3,5)}
+  ell(X+28,Y+82,18,8,B.o);ell(X+28,Y+82,16,6,B.b);ell(X+31,Y+79,11,3,B.l);R(X+10,Y+84,10,4,B.o);R(X+11,Y+84,9,2,B.b);R(X+9,Y+85,2,2,B.o);  /* the cranium and the beak */
+  ell(X+34,Y+80,4,3,B.o);ell(X+34,Y+80,2,2,'#3a2a22');P1(R,X+33,Y+79,'#6a5040');                                                                /* the eye socket */
+  R(X+16,Y+87,22,2,B.o);for(let i=0;i<7;i++)R(X+17+i*3,Y+87,1,2,B.l);ell(X+26,Y+90,14,3,B.o);ell(X+26,Y+90,12,2,B.s);                       /* the jaw and its little teeth */
+  ell(X+44,Y+80,3,2,B.s);R(X+20,Y+81,3,1,B.d);
+  /* the tail spikes: four long spikes near the tip */
+  [[318,-1,-12,-14],[326,-1,-6,-16],[334,1,6,-14],[340,1,12,-10]].forEach(([x,_,dx,dy])=>{const y=spine(Math.min(x,350))-1;seg(x,y,x+dx,y+dy,5,B.o);seg(x,y,x+dx*.8,y+dy*.8,3,B.b);seg(x-1,y-1,x+dx*.85-1,y+dy*.85,1,B.l);R(X+x+dx-1,Y+y+dy-1,2,2,B.o)});
+  /* still in the ground: earth heaped over the ribs, the hips and the tail, with the edges of bone poking out */
+  if(dug<1){const k=1-dug,soil=['#9a6a3e','#8a5c34','#b0804c'];
+    [[160,104,30,8],[196,100,16,6],[244,134,12,4],[110,130,10,4],[300,86,14,6],[348,74,10,7],[82,90,10,5]].forEach(([a,b,w,h],i)=>{ell(X+a,Y+b,Math.round(w*k),Math.round(h*k),soil[i%3]);ell(X+a-2,Y+b-2,Math.round(w*k*.7),Math.round(h*k*.5),'#b88a54');
+      for(let j=0;j<5;j++)R(X+a-w*k+((j*13+i*7)%Math.max(1,Math.round(w*2*k))),Y+b-1+(j%3),2,1,'#6a4426')})}}
+const P1=(R,x,y,c)=>R(x,y,1,1,c);
+/* the dig site, seen from down in the pit: a slice of sky and the rim (a tent, a sifting screen, a wheelbarrow, flags),
+   the pit's back wall in bands of sediment with fossils in it, a ladder, a bench of finds, and the floor gridded with string */
+function paintDigSite(R,circ,ell,o={}){const W=360,H=170,r=rngFrom(o.seed||'digsite');
+  /* the sky */
+  ['#7fc0ef','#94ccf2','#aad8f4','#c4e4f4'].forEach((c,i)=>R(0,i*4,W,4,c));circ(332,4,10,'#fff2b0');circ(332,4,7,'#fffbe0');
+  const cloud=(cx,cy)=>{circ(cx-6,cy+1,3,'#ffffff');circ(cx,cy-1,4,'#ffffff');circ(cx+6,cy+1,3,'#ffffff');R(cx-9,cy+1,18,3,'#ffffff');R(cx-8,cy+4,16,1,'#d6e6f2')};cloud(70,6);cloud(196,4);cloud(268,8);
+  /* the rim: grass, then gear along the edge */
+  R(0,14,W,6,'#7cbc56');R(0,14,W,1,'#9ad86a');for(let i=0;i<60;i++)R(ri(r,W),13,1,2,'#5ea444');
+  /* the tent */
+  [[18,20,40]].forEach(([a,b,w])=>{for(let j=0;j<12;j++){const hw=Math.round(w/2*j/12);R(a+w/2-hw,b-12+j,hw*2,1,j%3?'#f4ecd8':'#e8dcc0')}R(a+w/2-3,b-8,6,8,'#5a4a3a');R(a+w/2-1,b-13,2,2,'#7a5a3a');R(a+w/2,b-17,1,5,'#7a5a3a');R(a+w/2+1,b-17,5,3,'#f08a2a')});
+  /* the sifting screen on legs, a wheelbarrow, buckets, the sign */
+  R(86,8,20,2,'#8a5a32');R(86,10,20,1,'#c8c4b8');for(let x=88;x<106;x+=3)R(x,10,1,1,'#8a8478');R(87,11,1,8,'#6a4426');R(104,11,1,8,'#6a4426');ell(96,19,8,1,'#a8784a');
+  R(132,12,14,5,'#3a78a0');R(132,12,14,1,'#5a98c0');circ(142,18,2,'#2a2a2a');R(128,15,5,1,'#6a4426');R(146,11,3,1,'#6a4426');ell(139,11,5,1,'#9a6a3e');
+  [[160,14,'#e8c040'],[168,15,'#d8432f'],[176,14,'#3a78c8']].forEach(([a,b,c])=>{R(a,b,6,5,c);R(a,b,6,1,shade(c,.3));R(a+1,b-1,4,1,'#5a5a5a')});
+  R(226,4,22,10,'#c8985a');R(226,4,22,1,'#e0b478');R(226,13,22,1,'#8a5a32');R(232,14,2,6,'#6a4426');R(240,14,2,6,'#6a4426');
+  [[229,7],[233,7],[237,7],[241,7]].forEach(([a,b],i)=>{R(a,b,3,4,'#5a3a22');if(i%2)R(a,b+1,3,1,'#c8985a')});   /* "DIG" in little planks */
+  R(282,-2,1,18,'#6a4426');R(283,-2,8,5,'#f2c14e');R(283,1,6,1,'#d8a030');R(300,2,1,14,'#6a4426');R(301,2,6,4,'#d8432f');
+  /* the pit's back wall, seen from above: a band of sediment layers, dithered where they meet, roots hanging from the top */
+  const WB=44,bands=[['#b88a56',20],['#a6764a',26],['#c89a64',31],['#94643e',37]];
+  for(let x=0;x<W;x++){let y=20;for(let i=0;i<bands.length;i++){const y1=(bands[i+1]?bands[i+1][1]:WB)+Math.round(Math.sin(x*.045+i*1.7)*1.5+Math.sin(x*.013+i)*1.5);
+      R(x,y,1,y1-y,bands[i][0]);if((x+i)%2===0)R(x,y1-1,1,1,bands[i+1]?bands[i+1][0]:bands[i][0]);y=y1}}
+  R(0,20,W,2,'#6a4426');for(let x=0;x<W;x++)if(r()<.35)R(x,22,1,1+ri(r,2),'#7a5234');
+  for(let i=0;i<16;i++){const a=ri(r,W),l=3+ri(r,7);for(let j=0;j<l;j++)R(a+Math.round(Math.sin(j*.7+i)),22+j,1,1,j%3?'#5a3a22':'#6a4426')}
+  for(let i=0;i<120;i++){const a=ri(r,W),b=24+ri(r,WB-26);R(a,b,1+ri(r,2),1,i%3?'rgba(60,30,10,.25)':'rgba(255,240,200,.22)')}
+  const ammo=(a,b,s)=>{circ(a,b,s,'#c8b48a');circ(a,b,s-1,'#e0cca0');for(let t=0;t<14;t++){const an=t*.9,rr=s-1-t*s/16;R(Math.round(a+Math.cos(an)*rr),Math.round(b+Math.sin(an)*rr),1,1,'#8a7050')}};
+  ammo(62,32,4);ammo(186,29,3);ammo(300,34,4);ell(246,33,3,2,'#e0cca0');for(let i=-2;i<=2;i+=2)R(246+i,32,1,3,'#a8906a');
+  R(128,30,10,1,'#d8c8a0');for(let i=0;i<4;i++)R(130+i*2,28,1,5,'#d8c8a0');R(138,28,3,5,'#d8c8a0');P1(R,129,29,'#5a4030');   /* a little fossil fish */
+  R(WB>0?0:0,WB,W,2,'#7e5234');                                                               /* the foot of the wall */
+  /* the floor of the pit, seen from above: packed earth, lighter toward us */
+  const fl=['#b0804e','#b88a56','#c09060','#c89a68'];fl.forEach((c,i)=>R(0,WB+2+i*31,W,H-WB-2-i*31,c));for(let i=1;i<4;i++)for(let a=i%2;a<W;a+=2)R(a,WB+1+i*31,1,1,fl[i-1]);
+  for(let i=0;i<340;i++){const a=ri(r,W),b=WB+3+ri(r,H-WB-3);R(a,b,1+ri(r,2),1,['#a87a4c','#d4a874','#b08254','#9a6c40'][i%4])}
+  for(let i=0;i<22;i++){const a=ri(r,W),b=WB+6+ri(r,H-WB-8);ell(a,b,1+ri(r,2),1,['#8a8478','#a8a294','#6e685e'][i%3])}
+  /* the bone bed: the skeleton lies on its side in a slab of pale rock, the earth cut back around it */
+  if(o.steg!==false){const yo=o.stegY??8;ell(186,86+yo,176,48,'#94663e');ell(186,84+yo,172,45,'#a87a4c');ell(186,84+yo,166,41,'#cfa878');ell(186,82+yo,160,37,'#d8b484');
+    for(let i=0;i<70;i++){const t=r()*Math.PI*2,q=Math.sqrt(r()),a=186+Math.cos(t)*150*q,b=82+yo+Math.sin(t)*33*q;R(a,b,2,1,i%2?'#c09060':'#e4c898')}
+    for(let i=0;i<40;i++){const t=i/40*Math.PI*2;R(186+Math.cos(t)*170,86+yo+Math.sin(t)*46,3,1,'#7e5234')}}
+  /* the excavation grid: pegs and string marking off squares */
+  for(let k=0;k<10;k++){const x=4+k*39;R(x,WB+3,1,H-WB-3,'rgba(255,255,255,.4)');R(x-1,WB+1,3,3,'#8a5a32');R(x-1,WB+1,3,1,'#f08a2a')}
+  [[WB+30,'rgba(255,255,255,.4)'],[WB+72,'rgba(255,255,255,.4)'],[WB+108,'rgba(255,255,255,.4)']].forEach(([y,c])=>R(0,y,W,1,c));
+  /* a ladder down the wall, a bench of finds on the left, flags, a trowel, a bucket of soil */
+  const lx=330;for(let y=6;y<WB+6;y++){R(lx,y,2,1,'#8a5a32');R(lx+12,y,2,1,'#8a5a32')}R(lx,6,1,WB,'#a8703e');for(let y=10;y<WB+6;y+=7){R(lx,y,14,2,'#a8703e');R(lx,y+1,14,1,'#7a4a26')}
+  R(4,46,40,10,'#8a5a32');R(4,46,40,2,'#a8703e');R(6,56,2,6,'#6a4426');R(40,56,2,6,'#6a4426');R(8,42,10,4,'#a8784a');R(10,40,3,2,BONE.b);R(15,40,2,2,BONE.s);R(22,43,8,3,'#f4ecd8');R(23,44,5,1,'#8a8a8a');R(33,43,4,3,'#3a78c8');R(38,44,4,2,'#e8c040');
+  [[60,156,'#d8432f'],[172,162,'#e8c040'],[290,156,'#3a78c8'],[350,150,'#4f9a45'],[16,134,'#f08a2a']].forEach(([a,b,c])=>{R(a,b-8,1,8,'#5a5a5a');R(a+1,b-8,4,3,c)});
+  R(18,160,8,2,'#aeb6c0');R(26,160,5,2,'#8a5a32');R(344,128,10,9,'#8a8a92');R(344,128,10,1,'#b8b8c0');ell(349,128,4,1,'#8a5c34');
+  /* the skeleton itself */
+  if(o.steg!==false)paintSteg(R,circ,ell,{dug:o.dug||0,oy:o.stegY??8})}
+SCENE.dig=()=>{const pt=painter();paintDigSite(pt.R,pt.circ,pt.ell);pt.flush()};
+/* the answer, part by part (head, front legs, back legs, tail): [archaeologist, hat, tool, role], indexes into the lists above */
+const DIG_SOL=[[1,3,0,2],[3,0,2,1],[0,1,3,3],[2,2,1,0]];
+/* the clues, each with a check (s = [{digger,dhat,dtool,rank}] by part, rank 0 = Intern ... 3 = Director) so the uniqueness test can read them too.
+   Eight clues, two relational kinds (left/right along the skeleton, and rank); one answer, none redundant, no subject used twice.
+   Chosen with the step-by-step solve simulation (it solves by deduction alone) and pitched at Day 8's real times: Hard, about 6-7 minutes */
+const DIG_CLUES=(()=>{const at=(s,k,v)=>s.findIndex(x=>x[k]===v),L=(s,p)=>s[p].rank;
+  return[
+  {t:'The <b>Associate</b> is digging <b>directly to the left of</b> the <b>Director</b>.',f:s=>at(s,'rank',1)+1===at(s,'rank',3)},
+  {t:'Of <b>Priya</b> and <b>Hank</b>, one has the <b>brush</b> and the other wears the <b>blue hat</b>.',f:s=>{const a=at(s,'digger',2),b=at(s,'digger',3),c=at(s,'dtool',2),d=at(s,'dhat',2);return c!==d&&(a===c&&b===d||a===d&&b===c)}},
+  {t:'The archaeologist at the <b>head</b> ranks <b>higher than</b> the archaeologist in the <b>red hat</b>.',f:s=>L(s,0)>L(s,at(s,'dhat',0))},
+  {t:'The archaeologist with the <b>magnifying glass</b> is digging <b>next to</b> the archaeologist in the <b>green hat</b>.',f:s=>Math.abs(at(s,'dtool',1)-at(s,'dhat',1))===1},
+  {t:'The archaeologist in the <b>blue hat</b> ranks <b>exactly two places below</b> the archaeologist with the <b>shovel</b>.',f:s=>L(s,at(s,'dhat',2))===L(s,at(s,'dtool',0))-2},
+  {t:'<b>Rosa</b> is digging at either the <b>front legs</b> or the <b>back legs</b>.',f:s=>[1,2].includes(at(s,'digger',0))},
+  {t:'The archaeologist at the <b>tail</b> works <b>directly below</b> the archaeologist with the <b>brush</b>.',f:s=>L(s,3)===L(s,at(s,'dtool',2))-1},
+  {t:'The archaeologist in the <b>red hat</b> is digging <b>somewhere to the left of</b> <b>Priya</b>.',f:s=>at(s,'dhat',0)<at(s,'digger',2)}]})();
+const DIG_RULES='The skeleton lies on its side with its head on the left: the <b>head</b>, the <b>front legs</b>, the <b>back legs</b> and the <b>tail</b>, left to right as you face it. Each part gets one archaeologist, one hat, one tool and one role. '+
+  '<b>Next to</b> means at the part right beside, on either side. <b>Directly to the left of</b> means at the very next part to the left; <b>somewhere to the left of</b> means at any part further left. '+
+  'The roles rank from lowest to highest: <b>Intern</b>, <b>Associate</b>, <b>Supervisor</b>, <b>Director</b>. <b>Ranks higher than</b> means holds any higher role. <b>Works directly below</b> means holds the role exactly one rank lower. <b>Exactly two places below</b> means exactly two ranks lower. '+
+  '<b>Of A and B, one … and the other …</b> means A and B are two different archaeologists, and each fact is true of one of them. Give an archaeologist a hat and a tool and watch them gear up!';
+function digPuzzle(d){const T=THEMES.dig;
+  const sol=DIG_SOL.map(([digger,dhat,dtool,rank])=>({digger,dhat,dtool,rank}));
+  return{id:d.id,label:d.label,level:null,theme:'dig',place:T.place,tray:T.tray,anchor:null,stage:0,
+    cats:[{key:'digger',label:'Team',aria:'archaeologist',items:DIGGERS},{key:'dhat',label:'Hats',aria:'hat',items:DHATS},{key:'dtool',label:'Tools',aria:'tool',items:DTOOLS},{key:'rank',label:'Roles',aria:'role',items:DRANKS}],
+    slots:DPARTS.slice(),fixed:null,sol,checks:null,gen:null,tables:null,logo:LOGO.dig(),intro:T.intro,rules:T.rules(),
+    clues:DIG_CLUES.map(c=>c.t),
+    hints:{mega:['The <b>Intern</b> is digging at the <b>tail</b>, and the <b>Director</b> at the <b>back legs</b>.','<b>Hank</b> is digging at the <b>front legs</b>, with the <b>brush</b>.'],
+      mini:['The <b>Director</b> is digging at either the <b>back legs</b> or the <b>tail</b>.','The archaeologist with the <b>brush</b> is either the <b>Associate</b> or the <b>Supervisor</b>.']}}}
+/* ---------- Day 9 celebration: digging in a storm of dust, the skeleton uncovered, and its debut at the museum ---------- */
+const DFONT={A:['010','101','111','101','101'],F:['111','100','110','100','100'],R:['110','101','110','101','101'],Y:['101','101','010','010','010'],X:['101','101','010','101','101'],
+  G:['011','100','101','101','011'],D:['110','101','101','101','110'],W:['101','101','111','111','101'],K:['101','110','100','110','101'],' ':['000','000','000','000','000']};
+function dText(R,s,x0,y0,sc,c){let xx=x0;for(const ch of s){const gl=DFONT[ch]||FONT[ch];if(gl)gl.forEach((row,j)=>[...row].forEach((b,i)=>{if(b==='1')R(xx+i*sc,y0+j*sc,sc,sc,c)}));xx+=4*sc}}
+const dTextW=(s,sc)=>s.length*4*sc-sc;
+/* an archaeologist at work, facing us: the tool moves with each frame (the shovel scoops, the pick swings, the brush sweeps, the glass peers) */
+function dWorkGrid(pi,hi,ti,f){const g=dBodyGrid(pi,hi,f?'talk':'smile'),t=dToolGrid(pi,ti),c=DIGGERS[pi],sD=shade(c.shirt,-.2);
+  const [dx,dy]=ti===0?(f?[2,-10]:[-1,1]):ti===3?(f?[0,2]:[1,-14]):ti===2?(f?[-5,1]:[2,1]):(f?[1,-9]:[-2,-3]);
+  for(let y=29;y<=34;y++)if(g.at(21,y))g.p(21,y,null);   /* the right arm comes off, to be drawn reaching the tool */
+  for(let y=0;y<40;y++)for(let x=0;x<34;x++){const v=t.at(x,y);if(v)g.p(x+dx,y+dy,v)}
+  const hx=22+dx,hy=(ti===1?33:ti===2?32:ti===0?32:33)+dy,n=Math.max(1,Math.abs(hy-29),Math.abs(hx-21));
+  for(let i=0;i<=n;i++){const x=Math.round(21+(hx-21)*i/n),y=Math.round(29+(hy-29)*i/n);if(!(x>=hx&&x<=hx+1&&y>=hy&&y<=hy+1))g.p(x,y,sD)}
+  if(ti===0&&f){g.r(21+dx,33+dy,8,2,'#8a5c34');g.p(23+dx,32+dy,'#a87a4c');g.p(26+dx,32+dy,'#6a4426')}   /* a scoop of earth on the blade */
+  return g}
+const dWorkSpr=(pi,hi,ti,f)=>spr(`dw${pi}_${hi}_${ti}_${f}`,()=>toImg(qCrop(dWorkGrid(pi,hi,ti,f))));
+/* cheering: arms up, laughing; the hat on, or off (tossed in the air) */
+function dCheerGrid(pi,hi,hat){const c=DIGGERS[pi],g=grid(QF.W,QF.H),{OX,OY}=QF;
+  const p=personGrid({...c,shoes:'#4a3020'},{top:2,cheer:true});for(let y=0;y<p.h;y++)for(let x=0;x<16;x++){const v=p.at(x,y);if(v)g.p(x+OX,y-2+OY,v)}
+  const R=(x,y,w,h,col)=>g.r(x+OX,y+OY,w,h,col),P=(x,y,col)=>g.p(x+OX,y+OY,col),hD=shade(c.hair,-.25),sD=shade(c.shirt,-.2);
+  R(5,13,2,2,sD);R(9,13,2,2,sD);R(4,18,8,1,'#5a3a22');P(7,18,'#c8a060');R(10,18,2,2,'#7a5030');R(4,23,3,1,'#6a4428');R(9,23,3,1,'#6a4428');
+  if(c.braid){R(13,12,2,7,c.hair);[13,15,17].forEach(y=>P(13,y,hD));P(14,19,'#e8c060')}
+  if(c.beard){R(4,9,1,3,c.hair);R(11,9,1,3,c.hair);R(4,11,8,1,c.hair);R(5,12,6,1,c.hair);R(5,10,2,1,c.hair);R(9,10,2,1,c.hair)}
+  if(c.stache){R(6,9,4,1,shade(c.hair,-.1))}
+  R(6,7,1,2,c.skin);R(9,7,1,2,c.skin);P(5,8,K);P(6,7,K);P(7,8,K);P(8,8,K);P(9,7,K);P(10,8,K);R(6,10,4,2,'#7a2a3a');R(7,11,2,1,'#ff8fa8');   /* a big happy laugh */
+  if(c.glasses){R(5,7,2,1,'#d6eef7');R(9,7,2,1,'#d6eef7');P(7,7,K);P(8,7,K)}
+  if(hat)dHatAt(R,P,DHATS[hi]);return g}
+const dCheerSpr=(pi,hi,hat)=>spr(`dc${pi}_${hi}_${hat?1:0}`,()=>toImg(qCrop(dCheerGrid(pi,hi,hat))));
+/* from behind, standing and looking at the skeleton, the tool held down at the side */
+function dBackGrid(pi,hi,ti){const c=DIGGERS[pi],g=grid(QF.W,QF.H),{OX,OY}=QF,R=(x,y,w,h,col)=>g.r(x+OX,y+OY,w,h,col),P=(x,y,col)=>g.p(x+OX,y+OY,col);
+  const sh=c.shirt,sD=shade(sh,-.2),hair=c.hair,hD=shade(hair,-.22),hL=shade(hair,.2),sk=c.skin;
+  R(5,19,6,2,c.pants);R(5,21,2,2,c.pants);R(9,21,2,2,c.pants);R(4,23,3,1,'#4a3020');R(9,23,3,1,'#4a3020');R(4,22,3,1,'#6a4428');R(9,22,3,1,'#6a4428');
+  R(4,12,8,7,sh);R(7,13,2,5,sD);R(4,12,8,1,sD);R(3,13,1,5,sD);R(12,13,1,5,sD);P(3,18,sk);P(12,18,sk);R(4,18,8,1,'#5a3a22');R(4,18,2,2,'#7a5030');   /* shirt, its back seam, belt and pouch */
+  R(4,1,8,10,hair);R(5,0,6,1,hair);R(3,2,1,7,hair);R(12,2,1,7,hair);R(6,11,4,1,sk);P(2,6,sk);P(13,6,sk);R(5,3,3,1,hL);R(3,4,1,5,hD);R(12,4,1,5,hD);R(4,10,8,1,hD);
+  if(c.style==='curly'){R(2,1,12,9,hair);[[4,3],[8,2],[11,5],[6,6],[3,7],[10,8]].forEach(([x,y])=>P(x,y,hD))}
+  if(c.style==='long')R(3,9,10,4,hair);
+  if(c.braid){R(7,11,2,9,hair);[12,14,16,18].forEach(y=>P(7,y,hD));R(7,20,2,1,'#e8c060')}
+  if(c.glasses){P(2,7,K);P(13,7,K)}
+  dHatAt(R,P,DHATS[hi]);
+  const t=dToolGrid(pi,ti);for(let y=0;y<40;y++)for(let x=0;x<34;x++){const v=t.at(x,y);if(v&&v!==sk&&v!==shade(sk,.15))g.p(x,y,v)}   /* the same tool, the same hand: from behind it's on the same side */
+  R(12,18,2,2,sk);return g}
+const dBackSpr=(pi,hi,ti)=>spr(`dk${pi}_${hi}_${ti}`,()=>toImg(qCrop(dBackGrid(pi,hi,ti))));
+/* the crowd at the museum, seen from behind: heads and shoulders, various hair and hats; kids are smaller */
+const CROWD=(()=>{const r=rngFrom('pixtory-crowd'),SK=['#f1c7a0','#e8b88a','#c68a5e','#8d5a3b','#6a4430','#f6d0ae'],HR=['#2b1d16','#5a3825','#c0582c','#f2d16b','#1a1414','#8a8a8a','#7a4a2a'],
+  SH=['#e86a5a','#5a9ae0','#7ac06a','#f2c14e','#b07ad8','#f0a0c0','#6ac8c0','#e8e4dc','#8a6a4a','#d87a3a'],ST=['short','long','bun','pony','cap','bald','curly'];
+  return[...Array(40)].map((_,i)=>({skin:SK[(i*5+ri(r,2))%SK.length],hair:HR[(i*3+ri(r,2))%HR.length],shirt:SH[(i*7)%SH.length],style:ST[(i*4+ri(r,3))%ST.length],cap:SH[(i*3+2)%SH.length],kid:i%4===1}))})();
+function crowdBackGrid(i,perch){const c=CROWD[i],kid=c.kid,w=kid?12:16,h=perch?12:kid?20:22,g=grid(w,h),R=g.r,P=g.p,s=kid?0:2,hD=shade(c.hair,-.22);   /* the body runs off the bottom of the picture, so nobody floats */
+  R(1,8+s,w-2,h,c.shirt);R(0,10+s,w,h,c.shirt);R(0,10+s,1,h,shade(c.shirt,-.2));R(w-1,10+s,1,h,shade(c.shirt,-.2));R((w>>1)-1,8+s,2,4,shade(c.shirt,-.15));
+  const hx=(w>>1)-4;R(hx+1,0,6,1,c.hair);R(hx,1,8,7+s,c.hair);P(hx-1,4,c.skin);P(hx+8,4,c.skin);R(hx+2,8+s-1,4,1,c.skin);
+  if(c.style==='bald'){R(hx+1,0,6,4,c.skin);R(hx+2,0,4,1,shade(c.skin,.2))}
+  if(c.style==='long')R(hx,6,8,5+s,c.hair);if(c.style==='bun'){R(hx+2,-1,4,2,c.hair);P(hx+3,-1,shade(c.hair,.25))}
+  if(c.style==='pony'){R(hx+3,6,2,5+s,hD)}if(c.style==='curly'){R(hx-1,0,10,7,c.hair);[[hx+1,2],[hx+5,1],[hx+3,4],[hx+7,3]].forEach(([x,y])=>P(x,y,hD))}
+  if(c.style==='cap'){R(hx,0,8,3,c.cap);R(hx+1,-1,6,1,c.cap);R(hx+2,3,4,1,shade(c.cap,-.25))}
+  R(hx,2,1,4,hD);return g}
+const crowdSpr=(i,perch)=>spr('dcr'+i+(perch?'p':''),()=>toImg(crowdBackGrid(i,perch)));
+/* a visitor in the middle distance, facing the skeleton or us, small */
+const visSpr=(i,cheer)=>spr(`dv${i}_${cheer?1:0}`,()=>{const c=CROWD[i];return toImg(personGrid({skin:c.skin,hair:c.hair,style:c.style==='pony'?'ponytail':c.style==='cap'?'short':c.style==='bald'?'short':c.style==='curly'?'curly':c.style==='bun'?'bun':c.style,shirt:c.shirt,pants:'#4a4a5a',shoes:'#2a2a2a'},{top:2,smile:true,cheer}))});
+/* the museum's grand hall */
+function paintMuseum(R,circ,ell){const W=360,H=170,r=rngFrom('pixtory');
+  R(0,0,W,H,'#efe4d0');for(let y=0;y<104;y+=8)R(0,y,W,1,'#e4d6bc');for(let y=0;y<104;y+=8)for(let x=(y/8%2)*14;x<W;x+=28)R(x,y,1,8,'#e4d6bc');   /* stone blocks */
+  R(0,0,W,6,'#d8c8a8');R(0,6,W,2,'#b8a07a');R(0,8,W,1,'#f8f0e0');
+  /* tall arched windows with light falling in, between columns */
+  [44,124,236,316].forEach(cx=>{R(cx-14,16,28,64,'#8a7a5a');R(cx-12,18,24,60,'#bfe0f2');ell(cx,18,12,10,'#bfe0f2');ell(cx,16,14,11,'#8a7a5a');ell(cx,18,12,9,'#bfe0f2');
+    R(cx-1,10,2,68,'#8a7a5a');R(cx-12,44,24,2,'#8a7a5a');R(cx-10,20,6,20,'#dff2fa');R(cx+4,48,6,26,'#dff2fa');R(cx-12,78,24,3,'#c8b48a')});
+  [[4,'#e8dcc4'],[84,'#e8dcc4'],[166,'#e8dcc4'],[194,'#e8dcc4'],[276,'#e8dcc4'],[352,'#e8dcc4']].forEach(([x])=>{R(x-6,10,14,96,'#f6eedc');R(x-6,10,2,96,'#fffaf0');R(x+6,10,2,96,'#d8c8a8');for(let k=0;k<4;k++)R(x-3+k*3,14,1,88,'#e4d6bc');R(x-8,8,18,4,'#d8c8a8');R(x-8,102,18,4,'#d8c8a8')});
+  /* the banner across the top */
+  const T='MUSEUM OF NATURAL PIXTORY',tw=dTextW(T,2),bx=180-(tw>>1)-10;R(bx,10,tw+20,20,'#8a2424');R(bx,10,tw+20,2,'#e8c45a');R(bx,28,tw+20,2,'#e8c45a');R(bx+2,12,tw+16,1,'#a83434');
+  for(let k=0;k<(tw+20)/6;k++)R(bx+k*6+2,30,3,2,'#e8c45a');dText(R,T,bx+10,15,2,'#fff3c4');
+  /* the floor: polished marble tiles, a red carpet down the middle */
+  R(0,104,W,66,'#d8ccb4');for(let y=104,k=0;y<H;k++){const h=6+k*3;for(let x=-(k%2)*16;x<W;x+=32)R(x,y,16,h,'#c8baa0');y+=h}
+  R(0,104,W,1,'#a89878');for(let i=0;i<60;i++)R(ri(r,W),106+ri(r,60),4,1,'rgba(255,255,255,.35)');
+  for(let y=144;y<H;y++){const t=(y-104)/66,w=Math.round(30+t*60);R(150-w,y,w*2,1,'#b02e2e');R(150-w,y,2,1,'#e8c45a');R(150+w-2,y,2,1,'#e8c45a')}
+  /* light from the windows across the floor */
+  [44,124,236,316].forEach(cx=>{for(let y=80;y<H;y++){const t=(y-80)/90,x0=cx-10+t*30;R(Math.round(x0),y,Math.round(20+t*20),1,'rgba(255,250,220,.07)')}});
+  /* the plinth, its plaque, velvet ropes on brass posts */
+  R(42,124,218,14,'#a89a86');R(42,124,218,2,'#c8bca8');R(36,136,230,8,'#988a76');R(36,136,230,1,'#b8ac98');R(42,138,218,1,'#6e6252');
+  R(128,127,46,8,'#c8a040');R(129,128,44,6,'#e8c45a');dText(R,'STEGOSAURUS',130,129,1,'#6a4a12');
+  [[24,146],[96,150],[206,150],[278,146]].forEach(([x,y])=>{R(x,y-16,2,16,'#c8a040');R(x-1,y-18,4,3,'#e8c45a');ell(x+1,y,4,1,'#8a7030')});
+  for(let x=26;x<96;x++)R(x,132+Math.round(Math.sin((x-26)/70*Math.PI)*5),1,2,'#b02e2e');for(let x=208;x<278;x++)R(x,132+Math.round(Math.sin((x-208)/70*Math.PI)*5),1,2,'#b02e2e')}
+CELEBRATE.dig=({layer,actor})=>{const W=360,H=170,wrap=document.createElement('div');wrap.className='gradwrap';layer.append(wrap);
+  const cv=document.createElement('canvas');cv.className='fxbg';cv.width=W;cv.height=H;wrap.append(cv);const vis=cv.getContext('2d');
+  const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return c};
+  const kit=c=>{const x=c.getContext('2d');const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))};
+    const circ=(cx,cy,rad,col)=>{x.fillStyle=col;rad=Math.round(rad);for(let j=-rad;j<=rad;j++){const w=Math.floor(Math.sqrt(rad*rad-j*j));x.fillRect(Math.round(cx)-w,Math.round(cy)+j,w*2+1,1)}};
+    const ell=(cx,cy,rx,ry,col)=>{x.fillStyle=col;rx=Math.round(rx);ry=Math.round(ry);for(let j=-ry;j<=ry;j++){const w=Math.floor(rx*Math.sqrt(1-j*j/(ry*ry||1)));if(w||!j)x.fillRect(Math.round(cx)-w,Math.round(cy)+j,2*w+1,1)}};return{x,R,circ,ell}};
+  const buf=mk(),pv=mk(),{x,R,circ,ell}=kit(buf);vis.imageSmoothingEnabled=false;
+  const site0=mk(),site1=mk(),mus=mk(),steg=mk();
+  {const k=kit(site0);paintDigSite(k.R,k.circ,k.ell,{dug:0})}{const k=kit(site1);paintDigSite(k.R,k.circ,k.ell,{dug:1})}{const k=kit(mus);paintMuseum(k.R,k.circ,k.ell)}
+  {const big=mk(),k=kit(big);paintSteg(k.R,k.circ,k.ell,{dug:1});const s=.6,w=Math.round(W*s),h=Math.round(H*s),sm=document.createElement('canvas');sm.width=w;sm.height=h;
+    const sx=sm.getContext('2d');sx.imageSmoothingEnabled=true;sx.imageSmoothingQuality='high';sx.drawImage(big,0,0,w,h);const id=sx.getImageData(0,0,w,h),d=id.data,
+    PAL=[BONE.b,BONE.l,BONE.s,BONE.d,BONE.o].map(c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]);
+    for(let i=0;i<d.length;i+=4){const a=d[i+3]/255;if(a<.4){d[i+3]=0;continue}const r=d[i]/a,g=d[i+1]/a,b=d[i+2]/a;let best=0,bd=1e9;PAL.forEach((p,j)=>{const e=(p[0]-r)**2+(p[1]-g)**2+(p[2]-b)**2;if(e<bd){bd=e;best=j}});
+      if(a<.75)best=4;[d[i],d[i+1],d[i+2]]=PAL[best];d[i+3]=255}
+    sx.putImageData(id,0,0);const g=kit(steg),ox=46,oy=42;[[70,'#5a5a62'],[130,'#5a5a62'],[176,'#5a5a62']].forEach(([a,c])=>{g.R(ox+a,oy+46,2,124-oy-46,c);g.R(ox+a,oy+46,1,124-oy-46,'#8a8a94')});   /* the mount's steel rods */
+    g.x.drawImage(sm,ox,oy)}
+  /* the team as the board has them: who, hat, tool and rank, part by part */
+  const TM=S.slots.map((s,k)=>({k,p:s.digger,h:s.dhat,t:s.dtool,rk:s.rank}));const boss=TM.find(m=>m.rk===3)||TM[0],newbie=TM.find(m=>m.rk===0)||TM[3];   /* the Director, the Intern */
+  const IM={},im=(key,src)=>IM[key]||(IM[key]=imgOf(src));
+  TM.forEach(m=>{[0,1].forEach(f=>im(`w${m.k}${f}`,dWorkSpr(m.p,m.h,m.t,f)));im(`k${m.k}`,dBackSpr(m.p,m.h,m.t));[0,1].forEach(h=>im(`c${m.k}${h}`,dCheerSpr(m.p,m.h,h)));im(`s${m.k}`,dBodySpr(m.p,m.h,'smile'));
+    im(`hat${m.k}`,dHatSpr(DHATS[m.h]))});
+  CROWD.forEach((_,i)=>{im(`cr${i}`,crowdSpr(i));if(CROWD[i].kid)im(`crp${i}`,crowdSpr(i,1));[0,1].forEach(c=>im(`v${i}${c}`,visSpr(i,c)))});
+  const pp=(key,cx,top,sc=2)=>{const m=IM[key];if(m&&m.complete&&m.naturalWidth)x.drawImage(m,Math.round(cx-m.naturalWidth/16*sc),Math.round(top),m.naturalWidth/8*sc,m.naturalHeight/8*sc)};
+  const SB=(t,c='')=>actor(`<b class="bub sb${c}">${t}</b>`,0,wrap),FXS=(t,c='')=>actor(`<b class="bub fxs${c}">${t}</b>`,0,wrap);
+  const bubs=[],say=(t,c,a,b,pos)=>bubs.push({a:SB(t,c),t0:a,t1:b,pos}),sfx=(t,c,a,b,pos)=>bubs.push({a:FXS(t,c),t0:a,t1:b,pos});
+  const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+  /* ----- scene 0: everybody digs as fast as they can, and the dust rises until it fills the screen ----- */
+  const X0=[58,138,222,302],FEET=167,DUST=2.2,FULL=4.6,T1=5.6,CLEAR=1.8;
+  const PUFF=(()=>{const r=rngFrom('dust'),a=[];for(let i=0;i<70;i++){const k=i%4,near=i<36,x=near?X0[k]+ri(r,60)-30:ri(r,W+40)-20,y=near?96+ri(r,74):ri(r,H+30)-10,t=DUST-.6+(near?r()*1.4:.6+r()*1.8),s=10+ri(r,14),d=(r()-.5)*14;
+    for(let j=0;j<3;j++)a.push({x:x+ri(r,16)-8,y:y+ri(r,10)-5,t:t+j*.08,s:s*(1-j*.2),d})}return a})();
+  const haze=(t,k)=>{const d=cl((t-DUST)/(FULL-DUST))*k;if(d<=0)return;for(let by=0;by*3<H;by++)for(let bx=0;bx*3<W;bx++){const v=(BAYER4[(bx&3)+(by&3)*4]+.5)/16,
+      lift=d*(1.3-by*3/H*.6)+Math.sin(bx*.13+by*.09+t*2.4)*.12+Math.sin(bx*.05-t*1.3)*.08;if(v<lift)R(bx*3,by*3,3,3,v<lift*.45?'#cdab7c':'#dcc296')}};
+  function dust(t,k=1){haze(t,k);/* billows of dust, shadow first, then the body, then the lit tops, so the clumps merge */
+    const live=PUFF.map(p=>{const q=(t-p.t)/.6;if(q<0)return null;return{r:Math.round(p.s*Math.min(1,q)*k),x:p.x+p.d*(t-p.t)+Math.sin(t*4+p.y)*2,y:p.y-(t-p.t)*6}}).filter(p=>p&&p.r>0);
+    [[0,1,'#b8946a'],[-.14,.86,'#c9a87c'],[-.3,.62,'#d6ba8e']].forEach(([dy,sc,col])=>live.forEach(p=>circ(p.x,p.y+p.r*dy,p.r*sc,col)));
+    for(let i=0;i<60;i++){const ph=(t*1.7+i*.137)%1;if(cl((t-DUST)/(FULL-DUST))*k>i/60)R((i*53+t*120*(i%2?1:-1)+W*4)%W,(i*37+ph*60)%H,i%4?1:2,1,i%3?'#7a5a34':'#f4e8c8')}}   /* grit whipping about */
+  const CLODS=(()=>{const r=rngFrom('clods'),a=[];for(let i=0;i<180;i++)a.push({k:i%4,t:.5+i*.028+r()*.05,vx:(r()-.5)*120,vy:-50-r()*70,s:1+ri(r,3),c:['#8a5c34','#a87a4c','#6a4426','#c09060'][i%4]});return a})();
+  function scene0(t){x.drawImage(site0,0,0);
+    const f=Math.floor(t*(t<DUST?7:10))%2;
+    TM.forEach(m=>{const ff=(f+m.k)%2;ell(X0[m.k],FEET,13,3,'rgba(60,30,10,.3)');pp(t<.5?`s${m.k}`:`w${m.k}${ff}`,X0[m.k]+(t>.5?(ff?1:-1):0),FEET-84+(t>.5&&ff?1:0))});
+    CLODS.forEach(c=>{const u=t-c.t;if(u<0||u>.9)return;R(X0[c.k]+16+c.vx*u,FEET-22+c.vy*u+120*u*u,c.s,c.s,c.c)});
+    if(t>.6)TM.forEach(m=>{if((Math.floor(t*6)+m.k)%3===0){const[a,b]=[X0[m.k],FEET-66];R(a-12,b+((t*20)%6),1,2,'#bfe9ff');R(a+10,b+2+((t*24)%5),1,2,'#bfe9ff')}});   /* sweat flying */
+    if(t>DUST-.6)dust(t,1);
+    if(t>FULL-.3)R(0,0,W,H,`rgba(212,186,146,${cl((t-FULL+.3)/.5)})`);   /* nothing but dust */
+    if(t>FULL-.3)for(let i=0;i<70;i++){const ph=(t*1.5+i*.137)%1;R((i*53+t*140*(i%2?1:-1)+W*8)%W,(i*37+ph*50)%H,i%5?1:2,1,i%3?'#8a6a44':'#f4e8c8')}}   /* grit swirling */
+  const headW=k=>[X0[k],FEET-62];
+  say('Today\'s the day, team!','',.2,1.7,()=>headW(boss.k));say('Dig, dig, dig!','',1.4,2.6,()=>headW((boss.k+2)%4));
+  sfx('*scrape scrape*',' sm',1.2,2.1,()=>{const m=TM.find(m=>m.t===0)||TM[0];return[X0[m.k]+30,FEET-30]});sfx('*chink! chink!*',' sm',1.9,2.8,()=>{const m=TM.find(m=>m.t===3)||TM[1];return[X0[m.k]+26,FEET-96]});
+  sfx('*swish swish*',' sm',2.6,3.4,()=>{const m=TM.find(m=>m.t===2)||TM[2];return[X0[m.k]+28,FEET-22]});say('Faster!','',3.0,4.0,()=>headW(newbie.k));
+  sfx('*cough cough*',' sm',4.0,4.9,()=>[110,70]);say('I can\'t see a thing!','',4.6,5.6,()=>[200,60]);sfx('*scrape scrape scrape*',' sm',4.9,5.7,()=>[250,110]);
+  /* ----- scene 1: the dust clears; the whole skeleton lies uncovered; the team looks, then turns around and celebrates ----- */
+  const LOOKX=[62,132,232,302],TURN=T1+4.0,TOSS=TURN+.4;
+  const hatY=(k,t)=>{const q=t-TOSS-k*.12;if(q<0)return null;const v=-150,g=220;const y=FEET-60+v*q+.5*g*q*q;return y>FEET-60&&q>.5?null:[LOOKX[k]+Math.sin(q*5+k)*6,y,q]};
+  function scene1(t){const u=t-T1;x.drawImage(site1,0,0);
+    if(u>CLEAR*.6)for(let i=0;i<8;i++){const ph=(u*.8+i*.29)%1;if(ph<.2){const a=40+i*40,b=46+(i*23)%50;R(a,b-2,1,5,'#fffbe0');R(a-2,b,5,1,'#fffbe0')}}   /* the clean bone glints */
+    TM.forEach(m=>{const k=m.k,cx=LOOKX[k];ell(cx,FEET,13,3,'rgba(60,30,10,.3)');
+      if(t<TURN)pp(`k${k}`,cx,FEET-84);
+      else{const hp=hatY(k,t),jump=Math.floor((t-TURN)*6+k)%2;pp(`c${k}${hp?0:1}`,cx,FEET-84-(jump?4:0));if(hp)pp(`hat${k}`,hp[0],hp[1],2)}});
+    if(u<CLEAR){dust(T1+0.01+(u*.2),1-u/CLEAR);if(u<.5)R(0,0,W,H,`rgba(200,170,130,${1-u/.5})`)}
+    if(t>TOSS+.3&&t<TOSS+2.6)for(let i=0;i<26;i++){const q=(t-TOSS-.3)*.8+i*.04;const a=(i*41)%W,b=(q*90+i*17)%H;R(a+Math.sin(q*6+i)*4,b,2,2,['#d8432f','#4f9a45','#3a78c8','#f08a2a','#f2c14e'][i%5])}}   /* confetti */
+  const headL=k=>[LOOKX[k],FEET-62];
+  sfx('*cough*',' sm',T1+.3,T1+1,()=>[90,90]);say('Whoa…','',T1+1.4,T1+2.6,()=>headL(1));say('Look at her!','',T1+2,T1+3.4,()=>headL(3));
+  say('Every last bone!','',T1+2.8,T1+4,()=>headL(boss.k));say('WE DID IT!',' laugh',TURN+.1,TURN+1.5,()=>headL(boss.k));
+  say('Woohoo!',' laugh',TURN+.5,TURN+1.7,()=>headL((boss.k+1)%4));say('Hooray!',' laugh',TURN+.9,TURN+2.1,()=>headL((boss.k+3)%4));
+  /* ----- scene 2: the Museum of Natural Pixtory: the curtain rises on the mounted skeleton, the crowd oohs and aahs,
+     and the team cheers from the side ----- */
+  const T2=TURN+2.6,DRAPE=1.1,FST=T2+4.2,FC=10,DUR=FST+FC;
+  const FRONT=[[8,0],[34,1],[60,2],[88,3],[116,4],[146,5],[176,6],[204,7],[232,8],[20,9],[74,10],[132,11],[190,12],[246,13]];   /* front row, then a second row peeking between */
+  const MID=[[16,14,0],[30,15,1],[262,16,1],[250,17,0],[70,18,0],[232,19,1]],MIDF=152;   /* standing on the floor in front of the plinth */
+  const SIDE=[[274,0,150],[322,1,150],[296,2,169],[342,3,169]];   /* the team, off to the right: two behind, two in front */
+  function scene2(t){const u=t-T2;x.drawImage(mus,0,0);x.drawImage(steg,0,0);
+    /* the curtain: a red drape over the skeleton, rising up out of sight */
+    const dr=cl((u-.6)/DRAPE);if(dr<1){const top=Math.round(-dr*120),bot=Math.round(124-dr*130);if(bot>top){R(46,top,210,bot-top,'#a82a2a');for(let xx=46;xx<256;xx+=10){R(xx,top,3,bot-top,'#8a1e1e');R(xx+5,top,2,bot-top,'#c03a3a')}R(46,bot-3,210,3,'#e8c45a')}}
+    /* the middle distance: visitors round the plinth */
+    MID.forEach(([cx,i,ch],n)=>{ell(cx,MIDF,7,2,'rgba(80,60,40,.25)');pp(`v${i}${(ch&&Math.floor(u*3+n)%2)?1:0}`,cx,MIDF-27,1)});
+    /* the team, off to the side, cheering with the crowd */
+    SIDE.forEach(([cx,k,ft],n)=>{const m=TM[k];if(!m)return;const j=u>DRAPE+.6&&Math.floor(u*4+n)%2;ell(cx,ft,13,3,'rgba(60,40,20,.25)');pp(u>DRAPE+.4?`c${k}1`:`s${k}`,cx,ft-84-(j?3:0),2)});
+    /* the crowd in front, from behind; some lift kids, phones flash */
+    [[36,120],[146,118],[232,120]].forEach(([a,b],n)=>{R(a,b,5,7,'#2a2a3a');R(a+1,b+1,3,4,'#5a7ab0');R(a+2,b+7,2,50,'#e8b88a');R(a+1,b+12,4,50,'#5a6a8a');const ph=(u*.6+n*.37)%1;
+      if(u>DRAPE&&ph<.08){R(a-3,b+3,11,1,'#ffffff');R(a+2,b-2,1,11,'#ffffff');circ(a+2,b+3,2,'#ffffff')}});   /* phones held up; a flash now and then */
+    const KIDS=[[60,0],[176,1]];   /* two kids up on a grown-up's shoulders (front-row spots 2 and 6) */
+    FRONT.forEach(([cx,i],n)=>{const row=n>=9,b=Math.floor(u*2.4+n*.7)%2,top=(row?128:138)+(b?-1:0);pp(`cr${i+20}`,cx,top,2);
+      const kd=KIDS.find(k=>k[0]===cx);if(kd&&!CROWD[i+20].kid){const ki=21+kd[1]*4,kt=top-22;pp(`crp${ki}`,cx,kt,2);const pa=CROWD[ki].shirt==='#4a4a5a'?'#3a3a4a':'#4a4a5a';
+        R(cx-13,kt+20,4,20,pa);R(cx+9,kt+20,4,20,pa);R(cx-13,kt+40,4,3,'#2a2a2a');R(cx+9,kt+40,4,3,'#2a2a2a')}});   /* legs down over the shoulders */
+    if(u>DRAPE&&u<DRAPE+3.6)for(let i=0;i<40;i++){const q=(u-DRAPE)*.7+i*.025,a=(i*47)%W,b=-6+((q*110+i*13)%(H+10));R(a+Math.sin(q*5+i)*5,b,2,2,['#d8432f','#4f9a45','#3a78c8','#f08a2a','#f2c14e','#ffffff'][i%6])}}
+  const at=(a,b)=>()=>[a,b];
+  sfx('*drumroll*',' sm',T2+.1,T2+1.2,at(150,60));say('Ooooooh!','',T2+1.3,T2+2.6,at(60,120));say('Aaaaah!','',T2+1.6,T2+2.9,at(200,118));
+  sfx('*clap clap clap*',' sm',T2+2.4,T2+3.6,at(130,104));say('Our stegosaurus!',' laugh',T2+2.7,T2+4.1,at(SIDE[0][0],58));
+  const LOOP=[['Whoa!','',0,1.2,at(40,118)],['*click*',' sm',.8,1.4,at(150,112)],['It\'s HUGE!','',1.3,2.7,at(176,100)],['Look at the spikes!','',2.6,4,at(96,118)],
+    ['Worth every speck of dust!','',3.8,5.4,at(SIDE[1][0]-14,58)],['Ooooh!','',5.2,6.4,at(214,120)],['*clap clap*',' sm',5.6,6.4,at(110,126)],['Mom, look!','',6.4,7.6,at(60,100)],
+    ['Ahhh!','',7.4,8.6,at(132,116)],['Best. Dig. Ever.','',8.2,9.6,at(SIDE[2][0]-6,78)],['*click*',' sm',9,9.6,at(236,112)]];
+  LOOP.forEach(([t,c,a,b,pos])=>bubs.push({a:c===' sm'?FXS(t,c):SB(t,c),loop:true,t0:a,t1:b,pos}));
+  let lastSc=0;
+  const step=t=>{const sc=t>=T2?2:t>=T1?1:0;if(sc!==lastSc){pv.getContext('2d').clearRect(0,0,W,H);pv.getContext('2d').drawImage(cv,0,0);lastSc=sc}
+    x.clearRect(0,0,W,H);(sc===0?scene0:sc===1?scene1:scene2)(t);
+    const d=(t-T2)/.6;
+    if(sc===2&&d<1){vis.clearRect(0,0,W,H);vis.drawImage(pv,0,0);for(let by=0;by*10<H;by++)for(let bx=0;bx*10<W;bx++)if((BAYER4[(bx&3)+(by&3)*4]+.5)/16<d)vis.drawImage(buf,bx*10,by*10,10,10,bx*10,by*10,10,10)}
+    else if(sc===0&&t<.4)dissolve(vis,buf,t/.4);
+    else{vis.clearRect(0,0,W,H);vis.drawImage(buf,0,0)}
+    const lt=(t-FST)%FC;
+    bubs.forEach(b=>{const on=b.loop?t>=FST&&lt>=b.t0&&lt<b.t1:t>=b.t0&&t<b.t1,p=on?(b.pos()||[0,0]):[0,0];b.a.at(p[0],p[1],{o:on?1:0,z:5})})};
+  return{msg:'A dino-mite discovery!',dur:DUR,loop:true,step}};
 /* ---------- Day 1's celebration: into the clinic, four exam rooms, then four cozy homes ----------
    Everyone keeps the size they have on the board's own scale (people and pets at 2x), so nothing shrinks or zooms:
    1. outside the clinic, close up: the line walks to a door built to their size, steps onto the threshold and goes in;
@@ -5605,7 +6017,7 @@ function celebrate(done){const f=CELEBRATE[S.pz.theme];
 /* ---------- results box ---------- */
 /* Simulated player times until real ones exist: a log-normal hill around a typical (median) time per puzzle,
    from about a quarter of it (fastest) to about 3.5 times it (slowest). */
-const PACE={quest:360,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:95,tree:220,vet:180,shop:330,space:590},SIG=.5;
+const PACE={dig:390,quest:360,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:95,tree:220,vet:180,shop:330,space:590},SIG=.5;
 const erf=v=>{const sg=Math.sign(v),a=Math.abs(v),t=1/(1+.3275911*a);return sg*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a))};
 const nice=s=>s<120?Math.round(s/5)*5:Math.round(s/15)*15;
 function simPace(theme){const m=PACE[theme]||180;
@@ -5834,7 +6246,8 @@ const SCHEDULE=[
  {date:'2026-12-07',label:'Day 5',lv:'theater',seed:'theater-0',id:'day-5-theater',diff:'Hard',size:'2 parts',msg:'Popping the popcorn…'},
  {date:'2026-12-08',label:'Day 6',lv:'joust',seed:'joust-0',id:'day-6-joust',diff:'Extreme',size:'5×4',msg:'Polishing the armor…'},
  {date:'2026-12-09',label:'Day 7',lv:'fridge',seed:'fridge-0',id:'day-7-fridge',diff:'Medium',size:'3×4',msg:'Chilling the wine…'},
- {date:'2026-12-10',label:'Day 8',lv:'quest',seed:'quest-0',id:'day-8-quest',diff:'Hard',size:'4×4',msg:'Sharpening the swords…'}];
+ {date:'2026-12-10',label:'Day 8',lv:'quest',seed:'quest-0',id:'day-8-quest',diff:'Hard',size:'4×4',msg:'Sharpening the swords…'},
+ {date:'2026-12-11',label:'Day 9',lv:'dig',seed:'dig-0',id:'day-9-dig',diff:'Hard',size:'4×4',msg:'Dusting off the bones…'}];
 /* today's date in US Central time, as YYYY-MM-DD (handles daylight saving) */
 const ctDate=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
 /* DAYS = the puzzles released so far; the last one is today's, the rest are in the Archive */
@@ -5846,7 +6259,7 @@ function checkNewDay(){const d=released();if(d[d.length-1].id===TODAY.id)return;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDay()});setInterval(checkNewDay,60000);
 /* a day's number for its permanent link: Day 1 is logixels.io/?day=1 */
 const dayNum=id=>(SCHEDULE.find(d=>d.id===id)||{label:''}).label.replace(/\D/g,'');
-const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):d.lv==='theater'?theaterPuzzle(d):d.lv==='joust'?joustPuzzle(d):d.lv==='fridge'?fridgePuzzle(d):d.lv==='quest'?questPuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;if(pz.next){pz.next.level=pz.level;pz.next.prev=pz}return pz};  /* difficulty and size, shown like the practice levels */
+const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):d.lv==='theater'?theaterPuzzle(d):d.lv==='joust'?joustPuzzle(d):d.lv==='fridge'?fridgePuzzle(d):d.lv==='quest'?questPuzzle(d):d.lv==='dig'?digPuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;if(pz.next){pz.next.level=pz.level;pz.next.prev=pz}return pz};  /* difficulty and size, shown like the practice levels */
 /* every new daily starts timed: the first time a player opens a new day's puzzle, cozy mode switches off
    (unless they've already begun or finished that day in cozy). They can switch it back on any time before starting. */
 let cozyNews=false;
@@ -7120,7 +7533,7 @@ document.addEventListener('visibilitychange',()=>{if(!open)return;if(document.hi
 addEventListener('resize',()=>{if(open){T.bg=null;townSize();ZEN.size()}});
 tab.querySelector('img').src=sc('tabicon',()=>G(9,9,0,(R,P)=>{R(1,3,6,5,'#fffaf0');R(2,8,4,1,'#d8ccb8');R(7,4,2,1,'#fffaf0');R(8,5,1,2,'#fffaf0');R(2,4,4,1,'#c98b4f');P(3,1,'#cdd6de');P(4,0,'#cdd6de');P(5,1,'#cdd6de')})).toDataURL();
 }
-window.PixelLogic={gridPuzzle,gridGen,THEMES,LEVELS,PRACTICE,coasterPuzzle,theaterPuzzle,joustPuzzle,fridgePuzzle,SCHEDULE};
+window.PixelLogic={gridPuzzle,gridGen,THEMES,LEVELS,PRACTICE,coasterPuzzle,theaterPuzzle,joustPuzzle,fridgePuzzle,digPuzzle,SCHEDULE};
 }
 </script>
 </body>
