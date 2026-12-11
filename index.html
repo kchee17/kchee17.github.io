@@ -5656,13 +5656,13 @@ function paceRaw(theme,id){const sim=simPace(theme),T=id&&TALLY[id];if(!T||!T.n)
   const q=p=>{let a=1,z=36000;for(let i=0;i<40;i++){const m=(a+z)/2;if(cdf(m)<p)a=m;else z=m}return(a+z)/2};
   const lo=nice(Math.max(5,q(.02))),hi=Math.max(lo+30,nice(q(.98)));
   return{med:Math.round(q(.5)),lo,hi,pdf,cdf,n,real}}
-/* the chart's time axis is the puzzle's difficulty range (Easy 1-3, Medium 3-5, Hard 5-8, Extreme 8-12 minutes);
+/* the chart's time axis runs from 1:00 to the top of the puzzle's difficulty range (Easy 3, Medium 5, Hard 8, Extreme 12 minutes);
    its right end moves out only when a recorded time, yours included, runs past it (a 15-minute Medium stretches it to 15:00) */
 const DIFF_RANGE={Easy:[60,180],Medium:[180,300],Hard:[300,480],Extreme:[480,720]};
 const diffOf=id=>{if(!id)return null;if(id.startsWith('practice-'))return(LEVELS[id.slice(9)]||{}).label;const d=SCHEDULE.find(x=>x.id===id);return d&&d.diff};
 function paceOf(theme,id,you){const pc=paceRaw(theme,id),R=DIFF_RANGE[diffOf(id)];if(!R)return pc;
   const T=id&&TALLY[id],top=Math.max(+you||0,...(T&&T.b?Object.keys(T.b).filter(k=>T.b[k]>0).map(Number):[]));
-  return{...pc,lo:R[0],hi:top>R[1]?Math.ceil(top/30)*30:R[1]}}
+  return{...pc,lo:60,hi:top>R[1]?Math.ceil(top/30)*30:R[1]}}   /* every chart starts at 1:00; only the right end depends on the level */
 /* a new tally arrived: if its results box is open, redraw the comparison (the badge you earned stays as it was) */
 function onTally(id){if(S&&S.pz.id===id&&S.solved&&$('winModal').classList.contains('open'))paintRank(result())}
 function bunnySpr(){return spr('bunny',()=>{const g=grid(13,11),w='#fffaf0',p='#ff9ab0',sd='#e6dccb';
