@@ -619,6 +619,7 @@ button{font:inherit;color:inherit}
 @media(pointer:coarse){.rulestog{padding:6px 8px;margin:-9px -9px 0 8px}.rules.min .rulestog{padding:5px 0}}  /* a bigger tap target on touch screens */
 .rulestog:hover,.rulestog:focus-visible{background:rgba(255,250,235,.8);color:var(--ink)}
 .clues .rules.min{padding:3px 6px 3px 10px}
+#rules ul{margin:5px 0 0;padding-left:18px}#rules li{margin:3px 0}   /* a short list of phrases, for days with many */
 .rules.min #rules{display:none}
 .rules.min .rulestog{float:none;margin:0;padding:3px 0;width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
 .rules.min .rulestog:hover,.rules.min .rulestog:focus-visible{background:none}
@@ -5464,10 +5465,11 @@ const DIG_CLUES=(()=>{const at=(s,k,v)=>s.findIndex(x=>x[k]===v),L=(s,p)=>s[p].r
   {t:'<b>Rosa</b> is digging at either the <b>front legs</b> or the <b>back legs</b>.',f:s=>[1,2].includes(at(s,'digger',0))},
   {t:'The archaeologist at the <b>tail</b> works <b>directly below</b> the archaeologist with the <b>brush</b>.',f:s=>L(s,3)===L(s,at(s,'dtool',2))-1},
   {t:'The archaeologist in the <b>red hat</b> is digging <b>somewhere to the left of</b> <b>Priya</b>.',f:s=>at(s,'dhat',0)<at(s,'digger',2)}]})();
-const DIG_RULES='The skeleton lies on its side with its head on the left: the <b>head</b>, the <b>front legs</b>, the <b>back legs</b> and the <b>tail</b>, left to right as you face it. Each part gets one archaeologist, one hat, one tool and one role. '+
-  '<b>Next to</b> means at the part right beside, on either side. <b>Directly to the left of</b> means at the very next part to the left; <b>somewhere to the left of</b> means at any part further left. '+
-  'The roles rank from lowest to highest: <b>Intern</b>, <b>Associate</b>, <b>Supervisor</b>, <b>Director</b>. <b>Ranks higher than</b> means holds any higher role. <b>Works directly below</b> means holds the role exactly one rank lower. <b>Exactly two places below</b> means exactly two ranks lower. '+
-  '<b>Of A and B, one … and the other …</b> means A and B are two different archaeologists, and each fact is true of one of them. Give an archaeologist a hat and a tool and watch them gear up!';
+const DIG_RULES='Left to right: <b>head</b>, <b>front legs</b>, <b>back legs</b>, <b>tail</b>. Roles, lowest to highest: <b>Intern</b>, <b>Associate</b>, <b>Supervisor</b>, <b>Director</b>.<ul>'+
+  '<li><b>Next to</b>: the part right beside, either side.</li>'+
+  '<li><b>Directly to the left of</b>: the very next part left. <b>Somewhere to the left of</b>: any part further left.</li>'+
+  '<li><b>Ranks higher than</b>: any higher role. <b>Works directly below</b>: one role lower. <b>Exactly two places below</b>: two roles lower.</li>'+
+  '<li><b>Of A and B, one … the other …</b>: A and B are different people, and each fact fits one of them.</li></ul>';
 function digPuzzle(d){const T=THEMES.dig;
   const sol=DIG_SOL.map(([digger,dhat,dtool,rank])=>({digger,dhat,dtool,rank}));
   return{id:d.id,label:d.label,level:null,theme:'dig',place:T.place,tray:T.tray,anchor:null,stage:0,
