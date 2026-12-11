@@ -1729,11 +1729,11 @@ function makeClue(r,A,X0,n,cfg){
     if(type==='neither'){const b=1+ri(r,K-1),w=ri(r,n),h=X0.I[b][w],e2=ri(r,n);if(e1===h||e2===h||e1===e2)continue;
       const f1=ref(e1,[b]),f2=ref(e2,[b]);
       return out({deps:dep(f1.a,f2.a,b),test:X=>{const p=E(X,f1),q=E(X,f2);return p!==q&&X.P[b][p]!==w&&X.P[b][q]!==w},
-        text:capFirst(`neither ${O(f1)} nor ${O(f2)} ${A[b].has(w)}.`)},[key(f1),key(f2),mk(b,w)],key(f1),'neither:'+b)}
+        text:capFirst(`neither ${S(f1)} nor ${S(f2)} ${A[b].has(w)}.`)},[key(f1),key(f2),mk(b,w)],key(f1),'neither:'+b)}
     if(type==='pair'){const e2=ri(r,n);if(e2===e1)continue;const b=1+ri(r,K-1);let c=1+ri(r,K-1);if(c===b)c=1+ri(r,K-1);
       const w1=X0.P[b][e1],w2=X0.P[c][e2],f1=ref(e1,[b,c]),f2=ref(e2,[b,c]),[fx,fy]=r()<.5?[f1,f2]:[f2,f1];
       return out({deps:dep(f1.a,f2.a,b,c),test:X=>{const p=E(X,fx),q=E(X,fy),hb=X.I[b][w1],hc=X.I[c][w2];return p!==q&&hb!==hc&&((p===hb&&q===hc)||(p===hc&&q===hb))},
-        text:capFirst(`of ${O(fx)} and ${O(fy)}, one ${A[b].has(w1)} and the other ${A[c].has(w2)}.`)},[key(f1),key(f2),mk(b,w1),mk(c,w2)],key(fx),'pair')}
+        text:capFirst(`of ${S(fx)} and ${S(fy)}, one ${A[b].has(w1)} and the other ${A[c].has(w2)}.`)},[key(f1),key(f2),mk(b,w1),mk(c,w2)],key(fx),'pair')}
     if(type==='grp'||type==='rel'){const G=A.findIndex(c=>c.geo);if(G<0)return null;const gm=A[G].geo,t1=X0.P[G][e1];
       if(type==='grp'){const opts=gm.groups.map((_,i)=>i).filter(i=>gm.groups[i].m.includes(t1)),gi=opts[ri(r,opts.length)],gr=gm.groups[gi],f=ref(e1,[G]);
         return out({deps:dep(f.a,G),test:X=>gr.m.includes(X.P[G][E(X,f)]),text:capFirst(`${S(f)} ${gr.has}.`)},[key(f),'g'+gi],key(f),'grp:'+gi)}
@@ -1860,7 +1860,7 @@ const THEMES={
      sup:top=>top?'charges the most':'charges the least',more:'charges more than',less:'charges less than',
      by:d=>`charges ${bb(plural(Math.abs(d),'coin'))} ${d>0?'more':'less'} than`}]}},
   intro:'<p>Three witches are selling their magical creations. Work out <b>which potion each witch sells</b>, <b>which animal familiar she keeps</b>, and <b>how much she charges</b>.</p>',
-  rules:()=>'Each witch sells one potion, keeps one familiar, and charges one price: 5, 10 or 15 coins. No two witches charge the same.'},
+  rules:()=>'Each witch sells one potion, keeps one familiar, and charges one price: 5, 10 or 15 coins. No two witches charge the same. <b>More</b> means any higher price; <b>five coins less</b> means exactly 5 coins less.'},
  tree:{theme:'tree',place:'Treetop Apartments',tray:'Moving truck',slotAttr:3,
   make(r){const fl=[1,2,3,4].map(v=>({name:'Floor '+v,v}));
    return{n:4,A:[
@@ -1875,7 +1875,7 @@ const THEMES={
      by:d=>Math.abs(d)===1?`lives directly ${d>0?'above':'below'}`:`lives ${bb(plural(Math.abs(d),'floor'))} ${d>0?'above':'below'}`,adj:'lives on a floor right next to',
      notAdj:"doesn't live on a floor next to",between:'lives somewhere between'}]}},
   intro:'<p>Four woodland neighbors live in a treehouse with four floors. Work out <b>who lives on each floor</b>, <b>the color of their door</b>, and <b>how they decorated</b>.</p>',
-  rules:()=>'Floor 1 is the bottom. <b>Above</b> means on any higher floor. <b>Directly above</b> means exactly one floor up.'},
+  rules:()=>'Floor 1 is the bottom. <b>Above</b> and <b>below</b> mean on any higher or lower floor. <b>Directly above</b> means exactly one floor up, and <b>two floors below</b> means exactly two floors down. <b>Right next to</b> means one floor up or one floor down.'},
  vet:{theme:'vet',place:'Vet Line-Up',tray:'Waiting room',slotAttr:3,
   make(r){const ppl=shuffle(r,PEOPLE.filter(p=>!p.hat)).slice(0,4),pets=shuffle(r,PETS).slice(0,4),hats=shuffle(r,HATS).slice(0,4),
     spots=ORDN.slice(0,4).map(name=>({name}));
@@ -1905,7 +1905,7 @@ const THEMES={
     {key:'table',label:'Tables',items:tb,ref:v=>`the person at the ${bb(tb[v].id)} table`,
      has:v=>`is sitting at the ${bb(tb[v].id)} table`,hasNot:v=>`isn't sitting at the ${bb(tb[v].id)} table`,either:(x,y)=>`is sitting at either the ${bb(tb[x].id)} or the ${bb(tb[y].id)} table`}]}},
   intro:'<p>Five friends each ordered a different sub and sat at a different table. Work out <b>which sub each person ordered</b>, <b>what they paid</b>, and <b>which table they are sitting at</b>.</p>',
-  rules:A=>`Each sub has its own price, and no two subs cost the same: ${A[2].items.map(p=>p.name).join(', ')}. "The person at the round table" means whoever is sitting there.`},
+  rules:A=>`Each sub has its own price, and no two subs cost the same: ${A[2].items.map(p=>p.name).join(', ')}. "The person at the round table" means whoever is sitting there. <b>More</b> and <b>less</b> mean any higher or lower price; <b>$2 more</b> means exactly $2 more.`},
  lab:{theme:'lab',place:'Anatomy Lab',tray:'Supply cart',slotAttr:3,
   make(){const tb=[1,2,3,4].map(v=>({name:'Table '+v,v}));
    return{n:4,A:[
@@ -1935,7 +1935,7 @@ const THEMES={
      by:d=>`landed ${bb(plural(Math.abs(d),'planet'))} ${d>0?'farther from':'closer to'} the sun than`,adj:'landed on a planet right next to',notAdj:"didn't land on a planet next to",between:'landed somewhere between',
      butMore:'farther from the sun than',butLess:'closer to the sun than'}]}},
   intro:'<p>Five astronauts have landed on different planets in a tiny solar system. Work out <b>which planet each one landed on</b>, <b>its orbit</b>, <b>what they discovered</b>, and <b>which animal came along</b>.</p>',
-  rules:()=>'Orbit 1 is closest to the sun. <b>Farther</b> means in any orbit farther out. <b>Two planets farther</b> means exactly two orbits farther out.'}};
+  rules:()=>'Orbit 1 is closest to the sun. <b>Farther</b> means in any orbit farther out. <b>Two planets farther</b> means exactly two orbits farther out. <b>The pink planet</b> means the astronaut who landed on it. <b>Right next to</b> means one orbit apart. <b>Somewhere between</b> means in an orbit between the two, either way round. <b>Of A and B, one … and the other …</b> means A and B are two different astronauts, and each fact is true of one of them.'}};
 
 const LEVELS={
  easy:{theme:'potion',label:'Easy',size:'3×3',target:[4,6],pool:20,attempts:30,nameW:1.4,jitter:1,rankW:1.5,minTypes:3,patFree:99,
@@ -2028,7 +2028,18 @@ THEMES.quest={theme:'quest',place:'The Dragon Hunt',tray:'War Chest',slotAttr:0,
 LEVELS.quest={...LEVELS.hard,theme:'quest',label:'Daily',daily:true};
 /*ENGINE-END*/
 
-function gridPuzzle(lv,seed,id,label){const cfg=LEVELS[lv],T=THEMES[cfg.theme],g=gridGen(seed,T,cfg),{A,n,X0}=g,sa=T.slotAttr;
+/* practice levels given new clue sets on 2026-12-10, answers unchanged (solved records and shared times stay valid): each clue pool is
+   rebuilt from its own seed and settings, and keep picks the clues. Chosen with a step-by-step solve simulation calibrated on real
+   times, so each solves by deduction (no guessing) within its label's range: Easy ~1:45, Medium ~3:50, Hard ~5:30, Extreme ~9:00. */
+const RECLUE={
+ 'practice-easy':{seed:'easy-3-c9',cfg:LEVELS.easy,keep:[4,12,13,14,16]},
+ 'practice-medium':{seed:'medium-2-d65',cfg:{...LEVELS.medium,types:[['is',.1],['not',.6],['either',.6],['cmp',1.6],['diff',1.9],['adj',1]]},keep:[5,7,8,13,22,28,30]},
+ 'practice-hard':{seed:'hard-7-hardD125',cfg:{...LEVELS.hard,pool:34,types:[['is',.25],['not',.9],['either',1],['cmp',1.6],['diff',1.6],['combo',.5]]},keep:[5,6,11,17,20,22,27,29,31]},
+ 'practice-extreme':{seed:'extreme-9-extC180',cfg:LEVELS.extreme,keep:[0,2,3,7,16,18,31,32,41,42]}};
+function reclue(g,o){const r=rngFrom(o.seed),{A,n,X0}=g,cfg=o.cfg,pool=[];let guard=0;
+  while(pool.length<cfg.pool&&guard++<cfg.pool*25){const c=makeClue(r,A,X0,n,cfg);if(!c||pool.some(p=>p.text===c.text))continue;c.jit=r()*cfg.jitter;pool.push(c)}
+  return{...g,clues:o.keep.map(i=>pool[i])}}
+function gridPuzzle(lv,seed,id,label){const cfg=LEVELS[lv],T=THEMES[cfg.theme],g0=gridGen(seed,T,cfg),g=RECLUE[id]?reclue(g0,RECLUE[id]):g0,{A,n,X0}=g,sa=T.slotAttr;
   const ci=[...Array(A.length).keys()].filter(a=>a!==sa);
   const sol=[...Array(n).keys()].map(k=>{const e=sa===0?k:X0.I[sa][k];return Object.fromEntries(ci.map(a=>[A[a].key,a===0?e:X0.P[a][e]]))});
   return{id,label,level:cfg.daily?null:cfg.label+' · '+cfg.size,theme:T.theme,place:T.place,tray:T.tray,anchor:sa===0?null:A[0].key,
@@ -5591,7 +5602,7 @@ function celebrate(done){const f=CELEBRATE[S.pz.theme];
 /* ---------- results box ---------- */
 /* Simulated player times until real ones exist: a log-normal hill around a typical (median) time per puzzle,
    from about a quarter of it (fastest) to about 3.5 times it (slowest). */
-const PACE={quest:360,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:80,tree:170,vet:180,shop:390,space:660},SIG=.5;
+const PACE={quest:360,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:105,tree:230,vet:180,shop:330,space:540},SIG=.5;
 const erf=v=>{const sg=Math.sign(v),a=Math.abs(v),t=1/(1+.3275911*a);return sg*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a))};
 const nice=s=>s<120?Math.round(s/5)*5:Math.round(s/15)*15;
 function simPace(theme){const m=PACE[theme]||180;
@@ -5635,7 +5646,7 @@ function sendTime(id,t){if(!DB_ON||DEV_HOST)return;const box=store.get(OUTBOX)||
 const PRIOR=12,REAL_MIN=30;  /* below 30 other players a comparison is an estimate (real times blended with a model); from 30 on it's real times only */
 /* the time step this player added to a puzzle's tally, if any: daily and archive solves keep it in their record, practice in the practice record */
 function mySent(id){if(id.startsWith('practice-')){const q=(store.get('pixellogic:practice')||{})[id.slice(9)];return q&&q.sent}const r=store.get('pixellogic:'+id);return r&&r.sent}
-function paceOf(theme,id){const sim=simPace(theme),T=id&&TALLY[id];if(!T||!T.n)return sim;
+function paceRaw(theme,id){const sim=simPace(theme),T=id&&TALLY[id];if(!T||!T.n)return sim;
   const b={...T.b},sent=mySent(id);if(sent){const k=+sent.slice(1);if(b[k]>0)b[k]--}  /* compare against everyone else */
   const keys=Object.keys(b).map(Number).filter(k=>b[k]>0).sort((x,y)=>x-y),n=keys.reduce((t,k)=>t+b[k],0);if(!n)return sim;
   const real=n>=REAL_MIN,w=real?1:n/(n+PRIOR),bw=Math.max(6,sim.med*.12);
@@ -5645,6 +5656,13 @@ function paceOf(theme,id){const sim=simPace(theme),T=id&&TALLY[id];if(!T||!T.n)r
   const q=p=>{let a=1,z=36000;for(let i=0;i<40;i++){const m=(a+z)/2;if(cdf(m)<p)a=m;else z=m}return(a+z)/2};
   const lo=nice(Math.max(5,q(.02))),hi=Math.max(lo+30,nice(q(.98)));
   return{med:Math.round(q(.5)),lo,hi,pdf,cdf,n,real}}
+/* the chart's time axis is the puzzle's difficulty range (Easy 1-3, Medium 3-5, Hard 5-8, Extreme 8-12 minutes);
+   its right end moves out only when a recorded time, yours included, runs past it (a 15-minute Medium stretches it to 15:00) */
+const DIFF_RANGE={Easy:[60,180],Medium:[180,300],Hard:[300,480],Extreme:[480,720]};
+const diffOf=id=>{if(!id)return null;if(id.startsWith('practice-'))return(LEVELS[id.slice(9)]||{}).label;const d=SCHEDULE.find(x=>x.id===id);return d&&d.diff};
+function paceOf(theme,id,you){const pc=paceRaw(theme,id),R=DIFF_RANGE[diffOf(id)];if(!R)return pc;
+  const T=id&&TALLY[id],top=Math.max(+you||0,...(T&&T.b?Object.keys(T.b).filter(k=>T.b[k]>0).map(Number):[]));
+  return{...pc,lo:R[0],hi:top>R[1]?Math.ceil(top/30)*30:R[1]}}
 /* a new tally arrived: if its results box is open, redraw the comparison (the badge you earned stays as it was) */
 function onTally(id){if(S&&S.pz.id===id&&S.solved&&$('winModal').classList.contains('open'))paintRank(result())}
 function bunnySpr(){return spr('bunny',()=>{const g=grid(13,11),w='#fffaf0',p='#ff9ab0',sd='#e6dccb';
@@ -5668,7 +5686,7 @@ const TIER={
  flawless:{title:'Flawless Solve!',sub:'No hints and no wrong tries.',icon:'gem'},
  solved:{title:'Puzzle Solved!',sub:'Everything is in its place.',icon:'trophy'},
  cozy:{title:'Cozy Solve!',sub:'Everything is in its place. No clock, no rush.',icon:'trophy'}};
-function result(){const pc=paceOf(S.pz.theme,S.pz.id),tot=total(),faster=Math.round(Math.min(99,Math.max(1,(1-pc.cdf(tot))*100))),
+function result(){const tot=total(),pc=paceOf(S.pz.theme,S.pz.id,tot),faster=Math.round(Math.min(99,Math.max(1,(1-pc.cdf(tot))*100))),
   flawless=!S.mistakes&&!used('mini')&&!used('mega');
   return{pc,tot,faster,flawless,est:!pc.real,tier:S.cozy?'cozy':faster>=90?'lightning':faster>=75?'speedy':flawless?'flawless':'solved'}}
 /* the hill is the player-time curve drawn as pixel grass; the bunny sits where your time falls */
