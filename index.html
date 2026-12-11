@@ -2048,7 +2048,7 @@ THEMES.quest={theme:'quest',place:'The Dragon Hunt',tray:'War Chest',slotAttr:0,
 LEVELS.quest={...LEVELS.hard,theme:'quest',label:'Daily',daily:true};
 /* Day 9: the dig site, four archaeologists at the four parts of a stegosaurus skeleton, each with a hat, a tool and a role (digPuzzle(), below) */
 THEMES.dig={theme:'dig',place:'The Dig Site',tray:'Field Kit',slotAttr:0,make(){return{n:4,A:[]}},
-  intro:'<p>Deep in a dig site, a <b>stegosaurus skeleton</b> is coming out of the ground! Four archaeologists, <b>Rosa</b>, <b>Otis</b>, <b>Priya</b> and <b>Hank</b>, are each digging at a different position along it. Work out <b>who is digging at each position</b>, <b>the color of their hat</b>, <b>which tool they have</b>, and <b>their role</b> on the team.</p>',
+  intro:'<p>Deep in a dig site, a <b>stegosaurus skeleton</b> is coming out of the ground! Four archaeologists, <b>Rosa</b>, <b>Otis</b>, <b>Priya</b> and <b>Hank</b>, are each digging at a different spot along it. Work out <b>who is digging at each spot</b>, <b>the color of their hat</b>, <b>which tool they have</b>, and <b>their role</b> on the team.</p>',
   rules:()=>DIG_RULES};
 LEVELS.dig={...LEVELS.hard,theme:'dig',label:'Daily',daily:true};
 /*ENGINE-END*/
@@ -5465,9 +5465,9 @@ const DIG_CLUES=(()=>{const at=(s,k,v)=>s.findIndex(x=>x[k]===v),L=(s,p)=>s[p].r
   {t:'<b>Rosa</b> is digging at either the <b>front legs</b> or the <b>back legs</b>.',f:s=>[1,2].includes(at(s,'digger',0))},
   {t:'The archaeologist at the <b>tail</b> works <b>directly below</b> the archaeologist with the <b>brush</b>.',f:s=>L(s,3)===L(s,at(s,'dtool',2))-1},
   {t:'The archaeologist in the <b>red hat</b> is digging <b>somewhere to the left of</b> <b>Priya</b>.',f:s=>at(s,'dhat',0)<at(s,'digger',2)}]})();
-const DIG_RULES='The four positions, left to right: <b>head</b>, <b>front legs</b>, <b>back legs</b>, <b>tail</b>. Roles, lowest to highest: <b>Intern</b>, <b>Associate</b>, <b>Supervisor</b>, <b>Director</b>.<ul>'+
-  '<li><b>Next to</b>: the position right beside, on either side.</li>'+
-  '<li><b>Directly to the left of</b>: the very next position to the left. <b>Somewhere to the left of</b>: any position further left.</li>'+
+const DIG_RULES='The four dig spots, left to right: <b>head</b>, <b>front legs</b>, <b>back legs</b>, <b>tail</b>. Roles, lowest to highest: <b>Intern</b>, <b>Associate</b>, <b>Supervisor</b>, <b>Director</b>.<ul>'+
+  '<li><b>Next to</b>: the dig spot right beside, on either side.</li>'+
+  '<li><b>Directly to the left of</b>: the very next dig spot to the left. <b>Somewhere to the left of</b>: any dig spot further left.</li>'+
   '<li><b>Ranks higher than</b>: any higher role. <b>Works directly below</b>: one role lower. <b>Exactly two places below</b>: two roles lower.</li>'+
   '<li><b>Of A and B, one … the other …</b>: A and B are different people, and each fact fits one of them.</li></ul>';
 function digPuzzle(d){const T=THEMES.dig;
