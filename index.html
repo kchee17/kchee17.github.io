@@ -2030,15 +2030,18 @@ LEVELS.quest={...LEVELS.hard,theme:'quest',label:'Daily',daily:true};
 
 /* practice levels given new clue sets on 2026-12-10, answers unchanged (solved records and shared times stay valid): each clue pool is
    rebuilt from its own seed and settings, and keep picks the clues. Chosen with a step-by-step solve simulation calibrated on real
-   times, so each solves by deduction (no guessing) within its label's range: Easy ~1:45, Medium ~3:50, Hard ~5:30, Extreme ~9:00. */
+   times, so each solves by deduction (no guessing) within its label's range: Easy ~1:35, Medium ~3:40, Hard ~5:30, Extreme ~9:50.
+   No two clues share a subject, and no two clues of the same kind compare against the same thing. A keep entry [seed,i] takes clue i
+   from the pool of another seed (same settings). */
 const RECLUE={
- 'practice-easy':{seed:'easy-3-c9',cfg:LEVELS.easy,keep:[4,12,13,14,16]},
- 'practice-medium':{seed:'medium-2-d65',cfg:{...LEVELS.medium,types:[['is',.1],['not',.6],['either',.6],['cmp',1.6],['diff',1.9],['adj',1]]},keep:[5,7,8,13,22,28,30]},
+ 'practice-easy':{seed:'easy-3-easyC544',cfg:LEVELS.easy,keep:[0,2,10,13,16]},
+ 'practice-medium':{seed:'medium-2-medC5',cfg:LEVELS.medium,keep:[0,4,5,6,15,16,29]},
  'practice-hard':{seed:'hard-7-hardD125',cfg:{...LEVELS.hard,pool:34,types:[['is',.25],['not',.9],['either',1],['cmp',1.6],['diff',1.6],['combo',.5]]},keep:[5,6,11,17,20,22,27,29,31]},
- 'practice-extreme':{seed:'extreme-9-extC180',cfg:LEVELS.extreme,keep:[0,2,3,7,16,18,31,32,41,42]}};
-function reclue(g,o){const r=rngFrom(o.seed),{A,n,X0}=g,cfg=o.cfg,pool=[];let guard=0;
-  while(pool.length<cfg.pool&&guard++<cfg.pool*25){const c=makeClue(r,A,X0,n,cfg);if(!c||pool.some(p=>p.text===c.text))continue;c.jit=r()*cfg.jitter;pool.push(c)}
-  return{...g,clues:o.keep.map(i=>pool[i])}}
+ 'practice-extreme':{seed:'extreme-9-extC180',cfg:LEVELS.extreme,keep:[['extreme-9-sw9',36],2,3,7,16,18,31,32,41,42]}};
+function reclue(g,o){const{A,n,X0}=g,cfg=o.cfg,pools={};
+  const poolOf=sd=>pools[sd]||(pools[sd]=(()=>{const r=rngFrom(sd),pool=[];let guard=0;
+    while(pool.length<cfg.pool&&guard++<cfg.pool*25){const c=makeClue(r,A,X0,n,cfg);if(!c||pool.some(p=>p.text===c.text))continue;c.jit=r()*cfg.jitter;pool.push(c)}return pool})());
+  return{...g,clues:o.keep.map(k=>Array.isArray(k)?poolOf(k[0])[k[1]]:poolOf(o.seed)[k])}}
 function gridPuzzle(lv,seed,id,label){const cfg=LEVELS[lv],T=THEMES[cfg.theme],g0=gridGen(seed,T,cfg),g=RECLUE[id]?reclue(g0,RECLUE[id]):g0,{A,n,X0}=g,sa=T.slotAttr;
   const ci=[...Array(A.length).keys()].filter(a=>a!==sa);
   const sol=[...Array(n).keys()].map(k=>{const e=sa===0?k:X0.I[sa][k];return Object.fromEntries(ci.map(a=>[A[a].key,a===0?e:X0.P[a][e]]))});
@@ -5602,7 +5605,7 @@ function celebrate(done){const f=CELEBRATE[S.pz.theme];
 /* ---------- results box ---------- */
 /* Simulated player times until real ones exist: a log-normal hill around a typical (median) time per puzzle,
    from about a quarter of it (fastest) to about 3.5 times it (slowest). */
-const PACE={quest:360,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:105,tree:230,vet:180,shop:330,space:540},SIG=.5;
+const PACE={quest:360,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:95,tree:220,vet:180,shop:330,space:590},SIG=.5;
 const erf=v=>{const sg=Math.sign(v),a=Math.abs(v),t=1/(1+.3275911*a);return sg*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a))};
 const nice=s=>s<120?Math.round(s/5)*5:Math.round(s/15)*15;
 function simPace(theme){const m=PACE[theme]||180;
