@@ -467,7 +467,7 @@ button{font:inherit;color:inherit}
 .token[data-kind="rider"] img{height:calc(var(--rh)*44px);width:auto;margin-top:calc((1 - var(--rh))*44px);max-width:none}
 .token[data-kind="height"] .ptag{background:#fff;color:#000;border-color:#000}
 .token small{font:600 11px/1 "Logixels C","Pixelify Sans",sans-serif;color:#6b5a50}
-.ctrain{pointer-events:none}
+.ctrain,.hsnow{pointer-events:none}
 /* Day 5, movie night. Part 1: five friends at the concession stand, a price tag over each head, their jacket drawn on them
    and their snack in hand (both drawn into the friend's picture, with the drop spots on top). Sprite pixel = 2/3 cqw. */
 .theater .line{left:2.5%;right:2.5%;bottom:2%;gap:.8cqw}
@@ -586,7 +586,8 @@ button{font:inherit;color:inherit}
 .hbadge{font-size:max(9px,1.3cqw);padding:.2cqw .6cqw}
 .hbadge b{color:#c4501a}
 .token[data-kind="bplayer"] img{width:40px}
-.token[data-kind="bplayer"] span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.05}   /* first name over last name, so the whole name shows on a phone */
+.token[data-kind="bplayer"] span{white-space:nowrap;overflow:visible;text-overflow:clip;line-height:1.05;letter-spacing:-.03em}   /* the whole last name shows, even on a phone */
+@media (max-width:520px){.token[data-kind="bplayer"] span{font-size:10px;letter-spacing:-.05em}}
 .token[data-kind="jersey"] img{width:36px}
 .token[data-kind="cleat"] img{width:40px}
 /* Part 2: the play frozen from above. A lane for each receiver up the field; his dot sets how far he goes (tap a yard line, or slide it),
@@ -2100,7 +2101,7 @@ THEMES.dig={theme:'dig',place:'The Dig Site',tray:'Field Kit',slotAttr:0,make(){
 LEVELS.dig={...LEVELS.hard,theme:'dig',label:'Daily',daily:true};
 /* Day 10: the Hail Mary, a two-part football puzzle (hailPuzzle(), below) */
 THEMES.hail={theme:'hail',place:'The Hail Mary',tray:'Locker Room',slotAttr:0,make(){return{n:5,A:[]}},
-  intro:'<p>Christmas night by the lake: overtime, tied <b>21–21</b>, and time for one last play. Five players are lining up across the field, their backs to us, helmets under their arms: <b>Caleb Pixelliams</b>, <b>ROM Odunze</b>, <b>Luther Blurden</b>, <b>Colston Voxeland</b> and <b>Kylobyte Monangai</b>. <b>Part 1</b>: work out <b>where each one is standing</b>, his <b>jersey number</b> (drop it on his back) and the color of his <b>cleats</b>.</p>',
+  intro:'<p>Christmas night by the lake: overtime, tied <b>21–21</b>, and time for one last play. Five players are lining up across the field, their backs to us, helmets under their arms: <b>Saleb Villiams</b>, <b>Tome Bondunze</b>, <b>Ruther Burden</b>, <b>Coalson Troveland</b> and <b>Pylo Gronongai</b>. <b>Part 1</b>: work out <b>where each one is standing</b>, his <b>jersey number</b> (drop it on his back) and the color of his <b>cleats</b>.</p>',
   rules:()=>HAIL_RULES1};
 LEVELS.hail={...LEVELS.hard,theme:'hail',label:'Daily',daily:true};
 /*ENGINE-END*/
@@ -2259,7 +2260,7 @@ try{if(store.get('pixellogic:datav')!==DATA_V){const keep=new Set(['pixellogic:m
   Object.keys(localStorage).forEach(k=>{if(k.startsWith('pixellogic:')&&!keep.has(k))localStorage.removeItem(k)});store.set('pixellogic:datav',DATA_V)}}catch(e){}
 let S;
 
-function setScene(pz){stopTrain();$('scene').className='scene '+pz.theme+(pz.layout?' '+pz.layout:'');SCENE[pz.scene||pz.theme]()}
+function setScene(pz){stopTrain();stopHailSnow();$('scene').className='scene '+pz.theme+(pz.layout?' '+pz.layout:'');SCENE[pz.scene||pz.theme]()}
 /* a practice level solved before full records were kept: rebuilt from the best time saved then (or a cozy solve), and kept */
 function oldPractice(id){if(!id.startsWith('practice-'))return null;const q=(store.get('pixellogic:practice')||{})[id.slice(9)];if(!q||!(+q.n>0))return null;
   const r=q.best!=null?{raw:q.best,mistakes:0,hints:{mini:0,mega:0},mode:'practice',at:0}:{raw:0,mistakes:0,hints:{mini:0,mega:0},mode:'practice',at:0,cozy:true};store.set('pixellogic:'+id,r);return r}
@@ -2447,7 +2448,7 @@ $('submitBtn').onclick=()=>{
 function toPart2(){const p1=S.pz,p2=p1.next,done=S.slots.map(s=>({...s}));
   const fx=p1.toFx?p1.toFx(done,()=>{setScene(p2);render()}):boardFx(p1.fixed.map((p,k)=>({...p,h:done[k].height,item:done[k].item})),()=>{setScene(p2);render()});
   tick();S.started=false;S.sel=null;S.marks={};$('layout').classList.add('locked');$('msg').textContent=p1.done1||'Part 1 solved! Everyone is tall enough to ride.';render();
-  stopTrain();S.pz=p2;S.slots=p2.slots.map(()=>Object.fromEntries(p2.cats.map(c=>[c.key,null])));S.struck=new Set();S.bad=[];saveProg(true);  /* saved as Part 2 right away, so a reload mid-animation lands there */
+  stopTrain();stopHailSnow();S.pz=p2;S.slots=p2.slots.map(()=>Object.fromEntries(p2.cats.map(c=>[c.key,null])));S.struck=new Set();S.bad=[];saveProg(true);  /* saved as Part 2 right away, so a reload mid-animation lands there */
   const go=()=>{restoreBoard(true);setScene(p2);render();renderClues();$('clueCount').textContent=`${p2.clues.length} clues`;$('trayTitle').textContent=p2.tray;
     $('startTitle').textContent=`${p2.label}: Part 2, ${p2.partTitle||'All aboard!'}`;$('startText').innerHTML=p2.intro;showRules(p2);
     $('startRules').innerHTML=S.cozy?'<b>Cozy mode is on:</b> no clock, so take your time!':`The clock was paused ${p2.pauseNote||'for the ride over'}. It picks up at <b>${fmt(total())}</b> when you press Go!`;
@@ -5728,11 +5729,11 @@ CELEBRATE.dig=({layer,actor})=>{const W=360,H=170,wrap=document.createElement('d
 const HC={nv:'#1b2742',nvD:'#0f172b',nvL:'#2e3f66',or:'#e0621e',orD:'#a8440e',orL:'#f68c44',wh:'#f6f3ec',whD:'#cfc9bd',whS:'#e4dfd4'};   /* home: navy jersey, white numbers trimmed in orange, white pants, navy helmet */
 const HPK={gd:'#e8b730',gdD:'#b8891a',gdL:'#f6d35e',gr:'#24553a',grD:'#173a27',grL:'#3c7a54',wh:'#f6f3ec',whD:'#cfc9bd'};   /* the visitors, in white: green numbers, gold pants and helmets */
 const HPL=[
-  {name:'Caleb Pixelliams',f:'Caleb',l:'Pixelliams',aria:'Caleb Pixelliams, the quarterback: short curly hair and a full beard',skin:'#a8714c',hair:'#1c1512',style:'curly',beard:'full',tall:1},
-  {name:'ROM Odunze',f:'ROM',l:'Odunze',aria:'ROM Odunze, a receiver: braids and a trimmed beard',skin:'#8a5636',hair:'#18110e',style:'braids',beard:'trim',tall:2},
-  {name:'Luther Blurden',f:'Luther',l:'Blurden',aria:'Luther Blurden, a receiver: long locs',skin:'#5e3826',hair:'#1a120e',style:'locs',beard:'stache',tall:0},
-  {name:'Colston Voxeland',f:'Colston',l:'Voxeland',aria:'Colston Voxeland, the tight end: short brown hair, clean-shaven',skin:'#f0c6a2',hair:'#6e4a2c',style:'short',beard:null,tall:3,big:1},
-  {name:'Kylobyte Monangai',f:'Kylobyte',l:'Monangai',aria:'Kylobyte Monangai, the running back: long locs tied back and a goatee',skin:'#4e2c1e',hair:'#18110e',style:'tied',beard:'goatee',tall:-1,big:1}];
+  {name:'Villiams',l:'Villiams',full:'Saleb Villiams',aria:'Saleb Villiams, the quarterback: short curly hair and a full beard',skin:'#a8714c',hair:'#1c1512',style:'curly',beard:'full',tall:1},
+  {name:'Bondunze',l:'Bondunze',full:'Tome Bondunze',aria:'Tome Bondunze, a receiver: braids and a trimmed beard',skin:'#8a5636',hair:'#18110e',style:'braids',beard:'trim',tall:2},
+  {name:'Burden',l:'Burden',full:'Ruther Burden',aria:'Ruther Burden, a receiver: long locs',skin:'#5e3826',hair:'#1a120e',style:'locs',beard:'stache',tall:0},
+  {name:'Troveland',l:'Troveland',full:'Coalson Troveland',aria:'Coalson Troveland, the tight end: short brown hair, clean-shaven',skin:'#f0c6a2',hair:'#6e4a2c',style:'short',beard:null,tall:3,big:1},
+  {name:'Gronongai',l:'Gronongai',full:'Pylo Gronongai',aria:'Pylo Gronongai, the running back: long locs tied back and a goatee',skin:'#4e2c1e',hair:'#18110e',style:'tied',beard:'goatee',tall:-1,big:1}];
 const HNUM=[22,17,13,87,15].map(v=>({name:'#'+v,v,aria:'Jersey number '+v}));
 const HCLEAT=[{id:'grey',name:'Grey',c:'#9aa0aa',l:'#cdd2d8',d:'#646a74'},{id:'blue',name:'Blue',c:'#3a78d8',l:'#74a4f0',d:'#22509a'},{id:'orange',name:'Orange',c:'#f37a1c',l:'#ffa852',d:'#b0520e'},
   {id:'yellow',name:'Yellow',c:'#f4cf24',l:'#fde872',d:'#b8941a'},{id:'red',name:'Red',c:'#d8352a',l:'#f26454',d:'#962018'}].map(c=>({...c,aria:c.name+' cleats'}));
@@ -5799,16 +5800,17 @@ function hBackGrid(pi,ni,ci,pose='stand'){const ghost=pi==null,p=ghost?{skin:'#9
   return g}
 const hBackSpr=(pi,ni,ci)=>spr(`hb${pi}_${ni}_${ci}`,()=>toImg(hBackGrid(pi,ni,ci)));
 /* a player's face, for the tray and the big screen: 20 x 20, front on, shoulders in the navy jersey. expr: 'smile', 'cheer' (mouth wide open) */
-function hFaceGrid(pi,expr='smile'){const p=HPL[pi],g=grid(20,20),P=g.p,R=g.r,sk=p.skin,skD=shade(sk,-.18),skL=shade(sk,.14),hr=p.hair,hrL=shade(hr,.25),bw=p.beard;
+function hFaceGrid(pi,expr='smile'){const p=HPL[pi],g=grid(20,20),P=g.p,R=g.r,sk=p.skin,n=parseInt(sk.slice(1),16),dk=((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)<120,   /* darker skin: features drawn in light, not shadow */
+  skD=shade(sk,dk?-.3:-.18),skL=shade(sk,dk?.24:.14),hr=p.hair,hrL=shade(hr,dk?.4:.25),bw=p.beard,lip=dk?shade(sk,-.42):'#8a3a34';
   /* shoulders and the jersey's collar, sleeve stripes at the edges */
   R(1,16,18,4,HC.nv);R(0,17,20,3,HC.nv);R(7,15,6,2,skD);R(7,16,6,1,HC.nvD);R(8,16,4,1,skD);R(0,18,2,1,HC.or);R(18,18,2,1,HC.or);R(0,19,2,1,HC.wh);R(18,19,2,1,HC.wh);
   R(8,13,4,3,skD);   /* neck */
   R(5,3,10,11,sk);R(4,5,12,7,sk);R(6,14,8,1,sk);P(3,8,skD);P(3,9,skD);P(16,8,skD);P(16,9,skD);   /* face, ears */
-  R(5,4,1,8,skL);
-  /* eyes, brows, nose, mouth */
-  const brow=shade(hr,.1);R(6,7,3,1,brow);R(11,7,3,1,brow);P(7,8,'#ffffff');P(8,8,'#1a1210');P(11,8,'#1a1210');P(12,8,'#ffffff');P(7,9,skD);P(12,9,skD);
-  P(9,10,skD);P(10,10,skD);P(10,9,skD);
-  if(expr==='cheer'){R(8,11,4,3,'#5a1a1a');R(8,11,4,1,'#ffffff');P(9,13,'#e05a6a');P(10,13,'#e05a6a')}else{R(8,12,4,1,'#6a2a24');P(7,11,'#6a2a24');P(12,11,'#6a2a24')}
+  R(5,4,1,8,skL);R(8,4,4,1,skL);P(6,10,skL);P(13,10,skL);   /* light on the forehead and cheeks */
+  /* eyes (white either side of the iris, so they read on any skin), brows, nose, a smile that shows teeth */
+  const brow=dk?'#120a06':shade(hr,.1);R(6,7,3,1,brow);R(11,7,3,1,brow);P(6,8,'#f4efe8');P(7,8,'#2a160c');P(8,8,'#f4efe8');P(11,8,'#f4efe8');P(12,8,'#2a160c');P(13,8,'#f4efe8');
+  P(9,9,skL);P(9,10,skD);P(10,10,skD);if(!dk){P(7,9,skD);P(12,9,skD)}
+  if(expr==='cheer'){R(8,11,4,3,'#4a1414');R(8,11,4,1,'#ffffff');P(9,13,'#e05a6a');P(10,13,'#e05a6a');P(7,11,lip);P(12,11,lip)}else{R(8,11,4,1,'#f6f0e8');P(7,11,lip);P(12,11,lip);R(8,12,4,1,lip)}
   const S=p.style;
   if(S==='curly'){R(4,1,12,4,hr);R(5,0,10,1,hr);R(4,5,1,3,hr);R(15,5,1,3,hr);for(let i=0;i<9;i++)P(4+(i*5)%12,1+(i%3),hrL);}
   else if(S==='braids'){R(4,2,12,3,hr);R(5,1,10,1,hr);for(let i=5;i<15;i+=2)R(i,1,1,4,hrL);R(4,5,1,2,hr);R(15,5,1,2,hr)}
@@ -5861,17 +5863,32 @@ function hLights(R,x,y,n,dir,t=0){for(let i=0;i<n;i++){const xx=x+i*5*dir,yy=y+M
 /* the crowd: rows of fans in navy and orange (and a few Santa hats), packed in. t moves them (0 = still); wild: arms up */
 function hCrowd(R,x0,x1,y0,y1,seed,t=0,wild=0,sc=1){const r=rngFrom(seed),SH=['#1b2742','#1b2742','#e0621e','#f6f3ec','#2e3f66','#e0621e','#c8402a','#4a5a7a','#1b2742'],SK=['#f1c7a0','#d9a273','#a8714a','#6b4430','#f8dcc4','#c48a5e'],
   HT=[null,null,null,'#d8352a','#e0621e','#1b2742','#f6f3ec',null,'#1b2742'],step=Math.max(2,Math.round(3*sc)),rowH=Math.max(3,Math.round(4*sc));
-  for(let y=y0,row=0;y<y1;y+=rowH,row++)for(let x=x0+(row%2)*Math.round(step/2);x<x1;x+=step){const sh=SH[ri(r,SH.length)],sk=SK[ri(r,SK.length)],ht=HT[ri(r,HT.length)],ph=r()*6.28,b=t?Math.round(Math.max(0,Math.sin(t*(7+wild*5)+ph))*(wild?2:1)):0;
+  const F0=typeof y0==='function'?y0:()=>y0,F1=typeof y1==='function'?y1:()=>y1;let lo=1e9,hi=-1e9;for(let x=x0;x<=x1;x++){lo=Math.min(lo,F0(x));hi=Math.max(hi,F1(x))}
+  for(let y=Math.floor(lo),row=0;y<hi;y+=rowH,row++)for(let x=x0+(row%2)*Math.round(step/2);x<x1;x+=step){if(y<F0(x)||y+rowH>F1(x)+1){r();r();r();r();continue}const sh=SH[ri(r,SH.length)],sk=SK[ri(r,SK.length)],ht=HT[ri(r,HT.length)],ph=r()*6.28,b=t?Math.round(Math.max(0,Math.sin(t*(7+wild*5)+ph))*(wild?2:1)):0;
     R(x,y+2-b,step-1,rowH-1,sh);R(x,y-b,step-1,Math.max(1,Math.round(1.5*sc)),sk);if(ht){R(x,y-1-b,step-1,1,ht);if(ht==='#d8352a')R(x+step-2,y-2-b,1,1,'#ffffff')}
     if(wild&&Math.sin(t*9+ph*3)>.2){R(x,y-2-b,1,2,sk);R(x+step-2,y-2-b,1,2,sk)}
     if(t&&r()<.006&&Math.sin(t*3+ph*7)>.96)R(x,y-b,2,2,'#ffffff')}}   /* a camera flash */
 /* snow: flakes that drift down and sideways (t in seconds), or settled specks when t is null */
-function hSnow(R,n,seed,t,y0=0,y1=170,big=1){const r=rngFrom(seed);for(let i=0;i<n;i++){const x0=r()*400-20,sp=8+r()*14,ph=r()*170,sz=r()<.2*big?2:1,
-  y=t==null?y0+r()*(y1-y0):y0+((ph+t*sp)%(y1-y0+4))-2,x=t==null?x0:((x0+Math.sin(t*.9+i)*5+t*3)%380+380)%380-10;R(Math.round(x),Math.round(y),sz,sz,sz>1?'#ffffff':'#e8f0ff')}}
+/* the snowfall, the same everywhere on Day 10 (the boards, the snap, every scene of the celebration): three depths of flakes,
+   far ones small, slow and faint, near ones big and quick, all swaying and drifting a little west on the wind. t in seconds.
+   o.warm(x,y): where the stadium lights catch the flakes and turn them warm. (n and seed are kept for the older calls.) */
+function hSnow(R,n,seed,t,y0=0,y1=170,o={}){t=t||0;const r=rngFrom('day10-snow'),warm=o.warm;
+  for(const[nn,sz,s0,s1,A,col]of [[150,1,7,11,3,'rgba(205,216,240,.55)'],[75,1,13,19,5,'rgba(236,242,255,.85)'],[26,2,24,32,7,'#ffffff']])
+    for(let i=0;i<nn;i++){const x0=r()*380,yy0=r()*180,sp=s0+r()*(s1-s0),ph=r()*6.28,f=.5+r()*.7;
+      const y=Math.round(((yy0+t*sp)%180)-5);if(y<y0-2||y>y1)continue;const x=Math.round(((x0+Math.sin(t*f+ph)*A-t*4)%380+380)%380-10);
+      const c=warm&&warm(x,y)?(sz>1?'#fff6dc':'rgba(255,238,200,.9)'):col;
+      if(sz>1){R(x,y,2,2,c);R(x-1,y,1,2,'rgba(255,255,255,.3)');R(x+2,y,1,2,'rgba(255,255,255,.3)');R(x,y-1,2,1,'rgba(255,255,255,.3)');R(x,y+2,2,1,'rgba(255,255,255,.3)')}else R(x,y,1,1,c)}}
+/* on the boards, the snow keeps falling: a canvas over the painted picture and under the drop spots (still, with reduced motion) */
+const HSNOWFX={raf:0,cv:null};
+function stopHailSnow(){cancelAnimationFrame(HSNOWFX.raf);HSNOWFX.raf=0;if(HSNOWFX.cv){HSNOWFX.cv.remove();HSNOWFX.cv=null}}
+function startHailSnow(){stopHailSnow();const cv=document.createElement('canvas');cv.className='hsnow';cv.width=360;cv.height=170;$('bg').after(cv);HSNOWFX.cv=cv;
+  const x=cv.getContext('2d'),R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},draw=t=>{x.clearRect(0,0,360,170);hSnow(R,0,'',t)};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw(7);return}
+  let last=0;const loop=now=>{HSNOWFX.raf=requestAnimationFrame(loop);if(now-last<33)return;last=now;draw(now/1000)};HSNOWFX.raf=requestAnimationFrame(loop)}
 /* Part 1's picture: down on the field at midfield, facing the north end zone. Packed stands in front, the video board above
    them (overtime, 21-21, 4th and 10 on the 50, 7 seconds left), the yellow goal post, the colonnades along the sides,
    the stadium lights, and downtown peeking over the north end; snow falling. t animates the crowd (0 = still). */
-const HSB={y:9,h:36,w:118};
+const HSB={y:8,h:40,w:118};
 KFONT['&']=['010','101','010','101','011'];   /* for the down and distance */
 function hBoard(R,cx,y,o={}){const w=o.w||HSB.w,h=o.h||HSB.h,x=cx-w/2;R(x-3,y-3,w+6,h+6,'#2a2c36');R(x-2,y-2,w+4,h+4,'#0c0e14');R(x,y,w,h,'#05070c');
   R(cx-22,y+h+3,4,22,'#3a3c46');R(cx+18,y+h+3,4,22,'#3a3c46');   /* the legs */
@@ -5888,20 +5905,25 @@ function paintHail1(R,circ,ell,o={}){const W=360,H=170,t=o.t||0,r=rngFrom('soldi
   for(let i=0;i<24;i++)R(ri(r,W),ri(r,30),1,1,i%3?'#5a6a9a':'#c8d4ff');
   /* downtown over the north end, a little to each side of the video board */
   hSkyline(R,98,60,.42,'p1sky',{w:280,lit:.5,willis:4,trump:120,pru:170,aon:186,hancock:206,regis:240,lpt:276});   /* west to east, as from the stadium */
-  /* the north end's upper deck: the bowl's steel rim and light rigs */
-  R(0,44,W,4,'#3a4054');R(0,44,W,1,'#6a7088');
-  /* the colonnades, on the east and west sides: white columns and their entablature, lit from below, rising over the side stands */
-  const colon=(x0,x1,y,h,dir)=>{R(x0,y-4,x1-x0,4,'#d8d0bc');R(x0,y-4,x1-x0,1,'#f2ecd8');R(x0,y-1,x1-x0,1,'#b8ae96');
-    for(let x=x0+2;x<x1-2;x+=7){R(x,y,4,h,'#e8e0cc');R(x,y,1,h,'#fffaf0');R(x+3,y,1,h,'#b8ae96');R(x-1,y,6,1,'#d8d0bc');R(x-1,y+h-1,6,1,'#d8d0bc')}};
-  colon(0,58,30,22,1);colon(302,W,30,22,-1);
-  /* the bowl's upper decks above the colonnades, glass and steel, with the light banks */
-  R(0,8,62,22,'#2a3248');R(0,8,62,2,'#4a5470');for(let x=2;x<60;x+=6)R(x,12,4,14,'#3e4a6a');R(298,8,62,22,'#2a3248');R(298,8,62,2,'#4a5470');for(let x=300;x<358;x+=6)R(x,12,4,14,'#3e4a6a');
-  hLights(R,4,4,10,1);hLights(R,350,4,10,-1);for(let k=0;k<2;k++)for(let i=0;i<40;i++){const a=k?W-1-i*1.5:i*1.5;R(Math.round(a),18+i,1,1,'rgba(255,250,220,.06)')}
-  /* the stands: side stands near us on the left and right, the north end stands in front */
-  R(0,52,W,48,'#232b42');
-  hCrowd(R,60,300,50,92,'n-end',t,o.wild||0);
-  hCrowd(R,0,64,52,110,'w-side',t,o.wild||0,1.2);hCrowd(R,296,W,52,110,'e-side',t,o.wild||0,1.2);
-  R(60,48,240,3,'#3a4054');
+  /* the north end's upper deck rim, and the north stands in front */
+  R(0,44,W,4,'#3a4054');R(0,44,W,1,'#6a7088');R(0,48,W,52,'#232b42');hCrowd(R,60,300,50,92,'n-end',t,o.wild||0);R(60,48,240,3,'#3a4054');
+  /* the west stands, on our left, seen along their length: tall, the canopy over them lined with lights, under it the band of lit glass
+     suites and the press box, then the upper deck, the fascia, the lower deck down to the wall */
+  {const WX=80,L=x=>{const u=x/WX;return{u,roof:Math.round(lerp(-2,42,u)),cb:Math.round(lerp(4,44,u)),su:Math.round(lerp(14,47,u)),fa:Math.round(lerp(66,52,u)),wall:Math.round(lerp(116,99,u))}};
+    for(let x=0;x<WX;x++){const q=L(x);R(x,q.roof,1,q.cb-q.roof,'#1c202b');R(x,q.roof,1,1,'#4a5068');R(x,q.roof-1,1,1,'#dfe7f5');
+      R(x,q.cb,1,q.su-q.cb,'#1a2440');for(let y=q.cb+1;y<q.su-1;y+=2)if((x+y)%3)R(x,y,1,1,(x*7+y)%5?'#ffd78f':'#fff1c8');R(x,q.su-1,1,1,'#5a6488');   /* suites */
+      R(x,q.su,1,q.wall-q.su,'#232b42');R(x,q.fa,1,3,'#0a0c12');if((x+Math.floor(t*12))%4<2)R(x,q.fa+1,1,1,'#ffb347');R(x,q.wall,1,3,'#1b2742')}   /* the fascia's ribbon board */
+    hCrowd(R,0,WX,x=>L(x).su+1,x=>L(x).fa-1,'w-up',t,o.wild||0,1.1);hCrowd(R,0,WX,x=>L(x).fa+4,x=>L(x).wall-1,'w-low',t,o.wild||0,1.3);
+    /* the lights along the canopy's edge: bright banks, nearer ones bigger, each throwing a soft glow down into the snow */
+    for(let x=2,sp=9;x<WX-2;x+=sp,sp=Math.max(3,sp*.86)){const q=L(x),w=sp>6?3:sp>4?2:1;R(x-1,q.cb-1,w+2,2,'#2e3240');R(x,q.cb-1,w,w>1?2:1,'#fffdf0');R(x-2,q.cb+1,w+4,4,'rgba(255,250,225,.16)');R(x-3,q.cb+5,w+6,8,'rgba(255,250,225,.05)')}}
+  /* the east stands, on our right: lower, and above them the old colonnade, its white Doric columns and entablature, lit from below */
+  {const WX=80,L=x=>{const u=(W-1-x)/WX;return{u,ent:Math.round(lerp(6,33,u)),eh:Math.max(2,Math.round(lerp(6,2,u))),top:Math.round(lerp(40,47,u)),fa:Math.round(lerp(70,54,u)),wall:Math.round(lerp(116,99,u))}};
+    for(let x=W-WX;x<W;x++){const q=L(x);R(x,q.ent-1,1,1,'#f4f8ff');R(x,q.ent,1,q.eh,'#d8d0bc');R(x,q.ent,1,1,'#f2ecd8');R(x,q.ent+q.eh-1,1,1,'#a89c80');
+      R(x,q.ent+q.eh,1,q.top-q.ent-q.eh,'#141a2c');R(x,q.top,1,q.wall-q.top,'#232b42');R(x,q.top,1,1,'#6a7088');R(x,q.fa,1,2,'#0a0c12');if((x+Math.floor(t*12))%4<2)R(x,q.fa,1,1,'#ffb347');R(x,q.wall,1,3,'#1b2742')}
+    for(let x=W-4,sp=8;x>W-WX;x-=sp,sp=Math.max(2.4,sp*.87)){const xi=Math.round(x),q=L(xi),cw=Math.max(1,Math.round(sp*.42)),y0=q.ent+q.eh,h=q.top-y0;R(xi,y0,cw,h,'#e8e0cc');R(xi,y0,1,h,'#fffaf0');if(cw>2)R(xi+cw-1,y0,1,h,'#b8ae96');
+      R(xi-1,y0,cw+2,1,'#d8d0bc');R(xi-2,q.top-3,cw+4,3,'rgba(255,190,110,.18)')}   /* the columns, closer together as they go */
+    for(let x=W-6,sp=12;x>W-WX;x-=sp,sp=Math.max(4,sp*.8)){const xi=Math.round(x),q=L(xi),w=sp>8?3:2;R(xi,q.ent-4,1,3,'#3a3e4c');R(xi-1,q.ent-6,w+1,2,'#2e3240');R(xi,q.ent-6,w-1,1,'#fffdf0');R(xi-2,q.ent-4,w+4,4,'rgba(255,250,225,.12)')}   /* light banks on the rim */
+    hCrowd(R,W-WX,W,x=>L(x).top+2,x=>L(x).fa-1,'e-up',t,o.wild||0,1.1);hCrowd(R,W-WX,W,x=>L(x).fa+3,x=>L(x).wall-1,'e-low',t,o.wild||0,1.3)}
   /* the ribbon board along the fascia */
   R(60,90,240,7,'#0a0c12');const rib=o.ribbon||'MERRY CHRISTMAS CHICAGO   BEAR DOWN   ';const off=Math.round((t*18)%(rib.length*4));
   for(let i=0;i<62;i++){const ch=rib[(i+Math.floor(off/4))%rib.length],xx=62+i*4-off%4;if(xx<61||xx>295)continue;const gl=KFONT[ch];if(gl&&gl[0].length<=3)gl.forEach((row,j)=>[...row].forEach((b,k)=>{if(b==='1')R(xx+k,91+j,1,1,'#ffb347')}))}
@@ -5920,7 +5942,7 @@ function paintHail1(R,circ,ell,o={}){const W=360,H=170,t=o.t||0,r=rngFrom('soldi
   /* pylons at the corners of the end zone */
   [[50,-1],[50,1],[60,-1],[60,1]].forEach(([d,s])=>{const x=fieldX(d,26.65*s),y=yAt(d);R(x-1,y-3,2,3,'#ff7a1a')});
   /* the goal post: a padded gooseneck behind the end line, the crossbar 10 feet up, the uprights 18 1/2 feet apart, ribbons on top */
-  {const gy=yAt(60),gw=Math.round((fieldX(60,3.08)-fieldX(60,-3.08))),gx=180-Math.round(gw/2),cb=gy-13,top=cb-46;
+  {const gy=yAt(60),gw=Math.round((fieldX(60,3.08)-fieldX(60,-3.08))),gx=180-Math.round(gw/2),ft=gw/18.5,cb=gy-Math.round(10*ft),top=cb-Math.round(35*ft);   /* to scale: the crossbar 10 ft up, the uprights 35 ft above it, 18 ft 6 in apart */
     R(178,gy-11,4,12,'#1b2742');R(178,gy-11,1,12,'#2e3f66');R(179,cb,2,gy-11-cb,'#f2c81e');R(gx,cb,gw,2,'#f2c81e');R(gx,cb,gw,1,'#ffe46a');
     R(gx,top,2,cb-top+2,'#f2c81e');R(gx+gw-2,top,2,cb-top+2,'#f2c81e');R(gx,top,1,cb-top,'#ffe46a');R(gx+gw-2,top,1,cb-top,'#ffe46a');
     const fl=Math.round(Math.sin(t*5)*1.5);R(gx,top-4,1,4,'#ff6a1a');R(gx+1,top-4+fl,2,2,'#ff6a1a');R(gx+gw-1,top-4,1,4,'#ff6a1a');R(gx+gw+1-2,top-4-fl,2,2,'#ff6a1a')}
@@ -5929,8 +5951,8 @@ function paintHail1(R,circ,ell,o={}){const W=360,H=170,t=o.t||0,r=rngFrom('soldi
   /* down the sidelines: heaters glowing on the home side, the chain crew's down marker on the visitors' side, snow on the ground */
   for(let i=0;i<3;i++){const x=6+i*16;R(x,128-i*4,8,10,'#3a3c46');R(x+1,129-i*4,6,4,i===1?'#ff8a3a':'#ff6a2a');R(x-2,124-i*4,12,4,'rgba(255,150,60,.18)')}
   R(344,112,2,26,'#d8d8d8');R(340,108,10,6,'#ff7a1a');ktext(R,'4',343,109,1,'#1a1a1a');R(326,118,2,20,'#d8d8d8');R(323,114,8,5,'#ff7a1a');
-  hSnow(R,90,'p1snow',o.snow??null,0,H)}
-SCENE.hail=()=>{const pt=painter();paintHail1(pt.R,pt.circ,pt.ell);pt.flush()};
+  if(o.snow!=null)hSnow(R,0,'',o.snow)}   /* on the board itself the snow falls on its own canvas (startHailSnow) */
+SCENE.hail=()=>{const pt=painter();paintHail1(pt.R,pt.circ,pt.ell);pt.flush();startHailSnow()};
 /* ---------- the field from above and behind the offense (Part 2's board, the snap and the play) ----------
    World: X in yards across (0 = the middle, the sidelines at +-26.65), Y in yards downfield from the line of scrimmage (the 50).
    The far goal line is Y 50, the end line Y 60. On screen 1 yard across is 5.6 px and 1 yard downfield 3 px; cy is the camera
@@ -5971,12 +5993,8 @@ function paintField(R,cy,o={}){const W=360,H=170,{SX,SY,B,HZ}=HFD,t=o.t||0,FL=hS
       g.forEach((row,j)=>[...row].forEach((b,k)=>{if(b==='1')R(xx+k*4,Math.round(y0+j*2),4,2,'#1b2742')}));xx+=16}}}
   /* pylons: the four corners of the end zone, and on the end line in line with the hash marks */
   [[50,-26.65],[50,26.65],[60,-26.65],[60,26.65],[60,-3.08],[60,3.08]].forEach(([Y,X])=>{const x=Math.round(hSX(X)),y=Math.round(hSY(Y,cy));if(y>-6&&y<H+6){R(x-1,y-4,3,5,'#ff7a1a');R(x-1,y-4,1,5,'#ffa850')}});
-  /* the sidelines: the home bench on the left (west), the visitors' and the chain crew on the right */
-  const lineY=o.los??0;
-  for(let Y=Math.floor(Yat(H)/3)*3;Y<Yat(0);Y+=3){const y=Math.round(hSY(Y,cy));if(Y>60||Y<-60)continue;const r2=rngFrom('side'+Y);
-    if(Math.abs(Y)<=26&&r2()<.75){const k=ri(r2,3),bx=2+ri(r2,10);   /* players and coaches, in capes and parkas */
-      if(k===0){R(bx,y-9,5,7,'#1b2742');R(bx+1,y-11,3,3,'#1b2742');R(bx+1,y-10,3,1,'#e0621e')}else if(k===1){R(bx,y-8,5,6,'#2a2a30');R(bx+1,y-11,3,3,'#d9a273');R(bx+1,y-12,3,1,'#1b2742');R(bx,y-9,1,1,'#3a3a3a')}else{R(bx,y-7,7,3,'#3a3c46');R(bx+1,y-6,5,1,'#ff7a3a');R(bx-1,y-9,9,2,'rgba(255,140,60,.25)')}}
-    if(Math.abs(Y)<=24&&r2()<.6){const bx=344+ri(r2,10),k=ri(r2,2);if(k)R(bx,y-9,5,7,'#f6f3ec'),R(bx+1,y-11,3,3,'#e8b730'),R(bx,y-6,5,1,'#24553a');else R(bx,y-8,5,6,'#24553a'),R(bx+1,y-11,3,3,'#c48a5e'),R(bx+1,y-12,3,1,'#e8b730')}}
+  /* the sidelines: the Bears' on the left (west), the Packers' on the right, the chain crew on the visitors' side */
+  const lineY=o.los??0;if(o.ctx)hSidelines(o.ctx,R,cy,t,o.wild||0);
   {const y=Math.round(hSY(lineY,cy)),y2=Math.round(hSY(lineY+10,cy));R(FR+13,y2,1,y-y2,'#e8e0a0');   /* the chains */
     [[y,'4'],[y2,null]].forEach(([yy,n])=>{R(FR+12,yy-14,2,14,'#d8d8d8');R(FR+10,yy-17,6,4,'#ff7a1a');if(n)ktext(R,n,FR+12,yy-17,1,'#1a1a1a')})}
   /* beyond the end line: the wall, then the stands climbing up */
@@ -6123,7 +6141,77 @@ function hBallAt(phase,t,cast){if(phase==='s'){const{hike}=HSNAP;if(t<hike)retur
   const T0=2.28,T1=4.98,from=[-2.5,-10],to=[-21.2,46.4];if(t<T0)return{held:'qb'};if(t<T1){const u=(t-T0)/(T1-T0);return{X:lerp(from[0],to[0],u),Y:lerp(from[1],to[1],u),h:lerp(2.6,2.8,u)+arc(u,15),spin:Math.floor(t*14)}}
   return{held:'r0'}}
 /* draw the field and everyone on it at one moment: phase 's' (the snap) or 'c' (the play), cy the camera */
-function hDrawPlay(x,R,cast,phase,t,cy,o={}){paintField(R,cy,{t:o.tt??t,los:0,wild:o.wild||0});
+/* ---------- Day 10's sidelines ----------
+   The Bears' bench is on the west sideline (left, as we face north), the Packers' on the east. Sideline people are 15 x 25 like the
+   players (feet bottom middle, 7,24), drawn facing right (toward the field from the west) and mirrored for the east side.
+   kind: 'johnson' (the Bears' head coach: navy cap, headset, clipboard and pen), 'lafleur' (the Packers' head coach: green beanie,
+   headset, the laminated play sheet up over his mouth), 'bcoach'/'pcoach' (assistants with headsets), 'trainer', 'chain' (the chain
+   crew, in vests), 'cam' (a TV camera operator), 'photo' (a photographer, kneeling, a long white lens), 'grounds' (the grounds crew,
+   with a snow shovel). pose: 'still', 'alt' (a second frame), 'wild' (after the touchdown). */
+function hStaffGrid(kind,pose){const g=grid(15,25),R=g.r,P=g.p,wild=pose==='wild',alt=pose==='alt';
+  const legs=(pants,shoe,sd)=>{R(5,17,2,6,pants);R(8,17,2,6,pants);P(6,18,shade(pants,-.25));P(9,18,shade(pants,-.25));R(4,23,3,1,shoe);R(8,23,4,1,shoe);P(4,23,sd);P(11,23,sd)};
+  const coat=(c,d,l,hem=17)=>{R(4,10,7,hem-9,c);R(3,11,1,hem-10,d);R(4,10,1,hem-9,d);R(10,11,1,hem-10,l);R(5,10,5,1,l)};
+  const face=(sk,hair)=>{R(6,5,5,5,sk);P(11,7,sk);P(9,6,'#1a1210');P(10,8,shade(sk,-.2));R(6,5,1,4,hair);P(7,10,shade(sk,-.15));P(8,10,shade(sk,-.15))};
+  const headset=()=>{P(7,6,'#1a1a1a');P(7,7,'#3a3a3a');P(8,8,'#3a3a3a');P(9,9,'#3a3a3a');P(10,9,'#1a1a1a')};
+  const armTo=(x0,y0,x1,y1,c,hand)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let s=0;s<=n;s++)P(Math.round(x0+(x1-x0)*s/n),Math.round(y0+(y1-y0)*s/n),c);if(hand)P(x1,y1,hand)};
+  if(kind==='johnson'){const sk='#f0c4a0';legs('#23283a','#f2f2f2','#1b2742');coat('#1b2742','#0f172b','#2e3f66');R(7,10,2,1,'#e0621e');R(8,12,1,5,'#2e3f66');
+    face(sk,'#7a5434');R(7,9,4,1,'#9a7656');P(10,8,'#9a7656');P(6,9,'#9a7656');   /* a short brown beard */
+    R(6,3,5,2,'#1b2742');R(7,2,3,1,'#1b2742');R(9,5,4,1,'#0f172b');P(8,3,'#e0621e');P(7,2,'#2e3f66');headset();   /* the navy cap, an orange C, the headset over it */
+    if(wild){armTo(4,11,2,4,'#1b2742',sk);armTo(10,11,12,4,'#1b2742',sk);R(11,0,4,4,'#8a5a32');R(12,1,2,2,'#f4f1e6');P(10,8,'#5a1a1a')}   /* arms up, the clipboard high */
+    else{R(9,11,4,6,'#8a5a32');R(10,12,2,4,'#f4f1e6');P(11,11,'#c8ccd4');P(10,13,'#5a6a90');P(11,15,'#5a6a90');P(9,16,sk);   /* the clipboard, his play sheet on it */
+      if(alt){P(12,13,sk);P(13,12,'#20242c');P(13,11,'#f6f3ec')}else{P(13,12,sk);P(14,11,'#20242c');P(14,10,'#f6f3ec')}armTo(4,11,4,16,'#0f172b',sk)}}   /* the pen, ready */
+  else if(kind==='lafleur'){const sk='#f1c7a0';legs('#2a2a30','#1a1a1a','#3a3a3a');coat('#24553a','#173a27','#3c7a54');R(6,10,4,1,'#e8b730');R(8,12,1,5,'#e8b730');
+    face(sk,'#3a2a20');R(6,2,5,4,'#1d3d2b');R(7,1,3,1,'#1d3d2b');R(6,4,5,1,'#e8b730');P(8,0,'#e8b730');P(7,2,'#2c5a40');headset();   /* the green beanie, a gold stripe and pompom */
+    if(wild){armTo(4,11,5,4,'#24553a',sk);armTo(10,11,10,3,'#24553a',sk);P(10,8,'#5a1a1a');R(1,15,4,5,'#f4f6f2');P(2,16,'#d83a3a');P(3,18,'#3a78d8')}   /* hands on his head; the sheet hangs */
+    else{R(9,7,5,6,'#f4f6f2');R(9,7,5,1,'#c8ccd0');P(10,8,'#d83a3a');P(12,8,'#3a78d8');P(11,9,'#e8b730');P(10,10,'#3ad86a');P(12,11,'#1a1a1a');P(13,7,'#ffffff');P(9,12,sk);armTo(10,11,9,12,'#24553a');   /* the play sheet over his mouth */
+      armTo(4,11,4,16,'#173a27',sk)}}
+  else if(kind==='bcoach'||kind==='pcoach'){const B=kind==='bcoach',sk=pose==='alt'?'#8a5636':'#e8b88a';legs(B?'#23283a':'#3a3a3a','#1a1a1a','#3a3a3a');
+    B?coat('#1b2742','#0f172b','#2e3f66'):coat('#24553a','#173a27','#3c7a54');face(sk,'#2a1a12');
+    if(B){R(6,2,5,4,'#1b2742');R(6,4,5,1,'#e0621e');P(8,1,'#e0621e')}else{R(6,3,5,2,'#e8b730');R(9,5,4,1,'#b8891a');P(8,3,'#24553a')}headset();
+    if(wild&&B){armTo(4,11,2,3,'#1b2742',sk);armTo(10,11,12,3,'#1b2742',sk)}else{R(9,12,4,5,'#f4f6f2');P(10,13,'#d83a3a');P(11,15,'#3a78d8');P(9,16,sk);armTo(4,11,4,16,B?'#0f172b':'#173a27',sk)}}
+  else if(kind==='trainer'){const sk='#d9a273';legs('#b8a27a','#1a1a1a','#3a3a3a');coat('#1b2742','#0f172b','#2e3f66',16);R(4,16,7,1,'#1a1a1a');P(5,16,'#3a3a3a');   /* khakis, a fanny pack */
+    face(sk,'#1c1512');R(6,3,5,2,'#1b2742');R(9,5,4,1,'#0f172b');P(8,3,'#e0621e');if(wild){armTo(4,11,2,4,'#1b2742',sk);armTo(10,11,12,4,'#1b2742',sk)}else{armTo(10,11,11,16,'#2e3f66',sk);armTo(4,11,4,16,'#0f172b',sk)}}
+  else if(kind==='chain'){const sk=alt?'#a8714a':'#f1c7a0';legs('#1a1a1a','#1a1a1a','#3a3a3a');coat('#1a1a1a','#0a0a0a','#2a2a2a');R(5,11,5,6,'#ffb020');R(7,11,1,6,'#c8c8c8');   /* a vest over a black coat */
+    face(sk,'#3a2a20');R(6,2,5,4,'#1a1a1a');R(6,4,5,1,'#3a3a3a');armTo(10,11,12,14,'#1a1a1a',sk);armTo(4,11,4,16,'#0a0a0a',sk)}
+  else if(kind==='cam'){const sk='#c48a5e';legs('#2a2c34','#1a1a1a','#3a3a3a');coat('#2a2c34','#1a1c22','#3a3e4a');face(sk,'#1c1512');R(6,2,5,4,'#3a3e4a');
+    R(8,5,6,4,'#1c1c22');R(8,5,6,1,'#3a3c46');R(13,6,2,2,'#5a5c66');P(9,5,alt?'#ff3a2a':'#8a1a1a');R(9,4,3,1,'#1c1c22');armTo(10,11,11,8,'#2a2c34',sk);armTo(4,11,4,16,'#1a1c22',sk);   /* the camera on his shoulder, its red light */
+    P(3,17,'#1a1a1a');P(2,18,'#1a1a1a');P(2,19,'#1a1a1a');P(1,20,'#1a1a1a')}   /* the cable */
+  else if(kind==='photo'){const sk='#f1c7a0';   /* kneeling: lower, one knee down */
+    R(4,22,6,1,'#2a2c34');R(9,19,2,4,'#2a2c34');R(3,23,3,1,'#1a1a1a');R(9,23,3,1,'#1a1a1a');R(4,13,6,9,'#24262e');R(3,14,1,7,'#14161c');R(4,13,6,1,'#3a3e4a');
+    R(5,8,5,5,sk);P(5,8,'#5a3825');R(5,7,5,2,'#e0621e');P(7,6,'#e0621e');   /* an orange beanie */
+    R(9,9,2,3,'#1a1a1a');R(11,9,4,2,'#e8e8e4');R(14,9,1,2,'#1a1a1a');P(12,11,'#c8c8c4');armTo(9,14,10,11,'#24262e',sk)}   /* the long white lens */
+  else if(kind==='grounds'){const sk=alt?'#6b4430':'#e8b88a';legs('#2a2a30','#3a2a1a','#2a1a0a');coat('#1a1a1a','#0a0a0a','#2e2e34');R(4,13,7,1,'#c8d040');   /* reflective stripe */
+    face(sk,'#3a2a20');R(6,2,5,4,'#2a2a30');R(6,4,5,1,'#3a3a40');
+    for(let i=0;i<9;i++)P(10+Math.round(i*.4),12+i,'#8a6a3a');R(12,21,3,2,'#e0621e');R(12,21,3,1,'#f68c44');P(10,12,sk);P(11,15,sk);   /* the snow shovel */
+    armTo(4,11,4,16,'#0a0a0a',sk)}
+  /* a little snow on the shoulders and the hat */
+  P(5,10,'#ffffff');if(kind!=='photo')P(7,1,'#f4f8ff');return g}
+function hMirror(g){const m=grid(g.w,g.h);for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const c=g.at(x,y);if(c)m.p(g.w-1-x,y,c)}return m}
+const hStaffSpr=(kind,pose,flip)=>spr('hst'+kind+pose+(flip?1:0),()=>{const g=hStaffGrid(kind,pose);return hCanvas(flip?hMirror(g):g)});
+/* the sidelines, everyone and everything in place by yard line (Y, + is upfield) and across (x): far things first */
+function hSidelines(ctx,R,cy,t,wild){const W=360,H=170,FL=hSX(-26.65),FR=hSX(26.65),S=[],fr=Math.floor(t*1.6)%2;
+  const at=Y=>hSY(Y,cy),put=(Y,x,f)=>S.push({Y,x,f});
+  const person=(Y,x,kind,flip,pose)=>put(Y,x,(sx,sy)=>hPut(ctx,hStaffSpr(kind,pose||(fr?'alt':'still'),flip),sx,sy));
+  const player=(Y,x,team,num,cheer)=>put(Y,x,(sx,sy)=>hPut(ctx,hMiniSpr({team,num,face:'down',pose:cheer?(Math.floor(t*4+num)%2?'cheer0':'cheer1'):'stand',skin:['#a8714c','#f1c7a0','#6b4430','#d9a273','#8d5a3b'][num%5]}),sx,sy));
+  /* the heated benches, running along each sideline, their heaters glowing */
+  const bench=(Y0,Y1,x0)=>put(Y1,x0,(sx,sy)=>{const a=Math.round(at(Y1)),b=Math.round(at(Y0));R(x0,a,6,b-a,'#3a3c46');R(x0,a,6,1,'#5a5c66');R(x0+1,a,1,b-a,'#4a4c56');
+    for(let y=a+3;y<b-2;y+=7){R(x0-1,y,8,4,'#24262e');R(x0,y+1,6,2,(Math.floor(t*3)+y)%2?'#ff8a3a':'#ff6a2a');R(x0-3,y-1,12,6,'rgba(255,140,60,.16)')}});
+  /* a pop-up medical tent, blue, snow on top */
+  const tent=(Y,x0)=>put(Y,x0,(sx,sy)=>{const y=Math.round(at(Y));R(x0,y-12,16,12,'#2a5ab8');R(x0,y-12,16,2,'#3a6ad0');R(x0,y-13,16,1,'#f4f8ff');R(x0+2,y-9,12,9,'#1e3f80');R(x0+5,y-8,6,8,'#16306a');R(x0,y-1,1,1,'#c8c8c8');R(x0+15,y-1,1,1,'#c8c8c8')});
+  /* the drink station: orange coolers and a stack of cups */
+  const drinks=(Y,x0,c1)=>put(Y,x0,(sx,sy)=>{const y=Math.round(at(Y));R(x0,y-6,12,1,'#c8c8c8');R(x0+1,y-5,1,5,'#8a8a8a');R(x0+10,y-5,1,5,'#8a8a8a');R(x0+1,y-11,5,5,c1);R(x0+1,y-12,5,1,'#f6f3ec');R(x0+7,y-9,4,3,'#2e8a3a');R(x0+7,y-10,4,1,'#f6f3ec')});
+  /* west: the Bears */
+  bench(-14,-3,0);[[-12,4,20],[-8,11,33],[-4,4,58],[2,4,98],[8,3,44],[14,4,26],[17,11,72]].forEach(([Y,x,n])=>player(Y,x,'B',n,wild));
+  drinks(-1,0,'#e0621e');person(5,13,'johnson',0,wild?'wild':fr?'alt':'still');person(11,10,'bcoach',0,wild?'wild':'still');person(20,13,'bcoach',0,wild?'wild':'alt');person(-9,13,'trainer',0,wild?'wild':'still');
+  tent(23,2);person(26,11,'cam',0);person(31,6,'grounds',0);person(35,13,'photo',0);person(40,5,'photo',0);person(44,12,'grounds',0,'alt');
+  /* east: the Packers */
+  bench(-14,-3,354);[[-12,356,21],[-8,349,52],[-4,356,95],[13,350,33],[16,356,77]].forEach(([Y,x,n])=>player(Y,x,'P',n,0));
+  drinks(-1,348,'#e0621e');person(6,352,'lafleur',1,wild?'wild':'still');person(14,357,'pcoach',1);person(20,349,'pcoach',1,'alt');
+  person(10.4,FR+16,'chain',1);tent(23,342);person(27,349,'cam',1,'alt');person(33,354,'grounds',1);person(37,346,'photo',1);person(42,355,'photo',1);
+  S.sort((a,b)=>b.Y-a.Y).forEach(o=>{const sy=at(o.Y);if(sy<-30||sy>H+30)return;o.f(o.x,sy)});
+  /* their breath in the cold, rising */
+  [[5,13,1],[6,352,-1]].forEach(([Y,x,d],i)=>{const ph=(t*.7+i*.5)%1;if(ph<.6){const y=at(Y)-20-ph*8;R(Math.round(x+d*(5+ph*4)),Math.round(y),2+Math.round(ph*3),2,`rgba(255,255,255,${.5-ph*.7})`)}})}
+function hDrawPlay(x,R,cast,phase,t,cy,o={}){paintField(R,cy,{t:o.tt??t,los:0,wild:o.wild||0,ctx:x});
   const b=hBallAt(phase,t,cast),list=cast.C.map(a=>({a,...hAt(phase==='s'?a.s:a.c,t)}));
   if(phase==='s'&&t<HSNAP.hike&&!b.held){}   /* the ball sits on the line until the snap */
   list.sort((p,q)=>q.Y-p.Y);
@@ -6141,14 +6229,14 @@ function hDrawPlay(x,R,cast,phase,t,cy,o={}){paintField(R,cy,{t:o.tt??t,los:0,wi
   return list}
 /* ---------- Day 10's boards ---------- */
 LAYOUT.hail=(k,z)=>{const s=S.slots[k],pi=s.bplayer??null,p=pi!=null?HPL[pi]:null;
-  return`<div class="hfig"><img src="${hBackSpr(pi,s.jersey,s.cleat)}" alt="">${z(k,'bplayer')}${z(k,'jersey')}${z(k,'cleat')}</div><div class="badge qbadge hbadge">${p?`<b>${p.f}</b>${p.l}`:'&nbsp;<br>&nbsp;'}</div>`};
+  return`<div class="hfig"><img src="${hBackSpr(pi,s.jersey,s.cleat)}" alt="">${z(k,'bplayer')}${z(k,'jersey')}${z(k,'cleat')}</div><div class="badge qbadge hbadge">${p?`<b>${p.l}</b>`:'&nbsp;'}</div>`};
 /* Part 2: a lane up the field for each receiver, from his spot to the 40 yards ahead; tap a yard line (or slide his dot) to set how
    far he goes. His route and his speed drop onto him (on the chips under his feet). The routes are drawn on the field as they're set. */
 const HYD_Y=j=>hSY(HYDS[j].v,0);
 LAYOUT.hail2=(k,z)=>{const s=S.slots[k],p=HPL[S.pz.fixed[k]],j=s.yds,y=j!=null?HYD_Y(j):HFD.B-12;
   const lines=HYDS.map((d,i)=>`<button class="hyl" data-yard="${i}" style="top:${(HYD_Y(i)/170*100).toFixed(2)}%" aria-label="${p.name}: goes ${d.v} yards"></button>`).join('');
   return`${lines}<button class="hdot${j==null?' unset':''}" data-dot="${k}" style="top:${(y/170*100).toFixed(2)}%${j==null?';left:76%':''}" aria-label="${p.name}'s distance: ${j!=null?HYDS[j].v+' yards':'not set'}. Drag up or down, or tap a yard line">${j!=null?HYDS[j].v:'?'}</button>`+
-    `<div class="badge hname">${p.f}</div>${z(k,'route')}${z(k,'mph')}`};
+    `<div class="badge hname">${p.l}</div>${z(k,'route')}${z(k,'mph')}`};
 /* the routes, drawn over the field: a stem up to his dot, then the break; with no route yet, a dashed line to the dot */
 function hRoutePath(k,yd,rt){const X=HREC_X[k],dir=X<0?1:-1,x0=hSX(X),y0=hSY(0.6,0)-23,y1=hSY(yd,0),pts=[[x0,y0],[x0,y1]];
   if(rt==='dig')pts.push([x0+dir*10*HFD.SX,y1]);else if(rt==='post')pts.push([x0+dir*8*HFD.SX,y1-8*HFD.SY]);else if(rt==='seam')pts.push([x0,y1-5*HFD.SY]);else if(rt==='go')pts.push([x0,Math.max(3,y1-10)]);
@@ -6179,23 +6267,23 @@ const HAIL_SOL2=[[3,1,3],[0,2,0],[2,0,2],[1,3,1]].map(([route,mph,yds])=>({route
    are named only by name (no numbers), the rest by route. Pitched together at about 7 minutes (Hard) with the step-by-step solve
    simulation, calibrated on real times. */
 const HAIL_CLUES1=(()=>{const at=(s,k,v)=>s.findIndex(x=>x[k]===v);return[
-  {t:'<b>Caleb Pixelliams</b> is standing <b>in the middle</b>.',f:s=>at(s,'bplayer',0)===2},
+  {t:'<b>Villiams</b> is standing <b>in the middle</b>.',f:s=>at(s,'bplayer',0)===2},
   {t:'The player in the <b>yellow cleats</b> is wearing <b>#13</b>.',f:s=>at(s,'cleat',3)===at(s,'jersey',2)},
   {t:'The player wearing <b>#87</b> is standing <b>somewhere to the left of</b> the player in the <b>red cleats</b>.',f:s=>at(s,'jersey',3)<at(s,'cleat',4)},
   {t:'The player wearing <b>#17</b> is standing at the <b>left end</b>.',f:s=>at(s,'jersey',1)===0},
   {t:'The player in the <b>blue cleats</b> is standing <b>somewhere to the right of</b> the player wearing <b>#15</b>.',f:s=>at(s,'cleat',1)>at(s,'jersey',4)},
-  {t:'<b>Colston Voxeland</b> is standing <b>directly to the right of</b> the player in the <b>yellow cleats</b>.',f:s=>at(s,'bplayer',3)===at(s,'cleat',3)+1},
-  {t:'The player wearing <b>#15</b> is standing <b>directly to the left of</b> <b>Luther Blurden</b>.',f:s=>at(s,'jersey',4)+1===at(s,'bplayer',2)},
-  {t:'<b>Kylobyte Monangai</b> is standing <b>somewhere to the right of</b> the player in the <b>orange cleats</b>.',f:s=>at(s,'bplayer',4)>at(s,'cleat',2)},
-  {t:'<b>Luther Blurden</b> is standing at <b>one of the ends</b>.',f:s=>[0,4].includes(at(s,'bplayer',2))}]})();
-const HAIL_CLUES2=(()=>{const at=(s,k,v)=>s.findIndex(x=>x[k]===v),yd=(s,r)=>HYDS[s[r].yds].v,mp=(s,r)=>HMPH[s[r].mph].v;   /* receivers: 0 ROM, 1 Kylobyte, 2 Colston, 3 Luther */
+  {t:'<b>Troveland</b> is standing <b>directly to the right of</b> the player in the <b>yellow cleats</b>.',f:s=>at(s,'bplayer',3)===at(s,'cleat',3)+1},
+  {t:'The player wearing <b>#15</b> is standing <b>directly to the left of</b> <b>Burden</b>.',f:s=>at(s,'jersey',4)+1===at(s,'bplayer',2)},
+  {t:'<b>Gronongai</b> is standing <b>somewhere to the right of</b> the player in the <b>orange cleats</b>.',f:s=>at(s,'bplayer',4)>at(s,'cleat',2)},
+  {t:'<b>Burden</b> is standing at <b>one of the ends</b>.',f:s=>[0,4].includes(at(s,'bplayer',2))}]})();
+const HAIL_CLUES2=(()=>{const at=(s,k,v)=>s.findIndex(x=>x[k]===v),yd=(s,r)=>HYDS[s[r].yds].v,mp=(s,r)=>HMPH[s[r].mph].v;   /* receivers: 0 Bondunze, 1 Gronongai, 2 Troveland, 3 Burden */
   return[
-  {t:'The receiver running <b>the Post</b> is either <b>ROM Odunze</b> or <b>Luther Blurden</b>.',f:s=>[0,3].includes(at(s,'route',1))},
-  {t:'<b>Colston Voxeland</b> goes <b>exactly 20 yards farther than</b> <b>Kylobyte Monangai</b>.',f:s=>yd(s,2)===yd(s,1)+20},
-  {t:'<b>Kylobyte Monangai</b> is <b>faster than</b> the receiver running <b>the Seam</b>.',f:s=>{const r=at(s,'route',2);return r!==1&&mp(s,1)>mp(s,r)}},
-  {t:'The receiver running <b>the Go</b> goes <b>farther than</b> <b>Colston Voxeland</b>.',f:s=>{const r=at(s,'route',3);return r!==2&&yd(s,r)>yd(s,2)}},
+  {t:'The receiver running <b>the Post</b> is either <b>Bondunze</b> or <b>Burden</b>.',f:s=>[0,3].includes(at(s,'route',1))},
+  {t:'<b>Troveland</b> goes <b>exactly 20 yards farther than</b> <b>Gronongai</b>.',f:s=>yd(s,2)===yd(s,1)+20},
+  {t:'<b>Gronongai</b> is <b>faster than</b> the receiver running <b>the Seam</b>.',f:s=>{const r=at(s,'route',2);return r!==1&&mp(s,1)>mp(s,r)}},
+  {t:'The receiver running <b>the Go</b> goes <b>farther than</b> <b>Troveland</b>.',f:s=>{const r=at(s,'route',3);return r!==2&&yd(s,r)>yd(s,2)}},
   {t:'The receiver running <b>the Seam</b> runs at either <b>19</b> or <b>22 mph</b>.',f:s=>[19,22].includes(mp(s,at(s,'route',2)))},
-  {t:'<b>Luther Blurden</b> is <b>exactly 2 mph faster than</b> the receiver running <b>the Go</b>.',f:s=>mp(s,3)===mp(s,at(s,'route',3))+2}]})();
+  {t:'<b>Burden</b> is <b>exactly 2 mph faster than</b> the receiver running <b>the Go</b>.',f:s=>mp(s,3)===mp(s,at(s,'route',3))+2}]})();
 const HAIL_RULES1='The five spots go <b>left to right</b> as you face the far end zone. Each spot gets one player, one jersey number and one pair of cleats.<ul>'+
   '<li><b>The ends</b>: the leftmost and rightmost spots. <b>The middle</b>: the third spot.</li>'+
   '<li><b>Directly to the left of</b>: the very next spot to the left. <b>Somewhere to the left of</b>: any spot further left. The same goes for the right.</li></ul>';
@@ -6208,20 +6296,20 @@ function hailPuzzle(d){const T=THEMES.hail;
     cats:[{key:'bplayer',label:'Players',aria:'player',items:HPL},{key:'jersey',label:'Numbers',aria:'jersey number',items:HNUM},{key:'cleat',label:'Cleats',aria:'cleats',items:HCLEAT}],
     slots:[1,2,3,4,5].map(v=>'Spot '+v),fixed:null,sol:HAIL_SOL1,checks:null,gen:null,tables:null,logo:LOGO.hail(),intro:T.intro,rules:T.rules(),
     clues:HAIL_CLUES1.map(c=>c.t),
-    hints:{mega:['<b>ROM Odunze</b> is standing at the <b>left end</b>, wearing <b>#17</b>.','<b>Kylobyte Monangai</b> is wearing <b>#87</b> and the <b>grey cleats</b>.'],
-      mini:['<b>Luther Blurden</b> is standing at the <b>right end</b>.','<b>Colston Voxeland</b> is wearing either the <b>red</b> or the <b>blue cleats</b>.']},
+    hints:{mega:['<b>Bondunze</b> is standing at the <b>left end</b>, wearing <b>#17</b>.','<b>Gronongai</b> is wearing <b>#87</b> and the <b>grey cleats</b>.'],
+      mini:['<b>Burden</b> is standing at the <b>right end</b>.','<b>Troveland</b> is wearing either the <b>red</b> or the <b>blue cleats</b>.']},
     done1:'Part 1 solved! Everybody to the line…',toFx:hailSnapFx};
-  const rec=[0,1,3,4].map(k=>HAIL_SOL1[k].bplayer);   /* the four receivers, left to right: ROM, Kylobyte, Colston, Luther */
+  const rec=[0,1,3,4].map(k=>HAIL_SOL1[k].bplayer);   /* the four receivers, left to right: Bondunze, Gronongai, Troveland, Burden */
   p1.next={...p1,stage:1,layout:'hail2',scene:'hail2',slots:rec.map(pi=>HPL[pi].name),fixed:rec,tray:'Playbook',toFx:null,done1:null,
     cats:[{key:'route',label:'Routes',aria:'route',items:HROUTE},{key:'mph',label:'Speeds',aria:'speed',items:HMPH},{key:'yds',label:'Yards',aria:'distance',items:HYDS,noTray:true}],
     sol:HAIL_SOL2,partTitle:'Draw the routes!',pauseNote:'for the snap',post:hRoutes,
     clues:HAIL_CLUES2.map(c=>c.t),
-    hints:{mega:['<b>ROM Odunze</b> runs <b>the Go</b>.','<b>Kylobyte Monangai</b> goes <b>10 yards</b>, at <b>21 mph</b>.'],
-      mini:['<b>Colston Voxeland</b> goes either <b>30</b> or <b>40 yards</b>.','<b>Luther Blurden</b> runs at either <b>21</b> or <b>22 mph</b>.']},
+    hints:{mega:['<b>Bondunze</b> runs <b>the Go</b>.','<b>Gronongai</b> goes <b>10 yards</b>, at <b>21 mph</b>.'],
+      mini:['<b>Troveland</b> goes either <b>30</b> or <b>40 yards</b>.','<b>Burden</b> runs at either <b>21</b> or <b>22 mph</b>.']},
     intro:'<p>Ready… set… <b>HUT!</b> The ball is snapped, and the play is frozen. <b>Part 2</b>: draw the routes! For each of the four receivers, work out <b>which route he runs</b> (the <b>Dig</b>, the <b>Post</b>, the <b>Seam</b> or the <b>Go</b>), <b>how fast he runs</b>, and <b>how far downfield he goes</b>.</p>',
     rules:HAIL_RULES2};
   return p1}
-SCENE.hail2=()=>{const pt=painter(),cast=hCast(HAIL_SOL1);hDrawPlay(pt.x,pt.R,cast,'c',0,0);hSnow(pt.R,70,'p2snow',null);pt.flush()};
+SCENE.hail2=()=>{const pt=painter(),cast=hCast(HAIL_SOL1);hDrawPlay(pt.x,pt.R,cast,'c',0,0);pt.flush();startHailSnow();setTimeout(()=>{hCityWorld();hCityMap();hSky3()},1200)};   /* the city for the ending, built ahead while the player works */
 /* Part 2's dots: slide one up or down its lane and it snaps to the nearest of the four yard lines */
 let hDrag=null;
 document.addEventListener('pointerdown',e=>{const d=e.target.closest('.hdot');if(!d||!S||!S.started||S.solved)return;e.preventDefault();hDrag={k:+d.dataset.dot,el:d,y:e.clientY,moved:false}},{capture:true});
@@ -6250,10 +6338,10 @@ const hailSnapFx=(done,swap)=>({layer,actor,P})=>{const W=360,H=170,wrap=documen
     /* the field, everyone at snap-clock time t (they wait in the huddle until the zoom is done) */
     const st=Math.min(FZ,Math.max(1,t));kf.x.clearRect(0,0,W,H);hDrawPlay(kf.x,kf.R,cast,'s',st,0,{tt:t});
     if(t>3.4&&t<4.8)[[0,-5]].forEach(([X,Y])=>{const ph=(t*1.6)%1;if(ph<.5)kf.R(hSX(X)+2+ph*6,hSY(Y,0)-24-ph*4,2+Math.round(ph*2),2,`rgba(255,255,255,${.6-ph})`)});   /* his breath in the cold */
-    hSnow(kf.R,70,'snapsnow',t);
     buf.getContext('2d').clearRect(0,0,W,H);kb.x.drawImage(fr,0,0);
     /* the zoom out: Part 1's picture shrinks back toward the middle of the field and fades */
     if(t<1.2){const u=ease(cl01(t/1.2)),s=lerp(1,.34,u),w=W*s,h=H*s,cx=lerp(180,180,u),cy=lerp(85,128,u);kb.x.globalAlpha=1-cl01((t-.55)/.65);kb.x.drawImage(p1,Math.round(cx-w/2),Math.round(cy-h/2),Math.round(w),Math.round(h));kb.x.globalAlpha=1}
+    hSnow(kb.R,0,'',Math.min(t,FZ));   /* the snow keeps falling through it all (and holds in the freeze) */
     /* freeze: a flash, the picture holds */
     if(t>=FZ&&t<FZ+.35){kb.x.fillStyle=`rgba(255,255,255,${.7*(1-(t-FZ)/.35)})`;kb.x.fillRect(0,0,W,H)}
     if(t>=FZ){kb.x.fillStyle='rgba(255,243,196,.10)';kb.x.fillRect(0,0,W,3);kb.x.fillRect(0,H-3,W,3)}
@@ -6267,61 +6355,280 @@ const hailSnapFx=(done,swap)=>({layer,actor,P})=>{const W=360,H=170,wrap=documen
       over his shoulder and falls in. The official's arms go up. TOUCHDOWN! 2. Up to the video board: FINAL/OT, Bears 27, Packers 21,
       December 25. 3. Down on the field, the whole team mobs the end zone. 4. The big screen: the five, up close, cheering.
    5. Pulling back and back: the stadium lit up and roaring, downtown shining behind it, Navy Pier's wheel out on the lake. */
-/* the city at night from high above the south end, looking north. Placed by the real bearings from Soldier Field: the Willis Tower
-   far to the left, then the Trump tower, Two Prudential and the Aon Center, the Hancock, the St. Regis, Lake Point Tower at the shore,
-   Navy Pier and its wheel out on the lake to the right. Nearer: the Field Museum just north of the stadium and the Shedd at the water;
-   Lake Shore Drive along the stadium's west side. The stadium runs north and south, so its field runs away from us (yard lines across);
-   the colonnades along its east and west sides, the tall west stands with the suites, the video boards at the two ends. */
-const HCITY={cx:172,cy:140,rx:104,ry:30};
-function paintHailCity(R,circ,ell){const W=360,H=170,r=rngFrom('chicago-night'),{cx,cy,rx,ry}=HCITY;
-  gsky(R,0,84,['#070a1c','#0b1028','#121838','#1c2048','#2a2a58','#3c3466','#5a4070']);
-  for(let i=0;i<40;i++)R(ri(r,W),ri(r,46),1,1,i%4?'#4a5a8a':'#d8e0ff');
-  R(0,80,W,H-80,'#4a5670');   /* the ground at night, under snow */
-  /* the lake, east: the shore runs from beside the stadium up to the horizon right of the Loop */
-  const shore=y=>Math.round(196+(y-80)*1.28);
-  for(let y=80;y<H;y++){const sx=shore(y);R(sx,y,W-sx,1,y%3?'#0e1a34':'#10203c');R(sx,y,2,1,'#6a7890')}
-  R(196,80,W-196,1,'#1a2a4c');
-  /* downtown across the back */
-  hSkyline(R,0,82,.62,'citysky',{w:315,lit:.55,willis:31,trump:179,pru:205,aon:216,hancock:240,regis:262,lpt:288});
-  R(0,81,198,5,'#141a30');for(let i=0;i<70;i++)R(ri(r,196),81+ri(r,5),1,1,['#ffe9a8','#ff6a4a','#6aff8a','#fff4d2'][i%4]);   /* low buildings, Christmas lights */
-  /* Navy Pier out into the lake, lit, and its wheel near the shore end */
-  R(200,82,64,3,'#2a3048');R(200,82,64,1,'#ffd27a');for(let x=202;x<262;x+=4)R(x,84,2,1,'#ffe9a8');R(258,80,6,2,'#3a4058');
-  {const wx=214,wy=68,rr=12;for(let a=0;a<48;a++){const an=a/48*6.283;R(Math.round(wx+Math.cos(an)*rr),Math.round(wy+Math.sin(an)*rr),1,1,a%2?'#ff7ab0':'#7ad8ff')}
-    for(let a=0;a<12;a++){const an=a/12*6.283;for(let k=2;k<rr;k+=2)R(Math.round(wx+Math.cos(an)*k),Math.round(wy+Math.sin(an)*k),1,1,'rgba(255,230,180,.5)')}
-    R(wx-1,wy-1,3,3,'#fff4d2');R(wx-3,wy+1,2,13,'#3a4058');R(wx+2,wy+1,2,13,'#3a4058')}
-  for(let y=88;y<H;y+=3)for(let x=0;x<W;x+=9){const xx=x+ri(r,6);if(xx>shore(y)+3&&r()<.3)R(xx,y,3,1,'rgba(255,230,170,.16)')}   /* light on the water */
-  /* the Museum Campus: snowy lawns, trees strung with lights, the Field Museum to the north, the Shedd by the water */
-  for(let y=86;y<112;y++){const sx=shore(y);R(0,y,sx,1,y%2?'#5a6884':'#62708c')}
-  for(let i=0;i<80;i++){const y=88+ri(r,22),x=ri(r,shore(y)-6);R(x,y,3,2,'#22302a');R(x+1,y-1,1,1,'#22302a');if(r()<.65)R(x+ri(r,3),y,1,1,['#ff5a4a','#6aff8a','#ffe45a','#7ad8ff'][i%4])}
-  {const x=146,y=87;R(x,y,48,9,'#d8d0bc');R(x,y,48,1,'#fffaf0');for(let i=x+2;i<x+48;i+=4)R(i,y+2,2,6,'#b8ae96');R(x+18,y-4,12,4,'#d8d0bc');R(x+19,y-6,10,2,'#c8c0aa');for(let i=x+3;i<x+48;i+=6)R(i,y+3,1,2,'#ffe9a8')}   /* the Field Museum */
-  {const x=206,y=90;R(x,y,22,8,'#d8d0bc');R(x+7,y-4,8,4,'#c8c0aa');R(x+8,y-6,6,2,'#8ab0c4');for(let i=x+2;i<x+22;i+=4)R(i,y+3,2,4,'#bfe0f0')}   /* the Shedd Aquarium */
-  /* Lake Shore Drive: along the stadium's west side, on north toward the Loop; headlights and tail lights */
-  for(let y=84;y<H;y++){const x=Math.round(140-(y-84)*1.9);if(x<-8)break;R(x,y,8,1,'#2a2e3a');R(x+4,y,1,1,'#c8b860');if((y*7)%11<2)R(x+1,y,1,1,'#fff4d2');if((y*5)%13<2)R(x+6,y,1,1,'#ff4a3a')}
-  /* the stadium: the plaza round it */
-  ell(cx,cy+2,rx+14,ry+12,'#56627c');
-  /* the bowl: the outer wall, the seats packed with fans (sparkled in later), the field inside */
-  ell(cx,cy,rx,ry,'#2a3044');ell(cx,cy,rx-4,ry-2,'#3a4462');ell(cx,cy,rx-10,ry-5,'#1e2638');
-  /* the field, running away from us: wider at the near (south) end, yard lines across, end zones at each end */
-  const fy0=cy-17,fy1=cy+17;for(let y=fy0-2;y<=fy1+2;y++){const u=(y-fy0)/(fy1-fy0),hw=Math.round(lerp(22,30,cl01(u)));R(cx-hw-2,y,2*hw+4,1,'#e8f0e0');
-    if(y<fy0||y>fy1)continue;const ez=y<fy0+3||y>fy1-3;R(cx-hw,y,2*hw,1,ez?'#1b2742':(Math.floor((y-fy0)/3)%2?'#3f8a3a':'#4a9442'));if(!ez&&(y-fy0)%3===0)R(cx-hw,y,2*hw,1,'rgba(246,243,236,.75)')}
-  R(cx-3,cy-1,6,3,'#1b2742');R(cx-2,cy,4,1,'#e0621e');   /* the C at midfield */
-  /* the west (left) stands rise tall, with the glass suites and press box above; the east side is lower */
-  for(let i=0;i<30;i++){const y=cy-26+i,x=cx-rx-2+Math.round(Math.abs(i-15)*.7);R(x,y,16,1,i%3?'#3a4462':'#4a5474');if(i%3===1)for(let k=x+2;k<x+15;k+=3)R(k,y,1,1,'#ffd27a')}
-  /* the colonnades on the east and west sides: rows of white columns under their entablature, lit, receding toward the north end */
-  const col=(x0,y0,x1,y1)=>{const n=Math.round(Math.hypot(x1-x0,y1-y0)/4);for(let i=0;i<=n;i++){const x=Math.round(lerp(x0,x1,i/n)),y=Math.round(lerp(y0,y1,i/n)),h=Math.round(lerp(6,9,i/n));R(x,y,2,h,'#f2ecd8');R(x+2,y,1,h,'#b8ae96');R(x-1,y+h-1,4,1,'#9a927e')}
-    for(let i=0;i<=n;i++){const x=Math.round(lerp(x0,x1,i/n)),y=Math.round(lerp(y0,y1,i/n));R(x-1,y-2,5,2,'#e8e0cc')}};
-  col(cx-rx+18,cy-24,cx-rx-8,cy+16);col(cx+rx-18,cy-24,cx+rx+8,cy+16);
-  /* the light banks on the rim */
-  for(let i=0;i<24;i++){const an=Math.PI+i/23*Math.PI,x=Math.round(cx+Math.cos(an)*(rx-2)),y=Math.round(cy+Math.sin(an)*(ry-1));R(x-1,y-2,3,2,'#fffdf0');R(x-3,y-4,7,6,'rgba(255,250,220,.12)')}
-  /* the video boards at each end, glowing orange */
-  R(cx-15,cy-ry-8,30,8,'#0c0e14');R(cx-14,cy-ry-7,28,6,'#f0621e');R(cx-14,cy-ry-7,28,1,'#ffb347');R(cx-6,cy-ry,2,4,'#3a3c46');R(cx+4,cy-ry,2,4,'#3a3c46');
-  R(cx-15,cy+ry-4,30,7,'#0c0e14');R(cx-14,cy+ry-3,28,5,'#f0621e')}
-/* the stadium's crowd in the aerial picture: little lights flickering all round the bowl (phone lights, flashes, waving) */
-function hCityCrowd(R,t){const{cx,cy,rx,ry}=HCITY,r=rngFrom('bowlcrowd');for(let i=0;i<460;i++){const an=r()*6.283,rad=.66+r()*.3,x=Math.round(cx+Math.cos(an)*rx*rad),y=Math.round(cy+Math.sin(an)*ry*rad),ph=r()*6.28;
-  const fu=(y-(cy-17))/34,hw=lerp(22,30,cl01(fu))+3;if(Math.abs(x-cx)<hw&&y>cy-21&&y<cy+21)continue;const v=Math.sin(t*8+ph);R(x,y,1,1,v>.6?'#ffffff':v>0?['#e0621e','#f6f3ec','#ff9a4a','#ffd27a'][i%4]:'#1b2742')}}
-/* fireworks: a burst at (x,y) starting at t0, in color c */
-function hFirework(R,x,y,t,t0,c,n=18,rad=16){const u=t-t0;if(u<0||u>1.8)return;if(u<.45){const yy=Math.round(lerp(170,y,u/.45));R(x,yy,1,3,'#ffe9a8');return}
-  const v=(u-.45)/1.35,rr=rad*Math.sqrt(v);for(let i=0;i<n;i++){const an=i/n*6.283,px=Math.round(x+Math.cos(an)*rr),py=Math.round(y+Math.sin(an)*rr+v*v*8);if(v<.85||i%2)R(px,py,v<.5?2:1,1,v<.3?'#ffffff':c)}}
+/* a fan in the stands seen from behind, 30 x 64 (feet off the bottom): hat or hair, scarf, coat, arms up. v: which fan (0-11), f: the frame
+   (arms and towels move), dim: the row behind, in shadow. Lit from above and in front by the big screen, so the tops catch the light. */
+function hFanGrid(v,f,dim){const g=grid(30,64),c=col=>dim?shade(col,-.4):col,R=(x,y,w,h,col)=>g.r(x,y,w,h,c(col)),P=(x,y,col)=>g.p(x,y,c(col));
+  const sk=['#f1c7a0','#d9a273','#a8714a','#6b4430','#f8dcc4','#c48a5e'][(v*5)%6],
+    coat=['jn','jo','pf','xm','ca','va','jw','xg','jn','pf','jo','ca'][v],hat=['bn','sa','bo','ho','hr','cp','em','tr','bn','sa','hr','bo'][v],
+    pose=['V','ph','tw','fi','V','kid','ph','V','tw','fi','ph','V'][v],hair=['#1c1512','#5a3825','#c0582c','#3a2a26','#e8c45a','#7a5a3a'][(v*7)%6];
+  const CC={jn:['#1b2742','#0f172b','#2e3f66'],jo:['#e0621e','#a8440e','#f68c44'],jw:['#f6f3ec','#cfc9bd','#ffffff'],pf:['#24262e','#14161c','#3e4250'],
+    xm:['#c8202a','#8a1018','#e04a4a'],xg:['#1f6a3a','#124422','#3a8a54'],ca:['#9a7038','#6e4e24','#b88a4a'],va:['#1b2742','#0f172b','#2e3f66']}[coat];
+  /* the coat, from behind: shoulders, back, a crease down the middle */
+  R(8,28,14,2,CC[0]);R(5,30,20,34,CC[0]);R(4,33,22,31,CC[0]);R(4,33,2,31,CC[1]);R(24,33,2,31,CC[1]);R(8,28,14,1,CC[2]);R(5,30,3,1,CC[2]);R(22,30,3,1,CC[2]);
+  if(coat==='jn'||coat==='jo'||coat==='jw'){const n=[34,54,89,9,23,58][v%6],[fi,tr]=coat==='jn'?[HC.wh,HC.or]:coat==='jo'?[HC.nv,HC.wh]:[HC.nv,HC.or];
+    R(5,30,20,2,CC[0]);hNumInto(g,15,38,n,c(fi),c(tr));if(coat!=='jw'){R(4,40,2,2,c(HC.or));R(24,40,2,2,c(HC.or))}}   /* a jersey over the coat: the number on the back */
+  else if(coat==='pf'){for(let y=34;y<64;y+=5)R(5,y,20,1,CC[1])}   /* a puffer's quilting */
+  else if(coat==='xm'||coat==='xg'){const o=coat==='xm'?'#1f6a3a':'#c8202a';R(5,38,20,1,'#ffffff');R(5,46,20,1,'#ffffff');for(let x=6;x<24;x+=4){P(x,41,'#ffffff');P(x+1,42,'#ffffff');P(x,43,'#ffffff');P(x+2,42,o)}R(5,50,20,2,o)}   /* a Christmas sweater: snowflakes */
+  else if(coat==='ca'){R(9,26,12,4,'#9a7038');R(9,26,12,1,'#b88a4a');for(let y=34;y<64;y+=3)P(15,y,'#6e4e24')}   /* a canvas work coat, its hood down */
+  else if(coat==='va'){R(4,33,4,31,'#e0621e');R(22,33,4,31,'#e0621e');R(4,58,4,1,'#f6f3ec');R(22,58,4,1,'#f6f3ec')}   /* a varsity jacket */
+  /* a scarf in navy and orange stripes, its tail down the back */
+  if(v%3!==2&&hat!=='ho'){const[s1,s2]=coat==='jo'||coat==='va'?['#1b2742','#f6f3ec']:coat==='jw'?['#e0621e','#1b2742']:coat==='xm'?['#f6f3ec','#1f6a3a']:['#e0621e','#f6f3ec'];   /* a scarf that stands out from the coat */
+    R(9,25,12,4,s1);for(let x=9;x<21;x+=3)R(x,25,1,4,s2);R(8,25,1,4,'#0a0a12');R(21,25,1,4,'#0a0a12');R(16,29,4,9,s1);R(15,29,1,9,'#0a0a12');R(20,29,1,9,'#0a0a12');R(16,31,4,1,s2);R(16,34,4,1,s2);for(let x=16;x<20;x+=1)P(x,38,s2)}
+  else R(11,25,8,3,sk);   /* the back of the neck */
+  /* the head, from behind: hair, ears, then the hat */
+  R(10,14,10,12,hair);R(9,16,12,8,hair);P(9,20,sk);P(20,20,sk);P(9,21,sk);P(20,21,sk);for(let i=0;i<6;i++)P(11+ri(rngFrom('hair'+v+i),8),15+i*2,shade(hair,.2));
+  if(hat==='bn'){R(9,9,12,8,'#1b2742');R(10,8,10,1,'#1b2742');R(9,15,12,2,'#e0621e');R(9,12,12,1,'#e0621e');for(let x=10;x<20;x+=2)P(x,10,'#2e3f66');R(13,5,4,4,'#e0621e');P(14,5,'#f68c44')}   /* navy beanie, orange stripes, pompom */
+  else if(hat==='bo'){R(9,9,12,8,'#e0621e');R(10,8,10,1,'#e0621e');R(9,15,12,2,'#1b2742');for(let x=10;x<20;x+=2)P(x,10,'#f68c44');R(13,5,4,4,'#1b2742');P(14,5,'#2e3f66')}   /* orange beanie, navy pompom */
+  else if(hat==='sa'){R(9,13,12,3,'#c8202a');R(10,10,10,3,'#c8202a');R(12,7,7,3,'#c8202a');R(17,5,4,3,'#c8202a');R(20,6,2,4,'#c8202a');R(8,15,14,3,'#ffffff');R(19,9,4,4,'#ffffff');P(13,8,'#e04a4a')}   /* a Santa hat, the tip flopped over */
+  else if(hat==='ho'){R(7,10,16,18,CC[0]);R(8,9,14,1,CC[0]);R(7,10,16,1,CC[2]);R(7,10,2,18,CC[1]);R(21,10,2,18,CC[1]);for(let x=7;x<23;x+=2)P(x,26,'#d8c8a8')}   /* a hood up, fur round the edge */
+  else if(hat==='cp'){R(9,10,12,6,'#1b2742');R(10,9,10,1,'#1b2742');R(12,15,6,2,hair);R(13,16,4,1,'#c8c8c8');P(15,9,'#e0621e')}   /* a cap on backwards */
+  else if(hat==='em'){R(10,13,10,2,hair);R(9,11,12,2,'#1b2742');R(7,17,3,5,'#e0621e');R(20,17,3,5,'#e0621e');P(7,17,'#f68c44');P(20,17,'#f68c44')}   /* earmuffs */
+  else if(hat==='tr'){R(8,9,14,8,'#7a5a3a');R(9,8,12,1,'#7a5a3a');R(7,15,3,8,'#7a5a3a');R(20,15,3,8,'#7a5a3a');R(7,22,3,1,'#d8c8a8');R(20,22,3,1,'#d8c8a8');for(let x=9;x<21;x+=2)P(x,10,'#9a7a5a')}   /* a trapper hat, flaps down */
+  else {R(10,12,10,3,hair);if(v%2)R(13,25,4,8,hair)}   /* no hat: a ponytail */
+  /* arms, in coat sleeves, and mittens */
+  const sl=coat==='va'?'#e0621e':CC[0],mit=['#c8202a','#e0621e','#1f6a3a','#f6f3ec','#1b2742'][v%5];
+  const arm=(x0,y0,x1,y1)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let s=0;s<=n;s++){const x=Math.round(x0+(x1-x0)*s/n),y=Math.round(y0+(y1-y0)*s/n);R(x-1,y,4,2,sl)}R(x1-1,y1-3,4,4,mit);P(x1-1,y1-3,shade(mit,.3))};
+  const w=f?2:0;
+  if(pose==='V'){arm(6,31,2+w,4+w);arm(23,31,27-w,4+w)}
+  else if(pose==='fi'){arm(6,32,5,46);arm(23,31,24,f?2:9)}   /* a fist pump */
+  else if(pose==='ph'){arm(6,32,5,46);arm(22,31,19,10);R(15,0,9,10,'#14161c');R(16,1,7,8,'#e0621e');R(17,2,5,2,'#ffffff');R(17,5,2,2,'#1b2742');R(20,5,2,2,'#1b2742');if(f)R(16,1,7,8,'rgba(255,255,255,.25)')}   /* filming the screen: we see the screen */
+  else if(pose==='tw'){arm(6,32,6,46);arm(23,31,25,6);const o=f?3:-3;R(22+o,0,8,6,'#e0621e');R(22+o,0,8,1,'#f68c44');R(23+o,2,6,1,'#1b2742');R(24+o,6,4,2,'#e0621e')}   /* a towel, whirling */
+  else if(pose==='kid'){   /* a kid on the shoulders: small boots by the ears, arms up, a Santa hat */
+    R(9,10,12,9,'#2e6ad0');R(9,10,12,1,'#5a8ae8');R(8,17,3,5,'#2a2a30');R(19,17,3,5,'#2a2a30');R(7,21,4,3,'#5a3825');R(19,21,4,3,'#5a3825');
+    R(11,2,8,8,hair);R(10,3,10,3,'#c8202a');R(12,0,6,3,'#c8202a');R(17,0,3,2,'#c8202a');R(10,5,10,2,'#ffffff');P(19,0,'#ffffff');
+    const k=f?1:0;R(7,10-k,2,6,'#2e6ad0');R(21,10-k,2,6,'#2e6ad0');R(6,6-k,3,3,'#e0621e');R(21,6-k,3,3,'#e0621e');arm(6,32,9,22);arm(23,31,21,22)}
+  /* snow settled on the shoulders and the hat */
+  for(let i=0;i<5;i++){const r=rngFrom('flake'+v+i);P(6+ri(r,18),29+ri(r,2),'#ffffff')}
+  /* the screen's light on the tops of things */
+  for(let x=0;x<30;x++)for(let y=0;y<64;y++){const col=g.at(x,y);if(col){g.p(x,y,shade(col,dim?.12:.32));break}}
+  return g}
+const hFanSpr=(v,f,dim)=>spr('hfan'+v+'_'+f+'_'+(dim?1:0),()=>hCanvas(hFanGrid(v,f,dim),dim?'#06070c':'#0a0a12'));
+/* ---------- Day 10's last scene: Chicago's lakefront on a snowy Christmas night, in 3D ----------
+   The world in meters: x east, y north, z up, from the middle of Soldier Field's field. Everything is placed from its real latitude
+   and longitude (82.9 km a degree east, 111 km a degree north, at 41.87°N): the Willis Tower 1.6 km west and 1.8 km north, 311 South
+   Wacker beside it, the Chase Tower, the Legacy, Two Prudential, the Aon Center, Aqua, the St. Regis, the Trump tower, Lake Point Tower at
+   the shore, the Hancock 4 km north, Navy Pier and its wheel out on the lake; nearer, the South Loop towers by Roosevelt Road, the Field
+   Museum just north of the stadium, the Shedd at the water, the Adler out at the end of its peninsula with Northerly Island running south
+   from it and Burnham Harbor inside; Lake Shore Drive along the stadium's west side, Michigan Avenue, Columbus Drive, Roosevelt Road,
+   Congress, the Metra tracks; Grant Park and Buckingham Fountain. Soldier Field itself: the field running north and south, the bowl with
+   its tall west side (the glass-and-steel upper deck cantilevered out over the old west colonnade), the lower east side, the two rows of
+   white Doric columns, the light banks on the rims, video boards at both ends. It's snowing, so no stars and no moon: a low ceiling of
+   cloud glows pink and orange with the city's light, and the tallest antennas go up into it. */
+const HWM={S:4,X0:-2600,X1:2200,Y0:-2400,Y1:6000};
+const HROADS=[{w:44,n:220,lamp:44,pts:[[-90,-2400],[-120,-1200],[-150,-500],[-168,0],[-168,350],[-150,650],[-80,900],[40,1080],[105,1350],[120,2000],[125,2850],[160,3120],[185,3400],[120,3900],[-40,4350],[-160,5200]]},
+  {w:26,n:140,lamp:40,pts:[[-650,-2400],[-650,6000]]},{w:20,n:30,lamp:40,pts:[[-315,600],[-315,3120]]},{w:26,n:60,lamp:40,pts:[[-2600,560],[-160,560]]},
+  {w:30,n:70,lamp:40,pts:[[-2600,1560],[-190,1560]]},{w:14,n:8,lamp:30,pts:[[-140,470],[790,470]]},{w:14,n:10,lamp:34,pts:[[-150,-300],[250,-300],[300,-900]]},
+  {w:22,n:40,lamp:40,pts:[[-2600,-1500],[320,-1500]]}];
+const HSHORE=[[-200,6000],[-60,4300],[140,3700],[200,3350],[230,3200],[240,2900],[230,2000],[250,1200],[300,800],[330,650],[330,300],[300,-200],[310,-800],[330,-1500],[380,-2400]];
+const HISLE=[[650,-1700],[800,-1750],[930,-1450],[960,-600],[930,150],[870,400],[760,430],[700,250],[680,-600]],HPEN=[[300,420],[880,420],[880,515],[300,515]],HPIER=[[205,3225],[1256,3225],[1256,3314],[205,3314]];   /* Navy Pier: 3,300 ft long, 292 ft wide */
+const HSKY3=[[-1592,1843,442,{willis:1}],[-1520,1690,293,{crown:'#eef4ff'}],[-1069,2166,259,{taper:.65}],[-688,2275,249,{w:26}],[-497,2486,233,{pru:1}],[-460,2575,183,{}],[-398,2553,346,{aon:1}],
+  [-315,2497,174,{}],[-282,2652,262,{aqua:1}],[-66,2786,363,{regis:1}],[-804,2953,357,{trump:1}],[158,3297,197,{lpt:1}],[-514,4051,344,{hancock:1}],
+  [-356,466,221,{w:30,crown:'#ffe2b0'}],[-480,470,300,{w:28}],[-560,580,274,{w:30,crown:'#dfe8ff'}]];
+function hShoreX(y){for(let i=0;i<HSHORE.length-1;i++){const[a,b]=HSHORE[i],[c,d]=HSHORE[i+1];if(y<=b&&y>=d)return a+(c-a)*(y-b)/(d-b)}return 400}
+function hInPoly(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[e,f]=P[j];if((b>y)!==(f>y)&&x<(e-a)*(y-b)/(f-b)+a)c=!c}return c}
+const hWater=(x,y)=>x>hShoreX(y)&&!hInPoly(HISLE,x,y)&&!hInPoly(HPEN,x,y)&&!hInPoly(HPIER,x,y);
+/* Soldier Field's bowl: a rounded rectangle round the field; each point's stands go out and up by side (the west tallest) */
+function hBowlRing(){const hx=37,hy=67,rr=14,pts=[],seg=[];const sx=hx-rr,sy=hy-rr;
+  seg.push(['l',[hx,-sy],[hx,sy],[1,0]],['a',[sx,sy],0],['l',[sx,hy],[-sx,hy],[0,1]],['a',[-sx,sy],1],['l',[-hx,sy],[-hx,-sy],[-1,0]],['a',[-sx,-sy],2],['l',[-sx,-hy],[sx,-hy],[0,-1]],['a',[sx,-sy],3]);
+  const N=80,L=seg.map(s=>s[0]==='l'?Math.hypot(s[2][0]-s[1][0],s[2][1]-s[1][1]):Math.PI/2*rr),T=L.reduce((a,b)=>a+b,0);
+  for(let i=0;i<N;i++){let d=i/N*T,k=0;while(d>L[k]){d-=L[k];k++}const s=seg[k],u=d/L[k];
+    if(s[0]==='l')pts.push([lerp(s[1][0],s[2][0],u),lerp(s[1][1],s[2][1],u),s[3][0],s[3][1]]);else{const an=(s[2]+u)*Math.PI/2;pts.push([s[1][0]+Math.cos(an)*rr,s[1][1]+Math.sin(an)*rr,Math.cos(an),Math.sin(an)])}}
+  return pts.map(([x,y,nx,ny])=>{const D=(nx<0?-nx*52:nx*38)+(ny>0?ny*40:-ny*40),Hh=3+(nx<0?-nx*46:nx*27)+(ny>0?ny*23:-ny*23)-(Math.abs(nx)*Math.abs(ny))*6;return{x,y,nx,ny,D,Hh}})}
+function hCityWorld(){if(HZ3W.w)return HZ3W.w;const r=rngFrom('chi3d'),polys=[],lamps=[],beacons=[],cars=[];
+  const V=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],N=a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
+  const face=(p,o={})=>{const n=N(X(V(p[1],p[0]),V(p[2],p[0])));polys.push({p,n,...o});return polys[polys.length-1]};
+  const hex=c=>{const n=parseInt(c.slice(1),16);return[n>>16,n>>8&255,n&255]};
+  /* a building: a prism from a bottom rectangle to a (maybe smaller) top one; windows on every side */
+  const tower=(cx,cy,w,d,z0,z1,o={})=>{const tp=o.taper??1,b=[[cx-w/2,cy-d/2],[cx+w/2,cy-d/2],[cx+w/2,cy+d/2],[cx-w/2,cy+d/2]],t=b.map(([x,y])=>[cx+(x-cx)*tp,cy+(y-cy)*tp]);
+    const st={base:hex(o.base||'#151726'),lit:o.lit??.45,win:o.win||0,seed:r()*1e4|0,fx:o.fx||0,wz:o.wz||3.8,wx:o.wx||3.2};
+    for(let i=0;i<4;i++){const j=(i+1)%4,P=[[b[i][0],b[i][1],z0],[b[j][0],b[j][1],z0],[t[j][0],t[j][1],z1],[t[i][0],t[i][1],z1]];
+      const f=face(P,{kind:'fac',st});f.a=N(V(P[1],P[0]));f.o=P[0]}
+    if(!o.noRoof)face([[t[0][0],t[0][1],z1],[t[1][0],t[1][1],z1],[t[2][0],t[2][1],z1],[t[3][0],t[3][1],z1]],{c:hex(o.roof||'#8a94b4')})};
+  /* --- the skyline's landmarks --- */
+  HSKY3.forEach(([x,y,h,o])=>{
+    if(o.willis){const s=22.9,T=[[442,0,1],[442,1,1],[365,0,0],[365,1,0],[365,2,1],[270,0,2],[270,2,0],[200,2,2],[200,1,2]],sk={base:'#0f1018',lit:.22,win:['#ffcf8a','#c9a070']};   /* nine tubes, stepping down */
+      [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]].forEach(([i,j])=>{const tt=T.find(q=>q[1]===i&&q[2]===j);tower(x-s+i*s,y-s+j*s,s,s,0,tt?tt[0]:270,{...sk,noRoof:0,roof:'#30323e'})});
+      [[x-s*.6,y,527],[x+s*.2,y,520]].forEach(([ax,ay,az])=>{polys.push({line:[[ax,ay,442],[ax,ay,az]],c:hex('#d8dbe6')});beacons.push([ax,ay,az])})}
+    else if(o.pru){tower(x,y,44,44,0,233,{base:'#2a3047',lit:.4});for(let k=0;k<4;k++)tower(x,y,40-k*9,44,233+k*9,242+k*9,{base:k%2?'#e8eef8':'#9aa6bc',lit:0,roof:'#f2f6ff'});polys.push({line:[[x,y,269],[x,y,303]],c:hex('#e8ecf4')});beacons.push([x,y,303])}
+    else if(o.aon){tower(x,y,58,58,0,346,{base:'#6a7088',lit:.3,fx:1,roof:'#b8c0d4'});tower(x,y,58,58,340,346,{base:'#e8343a',lit:0,fx:2})}
+    else if(o.aqua){tower(x,y,36,30,0,262,{base:'#5a6478',lit:.5,fx:3})}
+    else if(o.regis){const st={base:'#244c60',lit:.45,win:['#bfe8ff','#9fd4f0','#ffe9c0']};tower(x,y,40,26,0,140,st);tower(x+2,y,36,24,140,262,st);tower(x+4,y,30,22,262,363,st)}
+    else if(o.trump){const st={base:'#5a6886',lit:.55,win:['#e6efff','#cddcf6','#f4f8ff']};tower(x,y,62,34,0,90,st);tower(x,y,52,30,90,200,st);tower(x,y,38,26,200,357,st);polys.push({line:[[x,y,357],[x,y,423]],c:hex('#c9d2e0')});beacons.push([x,y,423])}
+    else if(o.lpt){tower(x,y,44,44,0,197,{base:'#1e1b18',lit:.6,win:['#ffcf8a','#ffe2b0']})}
+    else if(o.hancock){tower(x,y,80,50,0,344,{base:'#0d0e17',lit:.3,taper:.62,fx:4,roof:'#2a2c38'});[[x-8,y],[x+8,y]].forEach(([ax,ay])=>{polys.push({line:[[ax,ay,344],[ax,ay,457]],c:hex('#d0d4e0')});beacons.push([ax,ay,457])})}
+    else{const w=o.w||40;tower(x,y,w,w,0,h,{base:'#181a2c',lit:.5,taper:o.taper});if(o.crown)tower(x,y,w*.8,w*.8,h,h+12,{base:o.crown,lit:0,fx:2,roof:o.crown})}});
+  /* --- the rest of downtown, the South Loop and River North: blocks of buildings, taller toward the middle of the Loop --- */
+  const busy=(x,y)=>HSKY3.some(([a,b])=>Math.abs(a-x)<70&&Math.abs(b-y)<70);
+  for(let i=0;i<190;i++){let x,y,h;const zone=r();
+    if(zone<.5){x=-1950+r()*1240;y=1600+r()*1500;h=60+r()*170}else if(zone<.75){x=-1500+r()*1300;y=3350+r()*1300;h=50+r()*150}else{x=-1600+r()*900;y=-700+r()*2100;h=25+r()*110}
+    if(busy(x,y)||(x>-700&&y<3300&&y>500))continue;const w=24+r()*26,d=24+r()*26;tower(x,y,w,d,0,h,{base:['#151726','#1a1c30','#22242e','#2a2c3a'][i%4],lit:.3+r()*.35})}
+  /* Michigan Avenue's wall of older buildings facing the park */
+  for(let y=620;y<2950;y+=34+r()*16){const h=40+r()*80;tower(-690,y,46,30,0,h,{base:'#2a2630',lit:.6,win:['#ffd88a','#ffe7b0','#ffc970']})}
+  /* --- the Museum Campus --- */
+  const marble={base:'#d8ccb0',lit:0,fx:5,roof:'#c8d2e6'};
+  tower(-25,444,106,212,0,24,marble);tower(-25,444,40,140,24,34,marble);tower(-25,556,44,10,0,26,{...marble,fx:6});   /* the Field Museum, its north portico */
+  tower(224,588,70,40,0,17,marble);tower(224,588,40,70,0,17,marble);tower(224,588,24,24,17,26,{base:'#7aa0a8',lit:0,roof:'#a8c4cc'});   /* the Shedd, a cross with a dome */
+  tower(821,444,46,46,0,13,{base:'#c8b898',lit:0,fx:5,roof:'#c8d2e6'});tower(821,444,24,24,13,20,{base:'#8a6a4a',lit:0,roof:'#a07a52'});   /* the Adler */
+  /* --- Navy Pier, 3,300 ft out into the lake: the Headhouse at the shore end with its two little towers, Pier Park and the wheel, the
+     long run of halls (the Family Pavilion, Crystal Gardens, the theater), Festival Hall, and the Grand Ballroom's dome at the far end --- */
+  tower(290,3270,70,80,0,24,{base:'#9a6a4e',lit:.85,win:['#ffd27a','#fff1d0'],roof:'#b8c4dc'});tower(268,3240,12,12,24,34,{base:'#8a5a42',lit:0,roof:'#d8e0f0'});tower(268,3300,12,12,24,34,{base:'#8a5a42',lit:0,roof:'#d8e0f0'});
+  tower(780,3285,700,50,0,13,{base:'#2c3350',lit:.9,win:['#ffd27a','#fff1d0','#cfe0ff'],roof:'#a8b4cc'});tower(470,3285,60,50,0,20,{base:'#3a4a6a',lit:.8,win:['#bfe8ff','#e8f4ff'],roof:'#c8d4ea'});
+  tower(1110,3270,120,80,0,20,{base:'#363c58',lit:.5,roof:'#b0bcd4'});tower(1218,3270,70,80,0,18,{base:'#8a5a42',lit:.5,roof:'#b8c4dc'});tower(1218,3270,40,40,18,26,{base:'#c8b898',lit:0,roof:'#e8eef8'});
+  tower(1248,3236,10,10,18,30,{base:'#8a5a42',lit:0,roof:'#d8e0f0'});tower(1248,3304,10,10,18,30,{base:'#8a5a42',lit:0,roof:'#d8e0f0'});
+  for(let x=260;x<1250;x+=14)lamps.push({p:[x,3223,4],c:'#ffd27a',glow:1});   /* the lights along the south dock */
+  /* --- Soldier Field --- */
+  const ring=hBowlRing(),RN=ring.length;HZ3W.ring=ring;
+  const at=(q,s)=>[q.x+q.nx*q.D*s,q.y+q.ny*q.D*s,3+(q.Hh-3)*s];
+  face([[-37,-67,.3],[37,-67,.3],[37,67,.3],[-37,67,.3]],{c:hex('#2a4c2e'),bias:2e5});
+  face([[-24.4,-54.9,.6],[24.4,-54.9,.6],[24.4,54.9,.6],[-24.4,54.9,.6]],{kind:'field',bias:1e5});
+  for(let i=0;i<RN;i++){const a=ring[i],b=ring[(i+1)%RN];
+    for(let k=0;k<4;k++){const s0=k/4,s1=(k+1)/4;face([at(a,s0),at(b,s0),at(b,s1),at(a,s1)],{kind:'crowd',q:a,band:k,both:1})}
+    const A=at(a,1),B=at(b,1),west=a.nx<-.5,o=west?18:0;   /* the back of the stands: glass on the west, cantilevered out */
+    const A0=[A[0]-a.nx*o,A[1]-a.ny*o,0],B0=[B[0]-b.nx*o,B[1]-b.ny*o,0];if(west){A0[2]=18;B0[2]=18}
+    const f=face([B,A,A0,B0],{kind:'shell',west});f.o=A0;f.a=N(V(B0,A0));
+    if(west)face([B0,A0,[A0[0],A0[1],0],[B0[0],B0[1],0]],{c:hex('#161a28')});
+    face([[A[0],A[1],A[2]],[B[0],B[1],B[2]],[B[0]+b.nx*(west?6:3),B[1]+b.ny*(west?6:3),B[2]+(west?3:1)],[A[0]+a.nx*(west?6:3),A[1]+a.ny*(west?6:3),A[2]+(west?3:1)]],{c:hex(west?'#3a4058':'#4a5070'),both:1});   /* the rim */
+    if((a.nx<-.5||a.nx>.5)&&i%2===0)lamps.push({p:[A[0]+a.nx*2,A[1]+a.ny*2,A[2]+2],c:'#fffdf0',big:1})}
+  /* the colonnades: a row of white Doric columns each side under their entablature, snow on top, lit warm from below */
+  [-1,1].forEach(sd=>{const X0=sd*104;for(let y=-98;y<=98;y+=7){tower(X0,y,2.4,2.4,0,26,{base:'#efe6cc',lit:0,fx:7,noRoof:1});lamps.push({p:[X0+sd*3,y,1],c:'#ffc890',glow:1})}
+    tower(X0,0,7,206,26,32,{base:'#e2d8bc',lit:0,fx:7,roof:'#f4f8ff'})});
+  /* the video boards: the big one over the north end, a smaller one over the south */
+  {const f=face([[-28,98,30],[28,98,30],[28,98,46],[-28,98,46]],{kind:'board'});f.o=[-28,98,30];f.a=[1,0,0];face([[28,98.6,30],[-28,98.6,30],[-28,98.6,46],[28,98.6,46]],{c:hex('#1a1c24')});
+    face([[16,-96,26],[-16,-96,26],[-16,-96,35],[16,-96,35]],{c:hex('#1a1c24')});face([[-16,-96.6,26],[16,-96.6,26],[16,-96.6,35],[-16,-96.6,35]],{c:hex('#2a2e40')})}
+  /* --- lights along the roads, traffic --- */
+  HROADS.forEach((rd,ri2)=>{const P=rd.pts;let L=0;const segs=[];for(let i=0;i<P.length-1;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);segs.push([P[i],P[i+1],L,l]);L+=l}rd.L=L;rd.segs=segs;
+    for(let d=0;d<L;d+=rd.lamp){const[x,y,dx,dy]=hRoadAt(rd,d);[1,-1].forEach(s=>lamps.push({p:[x-dy*s*(rd.w/2+2),y+dx*s*(rd.w/2+2),11],c:'#ffd9a0',glow:1}))}
+    for(let i=0;i<rd.n;i++)cars.push({rd,d:r()*L,v:(12+r()*10)*(i%2?1:-1),lane:(i%2?1:-1)*(3+(i%4<2?0:rd.w*.22)),c:i%2})});
+  /* Grant Park's Christmas lights, and the city Christmas tree in Millennium Park */
+  for(let i=0;i<140;i++)lamps.push({p:[-610+r()*20,620+r()*2300,4+r()*4],c:['#ff5a4a','#6aff8a','#ffe45a','#7ad8ff','#ffffff'][i%5]});
+  for(let k=0;k<40;k++){const an=r()*6.283,h=r();lamps.push({p:[-600+Math.cos(an)*6*(1-h),2680+Math.sin(an)*6*(1-h),2+h*22],c:['#ff5a4a','#6aff8a','#ffe45a','#ffffff'][k%4]})}
+  return HZ3W.w={polys,lamps,beacons,cars,ring}}
+const HZ3W={};
+function hRoadAt(rd,d){d=((d%rd.L)+rd.L)%rd.L;for(const[a,b,L0,l]of rd.segs)if(d<=L0+l){const u=(d-L0)/l,dx=(b[0]-a[0])/l,dy=(b[1]-a[1])/l;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,dx,dy]}return[0,0,1,0]}
+/* the ground, seen from above, 4 m a pixel: snow, the lake and its shore ice, the harbor, parks, roads, lots of parked cars, the city's grid */
+function hCityMap(){if(HZ3W.map)return HZ3W.map;const{S,X0,X1,Y0,Y1}=HWM,w=(X1-X0)/S,h=(Y1-Y0)/S,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d'),r=rngFrom('chimap');
+  const M=(a,b)=>[(a-X0)/S,(Y1-b)/S],poly=(P,c)=>{x.fillStyle=c;x.beginPath();P.forEach(([a,b],i)=>{const[u,v]=M(a,b);i?x.lineTo(u,v):x.moveTo(u,v)});x.closePath();x.fill()};
+  const line=(P,wd,c,dash)=>{x.strokeStyle=c;x.lineWidth=wd/S;x.lineJoin='round';x.lineCap='round';x.setLineDash(dash||[]);x.beginPath();P.forEach(([a,b],i)=>{const[u,v]=M(a,b);i?x.lineTo(u,v):x.moveTo(u,v)});x.stroke();x.setLineDash([])};
+  const glow=(a,b,rad,c)=>{const[u,v]=M(a,b),g=x.createRadialGradient(u,v,0,u,v,rad/S);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(u-rad/S,v-rad/S,2*rad/S,2*rad/S)};
+  x.fillStyle='#525d82';x.fillRect(0,0,w,h);for(let i=0;i<60000;i++){x.fillStyle=r()<.5?'#5a668c':'#4a5578';x.fillRect(r()*w|0,r()*h|0,1,1)}
+  /* downtown's ground: dark blocks between lit streets */
+  poly([[-2600,500],[-700,500],[-700,6000],[-2600,6000]],'#2c3150');poly([[-2600,-2400],[-430,-2400],[-430,500],[-2600,500]],'#363c5c');poly([[-700,3200],[180,3200],[120,3900],[-60,4300],[-200,6000],[-700,6000]],'#2c3150');
+  for(let X=-2580;X<-200;X+=105){line([[X,-2400],[X,X<-700?6000:500]],8,'#7a6448')}for(let Y=-2380;Y<6000;Y+=100)line([[-2600,Y],[Y>3200?-100:Y>500?-700:-430,Y]],7,'#6a5640');
+  for(let i=0;i<9000;i++){const a=-2600+r()*2400,b=-2400+r()*8400;if(a>-700&&b>500&&b<3200)continue;if(a>hShoreX(b))continue;x.fillStyle=['#ffd9a0','#ffe8c0','#ffc070'][i%3];const[u,v]=M(a,b);x.fillRect(u,v,1,1)}
+  /* the Chicago River: the main branch to the lake, the south branch down past the Willis Tower */
+  line([[230,3170],[-1000,3170],[-1760,3120],[-1760,1000],[-1820,-2400]],60,'#0c1634');
+  /* Grant Park and the Museum Campus: snow, paths, trees, Buckingham Fountain */
+  poly([[-630,600],[90,600],[115,2950],[-630,2950]],'#6a77a0');poly([[-160,300],[320,300],[330,900],[-120,900]],'#6a77a0');
+  for(let i=0;i<40;i++){const a=-620+r()*700,b=620+r()*2300;line([[a,b],[a+(r()-.5)*400,b+(r()-.5)*400]],4,'#56628a')}
+  for(let i=0;i<900;i++){const a=-620+r()*720,b=620+r()*2320,[u,v]=M(a,b);x.fillStyle='#1a2a30';x.fillRect(u,v,2,2);x.fillStyle='#d8e2f2';x.fillRect(u,v,1,1)}
+  {const[u,v]=M(-182,1498);x.fillStyle='#8ea2c4';x.beginPath();x.arc(u,v,12,0,7);x.fill();x.fillStyle='#c8b898';x.beginPath();x.arc(u,v,4,0,7);x.fill()}
+  /* the lake: dark water, ripples, ice along the shore; Northerly Island, the Adler's peninsula, Navy Pier */
+  poly([...HSHORE,[2200,-2400],[2200,6000]],'#0b1530');for(let i=0;i<14000;i++){const a=r()*4800-2600,b=r()*8400-2400;if(!hWater(a,b))continue;const[u,v]=M(a,b);x.fillStyle=r()<.5?'#13234a':'#18295a';x.fillRect(u,v,2+r()*5|0,1)}
+  poly([[330,-1400],[660,-1400],[700,300],[330,380]],'#1a2848');
+  line(HSHORE,14,'#8ea2c4');line(HSHORE,6,'#c8d4ea');
+  poly(HISLE,'#5f6c90');line([...HISLE,HISLE[0]],10,'#a8b8d4');poly(HPEN,'#5f6c90');poly(HPIER,'#3a3f58');
+  /* the roads: plowed asphalt between snowbanks, lane lines, the median */
+  HROADS.forEach(rd=>{line(rd.pts,rd.w+10,'#d6deef');line(rd.pts,rd.w,'#1c2030');line(rd.pts,1.5,rd.w>40?'#c9d2e6':'#5a6070',rd.w>40?[]:[2,3])});
+  line([[-320,-2400],[-330,1000]],22,'#2a2a30');line([[-326,-2400],[-336,1000]],2,'#6a6a70');line([[-314,-2400],[-324,1000]],2,'#6a6a70');   /* the Metra tracks */
+  /* the stadium's plaza and lots: plowed and lit, full of cars on game day, snow on their roofs */
+  poly([[-130,-170],[190,-170],[190,190],[-130,190]],'#646f94');
+  [[-60,-480,260,-200],[120,-150,280,160],[-130,200,60,320]].forEach(([a,b,c,d])=>{poly([[a,b],[c,b],[c,d],[a,d]],'#2e3248');for(let yy=b+6;yy<d-4;yy+=12)for(let xx=a+4;xx<c-4;xx+=4){if(r()<.85){const[u,v]=M(xx,yy);x.fillStyle=['#c8d0e0','#aab4c8','#e8eef6','#7a2a2a','#2a3a5a','#9aa4b8','#4a4e5a'][ri(r,7)];x.fillRect(u,v,1,2)}}});
+  /* pools of warm light under the lamps */
+  x.globalCompositeOperation='lighter';HROADS.forEach(rd=>{for(let d=0;d<(rd.L||0);d+=rd.lamp){const[a,b,dx,dy]=hRoadAt(rd,d);glow(a-dy*(rd.w/2+2),b+dx*(rd.w/2+2),26,'rgba(120,80,40,.35)');glow(a+dy*(rd.w/2+2),b-dx*(rd.w/2+2),26,'rgba(120,80,40,.35)')}});
+  glow(0,0,220,'rgba(140,110,70,.5)');x.globalCompositeOperation='source-over';
+  return HZ3W.map={w,h,px:new Uint32Array(x.getImageData(0,0,w,h).data.buffer)}}
+/* a little renderer for that scene: a frame buffer with depth, a camera, polygons filled row by row (far ones first), ground and
+   facades shaded pixel by pixel from where each pixel's ray lands, lights and cars as points that hide behind what's nearer */
+function hFB(W,H){const buf=new Uint32Array(W*H),zb=new Float32Array(W*H),cache=new Map();
+  const parse=c=>{let v=cache.get(c);if(v)return v;if(cache.size>4000)cache.clear();let rr,g,b,a=1;if(c[0]==='#'){const n=parseInt(c.slice(1,7),16);rr=n>>16;g=n>>8&255;b=n&255}else{const m=c.match(/[\d.]+/g);rr=+m[0];g=+m[1];b=+m[2];a=m[3]!=null?+m[3]:1}v=[rr,g,b,a];cache.set(c,v);return v};
+  const put=(i,rr,g,b,a)=>{if(a>=.999){buf[i]=0xff000000|(b<<16)|(g<<8)|rr;return}const o=buf[i];buf[i]=0xff000000|((((o>>16)&255)*(1-a)+b*a)<<16)|((((o>>8)&255)*(1-a)+g*a)<<8)|(((o&255)*(1-a)+rr*a)|0)};
+  const R=(x,y,w,h,c,z)=>{x=Math.round(x);y=Math.round(y);w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h));const[rr,g,b,a]=parse(c);
+    for(let j=Math.max(0,y);j<Math.min(H,y+h);j++)for(let i=Math.max(0,x);i<Math.min(W,x+w);i++){const k=j*W+i;if(z!=null){if(z>zb[k])continue;if(a>=.999)zb[k]=z}put(k,rr,g,b,a)}};
+  return{W,H,buf,zb,R,put,parse,clear(){buf.fill(0xff000000);zb.fill(1e9)}}}
+function hCam3(C,T,f,cyS){const d=[T[0]-C[0],T[1]-C[1],T[2]-C[2]],l=Math.hypot(...d),fw=d.map(v=>v/l),rt0=[fw[1],-fw[0],0],lr=Math.hypot(...rt0),rt=rt0.map(v=>v/lr),up=[rt[1]*fw[2]-rt[2]*fw[1],rt[2]*fw[0]-rt[0]*fw[2],rt[0]*fw[1]-rt[1]*fw[0]];
+  const cs=p=>{const a=p[0]-C[0],b=p[1]-C[1],c=p[2]-C[2];return[a*rt[0]+b*rt[1]+c*rt[2],a*up[0]+b*up[1]+c*up[2],a*fw[0]+b*fw[1]+c*fw[2]]};
+  return{C,fw,rt,up,f,cyS,cs,P(p){const[x,y,z]=cs(p);return[180+f*x/z,cyS-f*y/z,z]},S(q){return[180+f*q[0]/q[2],cyS-f*q[1]/q[2],q[2]]},
+    ray(sx,sy){const a=(sx+.5-180)/f,b=(cyS-sy-.5)/f;return[fw[0]+a*rt[0]+b*up[0],fw[1]+a*rt[1]+b*up[1],fw[2]+a*rt[2]+b*up[2]]},
+    horizon(){return cyS+f*fw[2]/Math.hypot(fw[0],fw[1])}}}
+function hFill(sp,W,H,fn){let y0=1e9,y1=-1e9;for(const p of sp){if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}y0=Math.max(0,Math.ceil(y0-.5));y1=Math.min(H-1,Math.floor(y1-.5));const n=sp.length;
+  for(let y=y0;y<=y1;y++){const yc=y+.5,xs=[];for(let i=0;i<n;i++){const a=sp[i],b=sp[(i+1)%n];if((a[1]<=yc&&b[1]>yc)||(b[1]<=yc&&a[1]>yc))xs.push(a[0]+(yc-a[1])/(b[1]-a[1])*(b[0]-a[0]))}
+    xs.sort((p,q)=>p-q);for(let k=0;k+1<xs.length;k+=2){const xa=Math.max(0,Math.ceil(xs[k]-.5)),xb=Math.min(W-1,Math.floor(xs[k+1]-.5));if(xb>=xa)fn(y,xa,xb)}}}
+const H3FOG=[58,44,78];
+const hMix=(c,f)=>[c[0]+(H3FOG[0]-c[0])*f,c[1]+(H3FOG[1]-c[1])*f,c[2]+(H3FOG[2]-c[2])*f];
+const hFogAt=d=>Math.min(.5,Math.max(0,(d-1400)/7000));
+const hHash=(a,b,c)=>{let h=Math.imul(a|0,374761393)+Math.imul(b|0,668265263)+Math.imul(c|0,2147483647);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
+/* the board's picture: the final score */
+const HBOARD3=(()=>{let im=null;return()=>{if(im)return im;const c=document.createElement('canvas');c.width=56;c.height=16;const x=c.getContext('2d'),R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
+  R(0,0,56,16,'#0c1428');R(0,0,28,16,'#14203a');R(28,0,28,16,'#173a27');ktext(R,'27',8,3,2,'#ffb347');ktext(R,'21',36,3,2,'#ffe27a');R(0,14,56,2,'#e0621e');return im=x.getImageData(0,0,56,16).data}})();
+/* draw the lakefront from camera cam at time t into frame buffer fb */
+function hRender3(fb,cam,t,sky){const{W,H,buf,zb}=fb,Wd=hCityWorld(),MP=hCityMap(),{S,X0,Y1}=HWM,C=cam.C,hz=cam.horizon();
+  /* the sky: the snow clouds, glowing with the city's light, drifting */
+  {const off=Math.round(hz)-140,dx=Math.round((Math.atan2(cam.fw[0],cam.fw[1]))*cam.f*.9+t*1.2);for(let y=0;y<H;y++){const sy=Math.min(sky.h-1,Math.max(0,y-off));for(let x=0;x<W;x++){buf[y*W+x]=sky.px[sy*sky.w+(((x+dx)%sky.w)+sky.w)%sky.w]}}}
+  /* the ground and the lake, from where each pixel's ray meets the ground */
+  for(let y=Math.max(0,Math.floor(hz)+1);y<H;y++)for(let x=0;x<W;x++){const d=cam.ray(x,y);if(d[2]>=-1e-4)continue;const tt=-C[2]/d[2],wx=C[0]+tt*d[0],wy=C[1]+tt*d[1];
+    const u=Math.floor((wx-X0)/S),v=Math.floor((Y1-wy)/S);let col;if(u>=0&&v>=0&&u<MP.w&&v<MP.h){const p=MP.px[v*MP.w+u];col=[p&255,p>>8&255,p>>16&255]}else col=wx>hShoreX(Math.max(-2400,Math.min(6000,wy)))?[11,21,48]:[44,49,80];
+    const fo=hFogAt(tt);col=hMix(col,fo);const k=y*W+x;buf[k]=0xff000000|((col[2]|0)<<16)|((col[1]|0)<<8)|(col[0]|0);zb[k]=tt}
+  /* the polygons, far to near */
+  const list=[];for(const p of Wd.polys){if(p.line){const a=cam.cs(p.line[0]),b=cam.cs(p.line[1]);if(a[2]>3&&b[2]>3)list.push({p,z:(a[2]+b[2])/2,a,b});continue}
+    if(!p.both){const q=p.p[0];if(p.n[0]*(C[0]-q[0])+p.n[1]*(C[1]-q[1])+p.n[2]*(C[2]-q[2])<=0)continue}
+    let cs=p.p.map(cam.cs),zs=0;for(const q of cs)zs+=q[2];if(cs.every(q=>q[2]<3))continue;
+    if(cs.some(q=>q[2]<3)){const o=[];for(let i=0;i<cs.length;i++){const a=cs[i],b=cs[(i+1)%cs.length];if(a[2]>=3)o.push(a);if((a[2]>=3)!==(b[2]>=3)){const u=(3-a[2])/(b[2]-a[2]);o.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,3])}}cs=o}
+    list.push({p,cs,z:zs/p.p.length+(p.bias||0)})}
+  list.sort((a,b)=>b.z-a.z);
+  for(const it of list){const p=it.p;
+    if(p.line){const A=cam.S(it.a),B=cam.S(it.b),n=Math.ceil(Math.max(Math.abs(B[0]-A[0]),Math.abs(B[1]-A[1])))+1,col=hMix(p.c,hFogAt(it.z));for(let i=0;i<=n;i++){const x=Math.round(A[0]+(B[0]-A[0])*i/n),y=Math.round(A[1]+(B[1]-A[1])*i/n);if(x>=0&&y>=0&&x<W&&y<H&&zb[y*W+x]>it.z){buf[y*W+x]=0xff000000|((col[2]|0)<<16)|((col[1]|0)<<8)|(col[0]|0)}}continue}
+    const sp=it.cs.map(cam.S),zz=it.z-(p.bias||0),fo=hFogAt(zz);
+    const write=(k,col)=>{buf[k]=0xff000000|((col[2]|0)<<16)|((col[1]|0)<<8)|(col[0]|0);zb[k]=zz};
+    if(p.c){const col=hMix(p.c,fo);hFill(sp,W,H,(y,a,b)=>{for(let x=a;x<=b;x++)write(y*W+x,col)});continue}
+    const n=p.n,o=p.o||p.p[0],nd=n[0]*(o[0]-C[0])+n[1]*(o[1]-C[1])+n[2]*(o[2]-C[2]);
+    const hit=(x,y)=>{const d=cam.ray(x,y),den=d[0]*n[0]+d[1]*n[1]+d[2]*n[2],tt=nd/den;return[C[0]+d[0]*tt,C[1]+d[1]*tt,C[2]+d[2]*tt]};
+    let sh;
+    if(p.kind==='fac'){const st=p.st,a=p.a,lit=st.lit,base=st.base,win=st.win||['#ffd88a','#ffe7b0','#ffc970','#fff1d0','#d8e6ff'];const wc=win.map(c=>{const v=parseInt(c.slice(1),16);return[v>>16,v>>8&255,v&255]});
+      const shade=Math.abs(n[0])>.5?(n[0]>0?1.1:.8):(n[1]<0?1:.9);
+      sh=(x,y)=>{const h=hit(x,y),u=(h[0]-o[0])*a[0]+(h[1]-o[1])*a[1],z=h[2];
+        if(st.fx===7){const k=u%2.4;return k<.5?[255,250,236]:k>1.8?[176,166,142]:[236,226,200]}   /* columns and stone, lit from below */
+        if(st.fx===5||st.fx===6){const k=((u%5)+5)%5;return z<3?[180,170,150]:k<1.2&&z<20?[255,226,170]:[216*shade,204*shade,176*shade]}   /* marble, the columns lit */
+        if(st.fx===2)return Math.floor(t*2+u/8)%2?[232,52,58]:[58,216,106];   /* lit for Christmas */
+        const fl=Math.floor(z/st.wz),cl=Math.floor(u/st.wx),hv=hHash(st.seed,fl,cl+(n[0]>.5?999:n[0]<-.5?555:n[1]>.5?333:0));
+        if(st.fx===1&&((u%3)+3)%3<.8)return[200*shade,206*shade,222*shade];   /* the Aon's fins */
+        if(st.fx===3&&fl%3===0)return[220,226,236];   /* Aqua's balconies */
+        if(st.fx===4&&(Math.abs(((u+z*.9)%40+40)%40-20)<1.2))return[60,62,80];   /* the Hancock's X-bracing */
+        if(z>400)return[base[0]*.6,base[1]*.6,base[2]*.6];
+        if(hv<lit){const fz=(z%st.wz)/st.wz;if(fz>.25&&fz<.85)return wc[(hv*97|0)%wc.length]}return[base[0]*shade,base[1]*shade,base[2]*shade]}}
+    else if(p.kind==='crowd'){const q=p.q,west=q.nx<-.5;sh=(x,y)=>{const h=hit(x,y),s=(h[2]-3)/Math.max(1,q.Hh-3);if(Math.abs(s-.42)<.03)return Math.floor(t*6+h[0]+h[1])%3?[255,179,71]:[255,255,255];   /* the ribbon boards */
+        if(west&&s>.6&&s<.72){const k=((h[1]%4)+4)%4;return k<.7?[50,56,74]:s>.66?[255,214,150]:[255,196,120]}   /* the suites and press box, lit glass */
+        const cx=Math.floor(h[0]/1.1),cy=Math.floor(h[1]/1.1),cz=Math.floor(h[2]/.9),hv=hHash(cx,cy,cz);if(hv<.12)return[30,36,56];const fl=hHash(cx,cy,Math.floor(t*5+hv*9));
+        return fl>.97?[255,255,255]:[[27,39,66],[38,50,84],[224,98,30],[27,39,66],[210,206,200],[46,63,102],[224,98,30],[34,44,72],[180,82,34],[27,39,66]][(hv*10|0)%10]}}
+    else if(p.kind==='field'){sh=(x,y)=>{const d=cam.ray(x,y),tt=(.6-C[2])/d[2],wx=C[0]+d[0]*tt,wy=C[1]+d[1]*tt,yd=wy/0.9144;if(Math.abs(yd)>50)return Math.abs(wx)<14&&Math.abs(Math.abs(yd)-55)<2.2?[224,98,30]:[27,39,66];   /* the end zones */
+        if(Math.abs(yd-Math.round(yd/5)*5)<.45)return[236,240,232];if(Math.hypot(wx,wy)<5)return Math.hypot(wx,wy)<3?[224,98,30]:[27,39,66];
+        const sn=hHash(Math.floor(wx*2),Math.floor(wy*2),3)<.12;return sn?[214,224,236]:Math.floor((yd+100)/5)%2?[70,140,66]:[80,152,72]}}
+    else if(p.kind==='shell'){const west=p.west,a=p.a;sh=(x,y)=>{const h=hit(x,y),u=(h[0]-o[0])*a[0]+(h[1]-o[1])*a[1],z=h[2];
+        if(west){if(z>40)return[60,64,84];const band=z>30?1:0,k=((u%4)+4)%4;return k<.6?[40,44,60]:band?[255,214,150]:hHash(Math.floor(u/4),Math.floor(z/4),7)<.5?[255,196,120]:[70,78,110]}   /* glass: suites and concourses lit */
+        return z>6&&z<10&&hHash(Math.floor(u/5),1,9)<.7?[255,200,130]:[52,58,82]}}
+    else if(p.kind==='board'){const im=HBOARD3();sh=(x,y)=>{const h=hit(x,y),u=Math.min(55,Math.max(0,Math.floor((h[0]+28)))),v=Math.min(15,Math.max(0,Math.floor((46-h[2])))),k=(v*56+u)*4;return[im[k],im[k+1],im[k+2]]}}
+    if(sh)hFill(sp,W,H,(y,a,b)=>{for(let x=a;x<=b;x++)write(y*W+x,hMix(sh(x,y),fo))})}
+  return{list}}
+/* the sky for that scene, 520 x 260, the horizon at row 140: a low ceiling of snow cloud, dark overhead, glowing pink and orange
+   toward the city and the horizon, lumpy with billows; under the horizon, the haze */
+function hSky3(){if(HZ3W.sky)return HZ3W.sky;const w=520,h=260,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d'),r=rngFrom('chisky'),R=(a,b,ww,hh,c)=>{x.fillStyle=c;x.fillRect(a,b,ww,hh)};
+  const C=['#1c1630','#211a36','#271e3c','#2e2242','#372648','#412b4e','#4c3054','#58365a','#663c5e','#754462','#864c66','#985668','#a8606a','#b86c6c','#c4786e','#cc8470'];
+  for(let y=0;y<141;y++){const f=Math.pow(y/140,1.25)*(C.length-1),i=Math.floor(f),u=f-i;for(let xx=0;xx<w;xx+=2){const th=(BAYER4[(y&3)*4+(xx&3)]+.5)/16;R(xx,y,2,1,C[Math.min(C.length-1,i+(u>th?1:0))])}}
+  R(0,141,w,h-141,'#4a385c');
+  /* the billows: lit from below by the city, darker in the folds; wrapped so the sky can drift */
+  const blob=(cx,cy,rx,ry,c)=>{for(let j=-ry;j<=ry;j++){const ww=Math.floor(rx*Math.sqrt(Math.max(0,1-j*j/(ry*ry))));for(const o of[-w,0,w])R(cx-ww+o,cy+j,2*ww+1,1,c)}};
+  for(let i=0;i<70;i++){const cy=4+r()*124,cx=r()*w,s=.4+cy/140,rx=Math.round((14+r()*30)*s),ry=Math.max(2,Math.round((3+r()*4)*s));
+    blob(cx,cy+ry*.6,rx,ry,'rgba(30,18,40,.22)');blob(cx,cy,Math.round(rx*.85),Math.round(ry*.8),`rgba(${200+cy/3|0},${120+cy/4|0},${130},${.05+cy/1400})`);blob(cx-rx*.2,cy-ry*.3,Math.round(rx*.5),Math.max(1,Math.round(ry*.45)),`rgba(255,190,160,${.03+cy/1800})`)}
+  /* the glow of the city along the horizon */
+  for(let k=0;k<6;k++)blob(160,140,260-k*30,30-k*4,'rgba(255,170,120,.05)');
+  const d=x.getImageData(0,0,w,h).data;return HZ3W.sky={w,h,px:new Uint32Array(d.buffer)}}
+/* fireworks: a rocket climbing on a sparking trail, then a burst: a flash, sparks flying out and falling with trails, a twinkle as they fade */
+function hFirework(R,x,y,t,t0,c,n=18,rad=16){const u=t-t0;if(u<0||u>2.4)return;const L0=.5;
+  if(u<L0){const v=u/L0,yy=lerp(175,y,1-(1-v)*(1-v));for(let k=0;k<5;k++)R(Math.round(x+Math.sin(k*2+u*30)*.6),Math.round(yy+k*2),1,1,`rgba(255,226,160,${.9-k*.18})`);return}
+  const v=(u-L0)/1.9;if(v<.18)for(let k=0;k<4;k++){const rr=Math.round(rad*.7*(1-k*.2));const a=(.18-v)*1.2;R(x-rr,y-1,2*rr,3,`rgba(255,240,220,${a*.4})`);R(x-1,y-rr,3,2*rr,`rgba(255,240,220,${a*.4})`)}
+  const dark=shade(c,-.35);for(let i=0;i<n;i++){const an=i/n*6.283+(i%2)*.12,sp=(i%3?1:.8),p=k=>{const vv=Math.max(0,v-k*.04),d=rad*sp*(1-Math.exp(-vv*4))/(1-Math.exp(-4));return[x+Math.cos(an)*d,y+Math.sin(an)*d+vv*vv*14]};
+    for(let k=3;k>=0;k--){const[px,py]=p(k);const col=v<.12?'#ffffff':k?`rgba(${parseInt(c.slice(1,3),16)},${parseInt(c.slice(3,5),16)},${parseInt(c.slice(5,7),16)},${(.7-k*.18)*(1-v)})`:(v>.7?((i+Math.floor(u*20))%3?dark:'#ffffff'):c);
+      if(v>.85&&(i+Math.floor(u*24))%2)continue;R(Math.round(px),Math.round(py),1,1,col)}}}
+
 CELEBRATE.hail=({layer,actor})=>{const W=360,H=170,wrap=document.createElement('div');wrap.className='gradwrap';layer.append(wrap);
   const cv=document.createElement('canvas');cv.className='fxbg';cv.width=W;cv.height=H;wrap.append(cv);const vis=cv.getContext('2d');vis.imageSmoothingEnabled=false;
   const mk=(w=W,h=H)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return c};
@@ -6374,30 +6681,63 @@ CELEBRATE.hail=({layer,actor})=>{const W=360,H=170,wrap=document.createElement('
     for(let i=0;i<70;i++){const q=u*.7+i*.031;K.R((i*53+Math.sin(q*4+i)*10+W*3)%W,(q*70+i*23)%H,2,2,['#e0621e','#f6f3ec','#1b2742','#ffb347','#ff6a3a'][i%5])}}
   const headOf=i=>[[70,125,180,235,290][i],110];
   say('What a catch!!','',T2+1.0,T2+2.3,()=>headOf(1));say('BEAR DOWN!',' laugh',T2+1.8,T2+3.2,()=>headOf(3));say('Merry Christmas, Chicago!','',T2+2.9,T3,()=>[180,104]);sfx('*ROAR!*',' sm',T2+.2,T2+1.6,()=>[300,60]);
-  /* ----- 4. the big screen: the five, up close ----- */
-  const T4=T3+3.8,faces=[0,1,2,3,4].map(pi=>[hCanvas(hFaceGrid(pi,'smile'),'#05070c'),hCanvas(hFaceGrid(pi,'cheer'),'#05070c')]);
-  function scene4(c){const u=c-T3,{R,x}=K;x.clearRect(0,0,W,H);gsky(R,0,H,['#0b0f24','#121838','#1a2148']);hLights(R,4,2,10,1);hLights(R,350,2,10,-1);
-    const bx=14,by=6,bw=332,bh=118;R(bx-4,by-4,bw+8,bh+8,'#2a2c36');R(bx-2,by-2,bw+4,bh+4,'#0c0e14');
-    for(let yy=0;yy<bh;yy++)R(bx,by+yy,bw,1,yy%2?'#122040':'#16264a');for(let i=0;i<12;i++){const an=i/12*6.283+u*.8;for(let k=10;k<160;k+=6)R(180+Math.cos(an)*k*1.4,by+64+Math.sin(an)*k*.5,2,1,'rgba(240,98,30,.35)')}
-    const s='BEARS WIN!',k=3,tw=[...s].reduce((a,ch)=>a+((KFONT[ch]?KFONT[ch][0].length:3)+1)*k,0)-k;ktext(R,s,180-tw/2,by+6,k,Math.floor(u*4)%2?'#ffb347':'#ffffff');
-    const order=[0,1,2,3,4],FW=44;order.forEach((pi,i)=>{const fx=bx+14+i*(FW+21),jump=Math.max(0,Math.sin(u*7+i*1.1))*6,f=faces[pi][Math.floor(u*4+i)%2];x.drawImage(f,fx,Math.round(by+32-jump),FW,FW);
-      const nm=HPL[pi].f.toUpperCase(),nw=[...nm].reduce((a,ch)=>a+((KFONT[ch]?KFONT[ch][0].length:3)+1),0)-1;R(fx+FW/2-nw/2-2,by+82,nw+4,8,'#05070c');ktext(R,nm,Math.round(fx+FW/2-nw/2),by+84,1,'#ffffff')});
-    for(let yy=by;yy<by+bh;yy+=2)R(bx,yy,bw,1,'rgba(0,0,0,.18)');
-    /* the crowd in front, going wild: towels whirling, phones up */
-    const r=rngFrom('front4');for(let i=0;i<22;i++){const cx=i*17+ri(r,8),h=34+ri(r,14),sk=['#f1c7a0','#d9a273','#a8714a','#6b4430','#f8dcc4'][i%5],sh=['#1b2742','#e0621e','#f6f3ec','#2e3f66','#c8402a'][i%5],b=Math.round(Math.max(0,Math.sin(u*8+i*1.7))*4);
-      R(cx-8,H-h+12-b,16,h,sh);R(cx-5,H-h-b,10,12,['#1c1512','#5a3825','#c0582c','#3a2a26','#e8c45a'][i%5]);if(i%4===1){R(cx-5,H-h-3-b,10,4,'#d8352a');R(cx+4,H-h-4-b,2,2,'#ffffff')}   /* a Santa hat */
-      const up=Math.sin(u*9+i)>0;R(cx-9,H-h+4-b-(up?8:0),3,12,sk);R(cx+7,H-h+4-b-(up?0:8),3,12,sk);
-      if(i%3===0){const tw2=Math.round(Math.sin(u*12+i)*5);R(cx-12+tw2,H-h-10-b,8,5,i%2?'#e0621e':'#f6f3ec')}   /* a towel, whirling */
-      if(i%5===2){R(cx+6,H-h-8-b,4,6,'#1a1a1a');R(cx+7,H-h-7-b,2,4,Math.sin(u*5+i)>.8?'#ffffff':'#7ad8ff')}}}
+  /* ----- 4. the big screen: the five, up close, on Bears-orange cards; the fans in front, seen from behind ----- */
+  const T4=T3+3.8,faces=[0,1,2,3,4].map(pi=>[hCanvas(hFaceGrid(pi,'smile'),'#1a0c04'),hCanvas(hFaceGrid(pi,'cheer'),'#1a0c04')]);
+  function scene4(c){const u=c-T3,{R,x}=K;x.clearRect(0,0,W,H);gsky(R,0,H,['#0b0f24','#121838','#1a2148']);
+    const bx=6,by=4,bw=348,bh=112;R(bx-4,by-4,bw+8,bh+8,'#2a2c36');R(bx-4,by-4,bw+8,1,'#4a4e5e');R(bx-2,by-2,bw+4,bh+4,'#0c0e14');
+    /* the screen: black LEDs, a slow orange sunburst turning behind the cards */
+    R(bx,by,bw,bh,'#08090e');for(let i=0;i<18;i++){const an=i/18*6.283+u*.35;for(let k=10;k<220;k+=3){const px=Math.round(180+Math.cos(an)*k*1.3),py=Math.round(by+62+Math.sin(an)*k*.6);
+      if(px>=bx&&px<bx+bw-1&&py>=by&&py<by+bh-1)R(px,py,2,2,i%2?'rgba(224,98,30,.30)':'rgba(255,180,90,.12)')}}
+    /* BEARS WIN! in white and orange (flashing), outlined in navy */
+    {const s='BEARS WIN!',k=3,tw=[...s].reduce((a,ch)=>a+((KFONT[ch]?KFONT[ch][0].length:3)+1)*k,0)-k,tx=Math.round(180-tw/2),ty=by+4;
+      [[-1,0],[1,0],[0,-1],[0,1],[1,1],[2,2]].forEach(([dx,dy])=>ktext(R,s,tx+dx,ty+dy,k,'#1b2742'));ktext(R,s,tx,ty,k,Math.floor(u*4)%2?'#ffb347':'#ffffff')}
+    /* the cards: orange with light streaks, a white edge, each face bouncing, the name on a navy bar */
+    [0,1,2,3,4].forEach((pi,i)=>{const cw=66,ch=83,cx0=bx+3+i*(cw+3),cy0=by+22;R(cx0-1,cy0-1,cw+2,ch+2,'#f6f3ec');
+      for(let yy=0;yy<ch;yy++){R(cx0,cy0+yy,cw,1,['#f68c44','#ee7c34','#e66e28','#e0621e','#cc561a','#b84a12'][Math.floor(yy/ch*6)]);for(let xx=(14-(yy+Math.floor(u*10))%14)%14;xx<cw;xx+=14)R(cx0+xx,cy0+yy,Math.min(3,cw-xx),1,'rgba(255,228,190,.22)')}
+      const jump=Math.round(Math.max(0,Math.sin(u*7+i*1.1))*5),f=faces[pi][Math.floor(u*4+i)%2];
+      x.save();x.beginPath();x.rect(cx0,cy0,cw,ch-11);x.clip();x.drawImage(f,cx0,cy0+ch-11-f.height*3+3-jump,f.width*3,f.height*3);x.restore();
+      R(cx0,cy0+ch-11,cw,11,'#1b2742');R(cx0,cy0+ch-11,cw,1,'#f6f3ec');R(cx0,cy0+ch-10,cw,1,'#e0621e');
+      const nm=HPL[pi].l.toUpperCase(),nw=[...nm].reduce((a,ch2)=>a+((KFONT[ch2]?KFONT[ch2][0].length:3)+1),0)-1;ktext(R,nm,Math.round(cx0+cw/2-nw/2),cy0+ch-7,1,'#ffffff')});
+    for(let yy=by;yy<by+bh;yy+=2)R(bx,yy,bw,1,'rgba(0,0,0,.14)');
+    /* the fans in front, two rows of them, backs to us, lit by the screen: beanies, Santa hats, hoods, phones up, towels whirling */
+    for(let row=0;row<2;row++)for(let i=0;i<12;i++){const v=(i*5+row*7)%12,fr=Math.floor(u*(3+i%3)+i)%2,b=Math.round(Math.max(0,Math.sin(u*8+i*1.7+row*2))*(row?4:3)),sp=hFanSpr(v,fr,!row);
+      x.drawImage(sp,row?i*31-10+(i*7)%5:i*31+6,(row?124:113)-b)}
+    hSnow(R,0,'',c)}
   sfx('*the whole stadium is jumping*',' sm',T3+.4,T3+2.2,()=>[180,160]);
-  /* ----- 5. pulling back: the stadium alive, the city shining ----- */
-  const pano=mk(),KP=kit(pano);paintHailCity(KP.R,KP.circ,KP.ell);const work=mk(),KW=kit(work),DUR=T4+7.4;
-  function scene5(c){const u=c-T4;KW.x.clearRect(0,0,W,H);KW.x.drawImage(pano,0,0);hCityCrowd(KW.R,c);
-    [[120,30,'#ff6a3a',T4+1.2],[240,22,'#7ad8ff',T4+2.0],[300,36,'#ffd27a',T4+2.8],[60,26,'#ff7ab0',T4+3.6],[180,16,'#f6f3ec',T4+4.3],[330,28,'#ff6a3a',T4+5.0]].forEach(([x,y,col,t0])=>hFirework(KW.R,x,y,c,t0,col,20,18));
-    hSnow(KW.R,90,'citysnow',c);
-    const e=ease(cl01((u-.3)/3.6)),z=lerp(2.4,1,e),cx=lerp(172,180,e),cy=lerp(140,85,e),w=W/z,h=H/z;
-    const sx=Math.max(0,Math.min(W-w,cx-w/2)),sy=Math.max(0,Math.min(H-h,cy-h/2));K.x.clearRect(0,0,W,H);K.x.drawImage(work,sx,sy,w,h,0,0,W,H)}
-  say('Bear down, Chicago!','',T4+4.2,T4+6.4,()=>[172,100]);
+  /* ----- 5. up and away: Soldier Field, the lakefront and the city, the snow falling ----- */
+  hCityWorld();hCityMap();
+  const fb=hFB(W,H),img=K.x.createImageData(W,H),DUR=T4+9.4,sky3=hSky3(),vig=mk();
+  {const vx=vig.getContext('2d'),id=vx.createImageData(W,H);for(let y=0;y<H;y++)for(let i=0;i<W;i++){const d=((i-180)/215)**2+((y-88)/128)**2,a=cl01((d-.5)*1.1),q=Math.floor(a*4+BAYER4[(y&3)*4+(i&3)]/16)/4,o=(y*W+i)*4;
+    id.data[o]=10;id.data[o+1]=6;id.data[o+2]=24;id.data[o+3]=Math.round(q*90)}vx.putImageData(id,0,0)}
+  /* the camera: from just over the south end, rising and drawing back to the south-southwest, to look over the stadium at the city, the wheel on the pier at the right */
+  const CAM0={C:[130,-250,105],T:[-10,40,0],f:300},CAM1={C:[150,-700,190],T:[-150,1185,-40],f:420};
+  const FW3=[[0,10,150,'#ff8a3a',2.6],[980,3300,210,'#ffd36a',3.2],[60,-30,190,'#7ab8ff',3.8],[1180,3300,180,'#ff5a5a',4.4],[-40,20,170,'#6aff9a',5.0],[1080,3320,230,'#fff6e0',5.6],[20,0,140,'#ffd36a',6.3],[1250,3300,200,'#ff8a3a',7.0]];
+  let stadAt=[180,100];
+  function scene5(c){const u=c-T4,e=ease(cl01((u-.05)/5.4)),Cc=[0,1,2].map(i=>lerp(CAM0.C[i],CAM1.C[i],e)),Tt=[0,1,2].map(i=>lerp(CAM0.T[i],CAM1.T[i],e)),cam=hCam3(Cc,Tt,lerp(CAM0.f,CAM1.f,e),86);
+    fb.clear();hRender3(fb,cam,c,sky3);const{R,zb}=fb,Wd=hCityWorld();
+    const pt=(p,col,glow,big)=>{const q=cam.P(p);if(q[2]<3)return;const x=Math.round(q[0]),y=Math.round(q[1]);if(x<-2||y<-2||x>W+1||y>H+1)return;const k=y*W+x;if(x>=0&&y>=0&&x<W&&y<H&&zb[k]<q[2]-6)return;
+      if(glow&&q[2]<2600)R(x-1,y-1,3,3,glow);R(x,y,big&&q[2]<900?2:1,1,col)};
+    /* streetlights, the stadium's light banks, the strings of Christmas lights */
+    for(const l of Wd.lamps)pt(l.p,l.c,l.big?'rgba(255,250,225,.35)':l.glow?'rgba(255,200,130,.22)':null,l.big);
+    /* the antennas' red lights, blinking */
+    if(Math.floor(c*1.25)%2)for(const b of Wd.beacons)pt(b,'#ff3a2a','rgba(255,60,40,.35)');
+    /* traffic: headlights coming toward us, tail lights going away */
+    for(const car of Wd.cars){const d=car.d+car.v*c,[x,y,dx,dy]=hRoadAt(car.rd,d),sg=car.v>0?1:-1,px=x+dy*sg*Math.abs(car.lane),py=y-dx*sg*Math.abs(car.lane);
+      const toward=(dx*sg)*(Cc[0]-px)+(dy*sg)*(Cc[1]-py)>0;pt([px,py,1],toward?'#fff6dc':'#ff3a2a',toward?'rgba(255,246,220,.25)':'rgba(255,58,42,.25)')}
+    /* Navy Pier's wheel turning, its lights cycling */
+    /* the Centennial Wheel (196 ft, its hub 104 ft up), drawn a little large so it reads from across the harbor: the lit rim, the hub, the A-frame legs */
+    {const WX=560,WY=3232,HZ=46,RW=42;for(let a=0;a<72;a++){const an=a/72*6.283+c*.25;pt([WX+Math.cos(an)*RW,WY,HZ+Math.sin(an)*RW],['#ff7ab0','#7ad8ff','#ffe45a','#9aff7a','#ffffff','#c48aff'][(a+Math.floor(c*5))%6])}
+     pt([WX,WY,HZ],'#ffffff');for(let k=0;k<2;k++)for(let z=2;z<HZ;z+=3)pt([WX+(k?1:-1)*(HZ-z)*.4,WY,z],'#9aa4c0')}
+    /* down on the field: the Bears piled up in the north end zone, the Packers walking off */
+    for(let i=0;i<30;i++){const a=i*2.4,rad=1+(i%6)*.9;pt([Math.cos(a)*rad*1.6,49+Math.sin(a)*rad,1.5+(Math.floor(c*4+i)%2)*.6],i%5===0?'#f6f3ec':i%7===0?'#e0621e':'#1b2742')}
+    for(let i=0;i<14;i++)pt([-20+i*1.5+Math.sin(i)*3,-10-i*2.2+u*1.2,1.5],i%2?'#f6f3ec':'#e8b730');
+    /* fireworks over the stadium and the pier */
+    FW3.forEach(([x,y,z,col,t0])=>{const q=cam.P([x,y,z]);if(q[2]>10)hFirework(R,Math.round(q[0]),Math.round(q[1]),c,T4+t0,col,22,Math.max(6,Math.min(26,70*cam.f/q[2])))});
+    /* the snow, warm where the stadium's lights catch it */
+    const sq=cam.P([0,0,30]);stadAt=[Math.round(sq[0]),Math.round(sq[1])-22];const rr=Math.max(30,140*cam.f/sq[2]);
+    hSnow(R,0,'',c,0,H,{warm:(sx,sy)=>((sx-sq[0])/rr)**2+((sy-sq[1])/(rr*.5))**2<1});
+    img.data.set(new Uint8ClampedArray(fb.buf.buffer));K.x.putImageData(img,0,0);K.x.drawImage(vig,0,0)}
+  say('Bear down, Chicago!','',T4+5.6,T4+9.0,()=>stadAt);
   return{dur:DUR,msg:'A Christmas miracle!',step(c){
     if(c<T1)scene1(c);else if(c<T2)scene2(c);else if(c<T3)scene3(c);else if(c<T4)scene4(c);else scene5(c);
     const cut=[T1,T2,T3,T4].find(v=>c>=v&&c<v+.4);vis.clearRect(0,0,W,H);
