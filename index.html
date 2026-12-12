@@ -6536,7 +6536,12 @@ function hCityMap(){if(HZ3W.map)return HZ3W.map;const{S,X0,X1,Y0,Y1}=HWM,w=(X1-X
   /* pools of warm light under the lamps */
   x.globalCompositeOperation='lighter';HROADS.forEach(rd=>{for(let d=0;d<(rd.L||0);d+=rd.lamp){const[a,b,dx,dy]=hRoadAt(rd,d);glow(a-dy*(rd.w/2+2),b+dx*(rd.w/2+2),26,'rgba(120,80,40,.35)');glow(a+dy*(rd.w/2+2),b-dx*(rd.w/2+2),26,'rgba(120,80,40,.35)')}});
   glow(0,0,220,'rgba(140,110,70,.5)');x.globalCompositeOperation='source-over';
-  return HZ3W.map={w,h,px:new Uint32Array(x.getImageData(0,0,w,h).data.buffer)}}
+  /* and smaller, averaged copies of the map, so faraway ground is smooth rather than sparkling as the camera moves */
+  const mips=[{w,h,px:new Uint32Array(x.getImageData(0,0,w,h).data.buffer)}];
+  while(mips.length<6){const a=mips[mips.length-1],mw=a.w>>1,mh=a.h>>1,o=new Uint32Array(mw*mh);
+    for(let j=0;j<mh;j++)for(let i=0;i<mw;i++){let r0=0,g0=0,b0=0;for(const[di,dj]of[[0,0],[1,0],[0,1],[1,1]]){const v=a.px[(2*j+dj)*a.w+2*i+di];r0+=v&255;g0+=v>>8&255;b0+=v>>16&255}o[j*mw+i]=0xff000000|((b0>>2)<<16)|((g0>>2)<<8)|(r0>>2)}
+    mips.push({w:mw,h:mh,px:o})}
+  return HZ3W.map={w,h,px:mips[0].px,mips}}
 /* a little renderer for that scene: a frame buffer with depth, a camera, polygons filled row by row (far ones first), ground and
    facades shaded pixel by pixel from where each pixel's ray lands, lights and cars as points that hide behind what's nearer */
 function hFB(W,H){const buf=new Uint32Array(W*H),zb=new Float32Array(W*H),cache=new Map();
@@ -6566,7 +6571,10 @@ function hRender3(fb,cam,t,sky){const{W,H,buf,zb}=fb,Wd=hCityWorld(),MP=hCityMap
   {const off=Math.round(hz)-140,dx=Math.round((Math.atan2(cam.fw[0],cam.fw[1]))*cam.f*.9+t*1.2);for(let y=0;y<H;y++){const sy=Math.min(sky.h-1,Math.max(0,y-off));for(let x=0;x<W;x++){buf[y*W+x]=sky.px[sy*sky.w+(((x+dx)%sky.w)+sky.w)%sky.w]}}}
   /* the ground and the lake, from where each pixel's ray meets the ground */
   for(let y=Math.max(0,Math.floor(hz)+1);y<H;y++)for(let x=0;x<W;x++){const d=cam.ray(x,y);if(d[2]>=-1e-4)continue;const tt=-C[2]/d[2],wx=C[0]+tt*d[0],wy=C[1]+tt*d[1];
-    const u=Math.floor((wx-X0)/S),v=Math.floor((Y1-wy)/S);let col;if(u>=0&&v>=0&&u<MP.w&&v<MP.h){const p=MP.px[v*MP.w+u];col=[p&255,p>>8&255,p>>16&255]}else col=wx>hShoreX(Math.max(-2400,Math.min(6000,wy)))?[11,21,48]:[44,49,80];
+    const dl=Math.hypot(d[0],d[1],d[2]),fp=tt*dl/cam.f/Math.pow(-d[2]/dl,.7),L=Math.max(0,Math.min(5,Math.round(Math.log2(Math.max(1,fp/S)))));   /* how much ground one pixel covers: pick the map that size */
+    const u=Math.floor((wx-X0)/S),v=Math.floor((Y1-wy)/S);let col;if(u>=0&&v>=0&&u<MP.w&&v<MP.h){const m=MP.mips[L],sc=S*(1<<L),fu=(wx-X0)/sc-.5,fv=(Y1-wy)/sc-.5,u0=Math.max(0,Math.floor(fu)),v0=Math.max(0,Math.floor(fv)),u1=Math.min(m.w-1,u0+1),v1=Math.min(m.h-1,v0+1),au=Math.min(1,Math.max(0,fu-u0)),av=Math.min(1,Math.max(0,fv-v0));
+      const A=m.px[v0*m.w+u0],B=m.px[v0*m.w+u1],Cc=m.px[v1*m.w+u0],D=m.px[v1*m.w+u1],w0=(1-au)*(1-av),w1=au*(1-av),w2=(1-au)*av,w3=au*av;   /* blended between map cells, so the ground glides */
+      col=[(A&255)*w0+(B&255)*w1+(Cc&255)*w2+(D&255)*w3,(A>>8&255)*w0+(B>>8&255)*w1+(Cc>>8&255)*w2+(D>>8&255)*w3,(A>>16&255)*w0+(B>>16&255)*w1+(Cc>>16&255)*w2+(D>>16&255)*w3]}else col=wx>hShoreX(Math.max(-2400,Math.min(6000,wy)))?[11,21,48]:[44,49,80];
     const fo=hFogAt(tt);col=hMix(col,fo);const k=y*W+x;buf[k]=0xff000000|((col[2]|0)<<16)|((col[1]|0)<<8)|(col[0]|0);zb[k]=tt}
   /* the polygons, far to near */
   const list=[];for(const p of Wd.polys){if(p.line){const a=cam.cs(p.line[0]),b=cam.cs(p.line[1]);if(a[2]>3&&b[2]>3)list.push({p,z:(a[2]+b[2])/2,a,b});continue}
@@ -6582,28 +6590,38 @@ function hRender3(fb,cam,t,sky){const{W,H,buf,zb}=fb,Wd=hCityWorld(),MP=hCityMap
     if(p.c){const col=hMix(p.c,fo);hFill(sp,W,H,(y,a,b)=>{for(let x=a;x<=b;x++)write(y*W+x,col)});continue}
     const n=p.n,o=p.o||p.p[0],nd=n[0]*(o[0]-C[0])+n[1]*(o[1]-C[1])+n[2]*(o[2]-C[2]);
     const hit=(x,y)=>{const d=cam.ray(x,y),den=d[0]*n[0]+d[1]*n[1]+d[2]*n[2],tt=nd/den;return[C[0]+d[0]*tt,C[1]+d[1]*tt,C[2]+d[2]*tt]};
+    const fpAt=h=>Math.hypot(h[0]-C[0],h[1]-C[1],h[2]-C[2])/cam.f,mixc=(a,b,m)=>m<=0?a:m>=1?b:[a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m,a[2]+(b[2]-a[2])*m],
+      far=(fp,cell)=>Math.min(1,Math.max(0,(fp/cell-.12)*1.8));   /* detail smaller than a pixel fades to its average color instead of flickering */
     let sh;
     if(p.kind==='fac'){const st=p.st,a=p.a,lit=st.lit,base=st.base,win=st.win||['#ffd88a','#ffe7b0','#ffc970','#fff1d0','#d8e6ff'];const wc=win.map(c=>{const v=parseInt(c.slice(1),16);return[v>>16,v>>8&255,v&255]});
       const shade=Math.abs(n[0])>.5?(n[0]>0?1.1:.8):(n[1]<0?1:.9);
-      sh=(x,y)=>{const h=hit(x,y),u=(h[0]-o[0])*a[0]+(h[1]-o[1])*a[1],z=h[2];
-        if(st.fx===7){const k=u%2.4;return k<.5?[255,250,236]:k>1.8?[176,166,142]:[236,226,200]}   /* columns and stone, lit from below */
-        if(st.fx===5||st.fx===6){const k=((u%5)+5)%5;return z<3?[180,170,150]:k<1.2&&z<20?[255,226,170]:[216*shade,204*shade,176*shade]}   /* marble, the columns lit */
-        if(st.fx===2)return Math.floor(t*2+u/8)%2?[232,52,58]:[58,216,106];   /* lit for Christmas */
-        const fl=Math.floor(z/st.wz),cl=Math.floor(u/st.wx),hv=hHash(st.seed,fl,cl+(n[0]>.5?999:n[0]<-.5?555:n[1]>.5?333:0));
+      const bs=[base[0]*shade,base[1]*shade,base[2]*shade],cell=Math.min(st.wx||4,st.wz||4);
+      sh=(x,y)=>{const h=hit(x,y),u=(h[0]-o[0])*a[0]+(h[1]-o[1])*a[1],z=h[2],fp=fpAt(h);
+        if(st.fx===7){const k=((u%2.4)+2.4)%2.4;return mixc(k<.5?[255,250,236]:k>1.8?[176,166,142]:[236,226,200],[226,218,196],far(fp,2.4))}   /* columns and stone, lit from below */
+        if(st.fx===5||st.fx===6){const k=((u%5)+5)%5,m=[216*shade,204*shade,176*shade];return z<3?[180,170,150]:z<20?mixc(k<1.2?[255,226,170]:m,mixc(m,[255,226,170],.24),far(fp,5)):m}   /* marble, the columns lit */
+        if(st.fx===2)return Math.floor(u/8)%2?[232,52,58]:[58,216,106];   /* lit for Christmas */
+        /* far off, the windows group into bigger lit blocks, never much smaller than a pixel and a half, and the sizes fade into one another as the camera moves, so nothing twinkles */
+        const lf=Math.max(0,Math.log2(1.6*fp/cell)),k0=Math.floor(lf),fr=lf-k0,side=n[0]>.5?999:n[0]<-.5?555:n[1]>.5?333:0;
+        const winAt=k=>{const wzL=st.wz*(1<<k),wxL=st.wx*(1<<k),f0=Math.floor(z/wzL),c0=Math.floor(u/wxL),hv=hHash(st.seed,f0<<k,(c0<<k)+side);if(hv<lit){const fz=(((z%wzL)+wzL)%wzL)/wzL;if(fz>.25&&fz<.85)return wc[(hv*97|0)%wc.length]}return bs};
+        const fl=Math.floor(z/st.wz),hv=hHash(st.seed,fl,Math.floor(u/st.wx)+side);
         if(st.fx===1&&((u%3)+3)%3<.8)return[200*shade,206*shade,222*shade];   /* the Aon's fins */
         if(st.fx===3&&fl%3===0)return[220,226,236];   /* Aqua's balconies */
         if(st.fx===4&&(Math.abs(((u+z*.9)%40+40)%40-20)<1.2))return[60,62,80];   /* the Hancock's X-bracing */
         if(z>400)return[base[0]*.6,base[1]*.6,base[2]*.6];
-        if(hv<lit){const fz=(z%st.wz)/st.wz;if(fz>.25&&fz<.85)return wc[(hv*97|0)%wc.length]}return[base[0]*shade,base[1]*shade,base[2]*shade]}}
-    else if(p.kind==='crowd'){const q=p.q,west=q.nx<-.5;sh=(x,y)=>{const h=hit(x,y),s=(h[2]-3)/Math.max(1,q.Hh-3);if(Math.abs(s-.42)<.03)return Math.floor(t*6+h[0]+h[1])%3?[255,179,71]:[255,255,255];   /* the ribbon boards */
-        if(west&&s>.6&&s<.72){const k=((h[1]%4)+4)%4;return k<.7?[50,56,74]:s>.66?[255,214,150]:[255,196,120]}   /* the suites and press box, lit glass */
-        const cx=Math.floor(h[0]/1.1),cy=Math.floor(h[1]/1.1),cz=Math.floor(h[2]/.9),hv=hHash(cx,cy,cz);if(hv<.12)return[30,36,56];const fl=hHash(cx,cy,Math.floor(t*5+hv*9));
-        return fl>.97?[255,255,255]:[[27,39,66],[38,50,84],[224,98,30],[27,39,66],[210,206,200],[46,63,102],[224,98,30],[34,44,72],[180,82,34],[27,39,66]][(hv*10|0)%10]}}
-    else if(p.kind==='field'){sh=(x,y)=>{const d=cam.ray(x,y),tt=(.6-C[2])/d[2],wx=C[0]+d[0]*tt,wy=C[1]+d[1]*tt,yd=wy/0.9144;if(Math.abs(yd)>50)return Math.abs(wx)<14&&Math.abs(Math.abs(yd)-55)<2.2?[224,98,30]:[27,39,66];   /* the end zones */
-        if(Math.abs(yd-Math.round(yd/5)*5)<.45)return[236,240,232];if(Math.hypot(wx,wy)<5)return Math.hypot(wx,wy)<3?[224,98,30]:[27,39,66];
-        const sn=hHash(Math.floor(wx*2),Math.floor(wy*2),3)<.12;return sn?[214,224,236]:Math.floor((yd+100)/5)%2?[70,140,66]:[80,152,72]}}
+        return fr<.05?winAt(k0):mixc(winAt(k0),winAt(k0+1),fr)}}
+    else if(p.kind==='crowd'){const q=p.q,west=q.nx<-.5,PAL=[[27,39,66],[38,50,84],[224,98,30],[27,39,66],[210,206,200],[46,63,102],[224,98,30],[34,44,72],[180,82,34],[27,39,66]];
+      sh=(x,y)=>{const h=hit(x,y),s=(h[2]-3)/Math.max(1,q.Hh-3),fp=fpAt(h);if(Math.abs(s-.42)<.03)return[255,170,70];   /* the ribbon boards, steady */
+        if(west&&s>.6&&s<.72){const k=((h[1]%4)+4)%4,g=s>.66?[255,214,150]:[255,196,120];return mixc(k<.7?[50,56,74]:g,mixc(g,[50,56,74],.18),far(fp,4))}   /* the suites and press box, lit glass */
+        const lf=Math.max(0,Math.log2(1.6*fp/1.1)),k0=Math.floor(lf),fr=lf-k0;   /* fans in blocks about a pixel and a half or bigger, the sizes fading into one another */
+        const fanAt=k=>{const hv=hHash(Math.floor(h[0]/(1.1*(1<<k)))<<k,Math.floor(h[1]/(1.1*(1<<k)))<<k,Math.floor(h[2]/(.9*(1<<k)))<<k);return hv<.12?[30,36,56]:PAL[(hv*10|0)%10]};
+        return fr<.05?fanAt(k0):mixc(fanAt(k0),fanAt(k0+1),fr)}}
+    else if(p.kind==='field'){sh=(x,y)=>{const d=cam.ray(x,y),tt=(.6-C[2])/d[2],wx=C[0]+d[0]*tt,wy=C[1]+d[1]*tt,yd=wy/0.9144,fp=tt*Math.hypot(d[0],d[1],d[2])/cam.f/Math.max(.2,-d[2]/Math.hypot(d[0],d[1],d[2]));if(Math.abs(yd)>50)return Math.abs(wx)<14&&Math.abs(Math.abs(yd)-55)<2.2?[224,98,30]:[27,39,66];   /* the end zones */
+        if(Math.hypot(wx,wy)<5)return Math.hypot(wx,wy)<3?[224,98,30]:[27,39,66];
+        const grass=fp>2?[84,150,78]:Math.floor((yd+100)/5)%2?[70,140,66]:[80,152,72],lw=Math.max(.41,fp*.5);   /* far off, the stripes and the snow even out */
+        if(Math.abs(yd-Math.round(yd/5)*5)*.9144<lw)return mixc(grass,[236,240,232],Math.min(1,.82/(2*lw)));
+        return fp<.5&&hHash(Math.floor(wx*2),Math.floor(wy*2),3)<.12?[214,224,236]:mixc(grass,[214,224,236],fp<.5?0:.12)}}
     else if(p.kind==='shell'){const west=p.west,a=p.a;sh=(x,y)=>{const h=hit(x,y),u=(h[0]-o[0])*a[0]+(h[1]-o[1])*a[1],z=h[2];
-        if(west){if(z>40)return[60,64,84];const band=z>30?1:0,k=((u%4)+4)%4;return k<.6?[40,44,60]:band?[255,214,150]:hHash(Math.floor(u/4),Math.floor(z/4),7)<.5?[255,196,120]:[70,78,110]}   /* glass: suites and concourses lit */
+        if(west){if(z>40)return[60,64,84];const band=z>30?1:0,k=((u%4)+4)%4,g=band?[255,214,150]:hHash(Math.floor(u/4),Math.floor(z/4),7)<.5?[255,196,120]:[70,78,110];return mixc(k<.6?[40,44,60]:g,mixc(g,[40,44,60],.15),far(fpAt(h),4))}   /* glass: suites and concourses lit */
         return z>6&&z<10&&hHash(Math.floor(u/5),1,9)<.7?[255,200,130]:[52,58,82]}}
     else if(p.kind==='board'){const im=HBOARD3();sh=(x,y)=>{const h=hit(x,y),u=Math.min(55,Math.max(0,Math.floor((h[0]+28)))),v=Math.min(15,Math.max(0,Math.floor((46-h[2])))),k=(v*56+u)*4;return[im[k],im[k+1],im[k+2]]}}
     if(sh)hFill(sp,W,H,(y,a,b)=>{for(let x=a;x<=b;x++)write(y*W+x,hMix(sh(x,y),fo))})}
@@ -6716,7 +6734,10 @@ CELEBRATE.hail=({layer,actor})=>{const W=360,H=170,wrap=document.createElement('
   function scene5(c){const u=c-T4,e=ease(cl01((u-.05)/5.4)),Cc=[0,1,2].map(i=>lerp(CAM0.C[i],CAM1.C[i],e)),Tt=[0,1,2].map(i=>lerp(CAM0.T[i],CAM1.T[i],e)),cam=hCam3(Cc,Tt,lerp(CAM0.f,CAM1.f,e),86);
     fb.clear();hRender3(fb,cam,c,sky3);const{R,zb}=fb,Wd=hCityWorld();
     const pt=(p,col,glow,big)=>{const q=cam.P(p);if(q[2]<3)return;const x=Math.round(q[0]),y=Math.round(q[1]);if(x<-2||y<-2||x>W+1||y>H+1)return;const k=y*W+x;if(x>=0&&y>=0&&x<W&&y<H&&zb[k]<q[2]-6)return;
-      if(glow&&q[2]<2600)R(x-1,y-1,3,3,glow);R(x,y,big&&q[2]<900?2:1,1,col)};
+      if(glow&&q[2]<2600)R(x-1,y-1,3,3,glow);if(big&&q[2]<900){R(x,y,2,1,col);return}
+      /* spread over the pixels it straddles, so a light glides as the camera moves instead of hopping and twinkling */
+      const[cr,cg,cb]=fb.parse(col),fx=q[0]-.5,fy=q[1]-.5,x0=Math.floor(fx),y0=Math.floor(fy),ax=fx-x0,ay=fy-y0;
+      for(const[i,j,w]of[[0,0,(1-ax)*(1-ay)],[1,0,ax*(1-ay)],[0,1,(1-ax)*ay],[1,1,ax*ay]]){const X=x0+i,Y=y0+j;if(X>=0&&Y>=0&&X<W&&Y<H&&w>.02)fb.put(Y*W+X,cr,cg,cb,Math.min(1,w*1.6))}};
     /* streetlights, the stadium's light banks, the strings of Christmas lights */
     for(const l of Wd.lamps)pt(l.p,l.c,l.big?'rgba(255,250,225,.35)':l.glow?'rgba(255,200,130,.22)':null,l.big);
     /* the antennas' red lights, blinking */
@@ -6726,7 +6747,7 @@ CELEBRATE.hail=({layer,actor})=>{const W=360,H=170,wrap=document.createElement('
       const toward=(dx*sg)*(Cc[0]-px)+(dy*sg)*(Cc[1]-py)>0;pt([px,py,1],toward?'#fff6dc':'#ff3a2a',toward?'rgba(255,246,220,.25)':'rgba(255,58,42,.25)')}
     /* Navy Pier's wheel turning, its lights cycling */
     /* the Centennial Wheel (196 ft, its hub 104 ft up), drawn a little large so it reads from across the harbor: the lit rim, the hub, the A-frame legs */
-    {const WX=560,WY=3232,HZ=46,RW=42;for(let a=0;a<72;a++){const an=a/72*6.283+c*.25;pt([WX+Math.cos(an)*RW,WY,HZ+Math.sin(an)*RW],['#ff7ab0','#7ad8ff','#ffe45a','#9aff7a','#ffffff','#c48aff'][(a+Math.floor(c*5))%6])}
+    {const WX=560,WY=3232,HZ=46,RW=42;for(let a=0;a<72;a++){const an=a/72*6.283+c*.25;pt([WX+Math.cos(an)*RW,WY,HZ+Math.sin(an)*RW],['#ff7ab0','#7ad8ff','#ffe45a','#9aff7a','#ffffff','#c48aff'][(Math.floor(a/6)+Math.floor(c*.8))%6])}
      pt([WX,WY,HZ],'#ffffff');for(let k=0;k<2;k++)for(let z=2;z<HZ;z+=3)pt([WX+(k?1:-1)*(HZ-z)*.4,WY,z],'#9aa4c0')}
     /* down on the field: the Bears piled up in the north end zone, the Packers walking off */
     for(let i=0;i<30;i++){const a=i*2.4,rad=1+(i%6)*.9;pt([Math.cos(a)*rad*1.6,49+Math.sin(a)*rad,1.5+(Math.floor(c*4+i)%2)*.6],i%5===0?'#f6f3ec':i%7===0?'#e0621e':'#1b2742')}
