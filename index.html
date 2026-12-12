@@ -605,6 +605,8 @@ button{font:inherit;color:inherit}
 .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;grid-column:1/-1}
 .actions>.btn{height:50px;min-height:0;padding-top:0;padding-bottom:0;line-height:1;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
 .actions>.btn[hidden]{display:none}
+.recall{display:flex;align-items:center;gap:8px;font:600 15px "Logixels C","Pixelify Sans",sans-serif;color:#1d2e14;background:rgba(255,250,235,.8);border-radius:10px;padding:6px 10px 6px 6px;white-space:nowrap}
+.recall[hidden]{display:none}.recall .switch{width:46px;height:26px}.recall .switch i{width:16px;height:16px}.recall .switch[aria-checked=true] i{left:22px}
 #submitBtn{font-size:18px;padding-left:24px;padding-right:24px}
 #submitBtn:not(:disabled){animation:ready 1s ease-in-out infinite alternate}
 @keyframes ready{to{box-shadow:0 4px 0 var(--ink),0 0 0 5px rgba(242,193,78,.85)}}
@@ -1109,6 +1111,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   <div class="actions" id="actions">
       <button class="btn" id="resetBtn">Clear board</button>
       <button class="btn primary" id="submitBtn" disabled>Submit answer</button>
+      <div class="recall" id="recallWrap" title="When on, a spot that holds the exact same mix you already checked and got wrong shows its red ✗ again, even after you've moved things around."><button class="switch" id="recallToggle" type="button" role="switch" aria-checked="false" aria-labelledby="recallLbl"><i></i></button><span id="recallLbl">Show past ✗s</span></div>
       <button class="btn replay" id="replayCutBtn" hidden>&#9654; Replay cutscene</button>
       <button class="btn replay" id="replayBtn" hidden>&#9654; Replay celebration</button>
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
@@ -2213,7 +2216,7 @@ function oldPractice(id){if(!id.startsWith('practice-'))return null;const q=(sto
   const r=q.best!=null?{raw:q.best,mistakes:0,hints:{mini:0,mega:0},mode:'practice',at:0}:{raw:0,mistakes:0,hints:{mini:0,mega:0},mode:'practice',at:0,cozy:true};store.set('pixellogic:'+id,r);return r}
 function init(pz,mode){
   if(pz.next&&!pz.stage&&(mode==='daily'||mode==='archive')){const pr=store.get(progKey(pz.id));if(store.get('pixellogic:'+pz.id)||(pr&&pr.stage===1))pz=pz.next}
-  S={pz,mode,hintLog:[],slots:pz.slots.map(()=>Object.fromEntries(pz.cats.map(c=>[c.key,null]))),sel:null,started:false,solved:false,mistakes:0,t0:0,raw:0,struck:new Set(),hints:{mini:0,mega:0},marks:{},cozy:settings().cozy};
+  S={pz,mode,hintLog:[],slots:pz.slots.map(()=>Object.fromEntries(pz.cats.map(c=>[c.key,null]))),sel:null,started:false,solved:false,mistakes:0,t0:0,raw:0,struck:new Set(),hints:{mini:0,mega:0},marks:{},bad:[],cozy:settings().cozy};
   restoreBoard(true);setScene(pz);
   try{history.replaceState(null,'',location.pathname+(mode==='archive'?'?day='+dayNum(pz.id):''))}catch(e){}  /* a past puzzle gets its permanent link (?day=1) in the address bar; everything else the plain address */
   pullTally(pz.id);  /* fetch other players' times now, so they're ready when you finish */
@@ -2225,7 +2228,7 @@ function init(pz,mode){
   const done=(mode==='daily'||mode==='archive'||mode==='practice')&&(store.get('pixellogic:'+pz.id)||oldPractice(pz.id));S.already=!!done;
   const prog=!done&&loadProg(pz);$('modePick').hidden=!(mode==='daily'&&!prog);if(mode==='daily'&&!done&&cozyDays().includes(pz.id))S.cozy=true;  /* begun cozy on another device */
   $('startBtn').textContent=prog?'Resume':'Start';$('resumeNote').hidden=!prog;
-  if(prog){S.slots=prog.slots;S.mistakes=prog.mistakes;S.hints=prog.hints;S.raw=prog.raw;S.struck=new Set(prog.struck);S.freeHints=prog.freeHints||null;S.hintLog=prog.hintLog;S.began=prog.began;S.act=prog.act;S.progAt=prog.at;if(mode==='daily')S.cozy=!!prog.cozy;else if(prog.cozy&&!S.cozy)cozyOff();  /* the daily keeps the mode it was begun in, on every device; archive: cozy switched off since restarts the clock */renderClues();
+  if(prog){S.slots=prog.slots;S.mistakes=prog.mistakes;S.hints=prog.hints;S.raw=prog.raw;S.struck=new Set(prog.struck);S.bad=prog.bad;S.freeHints=prog.freeHints||null;S.hintLog=prog.hintLog;S.began=prog.began;S.act=prog.act;S.progAt=prog.at;if(mode==='daily')S.cozy=!!prog.cozy;else if(prog.cozy&&!S.cozy)cozyOff();  /* the daily keeps the mode it was begun in, on every device; archive: cozy switched off since restarts the clock */renderClues();
     $('resumeNote').textContent=S.cozy?'Welcome back! Your pieces are where you left them.':`Welcome back! Your pieces are where you left them, and the clock picks up at ${fmt(total())}.`;
     if(mode==='daily'&&S.cozy)markCozyDay(pz.id)}
   setRules();
@@ -2285,7 +2288,12 @@ const LAYOUT={
 /* after a wrong answer each spot is marked as a whole: green if everything in it is right, red if anything in it is wrong.
    A mark stays only while the spot holds exactly what was checked; changing anything in the spot clears it. */
 const spotSig=k=>S.pz.cats.map(c=>S.slots[k][c.key]).join(',');
-const spotMark=k=>{const m=S.marks[k];return m&&m.sig===spotSig(k)?(m.ok?'ok':'bad'):''};
+const spotMark=k=>{const m=S.marks[k],sg=spotSig(k);if(m&&m.sig===sg)return m.ok?'ok':'bad';
+  if(m&&!m.ok&&!settings().recall)delete S.marks[k];  /* switch off: once a red spot is changed, its ✗ is gone until the next check */
+  return !S.solved&&settings().recall&&S.bad&&S.bad[k]&&S.bad[k].includes(sg)?'bad':''};
+/* "Show past ✗s" (the switch beside Submit, a setting kept with the others): every spot a check found wrong is remembered as
+   the exact mix it held (S.bad[spot], saved with the game); with the switch on, that same mix in that same spot is red again.
+   With it off, a red ✗ lasts only until that spot is changed. Green ✓s are the same either way. */
 function render(){
   const{pz,slots}=S;
   const z=(k,kind)=>{const occ=slots[k][kind],it=occ!=null?cat(kind).items[occ]:null;
@@ -2296,7 +2304,7 @@ function render(){
     return`<div class="row"><b>${c.label}</b><div class="tokens">`+c.items.map((it,i)=>{const u=used.has(i),src=sprite(c.key,it);
       return`<button class="token${u?' used':''}${isSel(c.key,i)?' sel':''}" ${u?'disabled':'data-drag'} data-kind="${c.key}" data-idx="${i}" aria-label="${it.aria||it.name}${u?' (placed)':''}" aria-pressed="${isSel(c.key,i)}">${src?`<img src="${src}" alt=""${c.key==='rider'?` style="--rh:${(riderRows(it.h)/36).toFixed(3)};aspect-ratio:24/${riderRows(it.h)}"`:''}><span>${it.name}</span>${it.sub?`<small>${it.sub}</small>`:''}`:ptagHtml(c.key,it)}</button>`}).join('')+'</div></div>'}).join('');
   const full=slots.every(s=>pz.cats.every(c=>s[c.key]!=null));
-  $('submitBtn').disabled=!full||!S.started||S.solved;
+  $('submitBtn').disabled=!full||!S.started||S.solved;$('recallWrap').hidden=S.solved||settings().puzzler;$('recallToggle').setAttribute('aria-checked',!!settings().recall);
   $('resetBtn').disabled=!S.started||S.solved;$('replayBtn').hidden=!S.solved;$('replayBtn').disabled=FX.active;$('replayCutBtn').hidden=!S.solved||!S.pz.prev;$('replayCutBtn').disabled=FX.active;
   const parts=[];if(S.mistakes)parts.push(`${S.mistakes} wrong`);const nh=paid('mini')+paid('mega');if(nh)parts.push(`${nh} hint${nh>1?'s':''}`);
   if(S.cozy)parts.length=0;
@@ -2378,7 +2386,7 @@ $('submitBtn').onclick=()=>{
     celebrate(()=>showWin(false))}
   else{S.mistakes++;S.marks={};let right=0;const all=S.slots.length;
     S.slots.forEach((s,k)=>{const ok=S.pz.cats.every(c=>s[c.key]===S.pz.sol[k][c.key]);if(ok)right++;S.marks[k]={sig:spotSig(k),ok}});
-    const blind=settings().puzzler;if(blind)S.marks={};else S.sawMarks=true;  /* a solve only counts as blind if no marks were ever shown */
+    const blind=settings().puzzler;if(blind)S.marks={};else{S.sawMarks=true;S.bad=S.bad||[];for(const k in S.marks)if(!S.marks[k].ok){const b=S.bad[k]=S.bad[k]||[];if(!b.includes(S.marks[k].sig))b.push(S.marks[k].sig)}saveProg()}  /* a solve only counts as blind if no marks were ever shown */
     if(gaOnce(S,'w'+(S.pz.stage||0)+(S.cozy?'c':'')+S.mistakes))track('submit_incorrect',{...gaPz(),attempt_number:S.mistakes,spots_right:right,spots_total:all});
     tick();render();$('msg').textContent=`Not quite. ${S.cozy?'':`+${S.mistakes>1?'2 minutes':'1 minute'} added to your time. `}${blind?'Something is still out of place. Keep going!':`${right} of ${all} spots ${right===1?'is':'are'} all right (green ✓). Each red spot has something out of place.`}`;
     const l=$('line');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake')}};
@@ -2387,7 +2395,7 @@ $('submitBtn').onclick=()=>{
 function toPart2(){const p1=S.pz,p2=p1.next,done=S.slots.map(s=>({...s}));
   const fx=p1.toFx?p1.toFx(done,()=>{setScene(p2);render()}):boardFx(p1.fixed.map((p,k)=>({...p,h:done[k].height,item:done[k].item})),()=>{setScene(p2);render()});
   tick();S.started=false;S.sel=null;S.marks={};$('layout').classList.add('locked');$('msg').textContent=p1.done1||'Part 1 solved! Everyone is tall enough to ride.';render();
-  stopTrain();S.pz=p2;S.slots=p2.slots.map(()=>Object.fromEntries(p2.cats.map(c=>[c.key,null])));S.struck=new Set();saveProg(true);  /* saved as Part 2 right away, so a reload mid-animation lands there */
+  stopTrain();S.pz=p2;S.slots=p2.slots.map(()=>Object.fromEntries(p2.cats.map(c=>[c.key,null])));S.struck=new Set();S.bad=[];saveProg(true);  /* saved as Part 2 right away, so a reload mid-animation lands there */
   const go=()=>{restoreBoard(true);setScene(p2);render();renderClues();$('clueCount').textContent=`${p2.clues.length} clues`;$('trayTitle').textContent=p2.tray;
     $('startTitle').textContent=`${p2.label}: Part 2, ${p2.partTitle||'All aboard!'}`;$('startText').innerHTML=p2.intro;showRules(p2);
     $('startRules').innerHTML=S.cozy?'<b>Cozy mode is on:</b> no clock, so take your time!':`The clock was paused ${p2.pauseNote||'for the ride over'}. It picks up at <b>${fmt(total())}</b> when you press Go!`;
@@ -6336,11 +6344,12 @@ function loadProg(pz){if(!keepsProg(S.mode))return null;const p=store.get(progKe
   if(p&&pz.stage!=null&&(p.stage||0)!==pz.stage)return null;
   const ok=p&&Array.isArray(p.slots)&&p.slots.length===pz.slots.length&&p.slots.every(s=>s&&pz.cats.every(c=>s[c.key]===null||(Number.isInteger(s[c.key])&&s[c.key]>=0&&s[c.key]<c.items.length)));
   return ok?{slots:p.slots.map(s=>Object.fromEntries(pz.cats.map(c=>[c.key,s[c.key]]))),mistakes:Math.max(0,+p.mistakes||0),
-    hints:{mini:Math.min(2,+(p.hints&&p.hints.mini)||0),mega:Math.min(2,+(p.hints&&p.hints.mega)||0)},raw:Math.max(0,+p.raw||0),struck:(p.struck||[]).filter(Number.isInteger).map(i=>pz.clueV&&(+p.cv||0)<pz.clueV?(pz.clueMap[i]??-1):i).filter(i=>i>=0&&i<pz.clues.length),cozy:!!p.cozy,hintLog:(Array.isArray(p.hintLog)?p.hintLog:[]).filter(e=>e&&HINT[e.h]&&(e.st===0||e.st===1)).map(e=>({h:e.h,st:e.st})),freeHints:p.freeHints&&{mini:Math.min(2,+p.freeHints.mini||0),mega:Math.min(2,+p.freeHints.mega||0)},began:+p.began||0,act:+p.act||0,at:+p.at||0}:null}
+    hints:{mini:Math.min(2,+(p.hints&&p.hints.mini)||0),mega:Math.min(2,+(p.hints&&p.hints.mega)||0)},raw:Math.max(0,+p.raw||0),struck:(p.struck||[]).filter(Number.isInteger).map(i=>pz.clueV&&(+p.cv||0)<pz.clueV?(pz.clueMap[i]??-1):i).filter(i=>i>=0&&i<pz.clues.length),cozy:!!p.cozy,hintLog:(Array.isArray(p.hintLog)?p.hintLog:[]).filter(e=>e&&HINT[e.h]&&(e.st===0||e.st===1)).map(e=>({h:e.h,st:e.st})),freeHints:p.freeHints&&{mini:Math.min(2,+p.freeHints.mini||0),mega:Math.min(2,+p.freeHints.mega||0)},began:+p.began||0,act:+p.act||0,at:+p.at||0,
+    bad:pz.slots.map((_,k)=>(Array.isArray(p.bad)&&Array.isArray(p.bad[k])?p.bad[k]:[]).filter(x=>typeof x==='string').slice(-60))}:null}
 /* began: when this game was first started, on whichever device (0 for games saved before it was noted); act: the player's
    last touch or key while playing; at: when it last changed. With an account, they decide which game wins when two devices meet (pickProg) */
 function saveProg(force){if(!S||(!S.started&&force!==true)||S.solved||!keepsProg(S.mode))return;tick();if(S.began==null)S.began=Date.now();
-  const k=progKey(S.pz.id),old=store.get(k),p={...(S.pz.stage!=null?{stage:S.pz.stage,hintLog:S.hintLog}:{}),slots:S.slots,mistakes:S.mistakes,hints:S.hints,raw:S.raw,struck:[...S.struck],...(S.pz.clueV?{cv:S.pz.clueV}:{}),...(S.mode==='practice'?{cs:clueSig(S.pz)}:{}),cozy:!!S.cozy,...(S.freeHints?{freeHints:S.freeHints}:{}),began:S.began,act:S.act||0};
+  const k=progKey(S.pz.id),old=store.get(k),p={...(S.pz.stage!=null?{stage:S.pz.stage,hintLog:S.hintLog}:{}),slots:S.slots,mistakes:S.mistakes,hints:S.hints,raw:S.raw,struck:[...S.struck],...(S.bad&&S.bad.some(b=>b&&b.length)?{bad:S.bad.map(b=>b||[])}:{}),...(S.pz.clueV?{cv:S.pz.clueV}:{}),...(S.mode==='practice'?{cs:clueSig(S.pz)}:{}),cozy:!!S.cozy,...(S.freeHints?{freeHints:S.freeHints}:{}),began:S.began,act:S.act||0};
   const sig=o=>JSON.stringify({...o,at:0,raw:0});if(old&&sig(old)===sig(p)&&old.raw===p.raw)S.progAt=+old.at||0;
   else{p.at=S.progAt=Date.now();progMoved=!old||sig(old)!==sig(p);store.set(k,p)}  /* progMoved: more than the clock changed */
   if(S.cozy&&S.mode==='daily')markCozyDay(S.pz.id)}
@@ -6558,10 +6567,11 @@ function cozyOff(){S.cozy=false;S.mistakes=0;S.freeHints={mini:used('mini'),mega
 function setMode(k,v,src='settings'){const st=settings();if(st[k]!==v||(k==='cozy'&&S&&!S.solved&&!!S.cozy!==v))track(k==='cozy'?'mode_select':'puzzler_mode',k==='cozy'?{game_mode:v?'cozy':'classic',source:src}:{puzzler_mode:v?'on':'off'});st[k]=v;store.set('pixellogic:settings',st);
   if(S&&!S.solved){if(k==='cozy'&&v&&!S.cozy){S.cozy=true;setRules();saveProg()}
     if(k==='cozy'&&!v&&S.cozy&&!cozyLocked()){cozyOff();saveProg()}
-    if(k==='puzzler'&&v){S.marks={}}renderClues();render();tick()}
+    if(k==='puzzler'&&v){S.marks={};S.bad=[]}renderClues();render();tick()}
   paintModes()}
 $('cozyToggle').onclick=()=>setMode('cozy',!settings().cozy);
 $('puzzlerToggle').onclick=()=>setMode('puzzler',!settings().puzzler);
+$('recallToggle').onclick=()=>{const st=settings();st.recall=!st.recall;store.set('pixellogic:settings',st);track('show_past_marks',{setting:st.recall?'on':'off'});if(S)render()};
 
 /* ---------- accounts: sign in with Google to keep results, practice records, avatar and settings in sync across devices ----------
    Everything is still saved in this browser exactly as before; a signed-in player's account keeps a copy at users/<uid>,
