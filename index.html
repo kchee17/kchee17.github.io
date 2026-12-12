@@ -2241,7 +2241,7 @@ function init(pz,mode){
 const HINT={mini:{name:'Mini hint',pen:30},mega:{name:'Mega hint',pen:60}};
 /* settings, saved in this browser. Cozy mode is decided per puzzle: switching it on mid-puzzle takes effect at once,
    switching it off waits for the next puzzle (so a cozy start can't turn into a timed result). Puzzler mode applies at once. */
-const settings=()=>({cozy:false,puzzler:false,...(store.get('pixellogic:settings')||{})});
+const settings=()=>({cozy:false,puzzler:false,recall:true,...(store.get('pixellogic:settings')||{})});  /* recall (Show past ✗s) starts on; a player's own choice is kept */
 const hintMax=h=>S&&S.cozy?2:Math.max(1,h?used(h):0);  /* hints already opened in cozy mode stay open if it's switched off */
 const used=h=>Math.min(2,+S.hints[h]||0);
 const paid=h=>Math.max(0,used(h)-(S.freeHints&&S.freeHints[h]||0));  /* hints opened before cozy mode was switched off cost nothing */
