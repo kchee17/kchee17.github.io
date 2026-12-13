@@ -613,6 +613,32 @@ button{font:inherit;color:inherit}
 .hail2 .zone.full{border:none;background:none}
 .hail2 .zone .ptag{font:700 max(9px,1.6cqw)/1.1 "Logixels C","Pixelify Sans",sans-serif;white-space:nowrap;padding:.3cqw .45cqw;letter-spacing:0;background:#fff3c4;color:#1b2742;border:max(2px,.3cqw) solid var(--ink);border-radius:.5cqw;box-shadow:0 max(2px,.3cqw) 0 rgba(0,0,0,.3);pointer-events:none}
 .hail2 .zone.route .ptag{background:#ffe45a}
+/* Day 11, the Speed Final: a lane up the wall for each climber; their dot sets the height (tap a height line, or slide it). The
+   climber (32 x 58 px with the outline = 8.89 x 16.11 cqw) stands on the start pad, the sponsor drops on the shirt, the bag on the hip */
+.climb .line{inset:0;display:block}
+.climb .cmarks{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.climb .slot{position:absolute;top:0;bottom:0;width:15.2%;transform:translateX(-50%);padding:0;gap:0;border-radius:.8cqw}
+.climb .slot:nth-of-type(1){left:18.889%}.climb .slot:nth-of-type(2){left:34.444%}.climb .slot:nth-of-type(3){left:50%}.climb .slot:nth-of-type(4){left:65.556%}.climb .slot:nth-of-type(5){left:81.111%}   /* x = 68 + 56 per lane, of 360 */
+.climb .slot.hover{background:rgba(31,106,224,.12)}
+.cyl{position:absolute;left:4%;right:4%;height:6.4%;transform:translateY(-50%);border:0;padding:0;background:none;cursor:pointer;border-radius:.6cqw}
+.cyl:hover,.cyl:focus-visible{background:rgba(31,106,224,.14);outline:max(1px,.2cqw) dashed rgba(27,39,66,.8)}
+.cdot{position:absolute;left:50%;transform:translate(-50%,-50%);width:max(22px,4.2cqw);height:max(22px,4.2cqw);border-radius:50%;border:max(2px,.35cqw) solid var(--ink);
+  background:#ffe45a;color:#1b2742;font:max(8px,1.25cqw)/1 "Press Start 2P",monospace;display:flex;align-items:center;justify-content:center;padding:0;cursor:grab;touch-action:none;
+  box-shadow:0 max(2px,.3cqw) 0 rgba(0,0,0,.35);z-index:3}
+.cdot.unset{background:#fff3c4;animation:hpulse 1.4s ease-in-out infinite}
+.cdot:active{cursor:grabbing}
+.cfig{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);width:8.889cqw;height:16.111cqw}
+.cfig img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.cnm{position:absolute;left:50%;top:31%;transform:translateX(-50%);font:700 1.25cqw/1 "Logixels C","Pixelify Sans",sans-serif;letter-spacing:-.02em;white-space:nowrap;pointer-events:none;z-index:1}   /* the last name across the upper back */
+.climb .zone.csp,.climb .zone.cbag{position:absolute;min-width:0;min-height:0}
+.climb .zone.csp{left:15.6%;width:68.8%;top:27.6%;height:34.5%}
+.climb .zone.cbag{left:25%;width:50%;top:62%;height:26%}
+.climb .zone:not(.full){background:rgba(255,250,235,.62);border-color:rgba(27,39,66,.85)}
+.climb .zone:not(.full) .q{color:#1b2742;font-size:max(7px,1cqw)}
+.climb .zone.full{border-color:transparent;background:none}
+.climb .cname{position:absolute;bottom:.6%;left:50%;transform:translateX(-50%);font-size:max(8px,1.2cqw);padding:.1cqw .5cqw;white-space:nowrap;z-index:2}
+.token[data-kind="csp"] img{width:40px}
+.token[data-kind="cbag"] img{width:28px}
 .token[data-kind="route"] img{width:34px}
 .token[data-kind="mph"] .ptag{font:700 clamp(9px,2.6vw,12px)/1.15 "Logixels C","Pixelify Sans",sans-serif;padding:5px 4px;white-space:nowrap}
 .token[data-kind="dhat"] img{width:44px}
@@ -2104,6 +2130,11 @@ THEMES.hail={theme:'hail',place:'The Hail Mary',tray:'Locker Room',slotAttr:0,ma
   intro:'<p>Christmas night by the lake: overtime, tied <b>21–21</b>, and time for one last play. Five players are lining up across the field, their backs to us, helmets under their arms: <b>Saleb Villiams</b>, <b>Tome Bondunze</b>, <b>Ruther Burden</b>, <b>Coalson Troveland</b> and <b>Pylo Gronongai</b>. <b>Part 1</b>: work out <b>where each one is standing</b>, his <b>jersey number</b> (drop it on his back) and the color of his <b>cleats</b>.</p>',
   rules:()=>HAIL_RULES1};
 LEVELS.hail={...LEVELS.hard,theme:'hail',label:'Daily',daily:true};
+/* Day 11: the Speed Final, a speed-climbing race (climbPuzzle(), below) */
+THEMES.climb={theme:'climb',place:'The Speed Final',tray:'Gear Table',slotAttr:0,make(){return{n:5,A:[]}},
+  intro:'<p>It’s the <b>Speed Final</b>! Five climbers stand at the foot of a <b>50-foot</b> speed wall, one to a lane, every lane bolted with the <b>same route</b>, hold for hold, and a belayer behind each of them: <b>Derek Dangle</b>, <b>Colston Craggs</b>, <b>Roshawn Roper</b>, <b>Wally Walls</b> and <b>Bill Boulder</b>. The winner slaps the top in <b>6.13 seconds</b>, and the clock stops. Work out <b>who sponsors each climber</b> (drop the logo on their shirt), the color of their <b>chalk bag</b>, and <b>how high each one got</b> when the clock stopped.</p>',
+  rules:()=>CLIMB_RULES};
+LEVELS.climb={...LEVELS.hard,theme:'climb',label:'Daily',daily:true};
 /*ENGINE-END*/
 
 /* practice levels given new clue sets on 2026-12-10, answers unchanged (solved records and shared times stay valid): each clue pool is
@@ -2310,7 +2341,7 @@ const isSel=(kind,idx)=>S.sel&&S.sel.kind===kind&&S.sel.idx===idx;
 const cat=key=>S.pz.cats.find(c=>c.key===key);
 const SPRITE={student:studentSpr,organ:organSpr,tool:toolSpr,person:personSpr,pet:petSpr,buddy:buddySpr,familiar:petSpr,sub:subSpr,potion:potionSpr,animal:animalSpr,door:doorSpr,deco:decoSpr,hat:hatSpr,astro:astroSpr,planet:planetSpr,find:findSpr};
 const sprite=(kind,it)=>SPRITE[kind]?SPRITE[kind](it):null;
-const EMPTY={organ:'organ?',tool:'tool?',price:'$?',sub:'sub?',coin:'coins?',hat:'hat?',door:'door?',potion:'potion?',planet:'planet?',find:'find?',buddy:'pet?',familiar:'pet?',deco:'decor?'};
+const EMPTY={csp:'logo?',cbag:'bag?',organ:'organ?',tool:'tool?',price:'$?',sub:'sub?',coin:'coins?',hat:'hat?',door:'door?',potion:'potion?',planet:'planet?',find:'find?',buddy:'pet?',familiar:'pet?',deco:'decor?'};
 const ptagHtml=(kind,it)=>kind==='coin'?`<span class="ptag coin">${it.short}</span>`:`<span class="ptag">${it.name}</span>`;
 const TAGTOP=new Set(['student','person','pet','animal','astro']);
 function inner(kind,it,k){
@@ -2318,7 +2349,8 @@ function inner(kind,it,k){
   if(kind==='price'||kind==='coin'||kind==='dps'||kind==='rank')return ptagHtml(kind,it);
   if(kind==='height')return`<span class="htag">${it.name}</span>`;  /* a big height tag that fills its spot, easy to grab again */
   if(kind==='bplayer'||kind==='jersey'||kind==='cleat')return`<span class="sr">${it.aria||it.name}</span>`;  /* Day 10: drawn into the player's picture */
-  if(kind==='route'||kind==='mph')return`<span class="ptag">${it.name}</span>`;  /* Day 10: a route or speed chip at the receiver's feet */
+  if(kind==='route'||kind==='mph')return`<span class="ptag">${it.name}</span>`;
+  if(kind==='csp'||kind==='cbag')return`<span class="sr">${it.aria||it.name}</span>`;  /* Day 11: drawn into the climber's picture */  /* Day 10: a route or speed chip at the receiver's feet */
   if(kind==='rider')return`<span class="tag">${it.name}</span><img src="${seatedSpr(it)}" alt="" style="height:${(riderRows(it.h)*PXU).toFixed(2)}cqw;width:${(24*PXU).toFixed(2)}cqw">`;  /* name tag rides just above the head */
   if(S.pz.theme==='vet'){const sl=S.slots[k];
     if(kind==='person'){const h=sl.hat!=null?cat('hat').items[sl.hat]:null;return`<img src="${vetSpr(it,h)}" alt=""><span class="tag">${it.name}</span>`}
@@ -2383,6 +2415,7 @@ document.addEventListener('click',e=>{
   if(cls){cls.closest('.modal').classList.remove('open');restoreBoard();return}
   const clue=e.target.closest('.clue');if(clue&&S){const i=+clue.dataset.clue;S.struck.has(i)?S.struck.delete(i):S.struck.add(i);renderClues();return}
   if(!S||suppress||!S.started||S.solved)return;
+  const fl=e.target.closest('[data-ft]');if(fl&&!S.sel){place('cft',+fl.dataset.ft,+fl.closest('.slot').dataset.slot);return}  /* Day 11: a height line tapped in a climber's lane */
   const yl=e.target.closest('[data-yard]');if(yl){place('yds',+yl.dataset.yard,+yl.closest('.slot').dataset.slot);return}  /* Day 10: a yard line tapped in a receiver's lane */
   const zone=e.target.closest('.zone'),tok=e.target.closest('.token[data-drag]'),tray=e.target.closest('#tray');
   if(zone){const k=+zone.dataset.slot,kind=zone.dataset.kind,occ=S.slots[k][kind];
@@ -6764,6 +6797,418 @@ CELEBRATE.hail=({layer,actor})=>{const W=360,H=170,wrap=document.createElement('
     const cut=[T1,T2,T3,T4].find(v=>c>=v&&c<v+.4);vis.clearRect(0,0,W,H);
     if(cut!=null)dissolve(vis,buf,(c-cut)/.4);else vis.drawImage(buf,0,0);
     bubs.forEach(b=>{const on=c>=b.t0&&c<b.t1;if(!on){b.a.at(-99,-99,{o:0});return}const[x,y]=b.pos(c);b.a.at(x,y,{o:1,z:6})})}}};
+/* ---------- Day 11: The Speed Final, a speed-climbing race ----------
+   Five climbers at the foot of a 50-foot speed wall, one to a lane, lanes 1 to 5 left to right, the same route bolted into every lane
+   hold for hold. Each one has a sponsor (dropped on the blank shirt, it becomes that brand's shirt, the last name still on the upper
+   back), a chalk bag (on the hip), and a height reached when the clock stopped at 6.13 (slid up the lane, like Day 10's yards).
+   The wall: dark blue panels in 5-foot rows, the bolt holes, the route's dark red holds (big handholds, small footholds, one volume
+   near the bottom), the timing pad at the top of each lane, the start pads on the floor, and a belayer behind each climber. */
+const CFONT={A:['010','101','111','101','101'],B:['110','101','110','101','110'],C:['011','100','100','100','011'],D:['110','101','101','101','110'],E:['111','100','110','100','111'],
+  F:['111','100','110','100','100'],G:['011','100','101','101','011'],H:['101','101','111','101','101'],I:['111','010','010','010','111'],J:['001','001','001','101','010'],
+  K:['101','110','100','110','101'],L:['100','100','100','100','111'],M:['101','111','111','101','101'],N:['110','101','101','101','101'],O:['010','101','101','101','010'],
+  P:['110','101','110','100','100'],Q:['010','101','101','110','011'],R:['110','101','110','101','101'],S:['011','100','010','001','110'],T:['111','010','010','010','010'],
+  U:['101','101','101','101','111'],V:['101','101','101','101','010'],W:['101','101','111','111','101'],X:['101','101','010','101','101'],Y:['101','101','010','010','010'],
+  Z:['111','001','010','100','111'],'0':['111','101','101','101','111'],'1':['010','110','010','010','111'],'2':['110','001','010','100','111'],'3':['110','001','010','001','110'],
+  '4':['101','101','111','001','001'],'5':['111','100','110','001','110'],'6':['011','100','111','101','111'],'7':['111','001','010','010','010'],'8':['111','101','111','101','111'],
+  '9':['111','101','111','001','110'],'.':['0','0','0','0','1'],'-':['000','000','111','000','000'],'!':['1','1','1','0','1'],"'":['1','1','0','0','0'],' ':['00','00','00','00','00'],
+  ':':['0','1','0','1','0'],'?':['110','001','010','000','010'],'•':['0','0','1','0','0']};
+const cText=(R,s,x0,y0,sc,c)=>{let xx=x0;for(const ch of s.toUpperCase()){const gl=CFONT[ch]||CFONT[' '];gl.forEach((row,j)=>[...row].forEach((b,i)=>{if(b==='1')R(xx+i*sc,y0+j*sc,sc,sc,c)}));xx+=(gl[0].length+1)*sc}};
+const cTextW=(s,sc=1)=>[...s.toUpperCase()].reduce((w,ch)=>w+((CFONT[ch]||CFONT[' '])[0].length+1)*sc,0)-sc;
+/* the five, lanes 1 to 5 */
+const CLB=[
+  {name:'Derek Dangle',l:'Dangle',skin:'#f1c7a0',hair:'#6a4528',style:'messy',shoe:'#ffd23a',aria:'Derek Dangle: short, messy brown hair'},
+  {name:'Colston Craggs',l:'Craggs',skin:'#d9a273',hair:'#a8481e',style:'bun',shoe:'#3ad2ff',aria:'Colston Craggs: auburn hair tied up in a bun'},
+  {name:'Roshawn Roper',l:'Roper',skin:'#5e3826',hair:'#18110e',style:'twists',shoe:'#ff5a3a',aria:'Roshawn Roper: short black twists'},
+  {name:'Wally Walls',l:'Walls',skin:'#f8d8b8',hair:'#e2c060',style:'curly',shoe:'#a47cff',aria:'Wally Walls: curly blond hair'},
+  {name:'Bill Boulder',l:'Boulder',skin:'#a8714a',hair:'#2a1a10',style:'bald',shoe:'#4ad27a',aria:'Bill Boulder: a shaved head and a beard'}];
+/* the sponsors: each its own shirt color and logo. c/d/l: the shirt, a: the logo's color, nm: the printed name */
+const CSP=[
+  {id:'dyno',name:'Dyno-Might',c:'#d8342a',d:'#a01e18',l:'#f0584a',a:'#ffd23a',nm:'#ffd23a',aria:'Dyno-Might: a red shirt, a stick of dynamite on a yellow burst'},
+  {id:'chalk',name:'Chalk ’n’ Awe',c:'#6c3fb4',d:'#4a2688',l:'#8a62d0',a:'#ffffff',nm:'#ffffff',aria:'Chalk ’n’ Awe: a purple shirt, a white chalky handprint'},
+  {id:'jug',name:'Jug Life',c:'#13857e',d:'#0b5e59',l:'#2aa8a0',a:'#ff9b3d',nm:'#ffffff',aria:'Jug Life: a teal shirt, an orange jug hold'},
+  {id:'hang',name:'Hang-Bored',c:'#2c2e37',d:'#1b1c22',l:'#4a4d5a',a:'#ff4f9e',nm:'#ff4f9e',aria:'Hang-Bored: a charcoal shirt, a pink hangboard, fast asleep'},
+  {id:'slab',name:'Half Slab',c:'#e0a81e',d:'#a87a10',l:'#f6ca52',a:'#4a2c12',nm:'#4a2c12',aria:'Half Slab: a mustard shirt, half a brown slab of rock'}];
+const CBLANK={c:'#f2f1ec',d:'#c8c6be',l:'#ffffff',a:null,nm:'#2a2a30'};
+const CCH=[{id:'gray',name:'Gray',c:'#9aa0a8',l:'#c8cdd4',d:'#646a72'},{id:'red',name:'Dark red',c:'#8a1c22',l:'#bc3a40',d:'#561014'},{id:'orange',name:'Orange',c:'#f07c1e',l:'#ffa44e',d:'#b2560e'},
+  {id:'lime',name:'Lime green',c:'#8fd21e',l:'#bcf058',d:'#5c9410'},{id:'blue',name:'Light blue',c:'#7cc4f0',l:'#b0e2fc',d:'#4a8ec0'}].map(c=>({...c,aria:c.name+' chalk bag'}));
+const CFT=[30,35,40,45,50].map(v=>({name:v+' ft',v,aria:v+' feet'}));
+/* the wall on the board: lanes 56 px wide from x 40; the base at y 146, 50 feet at y 10 (2.72 px a foot, 13.6 px every 5 feet). CG (below) holds these, so the race can draw it smaller */
+const CLX=k=>CG.x0+CG.lw/2+CG.lw*k,CFY=ft=>CG.base-ft*CG.fp,CRX=x=>Math.round(x*CG.lw/56);
+/* the route, the same in every lane: [x from the lane's middle, feet up]. 20 handholds, 11 footholds, one volume */
+const CROUTE={hand:[[-6,3.5],[8,6],[-4,9],[12,11.5],[2,14],[16,16.5],[6,19],[-6,21.5],[8,24],[-2,26.5],[12,29],[0,31.5],[-12,34],[4,36.5],[-8,39],[8,41.5],[-4,44],[10,46.5],[-2,48],[5,49.2]],
+  foot:[[-12,1.2],[4,2.2],[-10,8],[14,13],[-2,17.5],[18,22],[0,27.5],[-14,32],[10,37],[-10,42],[2,45.5]],vol:[-17,6]};
+/* ---- the climber, from behind (30 x 54): the board's figure. pose: stand. The shirt is the sponsor's (or blank), the bag on the hip ---- */
+function cLogo(g,id,x0,y0){const R=g.r,P=g.p;
+  if(id==='dyno'){R(x0+1,y0,7,8,'#ffd23a');R(x0,y0+1,9,6,'#ffd23a');P(x0+4,y0-1,'#ffd23a');P(x0+9,y0+4,'#ffd23a');P(x0-1,y0+3,'#ffd23a');P(x0+4,y0+8,'#ffd23a');   /* the burst */
+    R(x0+1,y0+3,6,3,'#a01410');R(x0+1,y0+3,6,1,'#d83a2a');R(x0+3,y0+3,1,3,'#3a1a10');R(x0+5,y0+3,1,3,'#3a1a10');P(x0+7,y0+2,'#3a1a10');P(x0+8,y0+1,'#ffffff');P(x0+8,y0,'#ff8a1a')}   /* a stick of dynamite, the fuse lit */
+  else if(id==='chalk'){const w='#ffffff';R(x0+2,y0+4,5,4,w);R(x0+2,y0+1,1,3,w);R(x0+3,y0,1,4,w);R(x0+4,y0,1,4,w);R(x0+5,y0+1,1,3,w);R(x0+7,y0+4,1,2,w);P(x0+6,y0+5,w);   /* a chalky hand */
+    P(x0,y0+1,'#d8ccf0');P(x0+8,y0+1,'#d8ccf0');P(x0+8,y0+7,'#d8ccf0');P(x0,y0+6,'#d8ccf0');P(x0+3,y0+5,'#d8ccf0')}
+  else if(id==='jug'){const o='#ff9b3d';R(x0+1,y0+1,7,6,o);R(x0,y0+2,9,4,o);R(x0+2,y0,5,1,o);R(x0+2,y0+3,5,2,'#9a4a10');R(x0+2,y0+3,5,1,'#5a2a08');R(x0+2,y0+1,3,1,'#ffc488');P(x0+4,y0+6,'#5a2a08')}   /* a big jug, its incut */
+  else if(id==='hang'){const p='#ff4f9e';R(x0-1,y0+3,11,5,p);R(x0-1,y0+3,11,1,'#ff8ac0');R(x0,y0+5,2,2,'#1b1c22');R(x0+3,y0+5,3,2,'#1b1c22');R(x0+7,y0+5,2,2,'#1b1c22');   /* a hangboard, its pockets */
+    R(x0+5,y0-1,3,1,'#ffffff');P(x0+6,y0,'#ffffff');R(x0+5,y0+1,3,1,'#ffffff');P(x0+2,y0+1,'#ffffff');P(x0+3,y0+1,'#ffffff');P(x0+2,y0+2,'#ffffff')}   /* zZ */
+  else if(id==='slab'){const b='#4a2c12',l='#7a4a20';R(x0+2,y0,5,1,b);R(x0+1,y0+1,7,1,b);R(x0,y0+2,9,6,b);R(x0+1,y0+1,3,1,l);R(x0,y0+2,2,2,l);   /* a dome of rock, split down the middle */
+    R(x0+5,y0,4,8,'#e0a81e');R(x0+5,y0,1,8,'#a87a10');P(x0+3,y0+4,l);P(x0+2,y0+6,l);R(x0,y0+8,5,1,'#a87a10')}}   /* a slab of rock, split down the middle: half of it */
+function cHair(g,cl,front){const R=g.r,P=g.p,h=cl.hair,hL=shade(h,.28),hD=shade(h,-.25),sk=cl.skin;
+  if(cl.style==='messy'){R(10,1,10,9,h);R(9,3,12,6,h);P(10,0,h);P(13,0,h);P(17,0,h);P(19,1,h);for(const[x,y]of[[11,2],[14,1],[16,3],[12,5],[18,5],[15,6]])P(x,y,hL);if(!front)R(10,9,10,2,h);P(11,10,hD);P(17,10,hD)}
+  else if(cl.style==='bun'){R(10,2,10,9,h);R(9,4,12,5,h);R(13,-2,5,4,h);R(12,-1,7,2,h);P(14,-2,hL);P(15,-1,hL);R(12,2,6,1,hD);for(const[x,y]of[[11,4],[16,5],[18,7],[12,7]])P(x,y,hL)}
+  else if(cl.style==='twists'){R(10,1,10,9,h);R(9,3,12,6,h);for(let x=10;x<20;x+=2)for(let y=1;y<10;y+=2)P(x+(y%4?1:0),y,hL);P(9,2,h);P(20,2,h);if(!front)R(10,9,10,1,h)}
+  else if(cl.style==='curly'){R(10,1,10,9,h);R(9,2,12,7,h);R(8,4,14,4,h);for(const[x,y]of[[9,1],[12,0],[15,0],[18,1],[21,3],[8,3],[8,8],[21,8]])P(x,y,h);for(const[x,y]of[[10,2],[13,1],[16,2],[19,3],[11,5],[14,4],[17,5],[20,6],[9,6],[12,7],[15,8],[18,8]])P(x,y,hL)}
+  else{R(10,2,10,8,sk);R(9,4,12,5,sk);R(11,1,8,1,sk);R(10,2,10,1,shade(sk,.12));P(12,3,shade(sk,.35));P(13,3,shade(sk,.35));P(12,4,shade(sk,.2));   /* shaved: the shine */
+    for(let x=10;x<20;x+=2)P(x,8,shade(sk,-.14));if(!front){R(9,9,2,3,h);R(19,9,2,3,h)}}}   /* the beard, showing past the jaw */
+function cClimberGrid(ci,sp,bag){const cl=CLB[ci],S=sp!=null?CSP[sp]:CBLANK,g=grid(30,56,2),R=g.r,P=g.p,sk=cl.skin,skD=shade(sk,-.2),skL=shade(sk,.14);
+  const pn='#30323c',pnD='#202128',pnL='#4a4d5a',hb='#2a2c34',hp='#3b7ad6';
+  /* legs in climbing pants, then shoes: lace-free slippers, the rubber up over the toe */
+  R(8,34,14,6,pn);R(8,40,6,9,pn);R(16,40,6,9,pn);R(8,34,1,15,pnD);R(21,34,1,15,pnD);R(13,40,1,9,pnD);R(16,40,1,9,pnD);R(10,36,1,12,pnL);R(18,36,1,12,pnL);R(8,47,6,1,pnD);R(16,47,6,1,pnD);
+  for(const x of[7,16]){R(x,49,7,3,'#1c1c22');R(x,49,7,1,cl.shoe);R(x+1,50,5,1,shade(cl.shoe,-.25));R(x,52,7,1,'#0c0c10');P(x+3,51,'#3a3a44')}
+  /* the harness: leg loops, the rear risers */
+  R(8,41,6,2,hb);R(16,41,6,2,hb);R(8,41,6,1,hp);R(16,41,6,1,hp);for(let y=35;y<41;y++){P(10,y,hb);P(19,y,hb)}
+  /* the shirt: shoulders, short sleeves, the back, a fold down the spine and under the shoulder blades */
+  R(7,13,16,2,S.c);R(4,15,22,6,S.c);R(6,15,18,19,S.c);R(5,14,20,1,S.c);
+  R(6,21,1,13,S.d);R(23,21,1,13,S.d);R(4,20,3,1,S.d);R(23,20,3,1,S.d);R(8,14,14,1,S.l);R(5,15,3,1,S.l);R(22,15,3,1,S.l);
+  for(let y=26;y<33;y+=2)P(15,y,S.d);P(9,24,S.d);P(10,25,S.d);P(20,24,S.d);P(19,25,S.d);R(6,32,18,1,S.d);
+  if(S.a)cLogo(g,CSP[sp].id,11,23);   /* the sponsor's logo, under the name */
+  /* arms at the sides, hands white with chalk */
+  R(3,21,3,9,sk);R(24,21,3,9,sk);R(3,21,1,9,skD);R(26,21,1,9,skD);R(4,22,1,6,skL);R(25,22,1,6,skL);
+  R(3,30,3,3,sk);R(24,30,3,3,sk);R(3,31,3,2,'#f2eee6');R(24,31,3,2,'#f2eee6');P(4,30,'#f2eee6');P(25,30,'#f2eee6');
+  /* the waist belt, its padding, the haul loop, gear loops */
+  R(6,33,18,2,hb);R(6,33,18,1,hp);R(14,32,2,2,'#1a1a20');P(7,35,hb);P(8,36,hb);P(22,35,hb);P(21,36,hb);
+  /* the chalk bag on the back of the belt: chalk dusting the rim, the brush in its holder, a drawcord */
+  if(bag!=null){const b=CCH[bag];R(12,34,6,8,b.c);R(13,42,4,1,b.c);R(12,35,1,7,b.d);R(17,35,1,7,b.d);R(13,35,4,1,b.l);R(12,39,6,1,b.d);R(13,40,1,2,b.l);
+    R(12,34,6,1,'#f6f4ee');P(13,33,'#f6f4ee');P(16,33,'#f6f4ee');R(18,35,1,4,'#e8e2d0');P(18,34,'#8a5a2a');P(11,36,'#e8e2d0')}
+  /* neck, ears, head */
+  R(12,11,6,3,skD);R(13,12,4,1,sk);R(10,3,10,9,sk);R(9,5,12,5,sk);P(9,6,skD);P(20,6,skD);P(8,6,sk);P(21,6,sk);P(8,7,skD);P(21,7,skD);
+  cHair(g,cl,false);
+  return g}
+const cBackSpr=(ci,sp,bag)=>spr('cb'+ci+'_'+sp+'_'+bag,()=>{const g=cClimberGrid(ci,sp,bag),c=hCanvas(g,'#141018');return c.toDataURL()});
+/* tray icons: the sponsor's shirt, folded, front on; a chalk bag */
+const cShirtSpr=it=>spr('cs'+it.id,()=>{const g=grid(22,19),R=g.r,P=g.p;R(5,1,12,18,it.c);R(0,2,6,6,it.c);R(16,2,6,6,it.c);R(8,0,6,2,it.d);R(9,1,4,2,shade(it.d,-.2));
+  R(0,7,5,1,it.d);R(17,7,5,1,it.d);R(5,1,1,18,it.d);R(16,1,1,18,it.d);R(6,1,2,1,it.l);R(14,1,2,1,it.l);R(5,18,12,1,it.d);cLogo(g,it.id,7,7);return toImg(g)});
+const cBagSpr=b=>spr('cg'+b.id,()=>{const g=grid(14,17),R=g.r,P=g.p;R(2,3,10,12,b.c);R(3,15,8,1,b.c);R(2,4,1,11,b.d);R(11,4,1,11,b.d);R(3,4,8,1,b.l);R(2,9,10,1,b.d);R(4,10,1,4,b.l);
+  R(1,2,12,2,'#f6f4ee');R(2,1,10,1,'#f6f4ee');R(3,0,2,1,'#ffffff');R(8,0,3,1,'#ffffff');R(12,4,2,6,'#e8e2d0');R(12,2,2,2,'#8a5a2a');R(0,6,2,3,'#2a2c34');P(6,1,'#d8d2c4');return toImg(g)});
+SPRITE.csp=cShirtSpr;SPRITE.cbag=cBagSpr;
+LOGO.climb=()=>spr('clogo',()=>{const g=grid(16,13),R=g.r,P=g.p;R(2,1,12,9,'#b0141c');R(1,3,14,5,'#b0141c');R(4,10,8,2,'#b0141c');R(6,12,4,1,'#b0141c');R(3,1,8,2,'#e0383c');R(2,3,3,2,'#e0383c');
+  R(10,7,4,3,'#7a0a10');R(7,5,2,2,'#2a0a0a');P(7,5,'#5a1a1a');return toImg(g)});
+/* ---- outdoors: the sky, the snow-capped mountains, the pines, then the wall ---- */
+const cHash=(i,s)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)};
+/* a range of peaks across the width: each column takes its ridge from the nearest peak, lit from the left; snow down from the top,
+   running further down the gullies; rock streaked below. P: peaks [x, y, slope, snow depth] in pixels */
+function cRange(R,W,P,base,c,seed){
+  for(let x=0;x<W;x++){let best=1e9,bp=null;for(const p of P){const y=p[1]+Math.abs(x-p[0])*p[2]+(cHash(x,seed)-.5)*1.6+Math.sin(x*.23+seed)*1.3;if(y<best){best=y;bp=p}}
+    if(best>=base)continue;const top=Math.round(best),lit=x<bp[0]+(cHash(bp[0],seed)-.5)*4,snow=Math.round(bp[1]+bp[3]+(cHash(x>>1,seed+9)-.5)*5+(lit?2:-1)+Math.sin(x*.5+seed)*2),
+      gully=cHash(x>>1,seed+3)<.3?Math.round(4+cHash(x,seed+4)*10):0;
+    const sL=lit?c.sl:c.sd,rL=lit?c.rl:c.rd;
+    if(snow>top){R(x,top,1,Math.min(snow,base)-top,sL);if(snow+gully>snow&&snow<base)R(x,snow,1,Math.min(gully,base-snow),lit?c.sd:shade(c.sd,-.08))}
+    const r0=Math.max(top,snow+gully);if(r0<base){R(x,r0,1,base-r0,rL);for(let y=r0+2;y<base;y+=3)if(cHash(x*13+y,seed)<.18)R(x,y,1,2,shade(rL,-.14));else if(cHash(x*7+y,seed+2)<.06)R(x,y,1,1,c.sd)}
+    R(x,top,1,1,lit?'#ffffff':shade(sL,.06))}}
+function cPine(R,x,b,h,c,snow){x=Math.round(x);b=Math.round(b);   /* a pine: tiers of boughs, snow along their tops, a lit left edge */
+  R(x,b-2,1,2,'#4a3020');const tiers=Math.max(2,Math.round(h/5));
+  for(let j=0;j<h;j++){const tier=Math.floor(j/(h/tiers)),jj=j-tier*h/tiers,w=Math.max(0,Math.round((tier+1)*(h/tiers)*.28+jj*.35)-1);
+    const y=b-2-h+j;R(x-w,y,2*w+1,1,c.d);if(w>0)R(x-w,y,Math.ceil(w/2),1,c.l);if(snow&&jj<1&&j>0)R(x-w,y,w+1,1,'#eef4f8')}
+  R(x,b-2-h-1,1,1,c.d)}
+/* the scene behind the wall: hz is the line where the trees meet the ground */
+function cScenery(R,W,H,hz,seed=1){
+  for(let y=0;y<H;y++){const u=Math.min(1,y/(hz*.95));R(0,y,W,1,`rgb(${Math.round(lerp(38,170,u))},${Math.round(lerp(104,214,u))},${Math.round(lerp(196,246,u))})`)}
+  /* the clouds */
+  for(const[cx,cy,cw]of[[W*.18,hz*.12,22],[W*.72,hz*.07,30],[W*.47,hz*.2,16]]){R(cx,cy,cw,3,'#ffffff');R(cx+3,cy-2,cw*.5,2,'#ffffff');R(cx+cw*.45,cy-3,cw*.3,3,'#ffffff');R(cx+2,cy+3,cw-3,1,'#d8eaf8')}
+  const s=hz/146;
+  cRange(R,W,[[W*.05,18*s,.95,12*s],[W*.27,30*s,1.1,10*s],[W*.5,10*s,.85,16*s],[W*.74,24*s,1.05,12*s],[W*.95,14*s,.9,13*s]],hz,{sl:'#f4f9ff',sd:'#c4d6ec',rl:'#8ea4c2',rd:'#6a82a6'},seed);
+  cRange(R,W,[[W*.0,52*s,.9,14*s],[W*.2,66*s,1.2,8*s],[W*.42,58*s,1.0,10*s],[W*.64,70*s,1.15,8*s],[W*.86,50*s,.95,14*s],[W*1.02,60*s,1,10*s]],hz,{sl:'#ffffff',sd:'#bccde4',rl:'#5c6c86',rd:'#3c4a62'},seed+5);
+  /* the pines: a far row in the haze, then a near row, snow on the boughs */
+  for(let x=-2;x<W+4;x+=3+Math.floor(cHash(x,seed+11)*3))cPine(R,x,hz-6*s,Math.round((8+cHash(x,seed+12)*8)*s),{d:'#3a6a62',l:'#5a8a80'},true);
+  for(let x=0;x<W+6;x+=5+Math.floor(cHash(x,seed+13)*4))cPine(R,x,hz+1,Math.round((14+cHash(x,seed+14)*12)*s),{d:'#163a2c',l:'#2a5a42'},true);
+  R(0,hz,W,H-hz,'#e8f0f6');for(let x=0;x<W;x+=2)R(x,hz,1,1,'#c8d8e8')}
+/* the wall's size and place: the board's, or the race's (drawn a little smaller, so the crowd fits in front) */
+const CG={x0:40,lw:56,base:146,fp:2.72};
+/* the holds, the IFSC kind: a red starfish handhold, a little round foothold */
+const CSTAR=['....#....','...###...','#..###..#','.#######.','..#####..','..#####..','.###.###.','.##...##.','.#.....#.'],CSTAR_S=['...#...','..###..','#######','.#####.','..###..','.##.##.','.#...#.'],CFOOT=['.##.','####','####','.##.'];
+function cHold(R,x,y,kind,lit=0){const pat=kind==='h'?(CG.fp<2.4?CSTAR_S:CSTAR):CFOOT,w=pat[0].length,h=pat.length,x0=Math.round(x-w/2),y0=Math.round(y-h/2),on=(i,j)=>j>=0&&j<h&&i>=0&&i<w&&pat[j][i]==='#';
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(on(i,j)&&!on(i+1,j+1))R(x0+i+1,y0+j+1,1,1,'rgba(40,50,70,.28)');   /* its shadow on the wall */
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(on(i,j))R(x0+i,y0+j,1,1,!on(i,j-1)||!on(i-1,j)?(lit?'#ff8a8e':'#f0505a'):!on(i,j+1)||!on(i+1,j)?'#8a0e14':'#d42028');
+  R(x0+(w>>1),y0+(h>>1),1,1,'#3a0608')}   /* the bolt */
+function cCrowd(R,x0,x1,y0,y1,seed,t=0){const r=rngFrom(seed),cols=['#d8342a','#6c3fb4','#13857e','#2c2e37','#e0a81e','#f2f1ec','#3a5a9a','#1e1e26','#8a8f9a','#c8602a'],sks=['#f1c7a0','#d9a273','#a8714a','#6b4430','#f8dcc4','#5e3826'];
+  for(let y=y0;y<y1;y+=6)for(let x=x0+((y/6)%2?2:0);x<x1;x+=4){const c=cols[ri(r,cols.length)],s=sks[ri(r,6)],up=t&&r()<.25&&Math.floor(t*4+x*.3+y)%2;
+    R(x,y+2,3,4,c);R(x,y,3,2,s);R(x,y,3,1,r()<.5?'#2a1a10':shade(s,-.3));if(up){R(x-1,y-2,1,3,s);R(x+3,y-2,1,3,s)}}}
+function cBelayer(R,x,y,f=0,pull=0){   /* a belayer, from behind: staff jacket, beanie, gloves, the rope through the device at the waist (x: the middle, y: the feet) */
+  const sk='#c8906a',tee='#16181f',p='#3a3e4a';R(x-4,y-14,3,14,p);R(x+1,y-14,3,14,p);R(x-4,y-14,1,14,'#2a2d38');R(x-5,y-1,4,1,'#0c0c10');R(x+1,y-1,4,1,'#0c0c10');
+  R(x-5,y-27,10,14,tee);R(x-6,y-26,12,4,tee);R(x-5,y-25,10,1,'#2a2d38');R(x-5,y-19,10,1,'#c8ccd4');R(x-5,y-18,10,1,'#6a7080');
+  R(x-5,y-14,10,2,'#2a2c34');R(x-5,y-14,10,1,'#e8b730');
+  R(x-3,y-33,6,6,sk);R(x-4,y-34,8,3,'#1b2742');R(x-3,y-35,6,1,'#1b2742');R(x-1,y-36,2,1,'#e8b730');R(x-1,y-29,2,2,shade(sk,-.2));
+  const g='#d8c8a0';R(x+5,y-24,2,7,tee);R(x+5,y-17+pull,2,2,g);R(x-7,y-25,2,6-pull,tee);R(x-7,y-29-pull,2,3,g)}
+const CROPE=['#e8a800','#1a8ad8','#e0407a','#3aa83a','#f07c1e'];
+/* the wall: white panels on a steel frame, a seam every 5 feet and down each lane's quarters, the bolt holes, the route in every lane,
+   the timing pads along the top under the banner, the lane numbers, the start pads on the stage. o.bg false: the wall alone */
+function paintClimbWall(R,o={}){const W=360,H=170,{x0,lw,base}=CG,x1=x0+5*lw,top=Math.round(CFY(50))-8;
+  if(o.bg!==false)cScenery(R,W,H,base,1);
+  /* the frame: steel trusses up each side and behind, the bracing */
+  for(const fx of[x0-6,x1+1]){R(fx,top-4,5,base-top+4,'#7a808c');R(fx+1,top-4,1,base-top+4,'#a8aeb8');R(fx+4,top-4,1,base-top+4,'#4a505c');
+    for(let y=top;y<base;y+=10){cLine(R,fx+1,y,fx+4,y+10,1,'#5a606c')}}
+  /* the panels */
+  for(let y=top;y<base;y++){const u=(y-top)/(base-top);R(x0,y,x1-x0,1,u<.5?'#f2f4f7':'#eceff3')}
+  for(let ft=0;ft<=50;ft+=5){const y=Math.round(CFY(ft));R(x0,y,x1-x0,1,'#cfd4dc')}
+  for(let k=0;k<5;k++){const a=x0+lw*k;R(a+Math.round(lw/2),top,1,base-top,'#dde1e7');R(a+Math.round(lw/4),top,1,base-top,'#e2e5ea');R(a+Math.round(3*lw/4),top,1,base-top,'#e2e5ea')}
+  for(let y=top+3;y<base-1;y+=4)for(let x=x0+2+((y>>2)%2?2:0);x<x1;x+=4)R(x,y,1,1,'#c8ced8');
+  for(let k=1;k<5;k++){const x=x0+lw*k;R(x-1,top,2,base-top,'#9aa2ae')}
+  R(x0,top,1,base-top,'#b8bec8');R(x1-1,top,1,base-top,'#b8bec8');
+  /* the banner along the top, the timing pads, the anchors */
+  R(x0-6,top-12,x1-x0+12,9,'#1b2742');R(x0-6,top-12,x1-x0+12,1,'#3a4a6a');R(x0-6,top-4,x1-x0+12,1,'#0e1424');
+  for(let k=0;k<5;k++){const a=x0+lw*k+lw/2;cText(R,'SPEED',a-Math.floor(cTextW('SPEED')/2),top-10,1,k%2?'#ffffff':'#ffd23a')}
+  for(let k=0;k<5;k++){const cx=CLX(k),lit=o.pads&&o.pads[k],py=top+2;R(cx-6,py,13,9,'#0e1018');R(cx-5,py+1,11,7,lit?'#3aff7a':'#2a2e3a');R(cx-5,py+1,11,1,lit?'#b8ffd0':'#4a4e5a');R(cx-1,py+9,3,2,'#0e1018');
+    R(cx-2,top-2,5,2,'#8a8f9a');R(cx-1,top-3,3,1,'#c8ccd4')}
+  /* the route, the same in every lane: the volume, the footholds, the handholds */
+  for(let k=0;k<5;k++){const cx=CLX(k),[vx,vf]=CROUTE.vol,vy=Math.round(CFY(vf)),vw=Math.round(12*lw/56);
+    R(cx+CRX(vx)-vw/2,vy-6,vw,10,'#c4c9d2');R(cx+CRX(vx)-vw/2+1,vy-7,vw-2,1,'#dfe3e8');R(cx+CRX(vx)-vw/2,vy-6,3,10,'#a8aeb8');R(cx+CRX(vx)-vw/2,vy+4,vw,1,'#8a909c');
+    for(const[hx,hf]of CROUTE.foot)cHold(R,cx+CRX(hx),CFY(hf),'f');for(const[hx,hf]of CROUTE.hand)cHold(R,cx+CRX(hx),CFY(hf),'h')}
+  /* the lane numbers */
+  for(let k=0;k<5;k++){const a=x0+lw*k;R(a+3,base-13,9,9,'#1b2742');cText(R,String(k+1),a+6,base-11,1,'#ffffff')}
+  /* the base of the wall, then the stage: dark matting, the start pads lit red (green at the go) */
+  R(x0-6,base-4,x1-x0+12,4,'#1b2742');R(x0-6,base-4,x1-x0+12,1,'#3a4a6a');
+  const sb=Math.min(H,base+(o.stage||24));for(let y=base;y<sb;y++)R(x0-24,y,x1-x0+48,1,y<base+2?'#5a606c':y<base+12?'#3a3e4a':'#30343e');
+  for(let x=x0-20;x<x1+20;x+=24)R(x,base+5,12,1,'#454a56');
+  for(let k=0;k<5;k++){const cx=CLX(k);R(cx-10,base+2,21,4,'#1c1e26');R(cx-10,base+2,21,1,'#4a4e5a');R(cx-9,base+5,19,1,o.go?'#3aff7a':'#ff3a3a')}
+  /* the ropes: each from its anchor at the top, one strand down to the climber, one to the belayer */
+  if(o.ropes!==false)for(let k=0;k<5;k++){const cx=CLX(k),col=CROPE[k],dk=shade(col,-.3),ay=top-1;
+    const ty=o.tie?o.tie[k]:128;for(let y=ay;y<ty;y++)R(cx,y,1,1,(y>>1)%3?col:dk);
+    const bx=cx+20,by=base-12;for(let y=ay;y<by;y++){const x=Math.round(cx+1+(bx-cx-1)*(y-ay)/(by-ay));R(x,y,1,1,(y>>1)%3?col:dk)}}
+  if(o.belayers!==false)for(let k=0;k<5;k++)cBelayer(R,CLX(k)+21,169,0,o.pull?o.pull(k):0)}
+SCENE.climb=()=>{const pt=painter();paintClimbWall(pt.R);pt.flush()};
+/* the board: a dot in each lane to slide to a height (or tap a height line); the sponsor and the bag drop onto the climber */
+LAYOUT.climb=(k,z)=>{const s=S.slots[k],c=CLB[k],j=s.cft,y=j!=null?CFY(CFT[j].v):86,sp=s.csp!=null?CSP[s.csp]:CBLANK;
+  const lines=CFT.map((d,i)=>`<button class="cyl" data-ft="${i}" style="top:${(CFY(d.v)/170*100).toFixed(2)}%" aria-label="${c.name}: reached ${d.v} feet"></button>`).join('');
+  return`${lines}<button class="cdot${j==null?' unset':''}" data-cdot="${k}" style="top:${(y/170*100).toFixed(2)}%" aria-label="${c.name}’s height: ${j!=null?CFT[j].v+' feet':'not set'}. Drag up or down, or tap a height line">${j!=null?CFT[j].v:'?'}</button>`+
+    `<div class="cfig"><img src="${cBackSpr(k,s.csp,s.cbag)}" alt=""><span class="cnm" style="color:${sp.nm}">${c.l.toUpperCase()}</span>${z(k,'csp')}${z(k,'cbag')}</div><div class="badge cname">${c.l}</div>`};
+/* the heights, drawn over the wall: "30 FT" ... down the left edge, a tick at every height in every lane, and the height set */
+function cHeights(){const l=$('line'),cv=document.createElement('canvas');cv.className='cmarks';cv.width=360;cv.height=170;l.prepend(cv);
+  const x=cv.getContext('2d'),R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)};
+  CFT.forEach((d,i)=>{const y=Math.round(CFY(d.v));R(14,y-4,20,9,'rgba(14,22,44,.88)');R(34,y,6,1,'rgba(14,22,44,.88)');cText(R,String(d.v),15,y-2,1,'#fff3c4');cText(R,'FT',24,y-2,1,'#7cc4f0')});
+  S.slots.forEach((s,k)=>{const cx=CLX(k);CFT.forEach(d=>{const y=Math.round(CFY(d.v));R(cx-27,y,5,1,'rgba(27,39,66,.7)');R(cx+23,y,5,1,'rgba(27,39,66,.7)')});
+    if(s.cft!=null){const y=Math.round(CFY(CFT[s.cft].v));for(let xx=cx-26;xx<cx+27;xx+=3)R(xx,y,2,1,'#1f6ae0');R(cx-27,y-1,2,3,'#1f6ae0');R(cx+26,y-1,2,3,'#1f6ae0')}})}
+/* the dots: slide one up or down its lane and it snaps to the nearest height */
+let cDrag=null;
+document.addEventListener('pointerdown',e=>{const d=e.target.closest('.cdot');if(!d||!S||!S.started||S.solved)return;e.preventDefault();cDrag={k:+d.dataset.cdot,el:d,y:e.clientY,moved:false}},{capture:true});
+document.addEventListener('pointermove',e=>{if(!cDrag)return;if(Math.abs(e.clientY-cDrag.y)>4)cDrag.moved=true;if(!cDrag.moved)return;e.preventDefault();
+  const r=$('scene').getBoundingClientRect(),sy=(e.clientY-r.top)/r.height*170;let best=0;CFT.forEach((d,i)=>{if(Math.abs(CFY(d.v)-sy)<Math.abs(CFY(CFT[best].v)-sy))best=i});
+  cDrag.j=best;cDrag.el.style.top=(Math.max(CFY(50)-6,Math.min(100,sy))/170*100)+'%';cDrag.el.textContent=CFT[best].v},{passive:false});
+document.addEventListener('pointerup',()=>{if(!cDrag)return;const d=cDrag;cDrag=null;if(d.moved&&d.j!=null){suppress=true;setTimeout(()=>suppress=false,0);place('cft',d.j,d.k)}});
+document.addEventListener('pointercancel',()=>{if(cDrag){cDrag=null;render()}});
+/* the answer, lane by lane: [sponsor, chalk bag, height] */
+const CLIMB_SOL=[[2,2,1],[0,4,4],[4,0,2],[3,3,0],[1,1,3]].map(([csp,cbag,cft])=>({csp,cbag,cft}));
+/* nine clues, each with its check (s: lane by lane) so the uniqueness test can read them: one answer, none redundant, no subject used
+   twice, no two of a kind comparing against the same thing. Chosen with the step-by-step solve simulation at about 7 minutes (Hard). */
+const CLIMB_CLUES=(()=>{const at=(s,k,v)=>s.findIndex(x=>x[k]===v),ft=(s,r)=>r<0?-99:CFT[s[r].cft].v;return[
+  {t:'The climber sponsored by <b>Half Slab</b> is in the <b>middle lane</b>.',f:s=>at(s,'csp',4)===2},
+  {t:'The climber with the <b>gray chalk bag</b> is climbing <b>next to</b> the climber sponsored by <b>Hang-Bored</b>.',f:s=>Math.abs(at(s,'cbag',0)-at(s,'csp',3))===1},
+  {t:'Of <b>Craggs</b> and <b>Walls</b>, one reached <b>50 feet</b> and the other has the <b>lime green chalk bag</b>.',f:s=>{const a=at(s,'cft',4),b=at(s,'cbag',3);return a!==b&&[1,3].includes(a)&&[1,3].includes(b)}},
+  {t:'The climber sponsored by <b>Jug Life</b> has either the <b>orange</b> or the <b>lime green chalk bag</b>.',f:s=>[2,3].includes(s[at(s,'csp',2)].cbag)},
+  {t:'The climber sponsored by <b>Hang-Bored</b> reached <b>30 feet</b>.',f:s=>at(s,'csp',3)===at(s,'cft',0)},
+  {t:'The climber sponsored by <b>Dyno-Might</b> is climbing <b>directly to the left of</b> the climber who reached <b>40 feet</b>.',f:s=>at(s,'csp',0)+1===at(s,'cft',2)},
+  {t:'The climber who reached <b>45 feet</b> is climbing <b>somewhere to the right of</b> <b>Walls</b>.',f:s=>at(s,'cft',3)>3},
+  {t:'The climber with the <b>dark red chalk bag</b> climbed <b>exactly 10 feet higher than</b> <b>Dangle</b>.',f:s=>ft(s,at(s,'cbag',1))===ft(s,0)+10},
+  {t:'The climber with the <b>light blue chalk bag</b> climbed <b>exactly 5 feet higher than</b> <b>Boulder</b>.',f:s=>ft(s,at(s,'cbag',4))===ft(s,4)+5}]})();
+const CLIMB_RULES='The lanes go <b>left to right</b>, <b>lane 1</b> to <b>lane 5</b>, and each climber stays in their own lane. Each one has a different <b>sponsor</b> (drop it on their shirt), a different <b>chalk bag</b> (drop it on their hip), and reached a different <b>height</b> (30, 35, 40, 45 or 50 feet) when the winner’s clock stopped.<ul>'+
+  '<li><b>Height</b>: tap a height line in a climber’s lane, or slide their dot up the wall. The number on the dot is how many feet they reached.</li>'+
+  '<li><b>The middle lane</b>: lane 3. <b>Next to</b>: in the lane directly to the left or right.</li>'+
+  '<li><b>Directly to the left of</b>: in the very next lane to the left. <b>Somewhere to the right of</b>: in any lane further right.</li>'+
+  '<li><b>Higher</b> is about feet reached. <b>Exactly 10 feet higher</b>: two height lines further up.</li></ul>';
+function climbPuzzle(d){const T=THEMES.climb;
+  return{id:d.id,label:d.label,level:null,theme:'climb',place:T.place,tray:T.tray,anchor:null,stage:0,
+    cats:[{key:'csp',label:'Sponsors',aria:'sponsor',items:CSP},{key:'cbag',label:'Chalk bags',aria:'chalk bag',items:CCH},{key:'cft',label:'Heights',aria:'height',items:CFT,noTray:true}],
+    slots:CLB.map(c=>c.name),fixed:[0,1,2,3,4],sol:CLIMB_SOL,checks:null,gen:null,tables:null,logo:LOGO.climb(),intro:T.intro,rules:T.rules(),post:cHeights,
+    clues:CLIMB_CLUES.map(c=>c.t),
+    hints:{mega:['<b>Roper</b> is sponsored by <b>Half Slab</b>, and has the <b>gray chalk bag</b>.','<b>Craggs</b> reached <b>50 feet</b>.'],
+      mini:['<b>Walls</b> is sponsored by either <b>Hang-Bored</b> or <b>Jug Life</b>.','<b>Boulder</b> reached either <b>40</b> or <b>45 feet</b>.']}}}
+
+/* ---------- Day 11's celebration: the arena and its crowd, "Climbers ready… attention…", 3, 2, 1, the race (every climber the same
+   moves, hold for hold), the winner slapping the top pad at 6.13, everyone lowered off, then the podium ---------- */
+const cLine=(R,x0,y0,x1,y1,w,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let s=0;s<=n;s++){const x=x0+(x1-x0)*s/n,y=y0+(y1-y0)*s/n;R(Math.round(x-w/2+.01),Math.round(y-w/2+.01),w,w,c)}};
+/* the route's handholds in order, then the top pad: the hands take them in turn, left, right, left */
+const CHOLDS=[...CROUTE.hand,[0,50.4]];
+/* where a climber's hands, hips and feet are when their top hand is h feet up: the same for every lane, so the moves are identical */
+function cBody(k,h){const cx=CLX(k),P=i=>{const[x,f]=CHOLDS[Math.max(0,Math.min(CHOLDS.length-1,i))];return[cx+CRX(x),CFY(f)]};
+  let A,B,u=0;if(h<=CHOLDS[1][1]){A=P(0);B=P(1)}else{let i=2;while(i<CHOLDS.length-1&&CHOLDS[i][1]<=h)i++;u=Math.min(1,(h-CHOLDS[i-1][1])/(CHOLDS[i][1]-CHOLDS[i-1][1]));
+    const a=P(i-2),b=P(i),arc=Math.sin(Math.PI*u)*3;A=[lerp(a[0],b[0],u)+(b[0]>a[0]?-arc:arc),lerp(a[1],b[1],u)];B=P(i-1)}
+  const top=Math.min(A[1],B[1]),hip=[cx+((A[0]+B[0])/2-cx)*.55,Math.min(CG.base-3,top+17)],sw=Math.sin(h*1.7);
+  return{A,B,hip,u,feet:[[hip[0]-3+sw,Math.min(CG.base+5,hip[1]+9+2*sw)],[hip[0]+3+sw,Math.min(CG.base+5,hip[1]+9-2*sw)]]}}
+/* a climber at race scale (about 27 px tall), from behind. mode: climb (from cBody), sit (being lowered), top (the winner's fist pump), stand */
+function cMini(R,k,h,mode,t,sp,bag){const cl=CLB[k],S=sp!=null?CSP[sp]:CBLANK,sk=cl.skin,skD=shade(sk,-.2),pn='#30323c',cx=CLX(k);
+  let b;if(mode==='climb'||mode==='top')b=cBody(k,h);
+  else{const y=mode==='stand'?CG.base-5:Math.min(CG.base-5,CFY(h)+12);b={hip:[cx,y],A:mode==='sit'?[cx-1,y-17]:[cx-6,y-2],B:mode==='sit'?[cx+1,y-19]:[cx+6,y-2],
+    feet:mode==='sit'?[[cx-5,y+5],[cx+5,y+6]]:[[cx-2,CG.base+5],[cx+3,CG.base+5]]}}
+  if(mode==='top'){const f=Math.floor(t*6)%2;b.B=[b.hip[0]+9,b.hip[1]-21-f*2]}
+  const[hx,hy]=b.hip,sy=hy-9;   /* shoulders */
+  /* legs, the knees out; climbing slippers */
+  b.feet.forEach(([fx,fy],i)=>{const kx=(hx+fx)/2+(i?2:-2),ky=(hy+fy)/2;cLine(R,hx+(i?1:-1),hy,kx,ky,2,pn);cLine(R,kx,ky,fx,fy-1,2,pn);R(Math.round(fx)-1,Math.round(fy)-1,3,2,'#1c1c22');R(Math.round(fx)-1,Math.round(fy)-1,3,1,cl.shoe)});
+  /* the shirt, the harness, the bag */
+  R(hx-3,sy,7,9,S.c);R(hx-4,sy+1,9,3,S.c);R(hx-3,sy,1,9,S.d);R(hx+3,sy,1,9,S.d);R(hx-2,sy,5,1,S.l);if(S.a)R(hx-1,sy+4,3,2,S.a);R(hx-2,sy+1,5,1,S.nm);
+  R(hx-3,hy-1,7,2,'#2a2c34');R(hx-3,hy-1,7,1,'#3b7ad6');if(bag!=null){const c=CCH[bag];R(hx-1,hy,3,3,c.c);R(hx-1,hy,3,1,'#f6f4ee')}
+  /* arms to the hands, chalked white */
+  [b.A,b.B].forEach(([ax,ay],i)=>{const s=[hx+(i?3:-3),sy+1];cLine(R,s[0],s[1],ax,ay+1,2,sk);R(Math.round(ax)-1,Math.round(ay)-1,2,2,'#f2eee6')});
+  /* the head, from behind */
+  const H=[hx-2,sy-6];R(H[0],H[1],5,6,sk);R(H[0]-1,H[1]+2,1,2,skD);R(H[0]+5,H[1]+2,1,2,skD);
+  if(cl.style==='bald'){R(H[0],H[1],5,4,shade(sk,.08));R(H[0]+1,H[1],2,1,shade(sk,.35));R(H[0],H[1]+4,5,1,cl.hair)}
+  else{R(H[0],H[1],5,5,cl.hair);R(H[0]-1,H[1]+1,7,3,cl.hair);R(H[0]+1,H[1],2,1,shade(cl.hair,.3));if(cl.style==='bun')R(H[0]+1,H[1]-2,3,2,cl.hair);if(cl.style==='curly'){R(H[0]-1,H[1],1,1,cl.hair);R(H[0]+5,H[1],1,1,cl.hair)}}
+  return b}
+/* a belayer at race scale, from behind: feet at (x, y). pull 0..1 takes the rope in */
+function cBelayMini(R,x,y,pull){const sk='#c8906a',tee='#16181f';R(x-3,y-10,2,10,'#3a3e4a');R(x+1,y-10,2,10,'#3a3e4a');R(x-4,y-1,3,1,'#0c0c10');R(x+1,y-1,3,1,'#0c0c10');
+  R(x-4,y-20,8,10,tee);R(x-4,y-15,8,1,'#c8ccd4');R(x-4,y-11,8,1,'#e8b730');R(x-2,y-25,5,5,sk);R(x-3,y-26,7,3,'#1b2742');
+  const p=Math.round(pull*3);R(x+4,y-19,2,5,sk);R(x+4,y-14+p,2,2,'#d8c8a0');R(x-6,y-21,2,5-p,sk);R(x-6,y-24-p,2,2,'#d8c8a0');return[x-5,y-24-p]}
+/* a fan in the crowd, from behind (30 x 58): a shirt for their climber, with the name across the back, or their own clothes.
+   Poses: arms up, a fist pump, filming on a phone (we see the screen), clapping overhead, a foam finger, a kid on the shoulders */
+function cFanGrid(v,f){const g=grid(30,74,18),R=g.r,P=g.p,r=rngFrom('cfan'+v);
+  const sk=['#f1c7a0','#d9a273','#a8714a','#6b4430','#f8dcc4','#c48a5e','#5e3826'][(v*5)%7],hair=['#1c1512','#5a3825','#c0582c','#3a2a26','#e8c45a','#7a5a3a','#0e0a08'][(v*3)%7];
+  const sol=CLIMB_SOL,kind=v%9,ck=kind<5?kind:-1,SP=ck>=0?CSP[sol[ck].csp]:null;
+  const shirt=SP?SP:kind===5?{c:'#8a8f9a',d:'#646a72',l:'#aab0ba'}:kind===6?{c:'#1e2028',d:'#121318',l:'#3a3e4a'}:kind===7?{c:'#4a6a9a',d:'#34507a',l:'#6a8aba'}:{c:'#f2f1ec',d:'#c8c6be',l:'#ffffff'};
+  const pose=['V','ph','fi','cl','ff','V','kid','ph','fi','V','cl','ff','fi'][v%13],hat=['no','bn','cp','no','hb','bun','no','cp','pt','bn','no','hb','pt'][(v*7)%13];
+  /* the shirt: shoulders, the back, a fold */
+  R(4,14,22,3,shirt.c);R(1,17,28,43,shirt.c);R(1,17,2,43,shirt.d);R(27,17,2,43,shirt.d);R(4,14,22,1,shirt.l);R(1,17,4,1,shirt.l);R(25,17,4,1,shirt.l);for(let y=34;y<58;y+=3)P(15,y,shirt.d);
+  if(SP){const nm=CLB[ck].l.toUpperCase(),w=cTextW(nm);cText(R,nm,15-Math.floor(w/2),20,1,SP.nm);cLogo(g,SP.id,11,29)}   /* their climber's shirt: the name and the sponsor's logo */
+  else if(kind===5){R(9,14,12,4,shirt.d);R(10,14,10,1,shirt.l);R(14,18,1,6,'#e8e8e8');R(16,18,1,5,'#e8e8e8')}   /* a hoodie, the hood down, its drawstrings */
+  else if(kind===6){const w=cTextW('SPEED');cText(R,'SPEED',15-Math.floor(w/2),21,1,'#ffd23a');cText(R,'FINAL',15-Math.floor(cTextW('FINAL')/2),28,1,'#ffffff')}   /* the event tee */
+  else if(kind===7){for(let y=17;y<58;y+=4)R(2,y,26,1,shirt.d);R(14,17,2,41,shirt.l)}   /* a denim jacket */
+  /* neck, head, hair, then the hat */
+  R(12,11,6,4,shade(sk,-.15));R(10,1,10,11,sk);R(9,3,12,7,sk);P(8,5,sk);P(21,5,sk);P(8,6,shade(sk,-.2));P(21,6,shade(sk,-.2));
+  if(hat!=='no'||v%4)R(10,0,10,10,hair),R(9,2,12,7,hair);for(let i=0;i<6;i++)P(10+ri(r,10),1+ri(r,8),shade(hair,.22));
+  if(hat==='bn'){const c=['#d8342a','#13857e','#6c3fb4','#e0a81e'][v%4];R(9,-2,12,7,c);R(10,-3,10,1,c);R(9,3,12,2,shade(c,-.25));for(let x=10;x<20;x+=2)P(x,-1,shade(c,.25));R(13,-5,4,3,'#f2f1ec')}   /* a beanie, a pompom */
+  else if(hat==='cp'){R(9,-1,12,6,'#1e2028');R(10,-2,10,1,'#1e2028');R(12,4,6,2,hair);R(13,5,4,1,'#c8c8c8');P(15,-2,'#e0a81e')}   /* a cap on backwards */
+  else if(hat==='hb'){R(9,3,12,2,['#ff4f9e','#ffd23a','#3ad2ff'][v%3])}   /* a headband */
+  else if(hat==='bun'){R(12,-4,6,4,hair);R(13,-5,4,1,hair);P(14,-4,shade(hair,.3))}
+  else if(hat==='pt'){R(13,9,4,9,hair);R(14,18,2,2,hair);R(13,9,4,1,'#ff4f9e')}   /* a ponytail */
+  /* arms (sleeves, then skin) */
+  const sl=shirt.c,arm=(x0,y0,x1,y1)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let s=0;s<=n;s++){const x=Math.round(x0+(x1-x0)*s/n),y=Math.round(y0+(y1-y0)*s/n);R(x-1,y,4,2,s<n*.35&&kind!==6&&kind!==0?sl:sk)}R(x1-1,y1-3,4,4,sk);P(x1-1,y1-3,shade(sk,.25))};
+  const w=f?2:0;
+  if(pose==='V'){arm(4,16,0+w,-6+w);arm(25,16,29-w,-6+w)}
+  else if(pose==='fi'){arm(25,16,26,f?-9:-5)}
+  else if(pose==='ph'){arm(25,16,23,-4);const pc=f?'#2e4268':'#253658';R(18,-16,10,13,'#14161c');R(19,-15,8,11,pc);R(19,-15,8,1,'#0e1830');   /* filming: the wall on the screen, the holds, the climbers */
+    for(const[a,b]of[[20,-13],[24,-12],[21,-10],[25,-8],[22,-7]])R(a,b,1,1,'#e0383c');R(23,-6,1,2,'#ffd23a');R(20,-9,1,2,'#3ad2ff');R(25,-11,1,1,'#ff3a3a');R(22,-3,2,1,'#3a3e4a')}
+  else if(pose==='cl'){const o=f?1:-1;arm(4,16,12+o,-7);arm(25,16,17-o,-7)}   /* clapping overhead */
+  else if(pose==='ff'){arm(25,16,25,f?-6:-3);const c=SP?SP.c:'#ffd23a',yo=f?-3:0;R(22,-12+yo,7,9,c);R(24,-18+yo,3,7,c);R(22,-12+yo,7,1,shade(c,.25));R(22,-12+yo,1,9,shade(c,-.2));R(23,-4+yo,5,2,shade(c,-.25));if(SP)R(23,-9+yo,5,2,SP.a)}   /* a foam finger in the sponsor's colors */
+  else if(pose==='kid'){const k=f?1:0;R(6,-1,5,4,'#30323c');R(19,-1,5,4,'#30323c');R(6,2,4,2,'#d8342a');R(20,2,4,2,'#d8342a');   /* a kid on the shoulders: legs over them, the hands holding the shins */
+    R(9,-12,12,12,'#ffd23a');R(9,-12,12,1,'#ffe88a');R(9,-12,1,12,'#d8a820');R(20,-12,1,12,'#d8a820');cText(R,'GO',12,-8,1,'#d8342a');
+    R(12,-15,6,3,shade(sk,-.15));R(11,-23,8,9,hair);R(10,-21,10,5,hair);R(11,-24,8,2,'#13857e');R(12,-25,6,1,'#13857e');R(14,-26,2,1,'#ffd23a');   /* a beanie with a bobble */
+    R(6,-12-k,3,2,'#ffd23a');R(21,-12-k,3,2,'#ffd23a');R(5,-19-k,2,8,sk);R(23,-19-k,2,8,sk);R(4,-21-k,3,3,shade(sk,.1));R(23,-21-k,3,3,shade(sk,.1));arm(4,16,7,3);arm(25,16,22,3)}
+  /* the arena lights along the tops */
+  for(let x=0;x<30;x++)for(let y=-18;y<56;y++){const c=g.at(x,y+18);if(c){g.p(x,y,shade(c,.28));break}}
+  return g}
+const cFanSpr=(v,f)=>spr('cfan'+v+'_'+f,()=>hCanvas(cFanGrid(v,f),'#0a0a12'));
+/* the climber from the front (30 x 56): for the podium. A face (the eyes white either side of the iris, so they read on any skin),
+   the sponsor's logo on the chest, the harness's belay loop, a medal (or flowers for 4th and 5th); arms up to cheer */
+function cFrontGrid(ci,sp,bag,place,f){const cl=CLB[ci],S=sp!=null?CSP[sp]:CBLANK,g=grid(30,64,8),R=g.r,P=g.p,sk=cl.skin,n=parseInt(sk.slice(1),16),dk=((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)<120,
+    skD=shade(sk,dk?-.3:-.18),skL=shade(sk,dk?.24:.14),pn='#30323c',pnD='#202128',hb='#2a2c34',hp='#3b7ad6',lip=dk?shade(sk,-.42):'#8a3a34';
+  R(8,34,14,6,pn);R(8,40,6,9,pn);R(16,40,6,9,pn);R(13,40,1,9,pnD);R(16,40,1,9,pnD);R(10,36,1,12,'#4a4d5a');R(19,36,1,12,'#4a4d5a');
+  for(const x of[7,16]){R(x,49,7,3,'#1c1c22');R(x,49,7,1,cl.shoe);R(x+2,50,3,1,shade(cl.shoe,-.25));R(x,52,7,1,'#0c0c10')}
+  R(8,41,6,2,hb);R(16,41,6,2,hb);R(8,41,6,1,hp);R(16,41,6,1,hp);
+  R(7,13,16,2,S.c);R(4,15,22,6,S.c);R(6,15,18,19,S.c);R(6,21,1,13,S.d);R(23,21,1,13,S.d);R(12,13,6,2,S.d);R(13,13,4,1,skD);R(8,14,4,1,S.l);R(18,14,4,1,S.l);
+  if(S.a)cLogo(g,CSP[sp].id,11,19);
+  R(6,33,18,2,hb);R(6,33,18,1,hp);R(14,34,2,4,'#e8b730');R(13,35,4,1,'#e8b730');R(8,35,1,3,'#c8ccd4');R(21,35,1,3,'#c8ccd4');   /* the belay loop, a carabiner each side */
+  if(bag!=null){const b=CCH[bag];R(22,33,3,5,b.c);R(22,33,3,1,'#f6f4ee')}   /* the bag, peeking out at the hip */
+  /* arms: up in a V to cheer (f bounces them), hands chalky */
+  const arm=(x0,y0,x1,y1)=>{const m=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let s=0;s<=m;s++){const x=Math.round(x0+(x1-x0)*s/m),y=Math.round(y0+(y1-y0)*s/m);R(x-1,y,3,2,s<m*.3?S.c:sk)}R(x1-1,y1-2,3,3,'#f2eee6')};
+  const w=f?1:0;if(place<=3){arm(5,16,1-w,-4+w);arm(24,16,28+w,-4+w)}else{arm(5,16,3,31);arm(24,16,27,f?-2:0)}
+  if(place>3){const yb=f?-6:-4;R(25,yb,3,9,'#3a8a3a');R(23,yb-4,7,5,'#ff7ab0');P(24,yb-4,'#ffd23a');P(27,yb-3,'#ffd23a');P(25,yb-2,'#ffffff');R(22,yb-1,2,2,'#ffd0e0');R(28,yb-1,2,2,'#ffd0e0')}   /* 4th and 5th: flowers */
+  /* the medal on its ribbon */
+  if(place<=3){const mc=['#ffd23a','#d8dde6','#d0843c'][place-1],md=['#b8901a','#9aa0aa','#8a5420'][place-1];R(11,15,2,6,'#1b2742');R(17,15,2,6,'#1b2742');R(12,15,1,6,'#e0383c');R(17,15,1,6,'#e0383c');
+    R(13,20,4,5,mc);R(12,21,6,3,mc);P(13,21,'#ffffff');R(14,24,3,1,md);P(16,22,md)}
+  /* the face */
+  R(12,11,6,3,skD);R(10,2,10,10,sk);R(9,4,12,6,sk);P(8,6,skD);P(21,6,skD);R(11,3,1,6,skL);R(13,3,4,1,skL);
+  const brow=dk?'#120a06':shade(cl.hair,.05);R(11,5,3,1,brow);R(16,5,3,1,brow);P(11,6,'#f4efe8');P(12,6,'#2a160c');P(13,6,'#f4efe8');P(16,6,'#f4efe8');P(17,6,'#2a160c');P(18,6,'#f4efe8');
+  P(14,7,skL);P(14,8,skD);P(15,8,skD);R(12,9,6,2,'#4a1414');R(12,9,6,1,'#ffffff');P(11,9,lip);P(18,9,lip);P(14,11,'#e05a6a');P(15,11,'#e05a6a');   /* a big open smile */
+  const h=cl.hair,hL=shade(h,.28);
+  if(cl.style==='messy'){R(10,0,10,3,h);R(9,1,2,4,h);R(19,1,2,4,h);P(10,-1,h);P(13,-1,h);P(17,-1,h);P(12,3,h);P(15,3,h);P(13,1,hL);P(16,0,hL)}
+  else if(cl.style==='bun'){R(10,0,10,3,h);R(9,1,2,5,h);R(19,1,2,5,h);R(13,-4,5,4,h);P(14,-3,hL);R(11,1,8,1,hL)}
+  else if(cl.style==='twists'){R(10,-1,10,4,h);R(9,0,12,3,h);for(let x=10;x<20;x+=2){P(x,-1,hL);P(x+1,1,hL)}}
+  else if(cl.style==='curly'){R(9,-1,12,4,h);R(8,0,14,3,h);R(8,3,2,3,h);R(20,3,2,3,h);for(const[x,y]of[[9,-1],[12,-2],[16,-2],[19,-1],[10,1],[14,0],[18,1]])P(x,y,hL)}
+  else{R(10,1,10,1,shade(sk,.1));P(12,2,shade(sk,.35));R(9,7,2,4,h);R(19,7,2,4,h);R(10,10,3,2,h);R(17,10,3,2,h);R(11,11,8,2,h);R(12,9,6,1,h);R(12,9,6,2,'#4a1414');R(12,9,6,1,'#ffffff');P(14,11,'#e05a6a');P(15,11,'#e05a6a')}   /* the beard round the smile */
+  for(let x=0;x<30;x++)for(let y=-8;y<56;y++){const c=g.at(x,y+8);if(c){g.p(x,y,shade(c,.25));break}}
+  return g}
+const cFrontSpr=(ci,sp,bag,place,f)=>spr('cfr'+ci+'_'+sp+'_'+bag+'_'+place+'_'+f,()=>hCanvas(cFrontGrid(ci,sp,bag,place,f),'#141018'));
+CELEBRATE.climb=({layer,actor})=>{const W=360,H=170,wrap=document.createElement('div');wrap.className='gradwrap';layer.append(wrap);
+  const cv=document.createElement('canvas');cv.className='fxbg';cv.width=W;cv.height=H;wrap.append(cv);const vis=cv.getContext('2d');vis.imageSmoothingEnabled=false;
+  const mk=(w=W,h=H)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return c};
+  const kit=c=>{const x=c.getContext('2d');const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))};return{x,R}};
+  const sol=S.pz.sol,hts=sol.map(s=>CFT[s.cft].v),sps=sol.map(s=>s.csp),bags=sol.map(s=>s.cbag),win=hts.indexOf(Math.max(...hts));
+  const rank=[...Array(5).keys()].sort((a,b)=>hts[b]-hts[a]);
+  const buf=mk(),K=kit(buf);
+  const SB=(t,c='')=>actor(`<b class="bub sb${c}">${t}</b>`,0,wrap),FXS=(t,c='')=>actor(`<b class="bub fxs${c}">${t}</b>`,0,wrap);
+  const bubs=[],say=(t,c,a,b,pos)=>bubs.push({a:SB(t,c),t0:a,t1:b,pos}),sfx=(t,c,a,b,pos)=>bubs.push({a:FXS(t,c),t0:a,t1:b,pos});
+  /* the race is drawn a little smaller than the board (RG), so the crowd fits along the bottom, the wall still the main thing */
+  const RG={x0:60,lw:48,base:108,fp:1.76},withG=(G,f)=>{const sv={...CG};Object.assign(CG,G);try{return f()}finally{Object.assign(CG,sv)}};
+  const [winX,topY]=withG(RG,()=>[CLX(win),Math.round(CFY(50))-8]);
+  /* painted once: the race's backdrop (the mountains, the wall), the wall alone (for the wide shot), the wide shot's scenery, the podium's */
+  const bgRace=mk();withG(RG,()=>paintClimbWall(kit(bgRace).R,{belayers:false,ropes:false,stage:40}));
+  const wallOnly=mk();withG(RG,()=>paintClimbWall(kit(wallOnly).R,{bg:false,belayers:false,ropes:false}));
+  const bgWide=mk();{const B=kit(bgWide);cScenery(B.R,W,H,106,3);
+    /* the screens on their poles, either side */
+    for(const sx of[14,298]){B.R(sx+21,58,4,50,'#5a606c');B.R(sx+22,58,1,50,'#8a909c');B.R(sx,20,48,38,'#0a0c14');B.R(sx+1,21,46,36,'#1b2742');B.R(sx+1,21,46,1,'#3a4a6a');
+      cText(B.R,'SPEED',sx+14,26,1,'#ffd23a');cText(B.R,'FINAL',sx+14,33,1,'#ffffff');B.R(sx+4,41,40,1,'#3a4a6a');cText(B.R,'LIVE',sx+16,45,1,'#ff3a3a');B.R(sx+12,46,2,2,'#ff3a3a')}}
+  const bgPod=mk();{const B=kit(bgPod);cScenery(B.R,W,H,92,7);
+    /* the step-and-repeat: the sponsors' logos tiled on a navy wall, the banner on top */
+    B.R(22,34,316,86,'#1c2238');B.R(22,34,316,1,'#3a4466');B.R(20,34,2,86,'#5a606c');B.R(338,34,2,86,'#5a606c');
+    for(let y=48;y<116;y+=17)for(let x=26+((y/17|0)%2?13:0);x<330;x+=26){const sp=CSP[((x/26|0)+(y/17|0))%5],gg={r:B.R,p:(a,b,cc)=>B.R(a,b,1,1,cc)};B.R(x,y,18,13,shade(sp.c,-.38));B.R(x,y,18,1,shade(sp.c,-.2));cLogo(gg,sp.id,x+4,y+2)}
+    B.R(70,26,220,16,'#0a0c14');B.R(71,27,218,14,'#1b2742');B.R(71,27,218,1,'#3a4a6a');const ttl='SPEED FINAL CHAMPIONS';cText(B.R,ttl,180-Math.floor(cTextW(ttl)/2),31,1,'#ffd23a');
+    B.R(0,120,W,50,'#3a3e4a');B.R(0,120,W,2,'#5a606c');for(let x=0;x<W;x+=24)B.R(x,126,12,1,'#454a56')}
+  const T1=5.2,RACE=6.13,T0=T1+.35,TF=T0+RACE,TL=TF+1.5,T2=TL+4.2,DUR=T2+8.6;   /* the wide shot and the countdown; the race; the finish; the lowering; the podium */
+  const raceH=(k,c)=>hts[k]*cl01((c-T0)/RACE),lowerH=(k,c)=>Math.max(0,hts[k]-(c-TL)*15);
+  /* ----- the race: the wall, the ropes, the climbers, the belayers (the race's geometry must be in CG) ----- */
+  function drawRace(R,x,c,start,bg){x.drawImage(bg,0,0);const top=Math.round(CFY(50))-8;
+    if(c>=TF&&Math.floor((c-TF)*6)%2===0){const cx=CLX(win);R(cx-5,top+3,11,7,'#3aff7a');R(cx-5,top+3,11,1,'#b8ffd0');R(cx-8,top+1,17,1,'rgba(150,255,190,.6)')}   /* the winner's pad, lit */
+    for(let k=0;k<5;k++){const cx=CLX(k);R(cx-9,CG.base+5,19,1,start?'#3aff7a':'#ff3a3a')}
+    const bodies=[];
+    for(let k=0;k<5;k++){let h,mode;if(c<T0){h=0;mode='climb'}else if(c<TL){h=raceH(k,Math.min(c,TF));mode=c>=TF&&k===win?'top':'climb'}else{h=lowerH(k,c);mode=h>0?'sit':'stand'}
+      const cx=CLX(k),col=CROPE[k],dk=shade(col,-.3);
+      /* the rope: from the climber's harness up to the anchor, and back down to the belayer's brake hand */
+      const b=mode==='climb'||mode==='top'?cBody(k,h):null,hipY=b?b.hip[1]:mode==='stand'?CG.base-5:Math.min(CG.base-5,CFY(h)+12),hipX=b?b.hip[0]:cx;
+      cLine(R,cx,top-1,hipX,hipY-1,1,col);
+      const pull=c>T0&&c<TF?(Math.floor(c*7+k)%2):c>=TL&&h>0?.5:0;
+      cLine(R,cx+1,top-1,cx+13,CG.base-1-Math.round(pull*3),1,dk);
+      bodies.push(cMini(R,k,h,mode,c,sps[k],bags[k]));cBelayMini(R,cx+18,CG.base+20,pull)}
+    return bodies}
+  function timer(R,v,blink){R(2,2,50,22,'#0a0c14');R(3,3,48,20,'#11141f');R(3,3,48,1,'#2a2e3a');cText(R,'TIME',6,5,1,'#7cc4f0');R(36,5,13,5,'#1b2742');cText(R,'SF',39,5,1,'#ffd23a');
+    if(!blink)cText(R,v.toFixed(2),7,12,2,'#ffd23a')}
+  /* the crowd along the bottom, from behind: shirts for their climbers, names and logos, foam fingers, phones up */
+  const crowd=(list,c,hot)=>list.forEach((fa,i)=>{const b=hot?Math.floor(c*4+i)%2:Math.floor(c*1.5+i*.7)%2;hPut(K.x,cFanSpr(fa.v,b),fa.x,fa.y-12-b,1,0,0)});
+  const fansWide=[...Array(13).keys()].map(i=>({v:i*5+2,x:-12+i*29+((i*7)%5),y:118+((i*3)%4)*3}));
+  const fansRace=[...Array(13).keys()].map(i=>({v:i*7+3,x:-14+i*29+((i*5)%6),y:125+((i*2)%3)*2}));
+  /* ----- 1. the wide shot: the mountains, the wall, the crowd; "Climbers ready… attention…", then 3, 2, 1 ----- */
+  const small=mk(),SK=kit(small);
+  function scene1(c){K.x.drawImage(bgWide,0,0);
+    cCrowd(K.R,0,W,108,128,'cw',c>T1-.2?c:0);   /* everyone standing in the snow */
+    SK.x.clearRect(0,0,W,H);withG(RG,()=>drawRace(SK.R,SK.x,c,false,wallOnly));
+    K.x.imageSmoothingEnabled=true;K.x.drawImage(small,72,41,216,102);K.x.imageSmoothingEnabled=false;
+    const cd=c<3.2?null:c<3.85?'3':c<4.5?'2':c<5.15?'1':'GO';K.R(152,2,56,16,'#0a0c14');K.R(153,3,54,14,'#14182a');
+    if(cd)cText(K.R,cd,180-Math.floor(cTextW(cd,2)/2),5,2,cd==='GO'?'#3aff7a':'#ff3a3a');else cText(K.R,'0.00',163,5,2,'#ffd23a');
+    crowd(fansWide,c,c>3)}
+  say('Climbers ready!','',.5,1.9,()=>[180,36]);say('Attention…','',2.1,3.1,()=>[180,36]);
+  sfx('*beep*',' sm',3.25,3.8,()=>[222,12]);sfx('*beep*',' sm',3.9,4.45,()=>[222,12]);sfx('*BEEEP!*',' sm',4.55,5.2,()=>[222,12]);
+  sfx('*the crowd goes quiet*',' sm',2.2,3.2,()=>[180,160]);
+  /* ----- 2. the race ----- */
+  function scene2(c){K.x.clearRect(0,0,W,H);const bodies=withG(RG,()=>drawRace(K.R,K.x,c,c>=T0,bgRace));
+    timer(K.R,c<T0?0:Math.min(RACE,c-T0),c>=TF&&c<TF+1.2&&Math.floor((c-TF)*5)%2===1);
+    /* when the clock stops: how high each one got */
+    if(c>=TF&&c<TL+.6)bodies.forEach((b,k)=>{const lab=hts[k]+' FT',w=cTextW(lab),x0=Math.round(b.hip[0]+7),y0=Math.round(b.hip[1]-14);K.R(x0-1,y0-1,w+3,8,'rgba(14,22,44,.88)');cText(K.R,lab,x0+1,y0+1,1,k===win?'#3aff7a':'#fff3c4')});
+    crowd(fansRace,c,c>=TF)}
+  sfx('*ROAR!*',' sm',T0+.1,T0+1.4,()=>[310,40]);sfx('*SLAP!*','',TF,TF+.8,()=>[winX+16,topY+4]);
+  say('YEAH!!!',' laugh',TF+.25,TL,()=>[winX,topY+34]);sfx('*the crowd erupts*',' sm',TF+.3,TL+1.2,()=>[180,124]);
+  sfx('*zzzip*',' sm',TL+.3,TL+1.4,()=>[withG(RG,()=>CLX(2))+30,70]);
+  /* ----- 3. the podium: 4th, 2nd, 1st, 3rd, 5th; medals for the top three, flowers for 4th and 5th ----- */
+  const POD=[[4,62,13],[2,104,25],[1,146,33],[3,188,19],[5,230,9]].map(([p,x,h])=>[p,x+18,h]);   /* place, x, height */
+  const fansPod=[...Array(9).keys()].map(i=>({v:i*4+1,x:-6+i*42+((i*5)%7),y:145+((i*3)%3)*3}));
+  function scene3(c){const u=c-T2;K.x.drawImage(bgPod,0,0);
+    POD.forEach(([pl,x,h])=>{const top=140-h;K.R(x,top,40,h+40,'#e8ecf2');K.R(x,top,40,2,'#ffffff');K.R(x+38,top,2,h+40,'#b8c0cc');K.R(x,top+2,1,h+38,'#d0d6de');
+      const lab=String(pl);cText(K.R,lab,x+20-Math.floor(cTextW(lab,2)/2),top+Math.max(3,h/2-4),2,pl===1?'#c89a1a':pl===2?'#7a808a':pl===3?'#a0602a':'#3a4a6a');
+      const k=rank[pl-1],fr=Math.floor(u*3+pl)%2;hPut(K.x,cFrontSpr(k,sps[k],bags[k],pl,fr),x+20,top,1,15,60)});
+    /* the photographers' flashes */
+    for(let i=0;i<6;i++){const q=Math.floor(u*2.6+i*.37);if((q*7+i)%5===0){const fx=20+((q*53+i*71)%320),fy=140+((q+i)%3)*4;K.R(fx-1,fy-1,3,3,'#ffffff');K.R(fx-4,fy,9,1,'rgba(255,255,255,.6)');K.R(fx,fy-4,1,9,'rgba(255,255,255,.6)')}}
+    /* confetti in the sponsors' colors */
+    for(let i=0;i<70;i++){const q=u*.8+i*.031;K.R((i*53)%W+Math.sin(q*6+i)*4,((q*70+i*23)%150)-6,2,2,[CSP[i%5].c,CSP[i%5].a,'#ffffff','#7cc4f0'][i%4])}
+    crowd(fansPod,u,true)}
+  say('6.13, baby!',' laugh',T2+1.2,T2+3.6,()=>[184,50]);
+  sfx('*click* *click*',' sm',T2+.6,T2+2.2,()=>[60,128]);sfx('*cheering*',' sm',T2+3.8,T2+6,()=>[300,128]);
+  say('Congrats, '+CLB[win].l+'!','',T2+4.2,T2+6.6,()=>[118,70]);
+  return{dur:DUR,msg:'Fastest on the wall!',step(c){
+    if(c<T1)scene1(c);else if(c<T2)scene2(c);else scene3(c);
+    const cut=[T1,T2].find(v=>c>=v&&c<v+.4);vis.clearRect(0,0,W,H);
+    if(cut!=null)dissolve(vis,buf,(c-cut)/.4);else vis.drawImage(buf,0,0);
+    bubs.forEach(b=>{const on=c>=b.t0&&c<b.t1;if(!on){b.a.at(-99,-99,{o:0});return}const[x,y]=b.pos(c);b.a.at(x,y,{o:1,z:6})})}}};
+
 /* ---------- Day 1's celebration: into the clinic, four exam rooms, then four cozy homes ----------
    Everyone keeps the size they have on the board's own scale (people and pets at 2x), so nothing shrinks or zooms:
    1. outside the clinic, close up: the line walks to a door built to their size, steps onto the threshold and goes in;
@@ -7125,7 +7570,7 @@ function celebrate(done){const f=CELEBRATE[S.pz.theme];
 /* ---------- results box ---------- */
 /* Simulated player times until real ones exist: a log-normal hill around a typical (median) time per puzzle,
    from about a quarter of it (fastest) to about 3.5 times it (slowest). */
-const PACE={hail:450,dig:390,quest:600,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:95,tree:220,vet:180,shop:330,space:590},SIG=.5;
+const PACE={climb:420,hail:450,dig:390,quest:600,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:95,tree:220,vet:180,shop:330,space:590},SIG=.5;
 const erf=v=>{const sg=Math.sign(v),a=Math.abs(v),t=1/(1+.3275911*a);return sg*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a))};
 const nice=s=>s<120?Math.round(s/5)*5:Math.round(s/15)*15;
 function simPace(theme){const m=PACE[theme]||180;
@@ -7356,7 +7801,8 @@ const SCHEDULE=[
  {date:'2026-12-09',label:'Day 7',lv:'fridge',seed:'fridge-0',id:'day-7-fridge',diff:'Medium',size:'3×4',msg:'Chilling the wine…'},
  {date:'2026-12-10',label:'Day 8',lv:'quest',seed:'quest-0',id:'day-8-quest',diff:'Extreme',size:'4×4',msg:'Sharpening the swords…'},
  {date:'2026-12-11',label:'Day 9',lv:'dig',seed:'dig-0',id:'day-9-dig',diff:'Hard',size:'4×4',msg:'Dusting off the bones…'},
- {date:'2026-12-12',label:'Day 10',lv:'hail',seed:'hail-0',id:'day-10-hailmary',diff:'Hard',size:'2 parts',msg:'Lacing up the cleats…'}];
+ {date:'2026-12-12',label:'Day 10',lv:'hail',seed:'hail-0',id:'day-10-hailmary',diff:'Hard',size:'2 parts',msg:'Lacing up the cleats…'},
+ {date:'2026-12-13',label:'Day 11',lv:'climb',seed:'climb-0',id:'day-11-speed',diff:'Hard',size:'5×3',msg:'Chalking up…'}];
 /* today's date in US Central time, as YYYY-MM-DD (handles daylight saving) */
 const ctDate=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
 /* DAYS = the puzzles released so far; the last one is today's, the rest are in the Archive */
@@ -7368,7 +7814,7 @@ function checkNewDay(){const d=released();if(d[d.length-1].id===TODAY.id)return;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDay()});setInterval(checkNewDay,60000);
 /* a day's number for its permanent link: Day 1 is logixels.io/?day=1 */
 const dayNum=id=>(SCHEDULE.find(d=>d.id===id)||{label:''}).label.replace(/\D/g,'');
-const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):d.lv==='theater'?theaterPuzzle(d):d.lv==='joust'?joustPuzzle(d):d.lv==='fridge'?fridgePuzzle(d):d.lv==='quest'?questPuzzle(d):d.lv==='dig'?digPuzzle(d):d.lv==='hail'?hailPuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;if(pz.next){pz.next.level=pz.level;pz.next.prev=pz}return pz};  /* difficulty and size, shown like the practice levels */
+const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):d.lv==='theater'?theaterPuzzle(d):d.lv==='joust'?joustPuzzle(d):d.lv==='fridge'?fridgePuzzle(d):d.lv==='quest'?questPuzzle(d):d.lv==='dig'?digPuzzle(d):d.lv==='hail'?hailPuzzle(d):d.lv==='climb'?climbPuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;if(pz.next){pz.next.level=pz.level;pz.next.prev=pz}return pz};  /* difficulty and size, shown like the practice levels */
 /* every new daily starts timed: the first time a player opens a new day's puzzle, cozy mode switches off
    (unless they've already begun or finished that day in cozy). They can switch it back on any time before starting. */
 let cozyNews=false;
@@ -8644,7 +9090,7 @@ document.addEventListener('visibilitychange',()=>{if(!open)return;if(document.hi
 addEventListener('resize',()=>{if(open){T.bg=null;townSize();ZEN.size()}});
 tab.querySelector('img').src=sc('tabicon',()=>G(9,9,0,(R,P)=>{R(1,3,6,5,'#fffaf0');R(2,8,4,1,'#d8ccb8');R(7,4,2,1,'#fffaf0');R(8,5,1,2,'#fffaf0');R(2,4,4,1,'#c98b4f');P(3,1,'#cdd6de');P(4,0,'#cdd6de');P(5,1,'#cdd6de')})).toDataURL();
 }
-window.PixelLogic={gridPuzzle,gridGen,THEMES,LEVELS,PRACTICE,coasterPuzzle,theaterPuzzle,joustPuzzle,fridgePuzzle,digPuzzle,hailPuzzle,SCHEDULE};
+window.PixelLogic={gridPuzzle,gridGen,THEMES,LEVELS,PRACTICE,coasterPuzzle,theaterPuzzle,joustPuzzle,fridgePuzzle,digPuzzle,hailPuzzle,climbPuzzle,SCHEDULE};
 }
 </script>
 </body>
