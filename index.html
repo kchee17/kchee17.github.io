@@ -7077,8 +7077,9 @@ function cFanGrid(v,f){const g=grid(30,74,18),R=g.r,P=g.p,r=rngFrom('cfan'+v);
   const w=f?2:0;
   if(pose==='V'){arm(4,16,0+w,-6+w);arm(25,16,29-w,-6+w)}
   else if(pose==='fi'){arm(25,16,26,f?-9:-5)}
-  else if(pose==='ph'){arm(25,16,23,-4);const pc=f?'#2e4268':'#253658';R(18,-16,10,13,'#14161c');R(19,-15,8,11,pc);R(19,-15,8,1,'#0e1830');   /* filming: the wall on the screen, the holds, the climbers */
-    for(const[a,b]of[[20,-13],[24,-12],[21,-10],[25,-8],[22,-7]])R(a,b,1,1,'#e0383c');R(23,-6,1,2,'#ffd23a');R(20,-9,1,2,'#3ad2ff');R(25,-11,1,1,'#ff3a3a');R(22,-3,2,1,'#3a3e4a')}
+  else if(pose==='ph'){const yo=f?-3:0;arm(25,16,25,-3+yo);   /* a beer raised in a plastic cup, the foam on top, a slosh when it goes up */
+    R(23,-11+yo,5,8,'#e8b02a');R(23,-11+yo,1,8,'#f6cc5a');R(27,-11+yo,1,8,'#c88a10');R(23,-13+yo,5,2,'#fffbe8');R(22,-13+yo,7,1,'#f2f4f6');R(23,-4+yo,5,1,'#d89a18');for(let j=-10;j<-4;j+=2)R(25,j+yo,1,1,'#fbe08a');
+    if(f){R(22,-15+yo,1,1,'#fffbe8');R(28,-16+yo,1,1,'#f6cc5a')}}
   else if(pose==='cl'){const o=f?1:-1;arm(4,16,12+o,-7);arm(25,16,17-o,-7)}   /* clapping overhead */
   else if(pose==='ff'){arm(25,16,25,f?-6:-3);const c=SP?SP.c:'#ffd23a',yo=f?-3:0;R(22,-12+yo,7,9,c);R(24,-18+yo,3,7,c);R(22,-12+yo,7,1,shade(c,.25));R(22,-12+yo,1,9,shade(c,-.2));R(23,-4+yo,5,2,shade(c,-.25));if(SP)R(23,-9+yo,5,2,SP.a)}   /* a foam finger in the sponsor's colors */
   else if(pose==='kid'){const k=f?1:0;R(6,-1,5,4,'#30323c');R(19,-1,5,4,'#30323c');R(6,2,4,2,'#d8342a');R(20,2,4,2,'#d8342a');   /* a kid on the shoulders: legs over them, the hands holding the shins */
