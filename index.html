@@ -7580,33 +7580,94 @@ CELEBRATE.brunch=({layer,actor})=>{const W=360,H=170,wrap=document.createElement
   say('Santé!','',2.75,3.9,()=>[70,40]);say('Tchin-tchin!',' laugh',2.95,3.9,()=>[300,40]);
 
   /* ----- 2. the afternoon: a photo with the Eiffel Tower ----- */
-  const bgPhoto=mk();{const B=kit(bgPhoto);
+  /* the Trocadéro, looking across the Seine: Paris in the haze, the Invalides dome, the Pont d'Iéna, the Warsaw fountains, the esplanade */
+  const phBack=mk(),phFront=mk();{const B=kit(phBack);
     const sk=['#6fb2e8','#7cbaea','#8ac2ec','#98caee','#a8d2ef','#b8dbf0','#c8e2ef','#d8e8ec'];sk.forEach((col,i)=>B.R(0,i*16,W,16,col));
     for(let i=1;i<sk.length;i++)for(let a=i%2;a<W;a+=2){B.R(a,i*16-1,1,1,sk[i]);B.R(a+1,i*16,1,1,sk[i-1])}
     const cloud=(cx,cy,s)=>{B.ell(cx,cy+3*s,14*s,3*s,'#dcecf6');B.circ(cx-8*s,cy+s,5*s,'#ffffff');B.circ(cx,cy-2*s,6*s,'#ffffff');B.circ(cx+8*s,cy+s,4*s,'#f6fafc');B.R(cx-12*s,cy+s,24*s,3*s,'#ffffff')};
     cloud(62,30,1);cloud(300,22,1);cloud(250,56,1);
-    /* the city along the horizon, the trees of the Champ de Mars, the tower over them */
-    for(let x=0,i=0;x<W;i++){const w=14+((i*7)%9),h=10+((i*5)%7);B.R(x,128-h,w,h+8,i%2?'#c8d0dc':'#bcc6d4');B.R(x,128-h,w,2,'#9aa6b8');x+=w}
+    /* the Invalides dome to the left, gold in the haze */
+    {const x=90;B.R(x-9,96,18,10,'#dcd6c8');for(let i=-8;i<9;i+=3)B.R(x+i,98,1,7,'#c4bca8');B.R(x-10,95,20,1,'#c4bca8');
+      B.ell(x,95,7,7,'#d8a838');B.R(x-8,95,17,8,'#dcd6c8');for(let i=-6;i<7;i+=3)B.R(x+i,89,1,6,'#b88a28');B.R(x-3,88,2,3,'#f2d878');B.R(x-1,85,3,4,'#e0b848');B.R(x,80,1,5,'#d8a838');B.R(x-10,95,20,1,'#c4bca8')}
+    /* the Montparnasse tower, far behind and a little to the right */
+    B.R(212,92,8,16,'#a8b2c0');B.R(212,92,8,1,'#bcc4d0');for(let y=95;y<108;y+=2)B.R(213,y,6,1,'#9aa4b4');
+    /* the rooftops of Paris: cream stone, zinc mansards, dormers, chimney pots */
+    for(let x=0,i=0;x<W;i++){const w=12+((i*7)%11),top=103+((i*5)%6),sh=i%2;B.R(x,top+3,w,24,sh?'#dcd6ca':'#d2ccc0');B.R(x,top,w,3,sh?'#9ea8b8':'#94a0b2');B.R(x,top,w,1,'#b4bccb');
+      for(let d=x+2;d<x+w-2;d+=4)B.R(d,top+1,2,1,'#c8d0dc');for(let y=top+6;y<top+20;y+=4)for(let d=x+2;d<x+w-1;d+=3)B.R(d,y,1,2,'#aab2be');
+      if(i%3===0){B.R(x+2,top-3,3,3,'#b8a898');B.R(x+2,top-4,1,1,'#c87a5a');B.R(x+4,top-4,1,1,'#c87a5a')}x+=w}
     bTower(B.R,180,4,{s:1.5});
-    for(let x=-4,i=0;x<W+8;x+=8,i++){const r=6+((i*3)%3)*2,y=134+((i*5)%3);B.circ(x,y-r,r+1,'#3f7a36');B.circ(x-1,y-r-1,r-1,'#55963f');B.circ(x-3,y-r-3,Math.max(1,r-4),'#6aa84c')}
-    /* the Trocadéro esplanade: pale stone, its balustrade, a lamp */
-    B.R(0,136,W,34,'#e2d6c0');for(let y=138;y<H;y+=6){B.R(0,y,W,1,'#d2c4aa');for(let x=((y/6)%2)*12;x<W;x+=24)B.R(x,y,1,6,'#d2c4aa')}
-    B.R(0,132,W,4,'#ece2ce');B.R(0,132,W,1,'#fbf4e4');for(let x=2;x<W;x+=6){B.R(x,128,3,4,'#ece2ce');B.R(x,127,3,1,'#fbf4e4')}B.R(0,126,W,2,'#ece2ce');B.R(0,136,W,1,'#c8b898');
-    /* far-off tourists by the balustrade, pigeons */
-    [[34,'#d84a6a'],[44,'#3a6ab8'],[316,'#f2c14e'],[328,'#5aa060']].forEach(([x,col])=>{B.R(x,140,3,5,col);B.R(x,137,3,3,'#e8b890');B.R(x,136,3,1,'#3a2418');B.R(x,145,1,3,'#3a3a44');B.R(x+2,145,1,3,'#3a3a44')});
-    [[60,160],[300,158],[310,163]].forEach(([x,y])=>{B.R(x,y,5,3,'#8a8e9a');B.R(x+4,y-2,2,2,'#8a8e9a');B.R(x+6,y-1,1,1,'#e0a060');B.R(x+1,y,2,1,'#6aa088')})}
+    /* the trees along the quai and the Champ de Mars */
+    for(let x=-4,i=0;x<W+8;x+=7,i++){const r=5+((i*3)%3)*2,y=124+((i*5)%3);B.circ(x,y-r,r+1,'#3f7a36');B.circ(x-1,y-r-1,r-1,'#55963f');B.circ(x-3,y-r-3,Math.max(1,r-4),'#6aa84c');if(i%4===1)B.R(x-1,y-r+2,1,1,'#7aba5a')}
+    /* the Seine, the quai wall, the Pont d'Iéna with its arches and a few cars */
+    B.R(0,121,W,2,'#c8bca4');B.R(0,123,W,8,'#5a8aa8');B.R(0,131,W,14,'#4e8a3e');for(let x=0;x<W;x+=5)B.R(x,132+(x%3),2,2,'#5f9e48');for(let y=124;y<131;y++)for(let x=(y*7)%9;x<W;x+=9+(y%3))B.R(x,y,2,1,y%2?'#7aa8c4':'#4e7c9a');
+    for(let y=124;y<131;y+=2)for(let x=172;x<190;x+=3)B.R(x+(y%4),y,1,1,'#7a6a52');
+    B.R(110,119,140,3,'#d8ccb0');B.R(110,118,140,1,'#ece2cc');B.R(110,122,140,1,'#b8ac90');
+    for(const ax of[124,152,180,208,236]){B.ell(ax,128,9,5,'#4e7c9a');B.R(ax-9,128,19,3,'#5a8aa8')}for(const px of[110,138,166,194,222,248])B.R(px,122,4,8,'#cfc3a8');
+    [[130,'#e0303a'],[150,'#f2f2f2'],[196,'#2a4a9a'],[220,'#f2c14e']].forEach(([x,col])=>{B.R(x,117,4,2,col);B.R(x+1,116,2,1,'#a8c8e0')});
+    for(const x of[118,142,172,205,232])B.R(x,115,1,3,'#3a3a44')}
+  {const B=kit(phFront);
+    /* the Trocadéro gardens: lawns, the long fountain basin, clipped trees */
+    B.R(0,131,W,4,'#5a9a44');for(let x=0;x<W;x+=6)B.R(x,131,3,4,'#68a850');B.R(96,131,168,3,'#b8b0a0');B.R(98,131,164,2,'#7ab8e0');
+    for(const x of[8,24,40,56,74,288,304,320,336,352]){B.circ(x,129,4,'#3f7a36');B.circ(x-1,128,2,'#55963f')}
+    /* the balustrade */
+    B.R(0,139,W,4,'#ece2ce');B.R(0,139,W,1,'#fbf4e4');for(let x=2;x<W;x+=6){B.R(x,135,3,4,'#ece2ce');B.R(x,135,1,4,'#fbf4e4');B.R(x+2,135,1,4,'#d2c4aa')}B.R(0,134,W,2,'#ece2ce');B.R(0,134,W,1,'#fbf4e4');B.R(0,143,W,1,'#c8b898');
+    /* the esplanade: pale stone, its seams running off toward the tower */
+    B.R(0,144,W,4,'#d8ccb4');B.R(0,145,W,1,'#cfc2a8');for(let x=0;x<W;x+=9)B.R(x,144,1,4,'#cfc2a8');
+    /* and nearer to us, the raised stone terrace the four of them stand on: big slabs, a bright coping along its edge */
+    B.R(0,148,W,22,'#ece2cf');B.R(0,148,W,1,'#fbf4e4');B.R(0,149,W,1,'#f4ecdc');B.R(0,150,W,1,'#d8ccb4');for(const y of[155,163])B.R(0,y,W,1,'#ddd0b8');
+    for(let k=-8;k<=8;k++)for(let y=151;y<H;y++){const x=Math.round(180+k*(y-118)*1.4);if(x>=0&&x<W)B.R(x,y,1,1,'#ddd0b8')}
+    for(let x=4;x<W;x+=23)B.R(x,152+(x%5),2,1,'#e2d6c0');
+    /* the gilded statues on their plinths */
+    const statue=(x,flip)=>{const f=flip?-1:1;B.R(x-7,128,14,16,'#e6dcc8');B.R(x-8,126,16,3,'#f4ecda');B.R(x-8,142,16,2,'#c8baa0');B.R(x+4,129,3,13,'#d2c6ae');B.R(x-6,131,12,1,'#d2c6ae');
+      const SP=['........ll.','.......l.dl','........ld.','........g..','...lg...g..','..lggd..g..','..lggd.gd..','...gd..g...','..lgggggd..','.lggggggd..','.lgggggd...','.lggdggd...','..lgggd....','..lggdgd...','..lgggdgd..','.lggdgggd..','.lgggdggd..','.lggdggggd.','lgggdgggdd.','lggdggggdd.','lgggdgggdd.','lggdgggggd.','lgggdggggd.','lggdgggggd.','dddddddddd.'],GC={g:'#e0b040',l:'#f8dc7a',d:'#a87818'};
+      SP.forEach((row,j)=>[...row].forEach((ch,i)=>{if(GC[ch])B.R(flip?x+5-i:x-5+i,101+j,1,1,GC[ch])}))};
+    statue(64,0);statue(294,1);
+    B.x.save();B.x.translate(0,-3);
+    /* a couple taking a selfie, a man selling little gold towers */
+    const person=(x,top,shirt,legs,hair,long,skin='#e8b890')=>{B.R(x,top+5,7,10,shirt);B.R(x,top+5,1,10,shade(shirt,.15));B.R(x+6,top+5,1,10,shade(shirt,-.15));
+      if(long)B.R(x,top+15,7,4,shirt);B.R(x+1,top+(long?19:15),2,top+24-(top+(long?19:15)),legs);B.R(x+4,top+(long?19:15),2,top+24-(top+(long?19:15)),legs);B.R(x+1,top+24,2,1,'#2a2420');B.R(x+4,top+24,2,1,'#2a2420');
+      B.R(x+1,top,5,5,skin);B.R(x+1,top-1,5,2,hair);if(long)B.R(x,top,1,7,hair),B.R(x+6,top,1,7,hair);else B.R(x+1,top,1,2,hair);B.R(x+2,top+2,1,1,'#3a2418');B.R(x+4,top+2,1,1,'#3a2418')};
+    person(78,124,'#4a7ab8','#3a3a4a','#3a2418',0);person(87,124,'#e0607a','#f2ece0','#c87a3a',1,'#f0c8a0');
+    B.R(77,126,1,4,'#4a7ab8');for(let s=0;s<10;s++)B.R(76-Math.round(s*.4),126-s,1,1,'#6a6a74');B.R(70,112,4,5,'#1e1e24');B.R(71,113,2,3,'#8ac2ec');
+    person(266,123,'#2e3a4a','#2a2a34','#141010',0,'#a8704a');B.R(273,128,3,1,'#2e3a4a');
+    {const rx=278,ry=131;for(let a=0;a<12;a++){const t=a/12*Math.PI*2;B.R(rx+Math.round(Math.cos(t)*4),ry+Math.round(Math.sin(t)*3),1,1,'#8a8a94')}for(const[dx,dy]of[[-4,3],[-1,4],[2,4],[4,2],[-3,0]]){B.R(rx+dx,ry+dy+1,1,3,'#e0b040');B.R(rx+dx-1,ry+dy+3,3,1,'#c89a30')}}
+    B.x.restore();B.x.save();B.x.translate(0,-7);
+    /* the crêpe cart, its striped awning, the crêpier in his white hat */
+    {const x=312;B.R(x+1,124,2,12,'#5a5a64');B.R(x+33,124,2,12,'#5a5a64');for(let i=0;i<38;i++)B.R(x-1+i,118,1,6,Math.floor(i/4)%2?'#f6f2ea':'#d83a3a');for(let i=0;i<38;i+=4)B.R(x-1+i,124,3,1,Math.floor(i/4)%2?'#f6f2ea':'#d83a3a');B.R(x-1,118,38,1,'#a82a2a');
+      B.R(x+15,126,7,6,'#e8b890');B.R(x+15,123,7,3,'#ffffff');B.R(x+16,121,5,2,'#ffffff');B.R(x+16,128,1,1,'#3a2418');B.R(x+19,128,1,1,'#3a2418');B.R(x+14,131,9,4,'#f6f2ea');
+      B.R(x,134,36,15,'#f6f2ea');B.R(x,134,36,2,'#c8c0b0');B.R(x,139,36,6,'#3a5a9a');cText(B.R,'CREPES',x+18-Math.floor(cTextW('CREPES')/2),140,1,'#f6f2ea');B.R(x+20,139,1,1,'#f2c14e');
+      for(const wx of[x+6,x+30]){B.circ(wx,150,3,'#3a3a44');B.circ(wx,150,1,'#8a8a94')}B.R(x+2,132,8,2,'#3a3a44');B.R(x+3,131,6,1,'#c8904a')}
+    /* a little one by the cart, holding a balloon */
+    B.R(352,140,5,7,'#f2c14e');B.R(352,140,1,7,'#f8d878');B.R(353,147,1,4,'#3a5a9a');B.R(355,147,1,4,'#3a5a9a');B.R(352,135,5,5,'#c89068');B.R(352,134,5,2,'#2a1e18');B.R(353,137,1,1,'#2a1e18');B.R(355,137,1,1,'#2a1e18');B.R(352,141,1,1,'#c89068');B.x.restore()}
   const PX=[118,148,212,242],PAT=[['peace','point','down','down'],['peace','up','peace','up']];
-  function scene2(c){const u=c-T2,cheese=u>1.5,flash=u>2.3,photo=u>2.32;K.x.drawImage(bgPhoto,0,0);
+  function scene2(c){const u=c-T2,cheese=u>1.5,flash=u>2.3,photo=u>2.32;K.x.drawImage(phBack,0,0);
+    /* a bateau-mouche gliding down the Seine */
+    {const bx=Math.round(164+u*3);K.R(bx,126,26,3,'#f6f2ea');K.R(bx+1,129,24,1,'#3a4a5a');K.R(bx+4,123,18,3,'#a8d2ec');for(let i=bx+5;i<bx+22;i+=3)K.R(i,123,1,3,'#5a6a7a');K.R(bx+4,122,18,1,'#e8e4dc');
+      for(let i=bx+6;i<bx+21;i+=2)K.R(i,124,1,1,['#e0303a','#3a2418','#f2c14e','#2a4a9a'][(i>>1)%4]);K.R(bx+23,125,4,1,'#c8e8f8');K.R(bx-3,128,4,1,'#c8e8f8')}
+    K.x.drawImage(phFront,0,0);
+    /* the Warsaw fountains, their jets arching over the basin */
+    for(let j=0;j<8;j++){const x0=106+j*21,ph=u*7+j;for(let s=0;s<14;s++){const t=s/13,x=Math.round(x0+t*12),y=Math.round(131-Math.sin(t*Math.PI)*7);if((s+Math.floor(ph))%4!==0)K.R(x,y,1,1,s%3?'#f2fafe':'#c8e8f8')}K.R(x0+12,131,2,1,'#ffffff')}
+    /* the balloon on its string, birds overhead, the pigeons pecking */
+    K.x.save();K.x.translate(0,-7);
+    {const bb=Math.round(Math.sin(u*2.4)*1.5),bxx=350+Math.round(Math.sin(u*1.7));for(let y=112+bb;y<141;y++)K.R(Math.round(354+(bxx-354)*(141-y)/29),y,1,1,'#8a8a94');K.R(bxx-3,104+bb,7,8,'#e0303a');K.R(bxx-2,103+bb,5,1,'#e0303a');K.R(bxx-2,112+bb,5,1,'#b82a2a');K.R(bxx-2,105+bb,1,2,'#ff8a8a');K.R(bxx,113+bb,1,1,'#b82a2a')}
+    for(const[x0,y0,sp,ph]of[[20,44,18,0],[60,38,15,1.3],[-40,52,20,2.1]]){const x=Math.round(x0+u*sp),y=y0+Math.round(Math.sin(u*2+ph)*2),up=Math.floor(u*6+ph)%2;if(x>-5&&x<W){K.R(x,y,1,1,'#3a3a44');K.R(x+4,y,1,1,'#3a3a44');K.R(x+1,y+(up?-1:1),1,1,'#3a3a44');K.R(x+3,y+(up?-1:1),1,1,'#3a3a44');K.R(x+2,y,1,1,'#3a3a44')}}
+    for(let k=0;k<3;k++){const t=(u*1.2+k/3)%1;K.x.fillStyle=`rgba(255,255,255,${(.55*(1-t)).toFixed(2)})`;K.x.fillRect(318+k*2+Math.round(Math.sin(t*6+k)*1),Math.round(130-t*10),1,2)}
+    K.x.restore();
+    /* pigeons on the terrace, pecking about near our feet */
+    [[60,160,0,1],[282,158,1,0],[300,164,2,1],[330,160,3,0]].forEach(([x,y,i,lf])=>{const pk=Math.floor(u*3+i*1.7)%3===0,d=lf?-1:1,hx=lf?x-3:x+8,hy=y-(pk?-1:3);
+      K.R(x,y,9,5,'#8a8e9a');K.R(x+1,y-1,7,1,'#9a9eaa');K.R(x,y+4,9,1,'#6a6e7a');K.R(x+(lf?5:1),y+1,3,2,'#6aa088');K.R(x+(lf?5:1),y+3,3,1,'#9a6aa0');K.R(lf?x+8:x-2,y+1,3,2,'#5a5e6a');
+      K.R(hx,hy,4,4,'#7a7e8a');K.R(hx+(lf?0:3),hy+1,1,1,'#e07a3a');K.R(hx+(lf?-1:4),hy+2,1,1,'#e0a060');K.R(lf?hx:hx+2,hy+3,2,1,'#6aa088');
+      K.R(x+3,y+5,1,2,'#e07a5a');K.R(x+5,y+5,1,2,'#e07a5a');K.R(x+2,y+7,2,1,'#e07a5a');K.R(x+5,y+7,2,1,'#e07a5a')});
     who.forEach((fi,i)=>{const arms=PAT[cheese?1:0][fi],hop=cheese&&!flash?Math.round(Math.abs(Math.sin((u-1.5)*6+i))*1):0;
-      put(K.x,bStandCv(fi,arms,cheese&&u<2.3),PX[i]-14,90-hop)});
+      put(K.x,bStandCv(fi,arms,cheese&&u<2.3),PX[i]-14,96-hop)});
     if(!photo)put(K.x,bPhotogCv(),14,110);
     if(flash&&u<2.7){const a=1-(u-2.3)/.4;K.x.fillStyle=`rgba(255,255,255,${a.toFixed(2)})`;K.x.fillRect(0,0,W,H)}
     if(photo){/* the snapshot: a white border slides in round the picture, the caption on the bottom */
-      const v=ease(cl01((u-2.45)/.35)),t=Math.round(8*v),b=Math.round(21*v);
+      const v=ease(cl01((u-2.45)/.35)),t=Math.round(7*v),b=Math.round(16*v);
       K.R(0,0,W,t,'#fbfaf6');K.R(0,0,t,H,'#fbfaf6');K.R(W-t,0,t,H,'#fbfaf6');K.R(0,H-b,W,b,'#fbfaf6');
       if(v>0){K.R(t,t,W-t*2,1,'#d8d4ca');K.R(t,H-b-1,W-t*2,1,'#e8e4da')}
-      if(v>=1){const cap='PARIS';cText(K.R,cap,180-Math.floor(cTextW(cap,2)/2),H-17,2,'#3a4a8a');K.R(180+cTextW(cap,2)/2+6,H-15,2,2,'#e0303a');K.R(180+cTextW(cap,2)/2+9,H-15,2,2,'#e0303a');K.R(180+cTextW(cap,2)/2+6,H-13,5,2,'#e0303a');K.R(180+cTextW(cap,2)/2+7,H-11,3,1,'#e0303a');K.R(180+cTextW(cap,2)/2+8,H-10,1,1,'#e0303a')}}}
-  say('Say fromage!','',T2+.35,T2+1.4,()=>[58,72]);say('FROMAGE!',' laugh',T2+1.5,T2+2.3,()=>[180,96]);sfx('*click*',' sm',T2+2.3,T2+2.9,()=>[60,40]);
+      if(v>=1){const cap='PARIS';cText(K.R,cap,180-Math.floor(cTextW(cap,2)/2),H-13,2,'#3a4a8a');K.R(180+cTextW(cap,2)/2+6,H-11,2,2,'#e0303a');K.R(180+cTextW(cap,2)/2+9,H-11,2,2,'#e0303a');K.R(180+cTextW(cap,2)/2+6,H-9,5,2,'#e0303a');K.R(180+cTextW(cap,2)/2+7,H-7,3,1,'#e0303a');K.R(180+cTextW(cap,2)/2+8,H-6,1,1,'#e0303a')}}}
+  say('Say fromage!','',T2+.35,T2+1.4,()=>[34,104]);say('FROMAGE!',' laugh',T2+1.5,T2+2.3,()=>[180,100]);sfx('*click*',' sm',T2+2.3,T2+2.9,()=>[34,100]);
 
   /* ----- 2b. the afternoon, part two: the Musée du Pouvre. Its five-sided glass pyramid in the courtyard,
      then a slow pan along the gallery: the Wedding at Cana, the Mona Lisa behind her glass, the Venus de Milo ----- */
@@ -7657,11 +7718,16 @@ CELEBRATE.brunch=({layer,actor})=>{const W=360,H=170,wrap=document.createElement
     who.forEach((fi,i)=>put(K.x,bWalkCv(fi,(fr+(i%2)*2)%4),[126,156,186,216][i]-14,y))}
   /* the gallery: deep red walls, a skylit vault, the parquet; 700 px long, the camera panning along it */
   const GW=700,gal=mk(GW,H);{const B=kit(gal);
-    B.R(0,0,GW,16,'#e8e2d4');for(let x=0;x<GW;x+=20){B.R(x,0,1,14,'#b8b0a0')}B.R(0,6,GW,1,'#c8c0b0');B.R(0,14,GW,3,'#c8a040');B.R(0,16,GW,1,'#8a6a2a');
+    for(let y=0;y<9;y++)B.R(0,y,GW,1,y<3?'#f4f8fa':y<6?'#e6eef2':'#dae4ea');for(let x=0;x<GW;x+=12){B.R(x,0,1,9,'#a8a294')}B.R(0,4,GW,1,'#c0bcb0');B.R(0,8,GW,1,'#a8a294');
+    B.R(0,9,GW,5,'#e0d4b8');B.R(0,9,GW,1,'#f2e8d0');for(let x=6;x<GW;x+=24){B.R(x,10,10,3,'#cfc0a0');B.R(x+4,11,2,1,'#c8a040')}
+    B.R(0,14,GW,3,'#c8a040');for(let x=0;x<GW;x+=3){B.R(x,15,2,1,'#f2d070');B.R(x+2,15,1,1,'#8a6a2a')}B.R(0,16,GW,1,'#8a6a2a');
     B.R(0,17,GW,103,'#7a2a2e');for(let y=20;y<118;y+=8)for(let x=(y/8%2)*8;x<GW;x+=16){B.R(x+3,y,2,1,'#86343a');B.R(x+2,y+1,4,1,'#86343a');B.R(x+3,y+2,2,1,'#86343a')}
+    B.R(0,17,GW,2,'#5e1e22');B.R(0,112,GW,6,'#6a2226');B.R(0,111,GW,1,'#c8a040');
+    B.x.fillStyle='rgba(255,240,210,.07)';for(const lx of[40,250,470,610]){B.x.beginPath();B.x.moveTo(lx,17);B.x.lineTo(lx+34,17);B.x.lineTo(lx+84,118);B.x.lineTo(lx+50,118);B.x.closePath();B.x.fill()}
     B.R(0,118,GW,14,'#4a2a1a');B.R(0,118,GW,1,'#c8a040');B.R(0,124,GW,1,'#3a1e12');for(let x=0;x<GW;x+=24)B.R(x,119,1,13,'#3a1e12');
     /* the herringbone parquet */
     for(let y=132;y<H;y++)for(let x=0;x<GW;x++){const a=Math.floor((x+y)/6),b=Math.floor((x-y+400)/6),k=(a+b)%2,v=k?((x+y)%6===0):((x-y+400)%6===0);B.R(x,y,1,1,v?'#8a5a2e':k?'#c08a4a':'#b47e42')}
+    B.x.fillStyle='rgba(255,240,210,.09)';for(const lx of[100,310,530,670])B.x.fillRect(lx,133,40,10);B.x.fillStyle='rgba(255,240,210,.05)';for(const lx of[96,306,526,666])B.x.fillRect(lx,143,48,12);
     const frame=(x,y,w,h)=>{B.R(x-4,y-4,w+8,h+8,'#a8781e');B.R(x-3,y-3,w+6,h+6,'#e8c050');B.R(x-2,y-2,w+4,h+4,'#c8982a');B.R(x-1,y-1,w+2,h+2,'#3a2418');for(let i=0;i<w+8;i+=3){B.R(x-4+i,y-4,1,1,'#fff0a0');B.R(x-4+i,y+h+3,1,1,'#8a6018')}};
     /* The Wedding at Cana: the sky, the columns and balustrades, the long table of guests, the musicians in front */
     {const x=18,y=24,w=214,h=86;frame(x,y,w,h);B.R(x,y,w,h,'#8ab4d8');B.R(x,y+18,w,8,'#a8c8e0');B.circ(x+40,y+10,5,'#f2f2f2');B.circ(x+48,y+9,4,'#f2f2f2');B.circ(x+160,y+12,5,'#eef2f4');
@@ -7689,7 +7755,22 @@ CELEBRATE.brunch=({layer,actor})=>{const W=360,H=170,wrap=document.createElement
       B.x.fillStyle='rgba(255,255,255,.28)';for(let i=0;i<8;i++)B.x.fillRect(x+3+i,y+30-i*4,1,3);B.R(x-6,y+h+6,w+12,3,'#5a4636');
       B.R(312,110,80,3,'#7a5030');B.R(312,110,80,1,'#a8784a');for(const px of[314,388])B.R(px,113,3,18,'#5a3a22')}
     /* two small paintings between, a bench */
-    {frame(256,48,22,28);B.R(256,48,22,28,'#7a9a6a');B.R(256,48,22,10,'#a8c8d8');B.circ(266,64,5,'#4a6a3a');frame(432,44,24,32);B.R(432,44,24,32,'#3a2a24');B.R(440,50,8,9,'#d8a878');B.R(438,59,12,17,'#6a2a2a');
+    {frame(256,48,22,28);B.R(256,48,22,28,'#7a9a6a');B.R(256,48,22,10,'#a8c8d8');B.circ(266,64,5,'#4a6a3a');frame(490,50,18,24);B.R(490,50,18,24,'#3a2a24');B.R(495,54,8,8,'#e0b890');B.R(495,53,8,2,'#4a3020');B.R(493,62,12,12,'#2a3a5a');B.R(497,62,4,2,'#f2ece0');
+      /* Liberty Leading the People: the smoke, the towers of Notre-Dame, Liberty raising the tricolour over the barricade */
+      {const x=414,y=38,w=62,h=46;frame(x,y,w,h);for(let j=0;j<h;j++)B.R(x,y+j,w,1,j<14?'#b8a880':j<28?'#a89670':'#6a5a42');B.circ(x+14,y+12,8,'#d8ccaa');B.circ(x+22,y+8,6,'#e2d8b8');B.circ(x+48,y+20,7,'#9a8a6a');
+        B.R(x+50,y+18,3,8,'#8a8270');B.R(x+55,y+18,3,8,'#8a8270');B.R(x+50,y+24,8,4,'#8a8270');
+        B.R(x+30,y+3,1,22,'#3a2a1a');B.R(x+31,y+3,4,6,'#2a4a9a');B.R(x+35,y+3,4,6,'#f2ece0');B.R(x+39,y+4,4,6,'#c82a3a');B.R(x+43,y+5,1,4,'#c82a3a');
+        B.R(x+27,y+20,6,4,'#e8c8a0');B.R(x+27,y+18,5,3,'#e0b890');B.R(x+27,y+17,5,1,'#c82a3a');B.R(x+29,y+22,3,1,'#e8c8a0');B.R(x+25,y+24,10,14,'#e8d08a');B.R(x+25,y+24,2,14,'#f2e0a8');B.R(x+33,y+28,2,10,'#c8a860');
+        B.R(x+40,y+26,4,4,'#e0b890');B.R(x+39,y+30,6,8,'#3a3a4a');B.R(x+45,y+30,2,1,'#2a2a2a');
+        B.R(x+12,y+24,5,5,'#e0b890');B.R(x+11,y+21,7,3,'#1a1a1a');B.R(x+13,y+19,3,2,'#1a1a1a');B.R(x+11,y+29,8,9,'#2a2a2a');B.R(x+18,y+30,6,1,'#5a4a3a');
+        B.R(x,y+38,w,8,'#4a3a2a');for(let i=x+2;i<x+w-2;i+=7)B.R(i,y+38+(i%3),5,2,'#7a6448');B.R(x+20,y+40,12,3,'#c8b088');B.R(x+40,y+42,10,2,'#8a5a3a')}
+      /* the little white labels by each painting */
+      for(const[lx,ly]of[[240,96],[284,70],[372,74],[480,78],[512,66]]){B.R(lx,ly,5,4,'#f2ece0');B.R(lx+1,ly+1,3,1,'#9a948a');B.R(lx+1,ly+2,2,1,'#b8b2a8')}
+      /* the blue sign: this way to the Joconde */
+      {const sw=cTextW('JOCONDE')+10;B.R(240,22,sw,9,'#1e3a6a');B.R(240,22,sw,1,'#3a5a8a');cText(B.R,'JOCONDE',242,24,1,'#f2ece0');const ax=242+cTextW('JOCONDE')+2;B.R(ax,26,4,1,'#f2c14e');B.R(ax+2,25,1,3,'#f2c14e');B.R(ax+3,26,1,1,'#f2c14e');B.R(258,31,1,2,'#8a8a8a')}
+      /* someone resting on the bench with a guidebook */
+      {const bx=268;B.R(bx,112,8,12,'#6a8a5a');B.R(bx,112,1,12,'#7a9a6a');B.R(bx+1,106,6,6,'#e8c0a0');B.R(bx+1,105,6,2,'#d8d4cc');B.R(bx,106,1,3,'#d8d4cc');B.R(bx+2,108,1,1,'#3a2418');B.R(bx+2,110,2,1,'#c89068');
+        B.R(bx-5,115,6,4,'#c83a3a');B.R(bx-4,115,4,1,'#f2ece0');B.R(bx-1,116,2,2,'#e8c0a0');B.R(bx+1,124,6,3,'#3a3a4a');B.R(bx+1,127,2,7,'#3a3a4a');B.R(bx+5,127,2,7,'#3a3a4a');B.R(bx,133,4,1,'#2a2420');B.R(bx+4,133,4,1,'#2a2420')}
       B.R(244,124,44,4,'#6a3a22');B.R(244,124,44,1,'#8a5a32');B.R(246,128,2,6,'#3a2418');B.R(284,128,2,6,'#3a2418')}
     /* the Venus de Milo: white marble against a dark niche, lit from above, on her plinth */
     {const vx=560;B.R(vx-34,20,68,98,'#5a2024');B.circ(vx,50,34,'#5a2024');B.R(vx-32,50,64,68,'#2e2c38');B.circ(vx,50,32,'#2e2c38');
@@ -7698,12 +7779,30 @@ CELEBRATE.brunch=({layer,actor})=>{const W=360,H=170,wrap=document.createElement
       B.x.drawImage(bVenusCv(),vx-14,28)}
     function gLine2(B,x0,y0,x1,y1,col){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let s=0;s<=n;s++)B.R(Math.round(x0+(x1-x0)*s/n),Math.round(y0+(y1-y0)*s/n),1,1,col)}
     /* the archway's edge onward, another gallery beyond */
-    B.R(640,24,60,94,'#6a2428');frame(652,44,36,28);B.R(652,44,36,28,'#c8b080');B.R(652,60,36,12,'#6a8a5a')}
+    B.R(640,24,60,94,'#6a2428');frame(652,44,36,28);{const x=652,y=44;for(let j=0;j<28;j++)B.R(x,y+j,36,1,j<16?(j<8?'#4a4436':'#6a5e46'):'#3a4034');B.R(x+24,y+12,12,5,'#c8a868');B.R(x+28,y+10,8,3,'#a88a58');
+      for(let i=0;i<36;i+=5)B.R(x+i,y+17+(i%3),4,1,'#5a6a5a');B.R(x+4,y+22,26,3,'#5a3a22');B.R(x+6,y+21,22,1,'#7a5a32');B.R(x+8,y+6,1,16,'#2a2016');
+      for(let k=0;k<8;k++)B.R(x+8-k,y+6+k*2,1+k,2,'#8a7a5a');for(let k=0;k<7;k++){B.R(x+12+k*2,y+20-k,2,2,'#c8a078');B.R(x+12+k*2,y+21-k,2,1,'#8a6a4a')}B.R(x+27,y+11,1,3,'#c8a078');B.R(x+27,y+9,3,2,'#c83a3a')}
+    /* the guard on his chair by the doorway */
+    {const gx=612;B.R(gx-2,116,12,2,'#5a3a22');B.R(gx-2,118,1,16,'#3a2418');B.R(gx+9,118,1,16,'#3a2418');B.R(gx-2,100,2,16,'#5a3a22');
+      B.R(gx,102,9,14,'#22283a');B.R(gx+3,102,3,5,'#f2ece0');B.R(gx+4,103,1,4,'#8a2a2a');B.R(gx+1,95,7,7,'#c89068');B.R(gx+1,94,7,2,'#2a2420');B.R(gx+5,97,1,1,'#2a2420');B.R(gx+7,97,1,1,'#2a2420');
+      B.R(gx+2,116,10,3,'#22283a');B.R(gx+10,116,2,17,'#22283a');B.R(gx+9,133,4,1,'#141018');B.R(gx+1,108,2,4,'#f2ece0')}
+    /* the velvet ropes keeping the crowds back from Venus */
+    for(const px of[530,560,590]){B.R(px-1,118,3,18,'#c8a040');B.R(px-2,116,5,2,'#f2d070');B.R(px-3,135,7,2,'#a8781e')}
+    for(const[a0,a1]of[[531,559],[561,589]])for(let x=a0;x<=a1;x++){const t=(x-a0)/(a1-a0);B.R(x,120+Math.round(Math.sin(t*Math.PI)*4),1,2,'#a82a3a')}}
   /* the other visitors: a little crowd with their phones up for the Mona Lisa */
-  const PAN=GW-W,GX=[86,120,352,516],GAZE=[0,0,0,0];
+  const PAN=GW-W,GX=[86,120,352,506],GAZE=[0,0,0,0];
   function sceneGal(c){const u=c-TM2,e=ease(cl01((u-.15)/2.7)),ox=Math.round(PAN*e);K.x.clearRect(0,0,W,H);K.x.drawImage(gal,-ox,0);
     [[318,'#4a6ab8'],[332,'#d86a4a'],[384,'#5a9a6a'],[396,'#e0b040']].forEach(([x,col],i)=>{const sx=x-ox,y=104;K.R(sx-1,y-1,9,20,'#2a1e1a');K.R(sx,y,7,18,col);K.R(sx+1,y,5,1,shade(col,.2));K.R(sx,y-7,7,7,'#2a1e1a');K.R(sx+1,y-6,5,6,['#2a1e18','#8a5a3a','#d8b070','#141010'][i]);K.R(sx+2,y-1,3,1,'#e8b890');K.R(sx,y+18,3,10,'#2a2a34');K.R(sx+4,y+18,3,10,'#2a2a34');
       if(i%2===0){K.R(sx+6,y-12,1,12,col);K.R(sx+5,y-17,4,6,'#1e1e24');K.R(sx+6,y-16,2,4,'#8ac2ec')}});
+    /* a copyist at her easel, painting the Wedding in miniature */
+    {const ex=196-ox,br=Math.round(Math.sin(u*5)*2);for(let j=0;j<36;j++){K.R(ex+8-Math.round(j*.17),100+j,1,1,'#7a4a22');K.R(ex+8+Math.round(j*.17),100+j,1,1,'#7a4a22')}K.R(ex+8,100,1,34,'#5a3418');K.R(ex-1,116,18,2,'#7a4a22');
+      K.R(ex,98,16,18,'#f6f2ea');K.R(ex+1,99,14,6,'#8ab4d8');K.R(ex+2,101,2,8,'#e8dcc4');K.R(ex+12,101,2,8,'#e8dcc4');for(let i=ex+3;i<ex+13;i+=2)K.R(i,107,1,2,['#c82a3a','#2a4a9a','#e8b030','#3a7a4a'][(i>>1)%4]);K.R(ex+1,110,14,4,'#b8b0a0');
+      const sx=ex+22;K.R(sx-1,126,9,2,'#5a3a22');K.R(sx,128,1,6,'#3a2418');K.R(sx+6,128,1,6,'#3a2418');K.R(sx,112,8,14,'#e8e0cc');K.R(sx,112,1,14,'#f6f2e6');K.R(sx+1,105,6,7,'#e8b890');K.R(sx+1,104,7,3,'#2a1e18');K.R(sx+6,105,2,8,'#2a1e18');K.R(sx,103,7,2,'#c83a3a');K.R(sx+2,102,4,1,'#c83a3a');K.R(sx+1,108,1,1,'#3a2418');
+      K.R(sx-5,114+br,6,2,'#e8e0cc');K.R(sx-6,113+br,2,2,'#e8b890');K.R(sx-8,111+br,3,1,'#8a5a2a');K.R(sx-9,111+br,1,1,'#c82a3a');K.R(sx+1,126,6,8,'#4a5a7a');K.R(sx+1,134,3,1,'#2a2420');K.R(sx+4,134,3,1,'#2a2420');
+      K.R(sx+9,129,6,1,'#5a3a22');K.R(sx+10,130,1,5,'#3a2418');K.R(sx+13,130,1,5,'#3a2418');K.R(sx+9,125,6,4,'#c89a5a');K.R(sx+9,124,6,1,'#e0b878');for(const[dx,col]of[[10,'#c82a3a'],[12,'#2a4a9a'],[11,'#e8b030'],[13,'#3a7a4a']])K.R(sx+dx,125+(dx%2),1,1,col)}
+    /* the tour guide's flag, bobbing over the crowd */
+    {const gx=300-ox,fl=Math.floor(u*4)%2;K.R(gx-1,103,9,21,'#2a1e1a');K.R(gx,104,7,19,'#d8443a');K.R(gx,97,7,7,'#2a1e1a');K.R(gx+1,98,5,6,'#e8b890');K.R(gx+1,97,5,2,'#8a5a3a');K.R(gx,123,3,10,'#2a2a34');K.R(gx+4,123,3,10,'#2a2a34');
+      K.R(gx+7,84,1,22,'#5a5a64');K.R(gx+8,84,7,5,'#f2c14e');K.R(gx+8+(fl?6:5),85,2,3,'#f2c14e');K.R(gx+9,86,4,1,'#2a4a9a')}
     /* the four of them, gazing up, a happy little bounce at each "ooh" */
     who.forEach((fi,i)=>{const hop=(i===0&&u>.3&&u<.7)||(i===2&&u>1.2&&u<1.6)||(i===3&&u>2.1&&u<2.5)?1:0;put(K.x,bWalkCv(fi,1),GX[i]-14-ox,108-hop)})}
   sfx('*gasp*',' sm',TM+.3,TM+1.0,()=>[180,30]);say('Ooh, la pyramide!',' laugh',TM+.55,TM+1.4,()=>[262,84]);
