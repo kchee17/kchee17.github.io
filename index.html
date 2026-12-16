@@ -8774,22 +8774,22 @@ const SN_CLUES2=(()=>{const who=(s,k)=>s[k].sfr,seatOf=(s,fi)=>snAt(s,'sfr',fi),
   {t:'<b>Juno</b> sits in <b>Seat 1</b>.',f:s=>seatOf(s,3)===0},
   {t:'<b>Kai</b> sits in an <b>end seat</b>.',f:s=>[0,3].includes(seatOf(s,2))},
   {t:'<b>Dex</b> sits <b>directly left of</b> <b>Maya</b>.',f:s=>seatOf(s,0)+1===seatOf(s,1)}]})();
-const SN_CLUES3=(()=>{const rampOf=(s,fi)=>snAt(s,'sfr2',fi),rampT=(s,ti)=>snAt(s,'strick',ti),rampSeat=(s,k)=>s.findIndex(x=>x.sfr2!=null&&snSeatOf(x.sfr2)===k);return[
-  {t:'Whoever throws the <b>backflip</b> rode up the lift in <b>Seat 3</b>.',f:s=>rampT(s,0)===rampSeat(s,2)},
-  {t:'<b>Dex</b>’s ramp is <b>somewhere right of</b> the ramp where someone throws the <b>cork 720</b>.',f:s=>rampOf(s,0)>rampT(s,3)},
-  {t:'The <b>white</b> helmet takes <b>Ramp 2</b>.',f:s=>s[1].sfr2!=null&&snFH(s[1].sfr2)===1},
-  {t:'The rider with the <b>skull</b> board takes a ramp <b>right of the path</b>.',f:s=>s.findIndex(x=>x.sfr2!=null&&snFB(x.sfr2)===2)>=2},
-  {t:'Whoever sat in <b>Seat 1</b> on the lift throws the <b>cork 720</b>.',f:s=>rampT(s,3)===rampSeat(s,0)},
-  {t:'The <b>frontside 360</b> is thrown off an <b>end ramp</b> (Ramp 1 or Ramp 4).',f:s=>[0,3].includes(rampT(s,1))}]})();
+const SN_CLUES3=(()=>{const rampOf=(s,fi)=>snAt(s,'sfr2',fi),rampT=(s,ti)=>snAt(s,'strick',ti),left=r=>r<2;return[
+  {t:'<b>Juno</b> takes a ramp <b>right of the path</b>.',f:s=>rampOf(s,3)>=2},
+  {t:'<b>Maya</b> and <b>Kai</b> are on the <b>same side</b> of the path.',f:s=>left(rampOf(s,1))===left(rampOf(s,2))},
+  {t:'<b>Kai</b> does <b>not</b> take an <b>end ramp</b>.',f:s=>![0,3].includes(rampOf(s,2))},
+  {t:'<b>Juno</b>’s ramp is <b>somewhere left of</b> the ramp where someone throws the <b>frontside 360</b>.',f:s=>rampOf(s,3)<rampT(s,1)},
+  {t:'The two <b>spins</b> are thrown off ramps <b>next to each other</b>.',f:s=>Math.abs(rampT(s,1)-rampT(s,3))===1},
+  {t:'<b>Maya</b> does <b>not</b> throw the <b>method grab</b>.',f:s=>rampT(s,2)!==rampOf(s,1)}]})();
 const SN_RULES1='Four friends sit on the bench, left to right as you look at it: <b>Dex</b>, <b>Maya</b>, <b>Kai</b> and <b>Juno</b>. Give each one their <b>snowboard</b> (it stands in the snow behind them) and their <b>helmet</b> (it goes in their lap).<ul>'+
   '<li><b>Left</b> and <b>right</b> are as you look at the picture.</li><li><b>The ends</b>: the two outside spots, Dex’s and Juno’s.</li>'+
   '<li><b>Directly left of</b>: the very next spot to the left. <b>Somewhere right of</b>: any spot further right.</li></ul>';
 const SN_RULES2='A quick one! The chair seats four, <b>Seats 1 to 4</b> left to right, as you see it from behind. Work out <b>who sits in each seat</b>.<ul>'+
   '<li><b>End seats</b>: Seat 1 and Seat 4.</li><li><b>Directly left of</b>: in the very next seat to the left.</li></ul>';
 const SN_RULES3='<b>Ramps 1 to 4</b>, left to right as you look down the park: Ramps 1 and 2 are <b>left of the path</b>, Ramps 3 and 4 <b>right of it</b>. Work out <b>who takes each ramp</b>, and the <b>trick</b> each one throws (hang its banner over the ramp).<ul>'+
-  '<li>Everyone keeps their board and helmet from Part 1, and the clues may mention where they sat on the lift in Part 2.</li>'+
-  '<li><b>End ramps</b>: Ramp 1 and Ramp 4. <b>Somewhere right of</b>: any ramp further right.</li>'+
-  '<li><b>The tricks</b>: a <b>backflip</b> is one full flip backwards; a <b>frontside 360</b> is one full spin, flat; a <b>method grab</b> is a big tweak, the board pulled up behind and grabbed at the heel edge; a <b>cork 720</b> is two spins, tipped off its axis.</li></ul>';
+  '<li><b>End ramps</b>: Ramp 1 and Ramp 4. <b>Next to each other</b>: side by side, like Ramps 2 and 3. <b>Somewhere left of</b>: any ramp further left.</li>'+
+  '<li><b>Same side</b>: both left of the path, or both right of it.</li>'+
+  '<li><b>The tricks</b>: a <b>backflip</b> is one full flip backwards; a <b>frontside 360</b> is one full spin, flat; a <b>method grab</b> is a big tweak, the board pulled up behind and grabbed at the heel edge; a <b>cork 720</b> is two spins, tipped off its axis. The two <b>spins</b> are the frontside 360 and the cork 720.</li></ul>';
 THEMES.snow={theme:'snow',place:'Shred Day',tray:'Gear Rack',slotAttr:0,make(){return{n:4,A:[]}},
   intro:'<p>Fresh snow at <b>Pinecrest Mountain</b>! Four friends, <b>Dex</b>, <b>Maya</b>, <b>Kai</b> and <b>Juno</b>, are sitting on the bench outside the lodge, and their gear is still on the rack. This one comes in <b>three parts</b>. <b>Part 1</b>: give each friend their <b>snowboard</b> and their <b>helmet</b>.</p>',
   rules:()=>SN_RULES1};
@@ -8811,7 +8811,7 @@ function snowPuzzle(d){const T=THEMES.snow;
   const p3={...p1,stage:2,layout:'snow3',scene:'snow3',slots:SNRAMP,tray:'Park Crew',done1:null,toFx:null,
     cats:[{key:'sfr2',label:'Riders',aria:'rider',items:SNF},{key:'strick',label:'Tricks',aria:'trick',items:SNTRICK}],sol:SN_SOL3,partTitle:'Drop in!',pauseNote:'for the ride up',
     clues:SN_CLUES3.map(c=>c.t),
-    hints:{mega:['<b>Maya</b> takes <b>Ramp 1</b> and throws the <b>backflip</b>.','<b>Dex</b> takes <b>Ramp 4</b>.'],mini:['<b>Juno</b> throws the <b>cork 720</b>.','<b>Kai</b> does <b>not</b> throw the <b>frontside 360</b>.']},
+    hints:{mega:['<b>Juno</b> takes <b>Ramp 3</b>, and the <b>frontside 360</b> is off <b>Ramp 4</b>.','<b>Kai</b> takes <b>Ramp 2</b>.'],mini:['There is only one ramp right of Juno’s: think about where the <b>frontside 360</b> can go.','Maya and Kai can’t both fit on the right of the path.']},
     intro:'<p>Off the lift and over to the <b>terrain park</b>, with the snow coming down! <b>Part 3</b>: work out <b>which ramp each friend takes</b>, and the <b>trick</b> each one throws.</p>',rules:SN_RULES3};
   p1.next=p2;p2.next=p3;return p1}
 /* ---------- Day 13's film kit: a canvas over the board, scenes cut together with a dithered dissolve, speech and sound bubbles ---------- */
