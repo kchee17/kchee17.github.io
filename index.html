@@ -8752,10 +8752,9 @@ const SN_CLUES1=[
   {t:'The <b>black</b> helmet and the <b>skull</b> board belong to the same rider.',f:s=>snAt(s,'shelm',2)===snAt(s,'sboard',2)},
   {t:'The <b>yellow</b> helmet belongs to someone sitting at <b>one of the ends</b>.',f:s=>[0,3].includes(snAt(s,'shelm',3))}];
 const SN_CLUES2=(()=>{const who=(s,k)=>s[k].sfr,seatOf=(s,fi)=>snAt(s,'sfr',fi),seatH=(s,hi)=>s.findIndex(x=>x.sfr!=null&&snFH(x.sfr)===hi);return[
-  {t:'The two <b>girls</b>, Maya and Juno, do <b>not</b> sit next to each other.',f:s=>Math.abs(seatOf(s,1)-seatOf(s,3))>1},
-  {t:'The rider with the <b>phoenix</b> board sits in an <b>end seat</b>.',f:s=>[0,3].includes(s.findIndex(x=>x.sfr!=null&&snFB(x.sfr)===3))},
-  {t:'The <b>yellow</b> helmet sits <b>directly left of</b> the <b>red</b> helmet.',f:s=>seatH(s,3)+1===seatH(s,0)},
-  {t:'<b>Juno</b> sits <b>somewhere left of</b> <b>Kai</b>.',f:s=>seatOf(s,3)<seatOf(s,2)}]})();
+  {t:'<b>Juno</b> sits in <b>Seat 1</b>.',f:s=>seatOf(s,3)===0},
+  {t:'<b>Kai</b> sits in an <b>end seat</b>.',f:s=>[0,3].includes(seatOf(s,2))},
+  {t:'<b>Dex</b> sits <b>directly left of</b> <b>Maya</b>.',f:s=>seatOf(s,0)+1===seatOf(s,1)}]})();
 const SN_CLUES3=(()=>{const rampOf=(s,fi)=>snAt(s,'sfr2',fi),rampT=(s,ti)=>snAt(s,'strick',ti),rampSeat=(s,k)=>s.findIndex(x=>x.sfr2!=null&&snSeatOf(x.sfr2)===k);return[
   {t:'Whoever throws the <b>backflip</b> rode up the lift in <b>Seat 3</b>.',f:s=>rampT(s,0)===rampSeat(s,2)},
   {t:'<b>Dex</b>’s ramp is <b>somewhere right of</b> the ramp where someone throws the <b>cork 720</b>.',f:s=>rampOf(s,0)>rampT(s,3)},
@@ -8766,9 +8765,8 @@ const SN_CLUES3=(()=>{const rampOf=(s,fi)=>snAt(s,'sfr2',fi),rampT=(s,ti)=>snAt(
 const SN_RULES1='Four friends sit on the bench, left to right as you look at it: <b>Dex</b>, <b>Maya</b>, <b>Kai</b> and <b>Juno</b>. Give each one their <b>snowboard</b> (it stands in the snow behind them) and their <b>helmet</b> (it goes in their lap).<ul>'+
   '<li><b>Left</b> and <b>right</b> are as you look at the picture.</li><li><b>The ends</b>: the two outside spots, Dex’s and Juno’s.</li>'+
   '<li><b>Directly left of</b>: the very next spot to the left. <b>Somewhere right of</b>: any spot further right.</li></ul>';
-const SN_RULES2='The chair seats four, <b>Seats 1 to 4</b> left to right, as you see it from behind (and as the riders face up the mountain). Work out <b>who sits in each seat</b>. Each friend still has the board and helmet from Part 1.<ul>'+
-  '<li><b>End seats</b>: Seat 1 and Seat 4.</li><li><b>Next to each other</b>: in seats side by side (the middle armrest doesn’t split them: Seats 2 and 3 are next to each other).</li>'+
-  '<li><b>Directly left of</b>: in the very next seat to the left. <b>Somewhere left of</b>: in any seat further left.</li></ul>';
+const SN_RULES2='A quick one! The chair seats four, <b>Seats 1 to 4</b> left to right, as you see it from behind. Work out <b>who sits in each seat</b>.<ul>'+
+  '<li><b>End seats</b>: Seat 1 and Seat 4.</li><li><b>Directly left of</b>: in the very next seat to the left.</li></ul>';
 const SN_RULES3='Four kickers, <b>Ramps 1 to 4</b> left to right as you look down the park: Ramps 1 and 2 are <b>left of the path</b>, Ramps 3 and 4 <b>right of it</b>. Work out <b>who takes each ramp</b>, and the <b>trick</b> each one throws (hang its banner over the ramp).<ul>'+
   '<li>Everyone keeps their board and helmet from Part 1, and the clues may mention where they sat on the lift in Part 2.</li>'+
   '<li><b>End ramps</b>: Ramp 1 and Ramp 4. <b>Somewhere right of</b>: any ramp further right.</li>'+
@@ -8789,8 +8787,8 @@ function snowPuzzle(d){const T=THEMES.snow;
   const p2={...p1,stage:1,layout:'snow2',scene:'snow2',slots:SNSEAT,tray:'Lift Line',done1:'Part 2 solved! Up the mountain…',toFx:snLiftFx,
     cats:[{key:'sfr',label:'Riders',aria:'rider',items:SNF}],sol:SN_SOL2,partTitle:'All aboard the lift!',pauseNote:'for the ride up the mountain',
     clues:SN_CLUES2.map(c=>c.t),
-    hints:{mega:['<b>Kai</b> sits in <b>Seat 4</b>.','<b>Juno</b> sits in <b>Seat 1</b>.'],mini:['<b>Dex</b> does <b>not</b> sit in an end seat.','<b>Maya</b> sits in either <b>Seat 2</b> or <b>Seat 3</b>.']},
-    intro:'<p>Geared up and through the lift line! The four-seat chair is swinging round. <b>Part 2</b>: work out <b>who sits in each seat</b> for the ride up.</p>',rules:SN_RULES2};
+    hints:{mega:['<b>Kai</b> sits in <b>Seat 4</b>.','<b>Dex</b> sits in <b>Seat 2</b>.'],mini:['With Juno in Seat 1, only one <b>end seat</b> is left for <b>Kai</b>.','<b>Dex</b> and <b>Maya</b> take the two <b>middle seats</b>.']},
+    intro:'<p>Geared up and through the lift line! The four-seat chair is swinging round. <b>Part 2</b> is a quick one: work out <b>who sits in each seat</b> for the ride up.</p>',rules:SN_RULES2};
   const p3={...p1,stage:2,layout:'snow3',scene:'snow3',slots:SNRAMP,tray:'Park Crew',done1:null,toFx:null,
     cats:[{key:'sfr2',label:'Riders',aria:'rider',items:SNF},{key:'strick',label:'Tricks',aria:'trick',items:SNTRICK}],sol:SN_SOL3,partTitle:'Drop in!',pauseNote:'for the ride up',
     clues:SN_CLUES3.map(c=>c.t),
