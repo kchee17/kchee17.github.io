@@ -8585,11 +8585,33 @@ function paintSnow2Back(pt){const{R,circ,ell,W,H}=pt;const VX=180,VY=30;
   snSky(R,W,0,46,'#7eaee0','#f8cc94');
   for(const[cx,cy,w]of[[40,12,20],[120,6,14],[290,14,24]]){ell(cx,cy,w,2,'#fde8d0');ell(cx-5,cy-1,w*.5,2,'#ffffff')}
   for(let x=0;x<W;x++){const y=Math.round(28-Math.abs(Math.sin(x/31+.4))*16-Math.abs(Math.sin(x/11))*4);R(x,y,1,46-y,'#c4cce6');if(Math.abs(Math.sin(x/31+.4))>.8)R(x,y,1,3,'#f4f6fb')}   /* the far peaks */
-  /* the slope ahead rising to the ridge, sunlit; the lift corridor cut through the forest toward the top station */
-  for(let y=30;y<H;y++){for(let x=0;x<W;x++){const c=snH(x,y)<.06?'#e4ebf6':(y<60?'#f4f7fc':'#f2f5fa');R(x,y,1,1,c)}}
-  const half=y=>4+(y-VY)*1.05;   /* the corridor's half-width */
-  for(let y=VY+2;y<118;y+=2)for(let x=0;x<W;x+=3){const jx=x+Math.round((snH(x,y)-.5)*2),d=Math.abs(jx-VX);if(d<half(y)+2||snH(jx,y*7)<.15)continue;
-    const h=Math.max(3,Math.round((y-VY)*.32+snH(jx,y)*3));if(h<9)snTreeS(R,jx,y,h,jx>VX);else snTree(R,jx,y,h,{c:jx>VX?'#24463a':'#2e5a46',d:'#1c3a30',l:'#3e7058'})}
+  /* the mountain ahead, rising to its summit: the ridgeline, spurs coming down it lit from the left and shadowed on the right,
+     wind-blown bands across the slope, rock showing near the top; the lift line cut straight up it to the top station */
+  const ridge=x=>Math.round(14+Math.abs(x-196)*.2+Math.max(0,Math.abs(x-196)-90)*.22+Math.sin(x/9)*1.5+Math.sin(x/23)*2);
+  /* behind the shoulders of the mountain: a hazy second range, then nearer forested ridges falling away to each side */
+  for(let x=0;x<W;x++){const y=Math.round(40+Math.sin(x/19+1)*5+Math.sin(x/7)*2);R(x,y,1,H-y,'#b4bcd6');R(x,y,1,2,'#dfe4f0')}
+  for(let x=0;x<W;x++){const y=Math.round(58+Math.abs(x-196)*.04+Math.sin(x/13)*4+Math.sin(x/5)*1.5);R(x,y,1,H-y,'#7e94a8');for(let yy=y;yy<y+40;yy+=3)if(snH(x,yy)<.45)R(x,yy,1,2,'#6a8296');if(snH(x,y)<.5)R(x,y-1,1,2,'#93a8ba')}
+  for(let x=0;x<W;x+=3){const y=Math.round(70+Math.sin(x/11+2)*4+snH(x,5)*3);snTreeS(R,x,y,4+Math.round(snH(x,6)*2),x>180)}
+  const SP=[[196,14,40,118],[196,14,-90,112],[196,14,300,104],[196,14,370,70],[110,34,10,92]];   /* spurs: from (x0,y0) down to (x1,y1) */
+  const spurD=(x,y)=>{let best=1e9,side=0;for(const[x0,y0,x1,y1]of SP){if(y<y0||y>y1)continue;const t=(y-y0)/(y1-y0),sx=x0+(x1-x0)*t,d=x-sx;if(Math.abs(d)<Math.abs(best)){best=d}}return best};
+  for(let x=0;x<W;x++){const top=ridge(x);for(let y=top;y<H;y++){const d=spurD(x,y),band=Math.sin(x/17-y/5)+Math.sin(x/6+y/11)*.4,hz=Math.min(1,(y-top)/70);
+    let c=d<0&&d>-10?'#fbfcfe':d>0&&d<14?(d<5?'#d2dcee':'#dfe6f2'):band>1.05?'#e6ecf6':'#f2f5fa';if(y<top+2)c='#ffffff';
+    if(hz<.35&&snH(x,y)<.05)c='#c8d0e2';R(x,y,1,1,c)}}
+  for(const[x,y,w]of[[150,22,6],[236,24,8],[124,32,5],[268,30,6],[96,40,4]]){for(let j=0;j<w;j++)R(x+j-Math.round(j*.3),y+j,Math.max(1,w-j),1,j%2?'#8a8aa0':'#9a9ab0');R(x,y-1,w,1,'#ffffff')}   /* rock bands */
+  /* two runs winding down across the slope, groomed, with a few skiers on them */
+  const RUNS=[[[150,30],[110,50],[150,70],[90,92],[60,118]],[[250,32],[290,54],[240,74],[300,96],[330,118]]];
+  const onRun=(x,y)=>RUNS.some(pts=>{for(let i=0;i<pts.length-1;i++){const[a0,b0]=pts[i],[a1,b1]=pts[i+1];if(y>=b0&&y<=b1){const t=(y-b0)/(b1-b0),cx=a0+(a1-a0)*t,w=2+(y-20)*.12;return Math.abs(x-cx)<w}}return false});
+  for(const pts of RUNS)for(let i=0;i<pts.length-1;i++){const[a0,b0]=pts[i],[a1,b1]=pts[i+1];for(let y=b0;y<=b1;y++){const t=(y-b0)/(b1-b0),cx=a0+(a1-a0)*t,w=Math.round(2+(y-20)*.12);R(Math.round(cx-w),y,w*2,1,y%2?'#f8fafd':'#eef2f8');R(Math.round(cx-w)-1,y,1,1,'#d8e0ec')}}
+  /* the forest: trees in stands and glades, thinning out near the treeline, bigger the nearer they are; none on the runs or in the lift cut */
+  const half=y=>3+(y-VY)*.48;   /* the lift cut's half-width */
+  const stands=[];for(let i=0;i<70;i++){const x=Math.round(snH(i,91)*W),y=Math.round(42+snH(i,92)**.7*78);stands.push([x,y,3+Math.round(snH(i,93)*7)])}
+  const trees=[];for(const[sx,sy,n]of stands)for(let j=0;j<n;j++){const x=Math.round(sx+(snH(j,sx)-.5)*(10+sy*.15)),y=Math.round(sy+(snH(j,sy+3)-.5)*(6+sy*.05));
+    if(y<ridge(x)+16||y>120||Math.abs(x-VX)<half(y)+2||onRun(x,y))continue;trees.push([x,y])}
+  for(let x=0;x<W;x+=2){const y0=Math.round(100+snH(x,77)*20);if(Math.abs(x-VX)>half(y0)+3&&!onRun(x,y0)&&snH(x,78)<.7)trees.push([x,y0])}   /* the forest edge near the base */
+  trees.sort((p,q)=>p[1]-q[1]).forEach(([x,y])=>{const h=Math.max(3,Math.round((y-30)*.2+snH(x,y)*4));if(h<9)snTreeS(R,x,y,h,x>VX);else snTree(R,x,y,h,{c:x>VX?'#24463a':'#2e5a46',d:'#1c3a30',l:'#3e7058'})});
+  for(let i=0;i<10;i++){const p=RUNS[i%2],k=1+(i%3),[a0,b0]=p[k],[a1,b1]=p[k+1],t=snH(i,97),x=Math.round(a0+(a1-a0)*t),y=Math.round(b0+(b1-b0)*t),c=SNJK[i%9];R(x,y-3,2,2,c);R(x,y-4,2,1,'#2e2e36');R(x-1,y-1,4,1,'#5a5a68')}
+  /* the top station on the ridge, small and far, where the line ends */
+  R(VX-6,VY-6,12,6,'#4a4a58');R(VX-7,VY-7,14,1,'#ffffff');R(VX-3,VY-4,6,2,'#f2c430');
   /* the towers marching up toward the top, the cables, chairs of riders going up (backs to us) and empty ones coming down */
   const P=t=>[VX+(0)*t,VY+(110-VY)*t];
   for(const t of[.12,.22,.36,.56,.86]){const y=Math.round(VY+(118-VY)*t*t),s=Math.max(1,Math.round(t*7)),x=VX;R(x-Math.round(s*.4),y-Math.round(s*9),Math.max(1,Math.round(s*.8)),Math.round(s*9),'#6a6a78');
@@ -8598,9 +8620,6 @@ function paintSnow2Back(pt){const{R,circ,ell,W,H}=pt;const VX=180,VY=30;
   for(const t of[.08,.2,.36,.58]){const y=Math.round(VY+(4-VY)*t+t*t*6),dx=Math.round(1+t*30),s=Math.max(1,Math.round(t*6));
     R(VX-dx,y,1,s*2,'#3a3a44');R(VX-dx-s*2,y+s*2,s*4+1,Math.max(1,Math.round(s*.8)),'#3a3a44');for(let k=0;k<4&&s>1;k++)R(VX-dx-s*2+k*s+Math.round(s/2),y+s*2-s,Math.max(1,s-1),s,['#d83a3a','#2e3a5a','#f2c430','#86d8c0'][k]);
     R(VX+dx,y,1,s*2,'#3a3a44');R(VX+dx-s*2,y+s*2,s*4+1,Math.max(1,Math.round(s*.8)),'#3a3a44')}
-  /* skiers and boarders on the runs either side of the lift line */
-  for(let i=0;i<16;i++){const side=i%2?1:-1,y=50+Math.round(snH(i,41)*60),x=Math.round(VX+side*(half(y)+8+snH(i,42)*60)),s=y>90?1:0;
-    if(x<0||x>W)continue;R(x,y,2+s,3+s,['#d83a3a','#2e3a5a','#f2c430','#e8743a','#a88ad8','#2aa8a0'][i%6]);R(x,y-1,2+s,1,'#2e2e36');R(x-1,y+3+s,4+s,1,'#5a5a68')}
   /* the loading area: the groomed snow, the painted LOAD HERE line, the queue's corral, the liftie's hut */
   R(0,118,W,52,'#eef3fa');for(let y=118;y<H;y+=2)for(let x=(y%4);x<W;x+=4)R(x,y,1,1,'#e2e9f4');
   for(let x=40;x<320;x++){R(x,150,1,3,'#d83a3a');if(x%10<5)R(x,151,1,1,'#f2c430')}
@@ -8783,9 +8802,9 @@ function snowPuzzle(d){const T=THEMES.snow;
     clues:SN_CLUES1.map(c=>c.t),
     hints:{mega:['<b>Juno</b> has the <b>skull</b> board and the <b>black</b> helmet.','<b>Kai</b> has the <b>phoenix</b> board and the <b>white</b> helmet.'],
       mini:['<b>Dex</b> has the <b>yellow</b> helmet.','The <b>serpent</b> board is <b>not</b> Kai’s.']},
-    done1:'Part 1 solved! Gearing up…',toFx:snGearFx};
-  const p2={...p1,stage:1,layout:'snow2',scene:'snow2',slots:SNSEAT,tray:'Lift Line',done1:'Part 2 solved! Up the mountain…',toFx:snLiftFx,
-    cats:[{key:'sfr',label:'Riders',aria:'rider',items:SNF}],sol:SN_SOL2,partTitle:'All aboard the lift!',pauseNote:'for the ride up the mountain',
+    done1:'Part 1 solved! Suitin’ up…',toFx:snGearFx};
+  const p2={...p1,stage:1,layout:'snow2',scene:'snow2',slots:SNSEAT,tray:'Lift Line',done1:'Part 2 solved! Ridin’ up…',toFx:snLiftFx,
+    cats:[{key:'sfr',label:'Riders',aria:'rider',items:SNF}],sol:SN_SOL2,partTitle:'Chair time',pauseNote:'for the ride up the mountain',
     clues:SN_CLUES2.map(c=>c.t),
     hints:{mega:['<b>Kai</b> sits in <b>Seat 4</b>.','<b>Dex</b> sits in <b>Seat 2</b>.'],mini:['With Juno in Seat 1, only one <b>end seat</b> is left for <b>Kai</b>.','<b>Dex</b> and <b>Maya</b> take the two <b>middle seats</b>.']},
     intro:'<p>Geared up and through the lift line! The four-seat chair is swinging round. <b>Part 2</b> is a quick one: work out <b>who sits in each seat</b> for the ride up.</p>',rules:SN_RULES2};
@@ -8808,10 +8827,10 @@ function snFilm(layer,actor){const W=360,H=170,wrap=document.createElement('div'
   const K=snPainter(),buf=K.cv,held=snPainter();
   const SB=(t,c='')=>actor(`<b class="bub sb${c}">${t}</b>`,0,wrap),FXS=(t,c='')=>actor(`<b class="bub fxs${c}">${t}</b>`,0,wrap);
   const bubs=[],say=(t,c,a,b,pos)=>bubs.push({a:SB(t,c),t0:a,t1:b,pos}),sfx=(t,c,a,b,pos)=>bubs.push({a:FXS(t,c),t0:a,t1:b,pos});
-  const film=(scenes,DUR,msg,o={})=>{const CUT=o.cut||.45;let heldFor=-1;const sceneAt=c=>{let s=0;for(let i=0;i<scenes.length;i++)if(c>=scenes[i][0])s=i;return s};
+  const film=(scenes,DUR,msg,o={})=>{const CUT=o.cut||.6;let heldFor=-1;const sceneAt=c=>{let s=0;for(let i=0;i<scenes.length;i++)if(c>=scenes[i][0])s=i;return s};
     return{dur:DUR,msg,step(c){const si=sceneAt(c),t0=scenes[si][0];
       if(si>0&&c<t0+CUT&&!scenes[si][2]){if(heldFor!==si){scenes[si-1][1](t0-.001);held.x.clearRect(0,0,W,H);held.x.drawImage(buf,0,0);heldFor=si}
-        scenes[si][1](c);vis.clearRect(0,0,W,H);vis.drawImage(held.cv,0,0);const u=(c-t0)/CUT;for(let by=0;by*5<H;by++)for(let bx=0;bx*5<W;bx++)if((BAYER4[(bx&3)+(by&3)*4]+.5)/16<u)vis.drawImage(buf,bx*5,by*5,5,5,bx*5,by*5,5,5)}
+        scenes[si][1](c);vis.clearRect(0,0,W,H);vis.drawImage(held.cv,0,0);const u=(c-t0)/CUT;vis.globalAlpha=u*u*(3-2*u);vis.drawImage(buf,0,0);vis.globalAlpha=1}
       else{scenes[si][1](c);vis.clearRect(0,0,W,H);vis.drawImage(buf,0,0)}
       if(o.after)o.after(c);
       bubs.forEach(b=>{const on=c>=b.t0&&c<b.t1;if(!on){b.a.at(-99,-99,{o:0});return}const[x,y]=b.pos(c);b.a.at(x,y,{o:1,z:6})})}}};
@@ -8867,17 +8886,28 @@ function paintSideBase(pt){const{R,circ,ell,W,H}=pt;
   for(const[bx,by]of[[300,30],[308,26],[316,32],[150,40]]){R(bx,by,1,1,'#5a5a68');R(bx+1,by-1,1,1,'#5a5a68');R(bx+2,by,1,1,'#5a5a68');R(bx-1,by-1,1,1,'#5a5a68')}
   const far=x=>Math.round(56-Math.abs(Math.sin(x/47))*38-Math.abs(Math.sin(x/13+2))*7);
   for(let x=0;x<W;x++){const y=far(x);R(x,y,1,120-y,'#b4c0de');R(x,y,1,2,'#eef2fa');if(Math.cos(x/47)*Math.sin(x/47)>0)R(x,y+2,1,6,'#c8d2ea')}
-  /* the near ridge: snowfields, the forest on it, the runs cut down through the trees, a second chairlift going up it */
-  const near=x=>Math.round(80-Math.abs(Math.sin(x/61+1))*30-Math.abs(Math.sin(x/17))*5);
-  const runs=[[90,5],[230,4],[380,6],[520,4],[650,5]],inRun=(x,y)=>runs.some(([rx,rw],i)=>Math.abs(x-(rx+(y-60)*(i%2?.5:-.4)))<rw+(y-50)*.08);
-  for(let x=0;x<W;x++){const y=near(x);R(x,y,1,120-y,'#eef3fb');R(x,y,1,1,'#ffffff')}
-  for(let y=50;y<118;y+=2)for(let x=(y%4);x<W;x+=3){const jx=x+Math.round((snH(x,y)-.5)*2);if(y<near(jx)+8||inRun(jx,y)||snH(jx,y*5)<.14)continue;snTreeS(R,jx,y,3+Math.round((y-50)/14+snH(jx,y)*2),snH(jx>>4,1)<.4)}
-  for(let i=0;i<26;i++){const ri=i%5,y=60+Math.round(snH(i,21)*54),x=Math.round(runs[ri][0]+(y-60)*(ri%2?.5:-.4)+(snH(i,22)-.5)*runs[ri][1]);if(y<near(x)+6)continue;R(x,y,1,2,['#d83a3a','#2e3a5a','#f2c430','#e8743a','#86d8c0'][i%5]);R(x,y-1,1,1,'#2e2e36');R(x-1,y+2,3,1,'#5a5a68')}
-  {const A=[250,112],B=[150,48];for(let i=0;i<=120;i++){const t=i/120;R(Math.round(A[0]+(B[0]-A[0])*t),Math.round(A[1]+(B[1]-A[1])*t),1,1,'#4a4a58')}
+  /* the near mountain, rising from the base to two summits: lit faces and shadowed gullies, rock bands, the forest in stands
+     thinning toward the treeline, runs winding down through it, a second chairlift going up */
+  const near=x=>Math.round(26+Math.abs(x-250)*.28+Math.sin(x/9)*1.5-Math.max(0,90-Math.abs(x-560))*.45+Math.sin(x/23)*2);
+  const gul=(x,y)=>{for(const[x0,y0,dx]of[[250,26,-.7],[250,26,.55],[560,40,-.5],[560,40,.65],[150,62,.3],[410,58,-.35],[660,60,.2]]){if(y<y0)continue;const gx=x0+(y-y0)*dx*1.4+Math.sin(y/6)*2,d=x-gx;if(d>0&&d<3+(y-y0)*.08)return 1;if(d<=0&&d>-6-(y-y0)*.05)return -1}return 0};
+  for(let x=0;x<W;x++){const top=Math.min(118,near(x));for(let y=top;y<118;y++){const g=gul(x,y),band=Math.sin(x/15-y/4)+Math.sin(x/5+y/9)*.4;
+    R(x,y,1,1,y<top+2?'#ffffff':g>0?'#d0dbec':g<0?'#fbfcfe':band>1.1?'#e6ecf6':'#f0f4fa')}}
+  for(const[x,y,w]of[[236,34,7],[268,36,6],[548,46,6],[580,50,8],[208,48,4],[300,50,5]]){const t=Math.max(0,near(x)+3);for(let j=0;j<w;j++)R(x+j-Math.round(j*.3),Math.max(t,y)+j,Math.max(1,w-j),1,j%2?'#8a8aa0':'#9a9ab0')}
+  const RUNS=[[[230,36],[200,56],[230,80],[180,118]],[[262,38],[300,60],[280,86],[330,118]],[[560,48],[520,72],[560,96],[520,118]],[[110,70],[80,94],[110,118]]];
+  const runX=(pts,y)=>{for(let i=0;i<pts.length-1;i++){const[a0,b0]=pts[i],[a1,b1]=pts[i+1];if(y>=b0&&y<=b1)return a0+(a1-a0)*(y-b0)/(b1-b0)}return null};
+  const inRun=(x,y)=>RUNS.some(p=>{const cx=runX(p,y);return cx!=null&&Math.abs(x-cx)<2+(y-30)*.1});
+  for(const p of RUNS)for(let y=p[0][1];y<=p[p.length-1][1];y++){const cx=runX(p,y),w=Math.round(2+(y-30)*.1);R(Math.round(cx-w),y,w*2,1,y%2?'#f8fafd':'#edf2f8')}
+  const trees=[];for(let i=0;i<150;i++){const sx=Math.round(snH(i,31)*W),sy=Math.round(48+snH(i,32)**.6*68),n=2+Math.round(snH(i,33)*7);
+    for(let j=0;j<n;j++){const x=Math.round(sx+(snH(j,sx)-.5)*14),y=Math.round(sy+(snH(j,sy)-.5)*8);if(y<near(x)+10+snH(x,y)*8||y>117||inRun(x,y))continue;trees.push([x,y])}}
+  trees.sort((p,q)=>p[1]-q[1]).forEach(([x,y])=>{const h=Math.max(3,Math.round((y-36)*.11+snH(x,y)*3));snTreeS(R,x,y,h,gul(x,y)>0||snH(x>>3,y>>3)<.3)});
+  for(let i=0;i<22;i++){const p=RUNS[i%4],y=Math.round(p[0][1]+snH(i,21)*(p[p.length-1][1]-p[0][1])),x=Math.round(runX(p,y)+(snH(i,22)-.5)*3);R(x,y-2,1,2,SNJK[i%9]);R(x,y-3,1,1,'#2e2e36');R(x-1,y,3,1,'#5a5a68')}
+  {const A=[250,112],B=[175,58];for(let i=0;i<=120;i++){const t=i/120;R(Math.round(A[0]+(B[0]-A[0])*t),Math.round(A[1]+(B[1]-A[1])*t),1,1,'#4a4a58')}
     for(const t of[.15,.45,.75]){const x=Math.round(A[0]+(B[0]-A[0])*t),y=Math.round(A[1]+(B[1]-A[1])*t);R(x,y,1,8,'#5a5a68');R(x-2,y,5,1,'#5a5a68')}
-    for(const t of[.3,.6,.9]){const x=Math.round(A[0]+(B[0]-A[0])*t),y=Math.round(A[1]+(B[1]-A[1])*t);R(x,y,1,3,'#3a3a44');R(x-2,y+3,5,1,'#3a3a44');R(x-1,y+2,3,1,'#d83a3a')}}
-  for(let x=-4;x<W+4;x+=4){const y=110+Math.round(snH(x,2)*6);snTreeS(R,x,y,8+Math.round(snH(x,3)*6),snH(x,4)<.5)}
-  for(let x=0;x<W;x+=7){const y=118+Math.round(snH(x,6)*3);snTree(R,x,y,13+Math.round(snH(x,7)*8),{})}
+    for(const t of[.3,.6,.9]){const x=Math.round(A[0]+(B[0]-A[0])*t),y=Math.round(A[1]+(B[1]-A[1])*t);R(x,y,1,3,'#3a3a44');R(x-2,y+3,5,1,'#3a3a44');R(x-1,y+2,3,1,'#d83a3a')}
+    R(B[0]-5,B[1]-5,10,5,'#4a4a58');R(B[0]-6,B[1]-6,12,1,'#ffffff')}
+  /* the forest at the foot of the slope: stands of tall firs, a few birches, gaps where the trails come out; not a wall */
+  for(let x=-6;x<W+6;x+=3){if(snH(x>>4,9)<.28)continue;const y=112+Math.round(snH(x,2)*7);snTreeS(R,x,y,6+Math.round(snH(x,3)*8),snH(x,4)<.5)}
+  for(let x=0;x<W;x+=5){if(snH(x>>5,11)<.35)continue;const y=117+Math.round(snH(x,6)*3);snTree(R,x+Math.round(snH(x,8)*3),y,10+Math.round(snH(x,7)*12),{})}
   R(0,118,W,52,'#f2f5fa');for(let y=118;y<H;y+=2)for(let x=(y*5)%7;x<W;x+=6+(x*y)%4)if(snH(x,y)<.4)R(x,y,1,1,'#e2e9f4');
   /* the lodge, side on */
   {const x0=10,x1=196,y0=70;R(x0,y0,x1-x0,70,'#8a5a36');for(let y=y0+2;y<140;y+=3)R(x0,y,x1-x0,1,'#6e4428');for(let x=x0;x<x1;x+=31)R(x,y0,3,70,'#5a3820');
@@ -8944,7 +8974,7 @@ const snGearFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
     for(let k=0;k<3;k++){const y=96-((u*12+k*5)%14);K.R(150+Math.round(Math.sin(u*3+k)*2),y,1,1,'rgba(255,255,255,.7)')}K.R(146,99,8,6,'#f2f0ea');K.R(146,99,8,1,'#5a3020')}
   sfx('*zip!*',' sm',T1+1.15,T1+1.75,()=>[RX[0],72]);sfx('*zzzip*',' sm',T1+1.45,T1+2.05,()=>[RX[2],72]);
   sfx('*snap*',' sm',T1+1.95,T1+2.5,()=>[RX[1],80]);sfx('*tick-tick-tick*',' sm',T1+2.55,T1+3.2,()=>[RX[2]+10,140]);
-  sfx('*click*',' sm',T1+4.15,T1+4.65,()=>[RX[3],74]);say('Goggles down!','',T1+4.5,T1+5.3,()=>[RX[3],74]);say('Let’s ride!',' laugh',T1+5.05,T1+5.8,()=>[RX[0],74]);
+  sfx('*click*',' sm',T1+4.15,T1+4.65,()=>[RX[3],74]);say('Goggles down, let’s gooo','',T1+4.5,T1+5.3,()=>[RX[3],74]);say('Ayy, let’s ride!',' laugh',T1+5.05,T1+5.8,()=>[RX[0],74]);
   /* 3. outside, side on: strap in the front foot, then push along past the lodge to the lift */
   const side=snPainter(720,170);paintSideBase(side);
   const lead=u=>u<1?190:u<4.1?190+(u-1)*112:190+3.1*112;   /* the leader's x along the base */
@@ -8961,7 +8991,7 @@ const snGearFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
       K.put(snSideCv(k,HE(k),BO(k),pose,fr),Math.round(x)-24,150-56+(pose==='push'&&fr%2?1:0))}
     /* snow kicked up behind their pushing feet */
     if(u>1&&u<4.1)for(let k=0;k<4;k++)for(let j=0;j<3;j++){const x=lead(u)-k*47-cx-14-j*3-((u*30)%6),y=146-((u*20+j*3+k)%5);K.R(Math.round(x),Math.round(y),1,1,'#ffffff')}}
-  sfx('*clack*',' sm',T2+.45,T2+1.0,()=>[lead(.5)-70-camX(.5),104]);say('Morning, crew!','',T2+3.55,T2+4.4,c=>[626+18-camX(c-T2),101]);
+  sfx('*clack*',' sm',T2+.45,T2+1.0,()=>[lead(.5)-70-camX(.5),104]);say('Pow day, fam!','',T2+3.55,T2+4.4,c=>[626+18-camX(c-T2),101]);
   /* 4. the lift line, from behind: the strangers load, the chair goes, the friends shuffle up */
   const back=snPainter();paintSnow2Back(back);
   const chairOf=(riders,bar)=>{const p=snPainter();paintSnow2Chair(p,{barDown:bar});if(riders)riders.forEach((g,k)=>p.put(snLiftCv(g,g.h,g.b),SN2X[k]-21,SN2Y-1));return p.cv};
@@ -8972,11 +9002,12 @@ const snGearFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
     /* the strangers, standing at the line until the chair scoops them up */
     if(u<1.12)SNGUEST.forEach((g,k)=>K.put(snBackCv(g,g.h,g.b),SN2X[k]-19,150-58));
     if(u<1.85){putChair(u<1.12?chUp:u<1.5?chFull:chBar,180,inY,1)}
-    else{const e=snE(snC((u-1.85)/1.6)),s=snL(1,.07,e),gy=snL(0,22,e);putChair(chBar,180,gy,s)}
+    else{/* away from rest slowly, then quicker up the line */const q=snC((u-1.85)/2.6),s=1/(1+13.3*q*q);putChair(chBar,180,22*(1-s)/.93,s)}
     /* the four friends, shuffling up to the line from the front of the picture */
-    [0,1,2,3].forEach(k=>{const v=snC((u-1.6-k*.12)/1.9),y=snL(235,152,snE(v)),bob=v>0&&v<1?(Math.floor(u*8+k)%2):0;K.put(snBackCv(k,HE(k),BO(k)),SN2X[k]-19,Math.round(y)-58+bob)});
+    [0,1,2,3].forEach(k=>{const st=[2.0,1.75,2.15,1.9][k],dl=[.25,0,.4,.12][k],v=snC((u-1.6-dl)/st),y=snL(235,152,snE(v)),mv=v>0&&v<1,bob=mv?(Math.floor(u*[7,8,6,9][k]+k)%2):0,sw=mv?Math.round(Math.sin(u*[5,6,4.5,5.5][k]+k)*1.5):0;
+      const o=v>=1&&u>4.2+k*.3&&u<5.6+k*.2?{turn:k%2?1:-1}:v>=1&&k===1&&u>6?{arms:'up'}:{};K.put(snBackCv(k,HE(k),BO(k),o),SN2X[k]-19+sw,Math.round(y)-58+bob)});
     if(u>=DUR-T3-.3&&!swapped){swapped=true;swap()}}
-  sfx('*whump*',' sm',T3+1.1,T3+1.6,()=>[180,70]);sfx('*clunk*',' sm',T3+1.45,T3+1.95,()=>[110,96]);say('Who sits where?','',T3+3.9,T3+4.9,()=>[SN2X[3],96]);
+  sfx('*whump*',' sm',T3+1.1,T3+1.6,()=>[180,70]);sfx('*clunk*',' sm',T3+1.45,T3+1.95,()=>[110,96]);say('Where y’all sittin’?','',T3+3.9,T3+4.9,()=>[SN2X[3],96]);
   return F.film([[0,s0],[T1,s1],[T2,s2],[T3,s3]],DUR,'Gearing up…')};
 /* ---- Part 2 to Part 3: the bar comes down and the chair pulls away up the mountain; the long ride at sunset, the whole valley
    below (the lodge and its benches, the bridge over the creek, a snowcat, tiny skiers, the chair with the four on it creeping
@@ -9013,7 +9044,7 @@ function paintSunset(pt){const{R,circ,ell,W,H}=pt;
 const snSunLift=t=>[548-t*292,166-t*98];
 const snLiftFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F;
   const seat=done.map(s=>s.sfr),HE=fi=>SN_SOL1[fi].shelm,BO=fi=>SN_SOL1[fi].sboard;
-  const T1=2.9,T2=8.6,T3=12.8,DUR=17.2;let swapped=false;
+  const T1=3.8,T2=9.5,T3=13.7,DUR=18.1;let swapped=false;
   /* 1. the chair as solved: the bar down, then away up the line */
   const back=snPainter();paintSnow2Back(back);
   const chairOf=bar=>{const p=snPainter();paintSnow2Chair(p,{barDown:bar});seat.forEach((fi,k)=>p.put(snLiftCv(fi,HE(fi),BO(fi)),SN2X[k]-21,SN2Y-1));return p.cv};
@@ -9021,9 +9052,10 @@ const snLiftFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
   const putChair=(cv,gx,gy,s)=>K.x.drawImage(cv,0,0,W,H,Math.round(gx-180*s),Math.round(gy),Math.round(W*s),Math.round(H*s));
   function s0(c){K.x.drawImage(back.cv,0,0);const bar=c>.95;
     if(c<1.15)putChair(bar?chDn:chUp,180,Math.round(Math.sin(c*6)*1.5*Math.max(0,1-c)),1);
-    else{const e=snE(snC((c-1.15)/1.7)),s=snL(1,.07,e);putChair(chDn,180,snL(0,22,e),s)}
+    else{/* the chair eases off from rest, then picks up speed up the line: its distance grows slowly at first, and it shrinks with distance */
+      const q=snC((c-1.15)/(T1-1.15)),d=13.3*q*q,s=1/(1+d),sway=Math.sin((c-1.15)*3.2)*Math.max(0,1-q*1.6)*1.5;putChair(chDn,180+sway*s*4,22*(1-s)/.93,s)}
     if(c>.55&&c<.95){/* the bar on its way down: drawn swinging between up and down */const y=Math.round(snL(40,104,(c-.55)/.4));K.R(62,y,236,3,'#3a3a44');K.R(62,y,236,1,'#6a6a78')}}
-  sfx('*clunk*',' sm',.9,1.4,()=>[180,98]);say('Bar down!','',.35,1.1,()=>[SN2X[0],62]);say('Wheee!',' laugh',1.5,2.5,c=>{const e=snE(snC((c-1.15)/1.7));return[180,snL(60,26,e)]});
+  sfx('*clunk*',' sm',.9,1.4,()=>[180,98]);say('Bar down, y’all','',.35,1.1,()=>[SN2X[0],62]);say('Yewww!',' laugh',1.9,3.3,c=>{const q=snC((c-1.15)/(T1-1.15)),s=1/(1+13.3*q*q);return[180,Math.round(22*(1-s)/.93+SN2Y*s)]});
   /* 2. the long ride up at sunset: the whole valley, the camera drifting across it, the chair creeping up the line */
   const sun=snPainter(600,170);paintSunset(sun);
   const SKI=[...Array(22)].map((_,i)=>({x:snH(i,1)*560+20,y:80+snH(i,2)*70,v:4+snH(i,3)*6,c:['#d83a3a','#2a6ad8','#f2c430','#e8743a','#86d8c0','#f088b0'][i%6]}));
@@ -9036,7 +9068,7 @@ const snLiftFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
     {const gx=250+u*6-cx;K.R(Math.round(gx),150,8,4,'#d83a3a');K.R(Math.round(gx)+2,147,4,3,'#a8262a');K.R(Math.round(gx)+8,151,3,1,'#fff2b8');K.R(Math.round(gx)+11,151,6,1,'rgba(255,240,180,.4)')}
     for(let k=0;k<6;k++){const fx=84+k*1.5+Math.sin(u*2+k)*2-cx,fy=108-((u*8+k*5)%30);K.R(Math.round(fx),Math.round(fy),2,2,'rgba(240,230,245,.55)')}
     for(let k=0;k<4;k++){const bx=Math.round(120+u*14+k*9-cx*.5),by=Math.round(40+Math.sin(u*3+k)*3+k*2),f=Math.floor(u*6+k)%2;K.R(bx,by,1,1,'#2a2440');K.R(bx-1,by-f,1,1,'#2a2440');K.R(bx+1,by-f,1,1,'#2a2440')}}
-  say('Look at that sunset!','',T1+3.0,T1+4.8,c=>{const u=c-T1,e=snE(snC(u/5.6)),cx=snL(0,240,e),[x,y]=snSunLift(.12+u*.07);return[Math.round(x)-cx,Math.round(y)+5]});
+  say('Yo… that sunset tho','',T1+3.0,T1+4.8,c=>{const u=c-T1,e=snE(snC(u/5.6)),cx=snL(0,240,e),[x,y]=snSunLift(.12+u*.07);return[Math.round(x)-cx,Math.round(y)+5]});
   /* 3. the top: the chair comes in along the cable, they stand up and slide down the unload ramp, then turn right and away */
   const top=snPainter();paintSummit(top);
   const CHX=u=>u<1.2?snL(-50,150,snE(snC(u/1.2))):150+(u-1.2)*40;
@@ -9052,7 +9084,7 @@ const snLiftFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
       if(gx<300){K.put(snSideCv(fi,HE(fi),BO(fi),v<.15?'one':'ride'),Math.round(x)-24,Math.round(y)+(v<.15?-1:0));SPOS[k]=[Math.round(x)+2,Math.round(y)+4]}
       else{/* at the bottom of the ramp: they turn right, backs to us, and glide off past the park sign */const w=(gx-300)/90,s=Math.max(.5,.95-w*.3),bx=x-6+w*48,by=y+4-w*16;
         K.x.drawImage(snBackCv(fi,HE(fi),BO(fi),{turn:k%2?1:-1}),Math.round(bx),Math.round(by),Math.round(38*s),Math.round(58*s));SPOS[k]=[Math.round(bx+19*s),Math.round(by)]}})}
-  say('Hop off!','',T2+1.2,T2+2.0,()=>[CHX(1.2)-10,48]);sfx('*swoosh*',' sm',T2+2.0,T2+2.6,()=>SPOS[2]||[230,100]);say('This way!','',T2+2.6,T2+3.5,()=>SPOS[3]||[300,92]);
+  say('Aight, hop off!','',T2+1.2,T2+2.0,()=>[CHX(1.2)-10,48]);sfx('*swoosh*',' sm',T2+2.0,T2+2.6,()=>SPOS[2]||[230,100]);say('Park’s this way!','',T2+2.6,T2+3.5,()=>SPOS[3]||[300,92]);
   /* 4. the edge of the terrain park, snow coming down: other riders off a kicker behind, the park's arch, and the four skid to a stop */
   const edge=snPainter();paintParkEdge(edge);
   const ST=[96,148,200,252];
@@ -9066,7 +9098,7 @@ const snLiftFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
       K.put(snSideCv(fi,HE(fi),BO(fi),pose),Math.round(x)-24,150-56);
       if(v>.7&&v<1||(stopped&&u-k*.18<1.9))for(let j=0;j<6;j++){const a=u*20+j;K.R(Math.round(x)+14+j*2,140-((a*3)%10),2,2,'#ffffff')}});
     snFlakes(K.R,c,170)}
-  sfx('*shhhk!*',' sm',T3+1.3,T3+1.9,()=>[150,108]);say('Park time!',' laugh',T3+2.2,T3+3.2,()=>[ST[1],92]);sfx('*clack*',' sm',T3+2.7,T3+3.2,()=>[ST[3],100]);
+  sfx('*shhhk!*',' sm',T3+1.3,T3+1.9,()=>[150,108]);say('Park laps, let’s go!',' laugh',T3+2.2,T3+3.2,()=>[ST[1],92]);sfx('*clack*',' sm',T3+2.7,T3+3.2,()=>[ST[3],100]);
   return F.film([[0,s0],[T1,s1],[T2,s2],[T3,s3,0]],DUR,'Up the mountain…',{after:c=>{if(c>=DUR-.3&&!swapped){swapped=true;swap()}}})};
 /* the top station at golden hour: the bullwheel housing, the unload ramp down to the right, the summit sign, rocks, the view off the edge */
 function paintSummit(pt){const{R,circ,ell,W,H}=pt;snSky(R,W,0,104,'#4a4c9a','#ffc488');
@@ -9341,7 +9373,7 @@ CELEBRATE.snow=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F;
     const q=snE(snC(u/2.4)),z=snL(1.3,1,q),sw=W/z,sh=H/z,sx=(W-sw)/2,sy=snL(H-sh,0,q);CAM.sx=sx;CAM.sy=sy;CAM.z=z;
     K.x.clearRect(0,0,W,H);K.x.drawImage(wide.cv,sx,sy,sw,sh,0,0,W,H)}
   const TOPB=k=>()=>{const p=TOP[k];if(!p)return[SN3F[k],SN3FY];return[Math.round((p[0]-CAM.sx)*CAM.z),Math.round((p[1]-CAM.sy)*CAM.z)-2]};
-  say('Dropping in!','',T1+.05,T1+1.0,TOPB(1));sfx('*whoosh*',' sm',T1+1.1,T1+1.7,TOPB(2));
+  say('Droppin’!','',T1+.05,T1+1.0,TOPB(1));sfx('*whoosh*',' sm',T1+1.1,T1+1.7,TOPB(2));
   /* 3. the four tricks, slow motion, side on */
   const bgs=[0,1,2,3].map(k=>{const p=snPainter();paintTrickBg(p,k);return p.cv});
   const drawC=(cv,x,y)=>K.x.drawImage(cv,Math.round(x-cv.width/2),Math.round(y-cv.height/2));
@@ -9366,7 +9398,7 @@ CELEBRATE.snow=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F;
     const slo=u>=AIR0&&u<AIR1;if(slo)ktext(K.R,'SLO-MO 1/4',300,4,1,'#f2c430');ktext(K.R,'CAM '+(k+1),150,4,1,'#8a8a94');
     const tc=Math.floor((TT[k]+u)*30),ss=String(Math.floor(tc/30)%60).padStart(2,'0'),ff=String(tc%30).padStart(2,'0');ktext(K.R,'00 '+ss+' '+ff,300,160,1,'#8a8a94');
     if(u>.25){const a=snC((u-.25)/.2),w=Math.round(150*a);K.R(10,132,w,20,'#1a1a24');K.R(10,132,3,20,SNHELM[HE(fi)].c);if(a>=1){ktext(K.R,NAME(fi).toUpperCase(),18,135,1,'#ffffff');ktext(K.R,SNTRICK[ti].name.toUpperCase(),18,144,1,'#f2c430');ktext(K.R,'RAMP '+(k+1),124,135,1,'#8a8a94')}}}
-  const CHEER=['Stomped it!','So clean!','No way!','Sick!'];
+  const CHEER=['Stomped it!','Buttery!','Sheeesh!','Sent it!'];
   const RIDE=(k,dy)=>c=>{const[x,y]=riderAt(k,c-TT[k]);return[Math.round(x),Math.round(y)+dy]};
   [0,1,2,3].forEach(k=>{sfx('*pop*',' sm',TT[k]+AIR0-.05,TT[k]+AIR0+.4,RIDE(k,-24));say(CHEER[k],' laugh',TT[k]+AIR1+.05,TT[k]+2.2,RIDE(k,-26))});
   /* 4. the rest of the run, side on: a rail, a butter, a spin, carving; the bullwheel at the bottom */
@@ -9386,7 +9418,7 @@ CELEBRATE.snow=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F;
       K.put(cv,Math.round(sx-cv.width/2),ty);R4[k]=[sx,ty];
       if(k===1&&inW(RAIL)&&Math.floor(u*12)%2)K.R(Math.round(sx)-4,123,3,1,'#ffd27a')})}
   const HEAD=k=>()=>R4[k]?[R4[k][0],R4[k][1]+2]:[RX4[k],86];
-  sfx('*spin*',' sm',T4+SPIN[0],T4+SPIN[1]+.1,HEAD(2));sfx('*grind*',' sm',T4+RAIL[0],T4+RAIL[1],HEAD(1));say('Butter!',' laugh',T4+BUT[0]+.1,T4+BUT[1],HEAD(0));
+  sfx('*spin*',' sm',T4+SPIN[0],T4+SPIN[1]+.1,HEAD(2));sfx('*grind*',' sm',T4+RAIL[0],T4+RAIL[1],HEAD(1));say('Buttah!',' laugh',T4+BUT[0]+.1,T4+BUT[1],HEAD(0));
   /* 5. at the bottom, by the bench: a four-way high five */
   const base=snPainter();paintSnow1(base,{noFriends:1});
   const HX=[[128,128],[158,166],[202,194],[232,232]];
