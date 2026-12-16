@@ -9030,24 +9030,19 @@ function paintSunset(pt){const{R,circ,ell,W,H}=pt;
   rng(x=>Math.round(100-Math.abs(Math.sin(x/37+2))*34-Math.abs(Math.sin(x/11))*5),0,'#a07ab0','#f8b8b0');
   /* the big mountain in front: its snowfields catching the last light, the forest, the runs */
   const MT=x=>Math.round(118-Math.abs(Math.sin(x/71+1.2))*52-Math.abs(Math.sin(x/19))*6);
-  for(let x=0;x<W;x++){const top=MT(x);for(let y=top;y<170;y++){const lit=Math.sin(x/71+1.2)*Math.cos(x/71+1.2)>0;R(x,y,1,1,y-top<2?'#ffe0d0':lit?'#f8d0d8':'#b8a8d8')}}
+  for(let x=0;x<W;x++){const top=MT(x),sl=MT(x+3)-MT(x-3);for(let y=top;y<H;y++){/* faces turned toward the sun (falling away to the right) catch the light; a soft band where the slope turns */
+    const g=sl+(y-top)*.02+Math.sin(y/7+x/13)*.8,lit=g>1.2,mid=g>-.6;R(x,y,1,1,y-top<2?'#ffe0d0':lit?'#f8d0d8':mid?(((x+y)&1)?'#f8d0d8':'#d8bcdc'):'#b8a8d8')}}
   const runs=[[70,5],[170,4],[300,6],[430,4],[530,5]],inRun=(x,y)=>runs.some(([rx,rw],i)=>Math.abs(x-(rx+(y-80)*(i%2?.45:-.35)+Math.sin(y/9+i)*4))<rw+(y-60)*.06);
-  for(let y=72;y<172;y+=3)for(let x=(y%6);x<W;x+=5){const jx=x+Math.round((snH(x,y)-.5)*3);if(y<MT(jx)+9||inRun(jx,y)||snH(jx,y*5)<.2||snH(jx>>3,y>>3)<.12)continue;
-    const h=5+Math.round((y-72)/13+snH(jx,y)*3),c=snH(jx>>5,2)<.5?'#3a3460':'#2e3456',cd=shade(c,-.25);
+  const tree=(jx,y,h)=>{const c=snH(jx>>5,2)<.5?'#3a3460':'#2e3456',cd=shade(c,-.25);
     for(let j=0;j<h;j++){const w=Math.floor((j+1)*.4);R(jx-w,y-h+j,2*w+1,1,c);if(w>0){R(jx+1,y-h+j,w,1,cd);R(jx+w,y-h+j,1,1,'#d88aa8')}if(j>1&&(j+jx)%3===0&&w>0)R(jx-w,y-h+j,1,1,'#f8d8e4')}
-    R(jx,y-h,1,1,'#ffe8ee');R(jx,y,1,1,'#4a3028')}
-  /* the valley floor at the bottom left: the lodge, warm windows, benches out front, string lights, smoke; cabins; the creek and its bridge */
-  for(let x=0;x<230;x++){const y=148+Math.round(Math.sin(x/23)*2);R(x,y,1,170-y,'#e8d8f0')}
-  {const x0=40,y0=134;R(x0,y0,54,16,'#6a4030');for(let j=0;j<10;j++)R(x0-4+j,y0-j,62-j*2,1,'#f8e8f0');for(const wx of[x0+5,x0+17,x0+33,x0+45])R(wx,y0+4,5,5,'#ffd27a');R(x0+25,y0+6,5,10,'#3a2418');
-    R(x0+44,y0-16,4,8,'#7a7080');for(let k=0;k<5;k++)R(x0+45+k*2,y0-20-k*4,2+k,2,'rgba(240,230,240,.6)');for(let x=x0-2;x<x0+56;x+=3)R(x,y0-1+(x%2),1,1,['#ffd27a','#ff8a8a','#8affd0'][x%3]);
-    for(const bx of[x0+2,x0+38])R(bx,y0+18,12,2,'#5a3020');R(x0+8,y0+15,2,3,'#d83a3a');R(x0+44,y0+15,2,3,'#2a6ad8')}
-  for(const[cx,cy]of[[110,146],[132,150],[16,150]]){R(cx,cy-6,12,7,'#5a3828');for(let j=0;j<5;j++)R(cx-2+j,cy-6-j,16-j*2,1,'#f8e8f0');R(cx+4,cy-3,3,3,'#ffd27a')}
-  for(let x=150;x<240;x++){const y=158+Math.round(Math.sin(x/11)*2);R(x,y,1,3,'#9ab8e0');R(x,y,1,1,'#d8e8f8')}
-  {for(let x=176;x<206;x++){const y=155-Math.round(Math.sin((x-176)/30*Math.PI)*4);R(x,y,1,2,'#6a4030');if(x%4===0)R(x,y-4,1,4,'#5a3020')}R(176,151,30,1,'#5a3020')}
+    R(jx,y-h,1,1,'#ffe8ee');R(jx,y,1,1,'#4a3028')};
+  const TR=[];for(let i=0;i<330;i++){const sx=Math.round(snH(i,61)*W),sy=Math.round(64+snH(i,62)**.85*(H-60)),n=2+Math.round(snH(i,63)*6),spread=8+(sy-60)*.12;
+    if(snH(sx>>5,sy>>4)<.3)continue;for(let j=0;j<n;j++){const x=Math.round(sx+(snH(j,sx+i)-.5)*spread*2),y=Math.round(sy+(snH(j,sy+i)-.5)*spread*.6);if(y<MT(x)+9||y>H+2||inRun(x,y))continue;TR.push([x,y])}}
+  TR.sort((p,q)=>p[1]-q[1]).forEach(([x,y])=>tree(x,y,Math.round(5+(y-72)/11+snH(x,y)*4)));
   /* the lift line up the mountain: from the valley at the bottom right up toward the top at the upper left, its towers */
   for(let i=0;i<=300;i++){const t=i/300,[x,y]=snSunLift(t);R(Math.round(x),Math.round(y),1,1,'#2a2440');R(Math.round(x)+2,Math.round(y)+1,1,1,'#3a3450')}
-  for(let k=1;k<9;k++){const[x,y]=snSunLift(k/9);R(Math.round(x),Math.round(y),2,Math.round(14-k*.8),'#3a3450');R(Math.round(x)-3,Math.round(y),8,1,'#3a3450')}}
-const snSunLift=t=>[548-t*292,166-t*98];
+  for(let k=1;k<12;k++){const[x,y]=snSunLift(k/12);R(Math.round(x),Math.round(y),2,Math.round(14-k*.8),'#3a3450');R(Math.round(x)-3,Math.round(y),8,1,'#3a3450')}}
+const snSunLift=t=>[560-t*304,236-t*168];
 const snLiftFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F;
   const seat=done.map(s=>s.sfr),HE=fi=>SN_SOL1[fi].shelm,BO=fi=>SN_SOL1[fi].sboard;
   const T1=3.8,T2=9.5,T3=13.7,DUR=18.1;let swapped=false;
@@ -9063,18 +9058,25 @@ const snLiftFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
     if(c>.55&&c<.95){/* the bar on its way down: drawn swinging between up and down */const y=Math.round(snL(40,104,(c-.55)/.4));K.R(62,y,236,3,'#3a3a44');K.R(62,y,236,1,'#6a6a78')}}
   sfx('*clunk*',' sm',.9,1.4,()=>[180,98]);say('Bar down, y’all','',.35,1.1,()=>[SN2X[0],62]);say('Yewww!',' laugh',1.9,3.3,c=>{const q=snC((c-1.15)/(T1-1.15)),s=1/(1+13.3*q*q*q);return[180,Math.round(22*(1-s)/.93+SN2Y*s)]});
   /* 2. the long ride up at sunset: the whole valley, the camera drifting across it, the chair creeping up the line */
-  const sun=snPainter(600,170);paintSunset(sun);
+  const sun=snPainter(600,240);paintSunset(sun);
   const SKI=[...Array(22)].map((_,i)=>({x:snH(i,1)*560+20,y:80+snH(i,2)*70,v:4+snH(i,3)*6,c:['#d83a3a','#2a6ad8','#f2c430','#e8743a','#86d8c0','#f088b0'][i%6]}));
-  function s1(c){const u=c-T1,e=snE(snC(u/5.6)),cx=Math.round(snL(0,240,e));K.x.drawImage(sun.cv,cx,0,W,H,0,0,W,H);
+  const RIDE=u=>.2+u*.095,CAM=u=>{const[x,y]=snSunLift(RIDE(u));return[Math.max(0,Math.min(240,Math.round(x-205))),Math.max(0,Math.min(70,Math.round(y-112)))]};
+  const FG=[...Array(6)].map((_,i)=>({x:i*78+Math.round(snH(i,71)*30)-30,h:40+Math.round(snH(i,72)*22),y:190+Math.round(snH(i,73)*16)}));
+  const fgTree=(x,y,h)=>snTree(K.R,x,y,h,{c:'#2e2850',d:'#211c3c',l:'#4a3e70',sn:'#f4cce0'});
+  function s1(c){const u=c-T1,[cx,cy]=CAM(u);K.x.drawImage(sun.cv,cx,cy,W,H,0,0,W,H);
     /* the other chairs on the line, and theirs: four bright helmets, the only lit thing up there */
-    for(let k=0;k<7;k++){const t=((k/7+u*.02)%1),[x,y]=snSunLift(t);K.R(Math.round(x)-cx,Math.round(y)+1,1,4,'#2a2440');K.R(Math.round(x)-cx-3,Math.round(y)+5,7,1,'#2a2440')}
-    {const t=.12+u*.07,[x,y]=snSunLift(t),X=Math.round(x)-cx,Y=Math.round(y);K.R(X,Y,1,8,'#2a2440');K.R(X-9,Y+14,19,2,'#2a2440');K.R(X-10,Y+8,2,8,'#2a2440');seat.forEach((fi,k)=>{const hc=SNHELM[HE(fi)].c;K.R(X-8+k*4,Y+7,3,3,hc);K.R(X-8+k*4,Y+10,3,4,SNF[fi].hood);K.R(X-7+k*4,Y+16,2,3,SNB_PAL[BO(fi)].base)})}
+    for(let k=0;k<9;k++){const t=((k/9+u*.03)%1),[x,y]=snSunLift(t);K.R(Math.round(x)-cx,Math.round(y)+1-cy,1,4,'#2a2440');K.R(Math.round(x)-cx-3,Math.round(y)+5-cy,7,1,'#2a2440')}
+    {const[x,y]=snSunLift(RIDE(u)),sw=Math.round(Math.sin(u*1.7)*1),X=Math.round(x)-cx,Y=Math.round(y)-cy,Z=(dx,dy,w,h,c)=>K.R(X+sw+dx*2,Y+dy*2,w*2,h*2,c);
+      K.R(X,Y,1,8,'#2a2440');K.R(X+1,Y,1,8,'#3a3450');Z(-10,4,21,1,'#2a2440');Z(-11,4,2,9,'#2a2440');Z(-10,12,21,1,'#2a2440');Z(-10,11,21,1,'#3a3460');
+      seat.forEach((fi,k)=>{const hc=SNHELM[HE(fi)].c,bob=Math.sin(u*2.3+k*1.7)>.6?-1:0,bx=-9+k*5;Z(bx,6,4,5,SNF[fi].hood);Z(bx+1,4+bob,3,3,hc);Z(bx+1,4+bob,3,1,shade(hc,.3));
+        Z(bx,13,5,2,SNB_PAL[BO(fi)].base);Z(bx,14,5,1,SNB_PAL[BO(fi)].edge);Z(bx+1,12,1,1,'#26222a');Z(bx+3,12,1,1,'#26222a')})}
     /* tiny skiers on the runs, the snowcat's lights, smoke from the lodge, birds */
-    SKI.forEach((s,i)=>{const y=(s.y+u*s.v)%170,x=s.x+Math.sin((y+i*9)/9)*5-cx;if(y>90){K.R(Math.round(x),Math.round(y),1,2,s.c);K.R(Math.round(x),Math.round(y)-1,1,1,'#2a2440')}});
-    {const gx=250+u*6-cx;K.R(Math.round(gx),150,8,4,'#d83a3a');K.R(Math.round(gx)+2,147,4,3,'#a8262a');K.R(Math.round(gx)+8,151,3,1,'#fff2b8');K.R(Math.round(gx)+11,151,6,1,'rgba(255,240,180,.4)')}
-    for(let k=0;k<6;k++){const fx=84+k*1.5+Math.sin(u*2+k)*2-cx,fy=108-((u*8+k*5)%30);K.R(Math.round(fx),Math.round(fy),2,2,'rgba(240,230,245,.55)')}
-    for(let k=0;k<4;k++){const bx=Math.round(120+u*14+k*9-cx*.5),by=Math.round(40+Math.sin(u*3+k)*3+k*2),f=Math.floor(u*6+k)%2;K.R(bx,by,1,1,'#2a2440');K.R(bx-1,by-f,1,1,'#2a2440');K.R(bx+1,by-f,1,1,'#2a2440')}}
-  say('Yo… that sunset tho','',T1+3.0,T1+4.8,c=>{const u=c-T1,e=snE(snC(u/5.6)),cx=snL(0,240,e),[x,y]=snSunLift(.12+u*.07);return[Math.round(x)-cx,Math.round(y)+5]});
+    SKI.forEach((s,i)=>{const y=(s.y+u*s.v)%170,x=s.x+Math.sin((y+i*9)/9)*5-cx;if(y>90){K.R(Math.round(x),Math.round(y)-cy,1,2,s.c);K.R(Math.round(x),Math.round(y)-1-cy,1,1,'#2a2440')}});
+    {const gx=250+u*6-cx;K.R(Math.round(gx),150-cy,8,4,'#d83a3a');K.R(Math.round(gx)+2,147-cy,4,3,'#a8262a');K.R(Math.round(gx)+8,151-cy,3,1,'#fff2b8');K.R(Math.round(gx)+11,151-cy,6,1,'rgba(255,240,180,.4)')}
+    for(let k=0;k<4;k++){const bx=Math.round(120+u*14+k*9-cx*.5),by=Math.round(40+Math.sin(u*3+k)*3+k*2-cy*.4),f=Math.floor(u*6+k)%2;K.R(bx,by,1,1,'#2a2440');K.R(bx-1,by-f,1,1,'#2a2440');K.R(bx+1,by-f,1,1,'#2a2440')}
+    /* the tops of the near trees, right under the chair, dropping away fast as it climbs */
+    const rise=70-cy+Math.max(0,u-.3)*14;FG.forEach(t=>{const x=Math.round(t.x+(240-cx)*1.6),y=Math.round(t.y-60+rise*2.2);if(x>-30&&x<W+30&&y-t.h<H)fgTree(x,y,t.h)})}
+  say('Yo… that sunset tho','',T1+3.0,T1+4.8,c=>{const u=c-T1,[cx,cy]=CAM(u),[x,y]=snSunLift(RIDE(u));return[Math.round(x)-cx-6,Math.round(y)+7-cy]});
   /* 3. the top: the chair comes in along the cable, they stand up and slide down the unload ramp, then turn right and away */
   const top=snPainter();paintSummit(top);
   const CHX=u=>u<1.2?snL(-50,150,snE(snC(u/1.2))):150+(u-1.2)*40;
