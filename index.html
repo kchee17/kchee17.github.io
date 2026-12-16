@@ -8205,7 +8205,7 @@ function snHelmBack(R,x,y,c){R(x+2,y,12,2,c.c);R(x+1,y+1,14,9,c.c);R(x,y+3,16,7,
   R(x,y+9,16,1,c.d);R(x+1,y+10,14,1,c.d);R(x,y+6,16,2,'#2a2a30');R(x+5,y+6,6,2,'#e8783a');R(x+6,y+6,1,2,'#f8a858')}
 /* ---- a friend on the lift, seen from behind (40 x 94): helmet, hair, gaiter and shoulders above the chair's back; under the
    seat, their boots and the board hanging from the left foot. Rows 33-65 stay empty for the chair's back to show through ---- */
-function snLiftGrid(fi,hi,bi){const f=typeof fi==='object'?fi:SNF[fi],h=typeof hi==='object'?hi:SNHELM[hi],g=grid(40,94),R=g.r,P=g.p,pb=typeof bi==='object'?bi:SNB_PAL[bi];
+function snLiftGrid(fi,hi,bi){const f=typeof fi==='object'?fi:SNF[fi],h=typeof hi==='object'?hi:SNHELM[hi],g=grid(40,104),R=g.r,P=g.p,pb=typeof bi==='object'?bi:SNB_PAL[bi];
   /* the arms out along the backrest top, the bib straps over the hoodie, the hood bunched up */
   R(5,24,30,9,f.hood);R(5,24,30,1,shade(f.hood,.15));R(2,26,4,6,f.hood);R(34,26,4,6,f.hood);R(1,30,5,3,f.glove);R(34,30,5,3,f.glove);R(1,30,5,1,shade(f.glove,.25));
   R(11,22,18,8,f.hoodD);R(12,22,16,2,f.hood);R(13,24,14,1,shade(f.hoodD,-.2));
@@ -8219,8 +8219,11 @@ function snLiftGrid(fi,hi,bi){const f=typeof fi==='object'?fi:SNF[fi],h=typeof h
   snHelmBack(R,12,0,h);
   /* under the seat: the board hanging off the left foot, its base toward us; the right boot resting on it */
   if(f.skis){for(const sx of[10,25]){R(sx,76,4,18,f.skic||'#e8e0d0');R(sx,76,4,1,'#ffffff');R(sx+3,76,1,18,shade(f.skic||'#e8e0d0',-.25))}}
-  else{const bx=8;for(let y=76;y<94;y++){const w=y>90?6-(y-90):8,x=bx+Math.round((y-76)*.25);R(x+(8-w)/2,y,w,1,pb.base);P(x,y,pb.rim);P(x+7,y,pb.edge)}
-  for(let y=80;y<90;y+=4)R(bx+2+Math.round((y-76)*.25),y,4,1,shade(pb.base,.25));R(bx+8,84,2,2,pb.rim)}
+  else{/* a full-size board hanging off the left boot, swung out on a slant, its base toward us with the graphic on it */
+    const ax=11,ay=74,ang=.62,ca=Math.cos(ang),sa=Math.sin(ang),Lb=34,Wb=11;
+    for(let y=70;y<104;y++)for(let x=0;x<40;x++){const dx=x-ax,dy=y-ay,u=dx*sa+dy*ca,v=dx*ca-dy*sa;   /* u along the board, v across it */
+      if(u<-4||u>Lb-4||Math.abs(v)>Wb/2)continue;const tip=u<-1?-1-u:u>Lb-7?u-(Lb-7):0;if(Math.abs(v)>Wb/2-tip*.9)continue;
+      const edge=Math.abs(v)>Wb/2-1.2-tip*.9;R(x,y,1,1,edge?pb.edge:Math.abs(v)<1.4?shade(pb.base,.3):(Math.floor(u/5)%2?pb.base:shade(pb.base,.1)));if(edge&&v<0)R(x,y,1,1,pb.rim)}}
   R(9,66,6,5,f.bib);R(21,66,6,3,f.bib);R(9,66,1,5,shade(f.bib,.2));R(21,66,1,3,shade(f.bib,.2));   /* the shins, out under the seat */
   R(7,70,10,7,'#3a3036');R(7,70,10,1,'#4e444c');R(6,75,12,2,'#26222a');R(9,77,6,2,'#2a2a30');   /* the left boot, in its binding */
   R(20,69,9,7,'#3a3036');R(20,69,9,1,'#4e444c');R(19,74,11,2,'#26222a');R(24,72,1,1,'#c8c0b0');   /* the right boot, free, dangling */
@@ -8244,14 +8247,17 @@ const snFlatSpr=it=>spr('snflat'+it.id,()=>{const g0=snBoardGrid(SNBOARD.indexOf
 /* ---- a friend standing strapped in, from behind (36 x 56), as at the top of the park: helmet, hair, the bib's straps crossed over
    the hoodie, gloves, legs apart, the highbacks of the bindings, the board across under them. o.turn -1/1: head turned to look
    left/right (a cheek and goggle lens showing); o.arms 'up': fists in the air; o.lean: crouched a little ---- */
-function snBackGrid(fi,hi,bi,o={}){const f=typeof fi==='object'?fi:SNF[fi],h=typeof hi==='object'?hi:SNHELM[hi],pb=typeof bi==='object'?bi:SNB_PAL[bi],g=grid(36,56),R=g.r,P=g.p,cr=o.lean?2:0;
+function snBackGrid(fi,hi,bi,o={}){const f=typeof fi==='object'?fi:SNF[fi],h=typeof hi==='object'?hi:SNHELM[hi],pb=typeof bi==='object'?bi:SNB_PAL[bi],g=grid(56,56),R=(x,y,w,hh,c)=>g.r(x+10,y,w,hh,c),P=(x,y,c)=>g.p(x+10,y,c),cr=o.lean?2:0;
   /* the board across, its top sheet foreshortened: the nose and tail rounded up */
   if(f.skis){for(const bx of[8,22]){R(bx,50,7,6,f.skic||'#e8e0d0');R(bx,50,7,1,'#ffffff');R(bx-1,44,9,7,'#3a3036');R(bx-1,44,9,1,'#5a5060');R(bx+1,46,5,1,'#c8c0b0')}
     R(0,20,1,34,'#8a8a94');R(35,20,1,34,'#8a8a94');R(0,53,2,1,'#3a3a44');R(34,53,2,1,'#3a3a44')}   /* skis' tails, ski boots, the poles */
-  else{for(let x=0;x<36;x++){const e=x<3?3-x:x>32?x-32:0;R(x,51+Math.ceil(e/2),1,4-Math.ceil(e/2)-(e>2?1:0),pb.base);P(x,51+Math.ceil(e/2),pb.rim)}
-  for(let x=4;x<32;x+=5)P(x,53,shade(pb.base,.3));R(0,54,36,1,pb.edge);
+  else{/* a real board: about two and a half times their shoulders, its top sheet seen from just above, nose and tail kicked up, the graphic down it */
+    const BR=g.r,BP=g.p,L=56;for(let x=0;x<L;x++){const e=x<5?5-x:x>L-6?x-(L-6):0,lift=Math.round(e*e/6),y0=49+lift,hh=Math.max(1,6-lift-(e>3?1:0));
+      BR(x,y0,1,hh,pb.base);BP(x,y0,pb.rim);if(hh>2)BP(x,y0+1,shade(pb.base,.18));BP(x,y0+hh,pb.edge);if(hh>3&&(x%7===3))BR(x,y0+2,2,2,shade(pb.base,-.22))}
+    BR(6,51,6,2,shade(pb.base,.35));BR(L-12,51,6,2,shade(pb.base,.35));BR(0,52,1,1,pb.edge);BR(L-1,52,1,1,pb.edge);
+    for(let x=2;x<L-2;x++)BP(x,55,'#c8d4e6');   /* its edge, catching the light on the snow */
   /* the highbacks and boots */
-  for(const bx of[8,22]){R(bx,42,7,10,'#26222a');R(bx+1,42,5,1,'#4a4a54');R(bx+1,44,5,1,pb.rim);R(bx-1,49,9,3,'#3a3036');R(bx,48,7,1,'#c8c0b0')}}
+  for(const bx of[6,24]){R(bx,42,7,9,'#26222a');R(bx+1,42,5,1,'#4a4a54');R(bx+1,44,5,1,pb.rim);R(bx-1,48,9,3,'#3a3036');R(bx,47,7,1,'#c8c0b0');R(bx-2,50,11,1,'#1a1a20')}}
   /* the legs: the bib's trousers, slightly bent, the knees out */
   R(8,29+cr,8,14-cr,f.bib);R(20,29+cr,8,14-cr,f.bib);R(15,29+cr,6,4,f.bib);R(8,29+cr,1,14-cr,shade(f.bib,.18));R(27,29+cr,1,14-cr,shade(f.bib,-.2));R(17,33+cr,2,9-cr,'#f2f5fa');
   R(9,37,6,1,shade(f.bib,-.2));R(21,37,6,1,shade(f.bib,-.2));
@@ -8753,8 +8759,8 @@ const snInner=(kind,it,k)=>{let src;
   return`<img src="${src}" alt=""><span class="sr">${it.aria||it.name}</span>`};
 const SNZONE={
   snow1:k=>{const cx=SNCX[k];return{sboard:snPct(cx+16,SN_UPY-1,14,48),shelm:snPct(cx-8,114,16,13)}},
-  snow2:k=>({sfr:snPct(SN2X[k]-21,SN2Y-1,42,96)}),
-  snow3:k=>({sfr2:snPct(SN3F[k]-19,SN3FY-1,38,58),strick:snPct(SN3R[k]-25,SN3SY-1,50,24)})};
+  snow2:k=>({sfr:snPct(SN2X[k]-21,SN2Y-1,42,106)}),
+  snow3:k=>({sfr2:snPct(SN3F[k]-29,SN3FY-1,58,58),strick:snPct(SN3R[k]-25,SN3SY-1,50,24)})};
 const SNBADGE={snow1:k=>[SNCX[k],145],snow2:k=>[SN2X[k],113],snow3:k=>[SN3R[k],101]};
 const snLayout=lay=>(k,z)=>{const s=S.slots[k],Z=SNZONE[lay](k),[bx,by]=SNBADGE[lay](k),put=kind=>z(k,kind).replace('<button class="zone','<button style="'+Z[kind]+'" class="zone');
   const who=lay==='snow1'?'':lay==='snow2'?(s.sfr!=null?SNF[s.sfr].name:''):(s.sfr2!=null?SNF[s.sfr2].name:'');
@@ -9000,12 +9006,12 @@ const snGearFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
   function s3(c){const u=c-T3;K.x.drawImage(back.cv,0,0);
     const inY=u<.2?-175:u<1.1?Math.round(-175*(1-snE((u-.2)/.9))):Math.round(Math.sin((u-1.1)*7)*2*Math.max(0,1-(u-1.1)*1.5));
     /* the strangers, standing at the line until the chair scoops them up */
-    if(u<1.12)SNGUEST.forEach((g,k)=>K.put(snBackCv(g,g.h,g.b),SN2X[k]-19,150-58));
+    if(u<1.12)SNGUEST.forEach((g,k)=>K.put(snBackCv(g,g.h,g.b),SN2X[k]-29,150-58));
     if(u<1.85){putChair(u<1.12?chUp:u<1.5?chFull:chBar,180,inY,1)}
-    else{/* away from rest slowly, then quicker up the line */const q=snC((u-1.85)/2.6),s=1/(1+13.3*q*q);putChair(chBar,180,22*(1-s)/.93,s)}
+    else{/* away from rest slowly, then quicker up the line */const q=snC((u-1.85)/2.6),s=1/(1+13.3*q*q*q);putChair(chBar,180,22*(1-s)/.93,s)}
     /* the four friends, shuffling up to the line from the front of the picture */
     [0,1,2,3].forEach(k=>{const st=[2.0,1.75,2.15,1.9][k],dl=[.25,0,.4,.12][k],v=snC((u-1.6-dl)/st),y=snL(235,152,snE(v)),mv=v>0&&v<1,bob=mv?(Math.floor(u*[7,8,6,9][k]+k)%2):0,sw=mv?Math.round(Math.sin(u*[5,6,4.5,5.5][k]+k)*1.5):0;
-      const o=v>=1&&u>4.2+k*.3&&u<5.6+k*.2?{turn:k%2?1:-1}:v>=1&&k===1&&u>6?{arms:'up'}:{};K.put(snBackCv(k,HE(k),BO(k),o),SN2X[k]-19+sw,Math.round(y)-58+bob)});
+      const o=v>=1&&u>4.2+k*.3&&u<5.6+k*.2?{turn:k%2?1:-1}:v>=1&&k===1&&u>6?{arms:'up'}:{};K.put(snBackCv(k,HE(k),BO(k),o),SN2X[k]-29+sw,Math.round(y)-58+bob)});
     if(u>=DUR-T3-.3&&!swapped){swapped=true;swap()}}
   sfx('*whump*',' sm',T3+1.1,T3+1.6,()=>[180,70]);sfx('*clunk*',' sm',T3+1.45,T3+1.95,()=>[110,96]);say('Where y’all sittin’?','',T3+3.9,T3+4.9,()=>[SN2X[3],96]);
   return F.film([[0,s0],[T1,s1],[T2,s2],[T3,s3]],DUR,'Gearing up…')};
@@ -9053,9 +9059,9 @@ const snLiftFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
   function s0(c){K.x.drawImage(back.cv,0,0);const bar=c>.95;
     if(c<1.15)putChair(bar?chDn:chUp,180,Math.round(Math.sin(c*6)*1.5*Math.max(0,1-c)),1);
     else{/* the chair eases off from rest, then picks up speed up the line: its distance grows slowly at first, and it shrinks with distance */
-      const q=snC((c-1.15)/(T1-1.15)),d=13.3*q*q,s=1/(1+d),sway=Math.sin((c-1.15)*3.2)*Math.max(0,1-q*1.6)*1.5;putChair(chDn,180+sway*s*4,22*(1-s)/.93,s)}
+      const q=snC((c-1.15)/(T1-1.15)),d=13.3*q*q*q,s=1/(1+d),sway=Math.sin((c-1.15)*3.2)*Math.max(0,1-q*1.6)*1.5;putChair(chDn,180+sway*s*4,22*(1-s)/.93,s)}
     if(c>.55&&c<.95){/* the bar on its way down: drawn swinging between up and down */const y=Math.round(snL(40,104,(c-.55)/.4));K.R(62,y,236,3,'#3a3a44');K.R(62,y,236,1,'#6a6a78')}}
-  sfx('*clunk*',' sm',.9,1.4,()=>[180,98]);say('Bar down, y’all','',.35,1.1,()=>[SN2X[0],62]);say('Yewww!',' laugh',1.9,3.3,c=>{const q=snC((c-1.15)/(T1-1.15)),s=1/(1+13.3*q*q);return[180,Math.round(22*(1-s)/.93+SN2Y*s)]});
+  sfx('*clunk*',' sm',.9,1.4,()=>[180,98]);say('Bar down, y’all','',.35,1.1,()=>[SN2X[0],62]);say('Yewww!',' laugh',1.9,3.3,c=>{const q=snC((c-1.15)/(T1-1.15)),s=1/(1+13.3*q*q*q);return[180,Math.round(22*(1-s)/.93+SN2Y*s)]});
   /* 2. the long ride up at sunset: the whole valley, the camera drifting across it, the chair creeping up the line */
   const sun=snPainter(600,170);paintSunset(sun);
   const SKI=[...Array(22)].map((_,i)=>({x:snH(i,1)*560+20,y:80+snH(i,2)*70,v:4+snH(i,3)*6,c:['#d83a3a','#2a6ad8','#f2c430','#e8743a','#86d8c0','#f088b0'][i%6]}));
@@ -9083,7 +9089,7 @@ const snLiftFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
     if(stand)seat.forEach((fi,k)=>{const v=u-1.35-(3-k)*.4;if(v<0)return;const gx=cxp-14+k*9+v*90,x=Math.min(300,gx),y=(x<140?110:110+(x-140)*.22)-54;
       if(gx<300){K.put(snSideCv(fi,HE(fi),BO(fi),v<.15?'one':'ride'),Math.round(x)-24,Math.round(y)+(v<.15?-1:0));SPOS[k]=[Math.round(x)+2,Math.round(y)+4]}
       else{/* at the bottom of the ramp: they turn right, backs to us, and glide off past the park sign */const w=(gx-300)/90,s=Math.max(.5,.95-w*.3),bx=x-6+w*48,by=y+4-w*16;
-        K.x.drawImage(snBackCv(fi,HE(fi),BO(fi),{turn:k%2?1:-1}),Math.round(bx),Math.round(by),Math.round(38*s),Math.round(58*s));SPOS[k]=[Math.round(bx+19*s),Math.round(by)]}})}
+        K.x.drawImage(snBackCv(fi,HE(fi),BO(fi),{turn:k%2?1:-1}),Math.round(bx-10*s),Math.round(by),Math.round(58*s),Math.round(58*s));SPOS[k]=[Math.round(bx+19*s),Math.round(by)]}})}
   say('Aight, hop off!','',T2+1.2,T2+2.0,()=>[CHX(1.2)-10,48]);sfx('*swoosh*',' sm',T2+2.0,T2+2.6,()=>SPOS[2]||[230,100]);say('Park’s this way!','',T2+2.6,T2+3.5,()=>SPOS[3]||[300,92]);
   /* 4. the edge of the terrain park, snow coming down: other riders off a kicker behind, the park's arch, and the four skid to a stop */
   const edge=snPainter();paintParkEdge(edge);
@@ -9353,7 +9359,7 @@ CELEBRATE.snow=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F;
   /* 1. the top of the park, as solved: they stand up, look at each other, fists up */
   const top=snPainter();paintSnow3(top);RT.forEach((ti,k)=>top.put(snSignCv(ti),SN3R[k]-25,SN3SY-1));
   function s0(c){K.x.drawImage(top.cv,0,0);
-    RF.forEach((fi,k)=>{const o=c<.5?{lean:1}:c<1.3?{turn:k<2?1:-1}:{arms:'up',turn:k<2?1:-1};const hop=c>1.3&&c<2.0&&Math.floor(c*8+k)%2?2:0;K.put(snBackCv(fi,HE(fi),BO(fi),o),SN3F[k]-19,SN3FY-1-hop)});
+    RF.forEach((fi,k)=>{const o=c<.5?{lean:1}:c<1.3?{turn:k<2?1:-1}:{arms:'up',turn:k<2?1:-1};const hop=c>1.3&&c<2.0&&Math.floor(c*8+k)%2?2:0;K.put(snBackCv(fi,HE(fi),BO(fi),o),SN3F[k]-29,SN3FY-1-hop)});
     snFlakes(K.R,c,150)}
   sfx('*clack clack*',' sm',.1,.6,()=>[SN3F[0],SN3FY+40]);say('Let’s get it!',' laugh',1.2,2.2,()=>[SN3F[1],SN3FY-3]);
   /* 2. dropping in: from behind, they push off and carve down the park, their lines crossing, each getting smaller toward their own kicker;
@@ -9365,9 +9371,9 @@ CELEBRATE.snow=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F;
     const st=RF.map((fi,k)=>{const t=snC((u-.15-k*.16)/2.3),e=t<.5?2*t*t:1-2*(1-t)*(1-t);return{fi,k,t,e}});
     st.forEach(({k,e})=>{if(e<=0)return;for(let j=1;j<=30;j++){const[x,y]=PATHD(k,e*j/30),w=Math.max(1,Math.round(SCL(y)*3));wide.R(Math.round(x)-w,Math.round(y),1,1,'#c8d6ea');wide.R(Math.round(x)+w,Math.round(y),1,1,'#c8d6ea')}});   /* two edges' tracks */
     st.slice().sort((a,b)=>PATHD(a.k,a.e)[1]-PATHD(b.k,b.e)[1]).forEach(({fi,k,t,e})=>{
-      if(t>=1){const v=(u-.15-k*.16-2.3)/.35;if(v>1)return;const s=SCL(LIP)*(1-v*.3),x=SN3R[k],y=LIP-Math.sin(v*Math.PI)*6;X.drawImage(snBackCv(fi,HE(fi),BO(fi),{arms:'up'}),Math.round(x-19*s),Math.round(y-58*s),Math.round(38*s),Math.round(58*s));TOP[k]=[x,y-58*s];return}
+      if(t>=1){const v=(u-.15-k*.16-2.3)/.35;if(v>1)return;const s=SCL(LIP)*(1-v*.3),x=SN3R[k],y=LIP-Math.sin(v*Math.PI)*6;X.drawImage(snBackCv(fi,HE(fi),BO(fi),{arms:'up'}),Math.round(x-29*s),Math.round(y-58*s),Math.round(58*s),Math.round(58*s));TOP[k]=[x,y-58*s];return}
       const[x,fy]=PATHD(k,e),[x2]=PATHD(k,Math.min(1,e+.03)),s=SCL(fy),lean=x2-x;
-      X.drawImage(snBackCv(fi,HE(fi),BO(fi),e<.02?{}:{turn:lean>0?1:-1,lean:1}),Math.round(x-19*s),Math.round(fy-58*s),Math.round(38*s),Math.round(58*s));TOP[k]=[x,fy-58*s];
+      X.drawImage(snBackCv(fi,HE(fi),BO(fi),e<.02?{}:{turn:lean>0?1:-1,lean:1}),Math.round(x-29*s),Math.round(fy-58*s),Math.round(58*s),Math.round(58*s));TOP[k]=[x,fy-58*s];
       if(e>.02&&e<.95)for(let j=0;j<3;j++)wide.R(Math.round(x-lean*8+j-1),Math.round(fy-((u*30+j*3)%4)),1,1,'#ffffff')});   /* spray off the edge */
     snFlakes(wide.R,c,150);
     const q=snE(snC(u/2.4)),z=snL(1.3,1,q),sw=W/z,sh=H/z,sx=(W-sw)/2,sy=snL(H-sh,0,q);CAM.sx=sx;CAM.sy=sy;CAM.z=z;
@@ -10242,6 +10248,15 @@ let DAYS=released(),TODAY=DAYS[DAYS.length-1];
 function checkNewDay(){const d=released();if(d[d.length-1].id===TODAY.id)return;DAYS=d;TODAY=d[d.length-1];
   if(!S||S.mode!=='daily'||(S.started&&!S.solved)||document.querySelector('.modal.open:not(#startModal)'))return;daily()}  /* practice, archive, mid-puzzle or a dialog open: leave it; Today's Puzzle has the new one */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDay()});setInterval(checkNewDay,60000);
+/* a new version of the site: every few minutes (and whenever the tab comes back) ask the server for the page's ETag; when it changes,
+   save progress and reload at a quiet moment (no animation playing, no dialog open), or straight away if the tab is in the background.
+   Each new ETag reloads at most once a session, so two servers disagreeing can't loop it */
+(()=>{if(location.protocol!=='https:')return;let base=null,pending=null;const seen=JSON.parse(sessionStorage.getItem('lgx-etags')||'[]');
+  const head=()=>fetch(location.origin+'/',{method:'HEAD',cache:'no-store'}).then(r=>r.ok?r.headers.get('etag'):null).catch(()=>null);
+  const quiet=()=>document.hidden||!(document.querySelector('#scene .fx')||document.querySelector('.modal.open:not(#startModal)'));
+  const go=()=>{if(!pending)return;if(!quiet()){setTimeout(go,15000);return}seen.push(pending);sessionStorage.setItem('lgx-etags',JSON.stringify(seen.slice(-8)));try{saveProg(true)}catch(e){}location.reload()};
+  const check=async()=>{const e=await head();if(!e)return;if(base===null){base=e;if(!seen.includes(e))seen.push(e);return}if(e!==base&&!seen.includes(e)&&!pending){pending=e;go()}};
+  check();setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
 /* a day's number for its permanent link: Day 1 is logixels.io/?day=1 */
 const dayNum=id=>(SCHEDULE.find(d=>d.id===id)||{label:''}).label.replace(/\D/g,'');
 const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):d.lv==='theater'?theaterPuzzle(d):d.lv==='joust'?joustPuzzle(d):d.lv==='fridge'?fridgePuzzle(d):d.lv==='quest'?questPuzzle(d):d.lv==='dig'?digPuzzle(d):d.lv==='hail'?hailPuzzle(d):d.lv==='climb'?climbPuzzle(d):d.lv==='brunch'?brunchPuzzle(d):d.lv==='snow'?snowPuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;for(let p=pz;p.next;p=p.next){p.next.level=pz.level;p.next.prev=p}return pz};  /* difficulty and size, shown like the practice levels */
