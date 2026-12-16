@@ -8997,7 +8997,7 @@ const snGearFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
       K.put(snSideCv(k,HE(k),BO(k),pose,fr),Math.round(x)-24,150-56+(pose==='push'&&fr%2?1:0))}
     /* snow kicked up behind their pushing feet */
     if(u>1&&u<4.1)for(let k=0;k<4;k++)for(let j=0;j<3;j++){const x=lead(u)-k*47-cx-14-j*3-((u*30)%6),y=146-((u*20+j*3+k)%5);K.R(Math.round(x),Math.round(y),1,1,'#ffffff')}}
-  sfx('*clack*',' sm',T2+.45,T2+1.0,()=>[lead(.5)-70-camX(.5),104]);say('Pow day, fam!','',T2+3.55,T2+4.4,c=>[626+18-camX(c-T2),101]);
+  sfx('*clack*',' sm',T2+.45,T2+1.0,()=>[lead(.5)-70-camX(.5),104]);say('Pow day, gang!','',T2+3.55,T2+4.4,c=>[626+18-camX(c-T2),101]);
   /* 4. the lift line, from behind: the strangers load, the chair goes, the friends shuffle up */
   const back=snPainter();paintSnow2Back(back);
   const chairOf=(riders,bar)=>{const p=snPainter();paintSnow2Chair(p,{barDown:bar});if(riders)riders.forEach((g,k)=>p.put(snLiftCv(g,g.h,g.b),SN2X[k]-21,SN2Y-1));return p.cv};
@@ -9092,7 +9092,7 @@ const snLiftFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
       if(gx<300){K.put(snSideCv(fi,HE(fi),BO(fi),v<.15?'one':'ride'),Math.round(x)-24,Math.round(y)+(v<.15?-1:0));SPOS[k]=[Math.round(x)+2,Math.round(y)+4]}
       else{/* at the bottom of the ramp: they turn right, backs to us, and glide off past the park sign */const w=(gx-300)/90,s=Math.max(.5,.95-w*.3),bx=x-6+w*48,by=y+4-w*16;
         K.x.drawImage(snBackCv(fi,HE(fi),BO(fi),{turn:k%2?1:-1}),Math.round(bx-10*s),Math.round(by),Math.round(58*s),Math.round(58*s));SPOS[k]=[Math.round(bx+19*s),Math.round(by)]}})}
-  say('Aight, hop off!','',T2+1.2,T2+2.0,()=>[CHX(1.2)-10,48]);sfx('*swoosh*',' sm',T2+2.0,T2+2.6,()=>SPOS[2]||[230,100]);say('Park’s this way!','',T2+2.6,T2+3.5,()=>SPOS[3]||[300,92]);
+  say('Alright, hop off!','',T2+1.2,T2+2.0,()=>[CHX(1.2)-10,48]);sfx('*swoosh*',' sm',T2+2.0,T2+2.6,()=>SPOS[2]||[230,100]);say('Park’s this way!','',T2+2.6,T2+3.5,()=>SPOS[3]||[300,92]);
   /* 4. the edge of the terrain park, snow coming down: other riders off a kicker behind, the park's arch, and the four skid to a stop */
   const edge=snPainter();paintParkEdge(edge);
   const ST=[96,148,200,252];
