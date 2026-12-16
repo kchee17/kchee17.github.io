@@ -8408,6 +8408,58 @@ const SNGUEST=[
  {id:'g2',skis:1,skic:'#2a2a30',hood:'#d83a3a',hoodD:'#a8262a',bib:'#3a4a6a',hair:'#c8c0b0',hairD:'#a8a090',gait:'camo',glove:'#3a3a44',skin:'#f0c8a8',h:{id:'gh2',c:'#2e2e36',d:'#1a1a20',l:'#55555f'}},
  {id:'g3',hood:'#86d8c0',hoodD:'#5ab09a',bib:'#e8743a',hair:'#1a1210',hairD:'#0c0806',gait:'leopard',glove:'#f2f0ea',skin:'#8a5a3a',h:{id:'gh3',c:'#a88ad8',d:'#7e62b0',l:'#c8b0f0'},b:{id:'gb3',base:'#2e5a46',edge:'#1e4030',rim:'#f2c430'}}];
 SNGUEST.forEach(g=>{g.b=g.b||{id:'gbs',base:'#000',edge:'#000',rim:'#000'};g.name=g.id});
+/* ---------- people of the mountain: small folk with faces, feet on the snow, doing something ----------
+   snFolk(R,x,y,o): x is their middle, y the snow under their boots. o:
+     c jacket, p pants, h hat (null: bare head), pom, sk skin, hr hair (long hair down the sides), sc scarf, m mittens, b boots,
+     face 'f' toward us | 'l' | 'r' (profile) | 'b' (back to us),
+     act 'stand' | 'wave' | 'cheer' | 'cocoa' | 'phone' | 'point' | 'skis' (over the shoulder) | 'board' (under the arm) | 'hands' (in pockets) | 'hold' (holding hands with whoever stands at x+8),
+     kid (a child, smaller), sit (sitting on something at y), bust (upper body only, for people behind a sill), f (an animation frame, for waving, steam). */
+const SNSKIN=['#f0c8a0','#e0a878','#c08058','#8a5634','#5a3420','#f4d2b4'],SNHAIR=['#2a1a10','#5a3418','#c89048','#1a1210','#8a4a28','#e8d0a0'];
+function snFolk(R,x,y,o={}){x=Math.round(x);y=Math.round(y);const c=o.c||'#d83a3a',cd=shade(c,-.3),cl=shade(c,.25),p=o.p||'#3a3a50',pd=shade(p,-.3),sk=o.sk||SNSKIN[0],
+  m=o.m||cd,b=o.b||'#3a2418',hr=o.hr,face=o.face||'f',act=o.act||'stand',f=o.f||0,eye='#2a1a14';
+  if(o.kid){/* a child: 7 wide, 12 tall */
+    if(!o.bust){R(x-3,y,7,1,'rgba(70,90,140,.25)');R(x-2,y-1,2,1,b);R(x+1,y-1,2,1,b);R(x-2,y-4,2,3,p);R(x+1,y-4,2,3,p);R(x-2,y-4,5,1,p)}
+    R(x-2,y-8,5,4,c);R(x+2,y-8,1,4,cd);R(x-2,y-5,5,1,cd);if(o.sc)R(x-2,y-8,5,1,o.sc);
+    if(act==='cheer'||act==='wave'){R(x+3,y-11+(f%2),1,3,c);R(x+3,y-12+(f%2),1,1,m);if(act==='cheer'){R(x-3,y-11+(f%2),1,3,c);R(x-3,y-12+(f%2),1,1,m)}else{R(x-3,y-8,1,3,c);R(x-3,y-5,1,1,m)}}
+    else{R(x-3,y-8,1,3,c);R(x+3,y-8,1,3,c);R(x-3,y-5,1,1,m);R(x+3,y-5,1,1,m)}
+    R(x-1,y-11,3,3,sk);if(face==='b')R(x-1,y-11,3,3,hr||SNHAIR[0]);else if(face==='f'){R(x-1,y-10,1,1,eye);R(x+1,y-10,1,1,eye)}else R(face==='l'?x-1:x+1,y-10,1,1,eye);
+    if(o.h!==null){R(x-1,y-12,3,1,o.h||'#2a6ad8');R(x-2,y-11,5,1,shade(o.h||'#2a6ad8',-.25));R(x,y-13,1,1,o.pom||'#ffffff')}else R(x-1,y-12,3,1,hr||SNHAIR[0]);
+    return}
+  const sit=o.sit?2:0;   /* sitting: legs fold under them, the body drops two */
+  if(!o.bust){R(x-4,y,9,1,'rgba(70,90,140,.25)');R(x-3,y+1,7,1,'rgba(70,90,140,.12)');
+    if(sit){R(x-3,y-4,6,2,p);R(x-3,y-2,2,2,pd);R(x+1,y-2,2,2,pd);R(x-3,y-1,2,1,b);R(x+1,y-1,2,1,b)}
+    else{const st=o.walk?(f%2):0,fx=face==='l'?-1:face==='r'?1:0;R(x-3,y-6,6,2,p);R(x-3-st,y-4,2,3,p);R(x+1+st,y-4,2,3,p);R(x-1,y-5,1,2,pd);
+      R(x-3-st+(fx<0?-1:0),y-1,2+(fx<0?1:0),1,b);R(x+1+st,y-1,2+(fx>0?1:0),1,b)}}
+  const t=y-12+sit;   /* the top of the jacket */
+  R(x-3,t,6,6,c);R(x+2,t,1,6,cd);R(x-3,t+5,6,1,cd);if(face==='f')R(x,t+1,1,4,cd);if(face!=='b')R(x-3,t,1,5,cl);
+  if(o.sc){R(x-2,t,5,1,o.sc);if(face!=='b')R(x+1,t+1,1,2,o.sc)}
+  /* arms, by what they're doing */
+  const armD=(ax)=>{R(ax,t+1,1,4,c);R(ax,t+5,1,1,m)},armU=(ax,k=0)=>{R(ax,t-3+k,1,4,c);R(ax,t-4+k,1,1,m)};
+  if(act==='wave'){armD(x-4);const k=f%2;R(x+3+k,t-3,1,4,c);R(x+3+k,t-4,1,1,m)}
+  else if(act==='cheer'){armU(x-4,f%2);armU(x+3,(f+1)%2)}
+  else if(act==='cocoa'){const mc=o.mug||'#f2f0ea';R(x-3,t+2,2,1,c);R(x+1,t+2,2,1,c);R(x-1,t+1,3,3,mc);R(x-1,t+1,3,1,'#6a3a20');R(x+2,t+2,1,1,mc);
+    const s=f%3;R(x+(s===1?1:0),t-1-s,1,1,'rgba(255,255,255,.75)');if(s!==2)R(x+1,t-3,1,1,'rgba(255,255,255,.45)')}
+  else if(act==='phone'){armD(x-4);R(x+3,t-1,1,3,c);R(x+2,t-4,2,3,'#1a1a20');R(x+2,t-4,2,1,'#8ac2ec')}
+  else if(act==='point'){armD(x-4);R(face==='l'?x-6:x+3,t+1,3,1,c);R(face==='l'?x-7:x+6,t+1,1,1,m)}
+  else if(act==='skis'){armD(x-4);R(x+3,t,1,2,c);for(let i=0;i<14;i++){R(x-6+i,t-4+Math.round(i*.45),1,1,o.ski||'#d83a3a');R(x-6+i,t-3+Math.round(i*.45),1,1,shade(o.ski||'#d83a3a',-.3))}}
+  else if(act==='board'){armD(x-4);R(x+3,t-6,3,17,o.bc||'#2aa8a0');R(x+3,t-6,3,1,shade(o.bc||'#2aa8a0',.3));R(x+5,t-6,1,17,shade(o.bc||'#2aa8a0',-.3));R(x+2,t+2,1,2,m)}
+  else if(act==='hands'){R(x-4,t+1,1,3,c);R(x+3,t+1,1,3,c)}
+  else if(act==='hold'){armD(x-4);R(x+3,t+3,2,1,c);R(x+4,t+4,1,1,m)}
+  else{armD(x-4);armD(x+3)}
+  /* the head: a face toward us or in profile, cheeks, hair, a hat with its pom */
+  const hy=t-4;R(x-2,hy,4,4,sk);R(x+1,hy+1,1,3,shade(sk,-.12));
+  if(face==='b')R(x-2,hy,4,4,hr||SNHAIR[0]);
+  else if(face==='f'){R(x-1,hy+1,1,1,eye);R(x+1,hy+1,1,1,eye);R(x-2,hy+2,1,1,'#f0a0a0');R(x+1,hy+2,1,1,'#f0a0a0');if(o.smile)R(x-1,hy+3,2,1,'#a04838')}
+  else{const e=face==='l'?x-2:x+1;R(e,hy+1,1,1,eye);R(face==='l'?x-3:x+2,hy+2,1,1,sk);R(face==='l'?x+1:x-2,hy+1,1,2,hr||SNHAIR[0])}
+  if(hr&&o.long){R(x-3,hy+1,1,5,hr);R(x+2,hy+1,1,5,hr)}
+  if(o.h===null)R(x-2,hy-1,4,2,hr||SNHAIR[0]);
+  else{const h=o.h||'#2a6ad8';R(x-2,hy-2,4,2,h);R(x-2,hy,4,1,shade(h,-.25));R(x-1,hy-3,2,1,o.pom||'#ffffff');R(x-2,hy-2,1,1,shade(h,.2))}
+  if(o.gog){R(x-2,hy-1,4,1,'#2a2a30');R(x-1,hy-1,2,1,o.gog)}}
+/* a crowd, as a few small knots of people: each knot a group doing one thing together, spaced along y (feet) with a little depth */
+const SNJK=['#d83a3a','#2a6ad8','#f2c430','#2aa8a0','#a88ad8','#e8743a','#f088b0','#4a8a5a','#e8e0d0'];
+function snPal(i){return{c:SNJK[i%9],p:['#3a3a50','#2a3a5a','#4a3a3a','#5a5a68','#2e2e36'][i%5],h:SNJK[(i*4+2)%9],sk:SNSKIN[(i*5)%6],hr:SNHAIR[(i*7)%6],sc:i%3?SNJK[(i*2+5)%9]:null,long:i%4===1}}
+/* draw with R scaled up k times about (ox,oy): for people nearer the eye than the folk size suits */
+const snRs=(R,k,ox,oy)=>(x,y,w,h,c)=>R(Math.round(ox+(x-ox)*k),Math.round(oy+(y-oy)*k),Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k)),c);
 /* ---- shared scenery: snowy evergreens, tiny skiers, sky ---- */
 const snH=(a,b)=>{let h=Math.imul(a*374761393+b*668265263,1274126177);h^=h>>>13;h=Math.imul(h,1103515245);return((h^(h>>>16))>>>0)/4294967296};
 function snTree(R,x,y,h,o={}){/* an evergreen h tall, its foot at (x,y): tiers of boughs, snow on each, a darker side */
@@ -8471,7 +8523,7 @@ function paintSnow1(pt,o={}){const{R,circ,ell,W,H}=pt;
     for(let i=0;i<5;i++){const t=i/5;circ(x1-25+Math.round(t*12)+Math.round(Math.sin(i*2)*2),11-i*3,1+i,'rgba(240,240,248,.7)')}
     /* the deck along the front: its rail, people with mugs, a string of flags */
     R(x0-4,98,x1-x0+8,2,'#5a3820');for(let x=x0-4;x<x1+4;x+=6)R(x,92,1,6,'#5a3820');R(x0-4,92,x1-x0+8,1,'#6e4428');R(x0-4,91,x1-x0+8,1,'#f2f6fa');
-    for(const[px,c,hc]of[[x0+2,'#86d8c0','#f2c430'],[x0+17,'#d83a3a','#3a3a44'],[x1-14,'#f2c430','#d83a3a'],[x1-6,'#2e3a5a','#f2f0ea']]){R(px,86,3,6,c);R(px,84,3,2,'#e8b890');R(px,83,3,1,hc);R(px+3,88,1,2,'#f4f0e8')}
+    [[x0+6,'cocoa','r',0],[x0+14,'cocoa','l',6],[x1-16,'wave','f',3],[x1-8,'cocoa','l',8]].forEach(([px,a,fc,i])=>snFolk(R,px,97,{...snPal(i),act:a,face:fc,bust:1,smile:1,mug:SNJK[(i+2)%9]}));
     for(let x=x0;x<x1;x+=2){const y=60+Math.round(Math.sin((x-x0)/(x1-x0)*Math.PI)*4);R(x,y,1,1,'#4a3a30');if(x%6===0){R(x,y+1,2,2,['#d83a3a','#f2c430','#2aa8a0','#a88ad8','#e8743a'][(x/6)%5])}}}
   /* the rental shop beside it, its sign, skis and boards racked outside */
   {const x0=156,x1=206;R(x0,74,x1-x0,26,'#c86a3a');for(let y=76;y<100;y+=3)R(x0,y,x1-x0,1,'#a8542a');for(let j=0;j<8;j++)R(x0-3+j,73-j,x1-x0+6-j*2,1,j<1?'#e8eef8':'#f6f9fc');
@@ -8485,14 +8537,19 @@ function paintSnow1(pt,o={}){const{R,circ,ell,W,H}=pt;
   /* the trail map board and its little roof */
   {R(338,100,1,12,'#5a3820');R(352,100,1,12,'#5a3820');R(336,96,19,10,'#5a3820');R(337,97,17,8,'#f2f0ea');for(const[c,yy]of[['#3aa850',98],['#2a6ad8',100],['#1a1a22',102]])R(339+(yy%3),yy,10,1,c);R(335,95,21,1,'#e8eef8')}
   /* people about the base: a few carrying boards, a kid in a sled, skis over a shoulder */
-  [[214,104,'#d83a3a',1],[226,106,'#2aa8a0',0],[244,103,'#f2c430',1],[262,105,'#a88ad8',0],[100,108,'#e8743a',1],[178,106,'#2e3a5a',0]].forEach(([x,y,c,b],i)=>snSkier(R,x,y,{c,carry:b,bc:['#e8682a','#2aa8a0','#5a3a8a'][i%3],skis:!b}));
-  R(196,110,8,3,'#d83a3a');R(195,112,10,1,'#8a2020');R(198,107,3,3,'#86d8c0');R(198,106,3,1,'#f2c430');R(204,110,6,1,'#5a3820');
+  /* people about the base, heading for the lift: a pair carrying their boards, someone with skis on their shoulder, a parent towing a kid on a sled */
+  snFolk(R,262,110,{...snPal(2),act:'board',face:'r',walk:1,f:1,bc:'#e8682a'});snFolk(R,274,110,{...snPal(4),act:'board',face:'r',walk:1,bc:'#2aa8a0',long:1});
+  snFolk(R,226,109,{...snPal(1),act:'skis',face:'r',walk:1,ski:'#f2c430'});
+  {const x=180;snFolk(R,x,110,{...snPal(6),act:'hold',face:'l',walk:1});snLnR(R,x-4,102,x-12,108,'#5a3820');R(x-26,106,14,4,'#d83a3a');R(x-26,106,14,1,'#f27070');R(x-27,104,2,4,'#d83a3a');snFolk(R,x-19,107,{...snPal(3),kid:1,act:'cheer',bust:1,smile:1});ell(x-19,111,9,1,'rgba(70,90,140,.2)')}
   /* a patrol snowmobile parked by the lift, a flag on its pole, kids building a snowman, a cocoa cart with a queue */
   {const x=236;R(x,106,18,5,'#d83a3a');R(x+2,104,8,3,'#a8262a');R(x+11,102,6,4,'#2a2a30');R(x+12,103,4,2,'#8ac2ec');R(x-2,111,22,1,'#3a3a44');R(x+1,110,4,2,'#3a3a44');R(x+5,106,4,1,'#f2f0ea');R(x+6,105,2,3,'#f2f0ea')}
   {R(214,70,1,40,'#8a8a94');R(215,70,12,7,'#2e5a46');for(let i=0;i<5;i++)snTree(R,220,77,6,{sn:'#f4f8fc'});R(214,69,1,1,'#f2c14e')}
-  {ell(122,110,6,3,'#ffffff');circ(122,104,3,'#ffffff');R(123,104,2,1,'#e8743a');R(120,103,1,1,'#1a1418');R(124,103,1,1,'#1a1418');snSkier(R,112,112,{c:'#f2c430'});snSkier(R,130,112,{c:'#86d8c0',h:'#d83a3a'})}
+  {ell(122,112,8,1,'rgba(70,90,140,.2)');ell(122,108,6,4,'#ffffff');circ(122,101,4,'#ffffff');R(123,101,3,1,'#e8743a');R(120,100,1,1,'#1a1418');R(123,100,1,1,'#1a1418');R(118,104,9,2,'#d83a3a');R(119,96,6,2,'#2a2a30');R(118,98,8,1,'#2a2a30');snLnR(R,116,105,111,101,'#5a3820');
+    snFolk(R,110,112,{...snPal(3),kid:1,act:'cheer',face:'r',smile:1});snFolk(R,133,112,{...snPal(8),kid:1,face:'l'});ell(140,111,3,2,'#ffffff')}   /* two kids finishing their snowman, a snowball ready */
   {const x=60;R(x,101,22,10,'#7a4a2a');R(x,101,22,2,'#a8683a');for(let i=0;i<22;i+=4)R(x+i,97,4,3,i%8?'#f2f0ea':'#d83a3a');R(x,100,22,1,'#a8262a');R(x+4,103,10,3,'#f6e2c0');pt.text('COCOA',x+2,103,1,'#5a2a18');
-    snSkier(R,x+26,112,{c:'#2e3a5a'});snSkier(R,x+31,112,{c:'#e8743a',h:'#f2c430'});snSkier(R,x+36,112,{c:'#a88ad8'});for(let k=0;k<3;k++)R(x+8+k*4,95-k*2,1,2,'rgba(255,255,255,.75)')}
+    snFolk(R,x+11,101,{c:'#f2f0ea',h:'#d83a3a',pom:'#ffffff',sk:SNSKIN[2],face:'r',act:'cocoa',bust:1,smile:1,mug:'#d83a3a'});   /* the vendor behind the cart, handing over a cup */
+    snFolk(R,x+28,112,{...snPal(5),face:'l',act:'point'});snFolk(R,x+38,112,{...snPal(7),face:'l',act:'hands',long:1});snFolk(R,x+48,112,{...snPal(0),kid:1,face:'l'});   /* the queue */
+    snFolk(R,x-8,112,{...snPal(4),face:'l',act:'cocoa',walk:1,mug:'#f2f0ea'});for(let k=0;k<3;k++)R(x+8+k*4,95-k*2,1,2,'rgba(255,255,255,.75)')}
   /* the snowbank behind the bench, lamp posts */  /* the snowbank behind the bench, lamp posts */
   for(let x=0;x<W;x++){const y=114+Math.round(Math.sin(x/11)*1.5+Math.sin(x/4)*.6);R(x,y,1,4,'#ffffff');R(x,y+4,1,2,'#dde6f2')}
   for(const lx of[8,352]){R(lx,86,2,34,'#2a2a30');R(lx-2,82,6,5,'#2a2a30');R(lx-1,83,4,3,'#ffe2a0');R(lx-3,81,8,1,'#e8eef8')}
@@ -8550,10 +8607,11 @@ function paintSnow2Back(pt){const{R,circ,ell,W,H}=pt;const VX=180,VY=30;
   for(let x=8;x<W-8;x+=3)R(x,118,1,1,'#c8d6ea');
   /* the corral on the left: blue posts, orange rope, people in line (backs to us), skis and boards */
   for(const px of[4,22,40])for(let y=118;y<150;y++)if(y%2)R(px,y,2,1,'#2a6ad8');for(let x=0;x<44;x++){R(x,122+Math.round(Math.sin(x/6)*1),1,1,'#e8682a');R(x,136+Math.round(Math.sin(x/6)*1),1,1,'#e8682a')}
-  [[10,126,'#e8743a','#f2c430'],[28,128,'#2e5a46','#2e2e36'],[14,142,'#86d8c0','#d83a3a'],[32,144,'#a88ad8','#f2f0ea']].forEach(([x,y,c,hc])=>{R(x,y,7,10,c);R(x+1,y-5,5,5,hc);R(x+1,y-1,5,1,'#2a2a30');R(x,y+10,3,5,'#3a3a44');R(x+4,y+10,3,5,'#3a3a44');R(x-2,y+15,11,1,'#5a3a8a')});
+  [[12,141,5,'skis'],[31,142,2,'board'],[13,157,7,'hands'],[32,158,4,'board']].forEach(([x,y,i,a])=>{snFolk(snRs(R,1.5,x,y),x,y,{...snPal(i),face:'b',act:a,ski:SNJK[(i+3)%9],bc:SNJK[(i+5)%9]});R(x-6,y+1,13,1,'rgba(70,90,140,.2)')});   /* the queue, backs to us, waiting their turn */
+  for(let x=0;x<44;x++)R(x,136+Math.round(Math.sin(x/6)*1),1,1,'#e8682a');for(const px of[4,22,40])for(let y=130;y<150;y++)if(y%2)R(px,y,2,1,'#2a6ad8');
   /* the liftie's hut on the right: the window, the liftie waving, the red and green lights, the sign */
   {const x=318;R(x,92,42,58,'#2e5a46');R(x,92,42,2,'#3e7058');for(let y=96;y<150;y+=4)R(x,y,42,1,'#24463a');R(x-3,86,48,7,'#3a3a44');R(x-4,84,50,3,'#f6f9fc');
-    R(x+6,100,22,16,'#5a3820');R(x+7,101,20,14,'#f6c66a');R(x+7,101,20,3,'#ffe2a0');R(x+16,101,1,14,'#5a3820');R(x+10,106,5,5,'#e8b890');R(x+10,105,5,2,'#d83a3a');R(x+9,111,7,4,'#d83a3a');R(x+16,104,2,2,'#e8b890');R(x+16,106,1,3,'#d83a3a');
+    R(x+6,100,22,16,'#5a3820');R(x+7,101,20,14,'#f6c66a');R(x+7,101,20,3,'#ffe2a0');R(x+16,101,1,14,'#5a3820');snFolk(R,x+11,117,{c:'#d83a3a',h:'#2a2a30',pom:'#d83a3a',sk:SNSKIN[1],sc:'#f2c430',face:'f',act:'wave',bust:1,smile:1});
     R(x+32,100,6,14,'#1a1a20');circ(x+35,104,2,'#3a1010');circ(x+35,110,2,'#3aff6a');R(x+2,120,36,7,'#f2f0ea');pt.text('PINECREST',x+3,121,1,'#2e5a46');R(x+4,130,32,5,'#d83a3a');pt.text('EXPRESS',x+6,130,1,'#f2f0ea');
     R(x+30,136,2,14,'#8a5a36');R(x+27,134,8,3,'#5a5a68')}   /* a shovel against the hut */
   /* a sign on a post: Keep tips up, lower the bar */
@@ -8627,9 +8685,9 @@ function paintSnow3(pt,o={}){const{R,circ,ell,W,H}=pt;
   /* the park's banner across the top of the kickers' run-in, held on two tall posts */
   R(20,22,2,40,'#3a3a44');R(338,22,2,40,'#3a3a44');R(19,21,4,2,'#5a5a68');R(337,21,4,2,'#5a5a68');
   for(let x=22;x<338;x++){const y=22+Math.round(Math.sin((x-22)/316*Math.PI)*7);R(x,y,1,1,'#3a3a44');if(x%7===0){const c=['#d83a3a','#f2c430','#2aa8a0','#2a6ad8','#f088b0','#e8682a'][(x/7)%6];R(x,y+1,4,2,c);R(x+1,y+3,2,1,c)}}
-  /* the riders round about: two on the side of the run having a break, one carrying a board up, one checking her phone */
-  [[18,118,'#d83a3a','#2e2e36'],[28,121,'#f2c430','#2a6ad8'],[344,120,'#a88ad8','#f2f0ea']].forEach(([x,y,c,hc])=>{R(x,y,6,8,c);R(x+1,y-4,4,4,hc);R(x,y+8,2,4,'#3a3a44');R(x+4,y+8,2,4,'#3a3a44')});
-  R(10,124,4,16,'#2aa8a0');R(10,124,4,1,'#b8f0e8');R(348,124,3,16,'#e8682a');   /* their boards, stuck upright in the snow */
+  /* in the gaps between the lanes: a park crew member shovelling the lip of kicker 2 smooth, a photographer crouched by kicker 3 */
+  {snFolk(R,108,104,{c:'#e8682a',p:'#2e2e36',h:'#2a2a30',kid:1,face:'l'});R(101,94,1,10,'#c8a060');R(99,103,4,2,'#5a5a68');ell(108,104,4,1,'rgba(70,90,140,.2)')}
+  {snFolk(R,252,104,{...snPal(1),kid:1,face:'l'});R(247,94,4,3,'#1a1a20');R(246,95,1,1,'#8ac2ec');R(249,97,2,2,SNSKIN[0]);ell(252,104,4,1,'rgba(70,90,140,.2)')}
   /* the start deck in front: the drop-in's lip, packed snow, the wooden edge boards, the park sign */
   for(let y=108;y<H;y++){const c=y<111?'#ffffff':(snH(y,y)<.5?'#f6f8fc':'#eef3f9');R(0,y,W,1,c)}
   for(let x=0;x<W;x+=1)if(snH(x,109)<.5)R(x,109+Math.round(snH(x,7)*2),1,1,'#dde6f2');
@@ -8827,7 +8885,7 @@ function paintSideBase(pt){const{R,circ,ell,W,H}=pt;
   {const x0=10,x1=196,y0=70;R(x0,y0,x1-x0,70,'#8a5a36');for(let y=y0+2;y<140;y+=3)R(x0,y,x1-x0,1,'#6e4428');for(let x=x0;x<x1;x+=31)R(x,y0,3,70,'#5a3820');
     for(let j=0;j<20;j++)R(x0-8+j,y0-j,x1-x0+16-j*2,1,j<2?'#e4ecf8':'#f6f9fc');for(let x=x0-8;x<x1+8;x+=4)R(x,y0+1,2,2+(x%3),'#e4ecf8');
     for(const wx of[x0+12,x0+56,x0+100,x0+144]){R(wx,y0+12,22,18,'#6e4428');R(wx+1,y0+13,20,16,'#f6c66a');R(wx+1,y0+13,20,3,'#ffe2a0');R(wx+11,y0+13,1,16,'#6e4428');R(wx,y0+30,22,2,'#e8eef8')}
-    for(const[wx,c]of[[x0+15,'#3a3a44'],[x0+62,'#d83a3a'],[x0+105,'#2e3a5a'],[x0+150,'#e8743a']]){R(wx,y0+20,4,8,c);R(wx,y0+17,4,3,'#e8b890')}
+    [[x0+17,'r','cocoa',1],[x0+62,'f','wave',4],[x0+106,'l','cocoa',6],[x0+150,'r','phone',2]].forEach(([wx,fc,ac,i])=>snFolk(R,wx,y0+33,{...snPal(i),h:i%2?null:snPal(i).h,face:fc,act:ac,bust:1,smile:1,mug:SNJK[i+2]}));   /* people inside at the windows */
     R(x0+76,y0+38,24,32,'#5a3820');R(x0+77,y0+39,22,31,'#7a4a2a');R(x0+87,y0+39,1,31,'#4a2e18');R(x0+73,y0+35,30,3,'#e8eef8');
     R(x0+20,y0+42,40,8,'#3a2a20');R(x0+21,y0+43,38,6,'#5a3e2a');pt.text('PINECREST',x0+22,y0+44,1,'#f2d070');
     /* the deck rail along its front, a string of lights */
@@ -8887,7 +8945,7 @@ const snGearFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
     /* a steaming cup left on the bench, a boot dryer's glow */
     for(let k=0;k<3;k++){const y=96-((u*12+k*5)%14);K.R(150+Math.round(Math.sin(u*3+k)*2),y,1,1,'rgba(255,255,255,.7)')}K.R(146,99,8,6,'#f2f0ea');K.R(146,99,8,1,'#5a3020')}
   sfx('*zip!*',' sm',T1+1.15,T1+1.75,()=>[RX[0],72]);sfx('*zzzip*',' sm',T1+1.45,T1+2.05,()=>[RX[2],72]);
-  sfx('*snap*',' sm',T1+1.95,T1+2.5,()=>[RX[1],80]);sfx('*tick-tick-tick*',' sm',T1+2.55,T1+3.2,()=>[RX[2]+10,120]);
+  sfx('*snap*',' sm',T1+1.95,T1+2.5,()=>[RX[1],80]);sfx('*tick-tick-tick*',' sm',T1+2.55,T1+3.2,()=>[RX[2]+10,140]);
   sfx('*click*',' sm',T1+4.15,T1+4.65,()=>[RX[3],74]);say('Goggles down!','',T1+4.5,T1+5.3,()=>[RX[3],74]);say('Let’s ride!',' laugh',T1+5.05,T1+5.8,()=>[RX[0],74]);
   /* 3. outside, side on: strap in the front foot, then push along past the lodge to the lift */
   const side=snPainter(720,170);paintSideBase(side);
@@ -8898,14 +8956,14 @@ const snGearFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
     /* the chairs going round the bullwheel */
     CH.forEach((s0,i)=>{const[x,y]=snLoopAt(s0+u*40),cols=i%3===0?null:[[['#d83a3a','#f2f0ea'],['#2a6ad8','#2e2e36']],[['#f2c430','#2e2e36'],['#2aa8a0','#a88ad8']]][i%2];snSideChair(K.R,Math.round(x)-cx,Math.round(y),cols&&x<SNWH[0]+60&&y<SNWH[1]?null:cols)});
     /* the liftie waving in the booth */
-    {const bx=626+14-cx,wv=Math.floor(u*6)%2;K.R(bx,108,6,7,'#e8b890');K.R(bx,107,6,2,'#d83a3a');K.R(bx-1,114,8,5,'#d83a3a');if(u>2.4&&u<4.2){K.R(bx+6+wv,104,2,7,'#d83a3a');K.R(bx+6+wv,102,3,3,'#e8b890')}}
+    {const bx=626+18-cx;if(bx>-20&&bx<380)snFolk(K.R,bx,121,{c:'#d83a3a',h:'#2a2a30',pom:'#d83a3a',sk:SNSKIN[1],sc:'#f2c430',face:u>3.2?'f':'l',act:u>3.2?'wave':'stand',f:Math.floor(u*6),bust:1,smile:1})}
     /* the four of them, in a line, the leader in front */
     for(let k=3;k>=0;k--){const x=lead(u)-k*47-cx,v=u-k*.12;let pose='one',fr=0;
       if(v>.2&&v<.75)pose='tuck';else if(u>=1&&u<4.1){pose='push';fr=Math.floor((u*7+k)%4)}
       K.put(snSideCv(k,HE(k),BO(k),pose,fr),Math.round(x)-24,150-56+(pose==='push'&&fr%2?1:0))}
     /* snow kicked up behind their pushing feet */
     if(u>1&&u<4.1)for(let k=0;k<4;k++)for(let j=0;j<3;j++){const x=lead(u)-k*47-cx-14-j*3-((u*30)%6),y=146-((u*20+j*3+k)%5);K.R(Math.round(x),Math.round(y),1,1,'#ffffff')}}
-  sfx('*clack*',' sm',T2+.45,T2+1.0,()=>[lead(.5)-70-camX(.5),104]);say('Morning, shredders!','',T2+2.6,T2+4.1,c=>[626+20-camX(c-T2),96]);
+  sfx('*clack*',' sm',T2+.45,T2+1.0,()=>[lead(.5)-70-camX(.5),104]);say('Morning, crew!','',T2+3.55,T2+4.4,c=>[626+18-camX(c-T2),101]);
   /* 4. the lift line, from behind: the strangers load, the chair goes, the friends shuffle up */
   const back=snPainter();paintSnow2Back(back);
   const chairOf=(riders,bar)=>{const p=snPainter();paintSnow2Chair(p,{barDown:bar});if(riders)riders.forEach((g,k)=>p.put(snLiftCv(g,g.h,g.b),SN2X[k]-21,SN2Y-1));return p.cv};
@@ -8980,10 +9038,11 @@ const snLiftFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
     {const gx=250+u*6-cx;K.R(Math.round(gx),150,8,4,'#d83a3a');K.R(Math.round(gx)+2,147,4,3,'#a8262a');K.R(Math.round(gx)+8,151,3,1,'#fff2b8');K.R(Math.round(gx)+11,151,6,1,'rgba(255,240,180,.4)')}
     for(let k=0;k<6;k++){const fx=84+k*1.5+Math.sin(u*2+k)*2-cx,fy=108-((u*8+k*5)%30);K.R(Math.round(fx),Math.round(fy),2,2,'rgba(240,230,245,.55)')}
     for(let k=0;k<4;k++){const bx=Math.round(120+u*14+k*9-cx*.5),by=Math.round(40+Math.sin(u*3+k)*3+k*2),f=Math.floor(u*6+k)%2;K.R(bx,by,1,1,'#2a2440');K.R(bx-1,by-f,1,1,'#2a2440');K.R(bx+1,by-f,1,1,'#2a2440')}}
-  say('Look at that sunset!','',T1+1.4,T1+3.0,c=>{const u=c-T1,e=snE(snC(u/5.6)),cx=snL(0,240,e),[x,y]=snSunLift(.12+u*.07);return[x-cx,y-2]});
+  say('Look at that sunset!','',T1+3.0,T1+4.8,c=>{const u=c-T1,e=snE(snC(u/5.6)),cx=snL(0,240,e),[x,y]=snSunLift(.12+u*.07);return[Math.round(x)-cx,Math.round(y)+5]});
   /* 3. the top: the chair comes in along the cable, they stand up and slide down the unload ramp, then turn right and away */
   const top=snPainter();paintSummit(top);
   const CHX=u=>u<1.2?snL(-50,150,snE(snC(u/1.2))):150+(u-1.2)*40;
+  const SPOS=[];
   function s2(c){const u=c-T2;K.x.drawImage(top.cv,0,0);
     const cxp=Math.round(CHX(u)),cyp=Math.round(22+cxp*13/288);
     /* the chair, coming in on the cable: its hanger, back, seat, bar up; the four on it until they stand */
@@ -8992,30 +9051,45 @@ const snLiftFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
     seat.slice().reverse().forEach((fi,j)=>{const k=3-j,v=u-1.35-(3-k)*.4;if(!stand||v<0)K.put(snSideCv(fi,HE(fi),BO(fi),'sit'),cxp-30+j*7,sy-30+j)});
     K.R(cxp-24,sy+4,40,3,'#3a3a44');K.R(cxp-24,sy+4,40,1,'#6a6a78');K.R(cxp-26,sy-14,3,21,'#3a3a44');K.R(cxp-25,sy-11,2,14,'#26305a');K.R(cxp+16,sy-16,1,12,'#5a5a68');K.R(cxp+6,sy-16,11,1,'#5a5a68');
     if(stand)seat.forEach((fi,k)=>{const v=u-1.35-(3-k)*.4;if(v<0)return;const gx=cxp-14+k*9+v*90,x=Math.min(300,gx),y=(x<140?110:110+(x-140)*.22)-54;
-      if(gx<300)K.put(snSideCv(fi,HE(fi),BO(fi),v<.15?'one':'ride'),Math.round(x)-24,Math.round(y)+(v<.15?-1:0));
+      if(gx<300){K.put(snSideCv(fi,HE(fi),BO(fi),v<.15?'one':'ride'),Math.round(x)-24,Math.round(y)+(v<.15?-1:0));SPOS[k]=[Math.round(x)+2,Math.round(y)+4]}
       else{/* at the bottom of the ramp: they turn right, backs to us, and glide off past the park sign */const w=(gx-300)/90,s=Math.max(.5,.95-w*.3),bx=x-6+w*48,by=y+4-w*16;
-        K.x.drawImage(snBackCv(fi,HE(fi),BO(fi),{turn:k%2?1:-1}),Math.round(bx),Math.round(by),Math.round(38*s),Math.round(58*s))}})}
-  say('Hop off!','',T2+1.2,T2+2.0,()=>[CHX(1.2)-10,48]);sfx('*swoosh*',' sm',T2+2.0,T2+2.6,()=>[230,100]);say('This way!','',T2+2.6,T2+3.5,()=>[300,92]);
+        K.x.drawImage(snBackCv(fi,HE(fi),BO(fi),{turn:k%2?1:-1}),Math.round(bx),Math.round(by),Math.round(38*s),Math.round(58*s));SPOS[k]=[Math.round(bx+19*s),Math.round(by)]}})}
+  say('Hop off!','',T2+1.2,T2+2.0,()=>[CHX(1.2)-10,48]);sfx('*swoosh*',' sm',T2+2.0,T2+2.6,()=>SPOS[2]||[230,100]);say('This way!','',T2+2.6,T2+3.5,()=>SPOS[3]||[300,92]);
   /* 4. the edge of the terrain park, snow coming down: other riders off a kicker behind, the park's arch, and the four skid to a stop */
   const edge=snPainter();paintParkEdge(edge);
   const ST=[96,148,200,252];
   function s3(c){const u=c-T3;K.x.drawImage(edge.cv,0,0);
-    /* a rider in the air off the far kicker, again and again */
-    {const g=SNGUEST[1],p=(u*.5+.3)%1,x=140+p*150,y=96-Math.sin(p*Math.PI)*24;K.put(snSideCv(g,g.h,g.b,p<.15||p>.85?'ride':'air'),Math.round(x)-24,Math.round(y)-50)}
-    {const g=SNGUEST[3],p=(u*.42)%1,x=232+p*70,y=118;if(p<.9)K.put(snSideCv(g,g.h,g.b,'ride'),Math.round(x)-24,y-56+4)}
-    seat.slice().sort((a,b)=>a-b).forEach((fi,k)=>{const v=snC((u-k*.18)/1.4),x=snL(-60-k*30,ST[k],1-(1-v)*(1-v)),stopped=v>=1,pose=!stopped?'ride':u>2.6?'one':'land';
+    /* the far lift's chairs crawling up; small riders down in the park, each taking one far kicker once, at their own time */
+    for(let i=0;i<9;i++){const x=((i*44+u*9)%396)-18,y=Math.round(45+x*29/360);K.R(Math.round(x),y,1,3,'#5a6280');K.R(Math.round(x)-2,y+3,5,1,'#3a4260');K.R(Math.round(x)-1,y+1,2,2,SNJK[i%9])}
+    [[0,.1],[2,.9],[1,1.9],[3,2.7]].forEach(([ki,t0],i)=>{const p=(u-t0)/1.3;if(p<0||p>1)return;const[kx,ky,sz]=SNPK[ki],x=kx-sz-16+p*(sz*2+40),air=x>kx+sz-1&&x<kx+sz+16,y=ky-(x<kx-sz?0:x<kx+sz?Math.round((x-kx+sz)*.45):air?Math.round(sz-1+Math.sin((x-kx-sz)/16*Math.PI)*5):0);
+      const c=SNJK[(i*3+1)%9];K.R(Math.round(x)-2,y,5,1,SNJK[(i*5+3)%9]);K.R(Math.round(x)-1,y-4,3,3,c);K.R(Math.round(x)-1,y-6,3,2,SNSKIN[i%6]);K.R(Math.round(x)-1,y-6,3,1,SNJK[(i*2+6)%9]);if(air)K.R(Math.round(x)-1,y-2,1,1,'#ffffff')});
+    for(let i=0;i<8;i++){const q=(u*.3+i/8)%1;K.R(Math.round(344+q*14+Math.sin(q*7+u)*2),Math.round(88-q*30),3,2,'rgba(230,234,244,'+(.6*(1-q)).toFixed(2)+')')}
+    seat.slice().sort((a,b)=>a-b).forEach((fi,k)=>{const v=snC((u-k*.18)/1.4),x=snL(-60-k*30,ST[k],1-(1-v)*(1-v)),stopped=v>=1,pose=!stopped?'ride':u>2.6?'one':'land';K.R(Math.round(x)-20,150,40,2,'rgba(70,90,140,.18)');
       K.put(snSideCv(fi,HE(fi),BO(fi),pose),Math.round(x)-24,150-56);
       if(v>.7&&v<1||(stopped&&u-k*.18<1.9))for(let j=0;j<6;j++){const a=u*20+j;K.R(Math.round(x)+14+j*2,140-((a*3)%10),2,2,'#ffffff')}});
     snFlakes(K.R,c,170)}
   sfx('*shhhk!*',' sm',T3+1.3,T3+1.9,()=>[150,108]);say('Park time!',' laugh',T3+2.2,T3+3.2,()=>[ST[1],92]);sfx('*clack*',' sm',T3+2.7,T3+3.2,()=>[ST[3],100]);
   return F.film([[0,s0],[T1,s1],[T2,s2],[T3,s3,0]],DUR,'Up the mountain…',{after:c=>{if(c>=DUR-.3&&!swapped){swapped=true;swap()}}})};
 /* the top station at golden hour: the bullwheel housing, the unload ramp down to the right, the summit sign, rocks, the view off the edge */
-function paintSummit(pt){const{R,circ,ell,W,H}=pt;snSky(R,W,0,110,'#5a5aa8','#f8c08a');circ(196,58,11,'#ffe8a8');circ(196,58,8,'#fff4d0');for(let k=0;k<4;k++)R(160-k*8,62+k*2,72+k*16,1,'rgba(255,230,170,.25)');
-  for(let i=0;i<14;i++)R(Math.round(snH(i,5)*W),Math.round(snH(i,6)*26),1,1,'rgba(255,255,255,.6)');
-  for(const[cx,cy,w]of[[60,22,30],[150,12,22],[320,30,30]]){ell(cx,cy,w,3,'#f8d0c0');ell(cx-6,cy-1,w*.5,2,'#ffe8e0');ell(cx+9,cy+1,w*.3,2,'#e8a8b8')}
-  for(let x=0;x<W;x++){const y=Math.round(84-Math.abs(Math.sin(x/41+.3))*30);R(x,y,1,110-y,'#9a88c0');R(x,y,1,1,'#f8c0c8')}
-  for(let x=0;x<W;x++){const y=Math.round(100-Math.abs(Math.sin(x/27+2))*16);R(x,y,1,110-y,'#b8a0cc');R(x,y,1,1,'#ffd8d0')}
-  for(let x=0;x<W;x+=4)snTreeS(R,x,108-Math.round(snH(x,3)*3),4+Math.round(snH(x,4)*3),1);
+function paintSummit(pt){const{R,circ,ell,W,H}=pt;snSky(R,W,0,104,'#4a4c9a','#ffc488');
+  /* the low sun's glow, clouds lit pink and gold underneath */
+  for(const[r,c]of[[46,'rgba(255,220,160,.10)'],[30,'rgba(255,230,170,.16)'],[18,'rgba(255,240,190,.25)']])circ(196,60,r,c);circ(196,60,10,'#ffe8a8');circ(196,60,7,'#fff6d8');
+  for(const[cx,cy,w]of[[56,20,34],[140,10,24],[268,26,40],[330,12,22]]){ell(cx,cy,w,4,'#8a78b8');ell(cx-4,cy+2,w*.9,3,'#e8a0a8');ell(cx+2,cy+3,w*.7,1,'#ffd0a0');ell(cx-8,cy-2,w*.45,2,'#a890c8')}
+  for(let i=0;i<10;i++)R(Math.round(snH(i,5)*W),Math.round(snH(i,6)*20),1,1,'rgba(255,255,255,.6)');
+  /* the far range: real peaks, each lit gold on the side facing the sun and lavender on the side away, snow streaked down their gullies */
+  const PK=[[22,52,34],[86,40,40],[150,56,28],[232,34,46],[300,48,36],[352,58,30]];
+  const peakY=(x,px,py,hw)=>{const d=Math.abs(x-px);return py+d*(.6+.08*Math.sin(x/11+px))+(d>hw?(d-hw)*.3:0)};
+  for(const[px,py,hw]of PK){const litLeft=px>196;
+    for(let x=px-hw*2;x<=px+hw*2;x++){if(x<0||x>=W)continue;const y=Math.round(peakY(x,px,py,hw));if(y>=96)continue;const lit=(x<px)===litLeft;
+      R(x,y,1,96-y,lit?'#c4a4c8':'#8a7cb4');const sn=Math.round(py+14+4*Math.sin(x/4+px)-y);if(sn>0)R(x,y,1,sn,lit?'#ffe4d4':'#c8c0e8');R(x,y,1,1,lit?'#fff2e4':'#e0d8f4')}
+    for(const g of[-.55,.4]){const gx0=px+Math.round(g*hw*.5);for(let j=0;j<16;j++){const x=gx0+Math.round(j*g*.6),y=Math.round(peakY(x,px,py,hw))+2+j;if(y<96)R(x,y,1,2,(x<px)===litLeft?'#ffe8dc':'#b8b0dc')}}}   /* two snowy gullies down each face */
+  /* the valley in haze: a frozen lake catching the sky, a little town's lights coming on, smoke from its chimneys */
+  for(let y=90;y<104;y++)R(0,y,W,1,y<96?'rgba(250,200,190,.5)':'rgba(240,190,200,.65)');
+  ell(120,100,40,3,'#f8c8b0');ell(120,100,30,2,'#ffe0c0');
+  for(let i=0;i<18;i++){const x=20+Math.round(snH(i,31)*80),y=98+Math.round(snH(i,32)*4);R(x,y,1,1,i%3?'#ffe08a':'#fff4c0')}
+  for(let i=0;i<3;i++)for(let j=0;j<5;j++)R(34+i*22+Math.round(Math.sin(j)*1),96-j*2,1,1,'rgba(255,255,255,.45)');
+  for(let x=0;x<W;x++){const y=Math.round(102-Math.abs(Math.sin(x/27+2))*8);R(x,y,1,110-y,'#a890c4');R(x,y,1,1,'#f0c8d4')}
+  for(let x=0;x<W;x+=4)snTreeS(R,x,109-Math.round(snH(x,3)*3),4+Math.round(snH(x,4)*3),1);
   /* the summit: snow, and the unload ramp from under the chair down to the right */
   const G=x=>x<140?110:Math.round(110+(x-140)*.22);R(0,110,W,H-110,'#f4eef4');for(let x=140;x<W;x++){const y=G(x);R(x,110,1,y-110,'#ece0ee');R(x,y-1,1,1,'#d8c8e0')}
   for(let x=0;x<W;x++){const y=G(x);R(x,y,1,Math.min(8,H-y),'#fbf6fa');R(x,y,1,1,'#ffffff');R(x,y+8,1,3,'#c8b8d8');R(x,y+11,1,2,'#ddd0e6')}   /* the ramp, its blue-shadowed side */
@@ -9027,34 +9101,65 @@ function paintSummit(pt){const{R,circ,ell,W,H}=pt;snSky(R,W,0,110,'#5a5aa8','#f8
   circ(288,50,15,'#3a3a44');circ(288,50,13,'#6a6a78');circ(288,50,10,'#4a4a58');for(let a=0;a<6;a++)snLnR(R,288,50,288+Math.cos(a*1.047)*10,50+Math.sin(a*1.047)*10,'#8a8a94');circ(288,50,2,'#8a8a94');
   snLnR(R,0,22,288,35,'#3a3a44');snLnR(R,0,34,288,65,'#3a3a44');
   /* the liftie's hut beside the ramp, a light on, the liftie leaning out; a flag on a pole, a bench, a trail sign, the patrol hut */
-  {const x=96;R(x,84,30,26,'#2e5a46');R(x,84,30,2,'#3e7058');R(x-2,80,34,5,'#3a3a44');R(x-3,78,36,3,'#f6f2f6');R(x+4,90,14,10,'#5a3820');R(x+5,91,12,8,'#ffd27a');R(x+8,93,4,5,'#e8b890');R(x+8,92,4,2,'#d83a3a');R(x+22,92,5,18,'#24463a')}
-  {R(64,40,1,70,'#8a8a94');const fl=(t)=>{};R(65,40,14,8,'#d83a3a');R(65,44,14,1,'#ffffff');R(70,40,2,8,'#ffffff')}
-  {R(200,120,26,3,'#8a5a36');R(202,123,2,6,'#5a3820');R(222,123,2,6,'#5a3820');[[206,'#86d8c0','#2e2e36'],[214,'#f2c430','#d83a3a']].forEach(([x,c,hc])=>{R(x,111,6,9,c);R(x+1,106,4,5,hc);R(x+5,104,1,4,'#1a1a20')})}   /* two people on a bench taking a selfie */
+  {const x=96;R(x,84,30,26,'#2e5a46');R(x,84,30,2,'#3e7058');R(x-2,80,34,5,'#3a3a44');R(x-3,78,36,3,'#f6f2f6');R(x+4,90,14,10,'#5a3820');R(x+5,91,12,8,'#ffd27a');snFolk(R,x+11,101,{c:'#d83a3a',h:'#2a2a30',pom:'#d83a3a',sk:SNSKIN[3],sc:'#f2c430',face:'r',act:'point',bust:1,smile:1});R(x+22,92,5,18,'#24463a')}
+  {R(84,40,1,70,'#8a8a94');R(85,40,14,8,'#d83a3a');R(85,44,14,1,'#ffffff');R(90,40,2,8,'#ffffff');R(83,39,3,1,'#c8c8d0')}
+  {R(200,120,26,3,'#8a5a36');R(202,123,2,6,'#5a3820');R(222,123,2,6,'#5a3820');snFolk(R,207,123,{...snPal(3),sit:1,face:'f',act:'cheer',smile:1});snFolk(R,217,123,{...snPal(6),sit:1,face:'f',act:'phone',long:1,smile:1})}   /* two people on a bench taking a selfie */
   {R(324,112,2,30,'#5a3820');R(306,104,38,8,'#2a6ad8');ktext(R,'PARK',308,106,1,'#ffffff');R(339,106,3,4,'#ffffff');R(306,114,38,8,'#1a1a22');ktext(R,'BOWL',308,116,1,'#ffffff')}
   {R(4,92,40,18,'#d83a3a');R(2,88,44,5,'#a8262a');R(2,87,44,1,'#ffffff');R(18,96,10,10,'#f2f0ea');R(22,97,2,8,'#d83a3a');R(19,100,8,2,'#d83a3a')}   /* the patrol hut, a white cross */
-  for(const[x,y]of[[56,116],[150,124],[232,140]]){ell(x,y,7,3,'#8a8098');ell(x-2,y-2,5,2,'#ffffff')}
+  /* rocks poking through the snow with snow caps; wind-carved ridges in the snow */
+  for(const[x,y,w]of[[26,126,8],[132,128,6],[236,142,9]]){ell(x+2,y+2,w+2,2,'rgba(90,70,120,.22)');ell(x,y,w,4,'#6a6078');ell(x-2,y-1,w-3,3,'#8a8098');R(x-w+2,y-3,w,1,'#a8a0b4');ell(x-2,y-4,w-2,2,'#ffffff')}
+  for(let i=0;i<9;i++){const x=20+i*37,y=128+(i%3)*12;for(let j=0;j<14;j++)R(x+j,y+Math.round(Math.sin(j/3)),1,1,'#e2d6e8')}
+  /* the summit signpost, a cairn of stones beside it */
+  {const x=168,y=116;R(x,y-26,2,26,'#6e4428');R(x+2,y-26,1,26,'#4a2e18');R(x-20,y-26,22,7,'#a8743e');R(x-20,y-26,22,1,'#c8925a');ktext(R,'PEAK',x-18,y-24,1,'#3a2418');R(x+2,y-17,24,7,'#a8743e');R(x+2,y-17,24,1,'#c8925a');ktext(R,'2890M',x+3,y-15,1,'#3a2418');
+    R(x-22,y-27,26,1,'#ffffff');for(const[cx,cy,r]of[[x-10,y-2,4],[x-10,y-6,3],[x-9,y-9,2]]){ell(cx,cy,r,Math.max(1,r-1),'#7a7088');R(cx-r+1,cy-r+1,r,1,'#a8a0b4')}R(x-12,y-11,4,1,'#ffffff');ell(x-6,y+1,10,1,'rgba(90,70,120,.22)')}
+  /* the patroller by the patrol hut with the avalanche dog sitting at their feet, skis stuck upright in the snow */
+  {snFolk(R,56,110,{c:'#d83a3a',p:'#2e2e36',h:null,hr:SNHAIR[1],sk:SNSKIN[1],face:'r',act:'cocoa',mug:'#f2f0ea',smile:1});R(53,99,1,1,'#ffffff');R(52,100,3,1,'#ffffff');
+    const dx=64,dy=110;R(dx,dy-5,6,4,'#3a2a20');R(dx+4,dy-9,4,5,'#3a2a20');R(dx+6,dy-8,2,1,'#e0a060');R(dx+7,dy-7,1,1,'#1a1418');R(dx+4,dy-10,1,2,'#2a1a10');R(dx,dy-1,2,1,'#3a2a20');R(dx+4,dy-1,2,1,'#3a2a20');R(dx+1,dy-5,4,1,'#d83a3a');R(dx-2,dy-3,2,1,'#3a2a20');ell(dx+3,dy,5,1,'rgba(90,70,120,.22)');
+    for(const[sx,c]of[[46,'#f2c430'],[49,'#f2c430']]){R(sx,93,2,17,c);R(sx,93,2,1,'#ffffff')}}
   for(const[x,y]of[[8,160],[36,168],[120,166],[340,168]])snTree(R,x,y,16+Math.round(snH(x,y)*8),{c:'#3a4a5e',d:'#2a3448',l:'#4a5a70',sn:'#ffe8f0'})}
 /* the edge of the terrain park: trees all round, the park's arch, a kicker behind with its dye line, rails, people watching */
-function paintParkEdge(pt){const{R,circ,ell,W,H}=pt;snSky(R,W,0,90,'#8a94b8','#d0d4e6');
-  for(let x=0;x<W;x++){const y=Math.round(60-Math.abs(Math.sin(x/37+1))*20);R(x,y,1,90-y,'#a8b0cc')}
-  R(0,84,W,86,'#eef2f8');for(let y=84;y<H;y+=2)for(let x=(y%4);x<W;x+=4)if(snH(x,y)<.35)R(x,y,1,1,'#dfe6f0');
-  for(let x=-4;x<W+4;x+=5){const y=86+Math.round(snH(x,8)*4);snTree(R,x,y,14+Math.round(snH(x,9)*10),{c:'#2e4a44',d:'#1e3430',l:'#3e5a52'})}
-  /* the kicker behind, side on */
-  for(let x=150;x<220;x++){const y=Math.round(104-Math.max(0,Math.min(1,(x-150)/60))*(x<210?20:20));R(x,y,1,108-y,'#f8fafc')}for(let x=206;x<212;x++)R(x,84,1,2,'#2a6ad8');R(150,107,70,2,'#d6e0ee');
-  for(let x=230;x<300;x++){const y=104-Math.round(Math.sin((x-230)/70*Math.PI)*6);R(x,y,1,108-y,'#f8fafc')}
-  /* the arch: PINECREST PARK on an orange banner between two poles */
-  R(14,22,3,124,'#3a3a44');R(343,22,3,124,'#3a3a44');R(14,20,332,13,'#e8682a');R(14,20,332,2,'#ffa060');R(14,32,332,1,'#b84818');ktext(R,'PINECREST  TERRAIN  PARK',86,23,2,'#ffffff');
-  for(let x=20;x<340;x+=9){R(x,33,5,4,['#d83a3a','#f2c430','#2aa8a0','#2a6ad8'][(x/9|0)%4]);R(x+1,37,3,1,['#d83a3a','#f2c430','#2aa8a0','#2a6ad8'][(x/9|0)%4])}
-  /* an inflatable snowman, the park's mascot, swaying by the arch; orange netting along the run; a SLOW sign */
-  {const x=48;ell(x,118,14,12,'#ffffff');ell(x+4,120,9,8,'#eef2f8');circ(x,96,10,'#ffffff');R(x+3,94,6,6,'#eef2f8');circ(x,80,7,'#ffffff');R(x-3,78,2,2,'#1a1418');R(x+2,78,2,2,'#1a1418');R(x,81,6,2,'#e8682a');
-    R(x-9,86,18,4,'#d83a3a');R(x+5,86,4,12,'#d83a3a');R(x-7,68,14,6,'#2a2a30');R(x-10,73,20,2,'#2a2a30');for(const yy of[92,100,108])R(x-1,yy,2,2,'#1a1418');R(x-12,140,24,3,'#c8d0dc')}
-  for(let x=70;x<140;x+=6){R(x,112,1,12,'#e8682a');R(x,114,6,1,'#f0a060');R(x,119,6,1,'#f0a060')}
-  {R(120,96,1,24,'#5a5a68');R(114,88,13,10,'#f2c430');R(115,89,11,8,'#1a1a20');ktext(R,'SLOW',115,91,1,'#f2c430')}
-  /* a rail, a box, people watching on the side with phones up, a cooler */
-  R(240,120,60,2,'#8a8a94');R(240,119,60,1,'#c8ccd8');R(244,122,2,10,'#5a5a68');R(294,122,2,10,'#5a5a68');
-  [[312,132,'#d83a3a','#2e2e36'],[324,134,'#f2c430','#2a6ad8'],[336,131,'#86d8c0','#f2f0ea']].forEach(([x,y,c,hc])=>{R(x,y-16,8,12,c);R(x+1,y-22,6,6,hc);R(x,y-4,3,6,'#3a3a44');R(x+5,y-4,3,6,'#3a3a44');R(x+7,y-20,2,4,'#1a1a20')});
-  R(40,140,16,9,'#2a6ad8');R(40,140,16,2,'#f2f0ea');
-  for(let x=0;x<W;x+=3)R(x,151+Math.round(snH(x,3)*2),3,1,'#dfe6f0')}
+/* the edge of the terrain park, snowing: the park falling away below with its features getting small in the distance,
+   a far lift crossing the slope, the arch over the way in, people on the berm watching with their cocoa */
+const SNPK=[[86,82,7],[150,88,9],[238,86,8],[306,90,10]];   /* far kickers: x, foot y, size */
+function paintParkEdge(pt){const{R,circ,ell,W,H}=pt;snSky(R,W,0,80,'#7a86ae','#c8cee2');
+  /* far peaks in the haze, a nearer ridge, the far forest */
+  for(let x=0;x<W;x++){const y=Math.round(34+Math.abs(Math.sin(x/46+.4))*18-Math.max(0,22-Math.abs(x-250)*.4));R(x,y,1,80-y,'#b4bcd6');if(Math.abs(x-250)<20)R(x,y,1,2,'#e4e8f4')}
+  for(let x=0;x<W;x++){const y=Math.round(56+Math.abs(Math.sin(x/31+2))*10);R(x,y,1,84-y,'#9aa4c4');R(x,y,1,1,'#c8d0e6')}
+  for(let x=-2;x<W+2;x+=3){const y=74+Math.round(snH(x,8)*4);snTreeS(R,x,y,6+Math.round(snH(x,9)*5),1)}
+  /* the far lift across the slope: towers, the cable, chairs with riders */
+  for(const tx of[30,140,250,350]){const ty=Math.round(46+tx*.08);R(tx,ty,1,30-Math.round(tx*.02),'#5a6280');R(tx-3,ty,7,1,'#5a6280')}snLnR(R,0,45,W,74,'#5a6280');
+  /* the park below: a groomed slope falling away, lanes picked out with blue dye, the far features small */
+  R(0,78,W,92,'#eef2f8');for(let y=78;y<H;y++){const k=(y-78)/92;for(let i=-6;i<=6;i++){const x=Math.round(180+i*(18+k*60));if(x>=0&&x<W&&y%2)R(x,y,1,1,'#e0e6f0')}}
+  for(let y=78;y<92;y++)R(0,y,W,1,y<84?'#dbe2ee':'#e6ecf4');R(0,78,W,1,'#c8d2e4');   /* where the park drops away, in shadow */
+  for(const[x,y,sz]of SNPK){ell(x+sz+8,y+1,sz+6,2,'#d6deea');
+    for(let i=0;i<sz*2;i++){const hh=Math.round(i*.5);R(x-sz+i,y-hh,1,hh,i>sz*1.4?'#dbe4f0':'#f2f6fa');R(x-sz+i,y-hh,1,1,'#ffffff')}
+    R(x+sz,y-sz,1,sz,'#b8c6dc');R(x+sz-3,y-sz-1,4,1,'#2a6ad8');R(x-sz-6,y,sz*2+6,1,'#c8d4e6');R(x-sz-2,y-1,3,1,'#2a6ad8');
+    R(x+sz+6,y-3,sz+4,1,'#7a7a88');R(x+sz+7,y-2,1,2,'#5a5a68');R(x+2*sz+8,y-2,1,2,'#5a5a68')}
+  R(196,96,30,3,'#d83a3a');R(196,96,30,1,'#f27070');R(198,99,1,3,'#5a5a68');R(223,99,1,3,'#5a5a68');
+  /* orange netting along both sides, posts getting smaller as they go */
+  for(let i=0;i<10;i++){const k=i/9,lx=Math.round(66-k*40),rx=Math.round(294+k*40),y=Math.round(84+k*40),hh=Math.round(4+k*10);
+    R(lx,y-hh,1,hh,'#e8682a');R(rx,y-hh,1,hh,'#e8682a');if(i<9){const k2=(i+1)/9,y2=Math.round(84+k2*40),hh2=Math.round(4+k2*10);snLnR(R,lx,y-hh+1,Math.round(66-k2*40),y2-hh2+1,'#f0a060');snLnR(R,rx,y-hh+1,Math.round(294+k2*40),y2-hh2+1,'#f0a060')}}
+  /* the snow berm along the front left, people on it watching: a pair sharing cocoa, a parent pointing out a jump to their kid, someone filming */
+  for(let x=0;x<130;x++){const y=Math.round(128-Math.sin(x/130*Math.PI)*10);R(x,y,1,H-y,'#f6f9fc');R(x,y,1,1,'#ffffff');R(x,y+1,1,1,'#e6edf6')}for(let x=0;x<130;x+=3)R(x,Math.round(132-Math.sin(x/130*Math.PI)*8)+6,2,1,'#dfe6f0');
+  snFolk(R,16,124,{...snPal(2),act:'cocoa',sit:1,face:'r',smile:1,mug:'#d83a3a'});snFolk(R,26,123,{...snPal(7),act:'cocoa',sit:1,face:'l',long:1,mug:'#2a6ad8'});
+  snFolk(R,52,121,{...snPal(4),act:'point',face:'r'});snFolk(R,61,121,{...snPal(5),kid:1,act:'cheer'});
+  snFolk(R,90,122,{...snPal(1),act:'phone',face:'r'});R(98,111,1,1,'#ff5050');
+  /* the arch over the way into the park: two timber posts capped in snow, the banner, a string of flags */
+  {for(const px of[10,346]){R(px,22,6,120,'#7a4a2a');R(px+4,22,2,120,'#5a3420');R(px-1,19,8,3,'#f4f8fc');for(let y=30;y<140;y+=9)R(px,y,6,1,'#5a3420')}
+    R(14,24,334,13,'#e8682a');R(14,24,334,2,'#ffa060');R(14,36,334,1,'#b84818');for(let x=14;x<348;x+=4)R(x,23,2,1,'#f4f8fc');ktext(R,'PINECREST  TERRAIN  PARK',86,27,2,'#ffffff');
+    for(let x=20;x<344;x+=9){const y=38+Math.round(Math.sin((x-20)/324*Math.PI)*5);R(x,y,5,4,['#d83a3a','#f2c430','#2aa8a0','#2a6ad8'][(x/9|0)%4]);R(x+1,y+4,3,1,['#d83a3a','#f2c430','#2aa8a0','#2a6ad8'][(x/9|0)%4])}}
+  /* the park crew's hut on the right: planks, a snowy roof, a warm window with someone inside with a radio, a stovepipe, shovels and a rake by the door */
+  {const x=296,y=146;ell(x+28,y+1,34,3,'rgba(70,90,140,.22)');R(x,y-38,56,38,'#8a5a36');for(let yy=y-36;yy<y;yy+=4)R(x,yy,56,1,'#6e4428');R(x+55,y-38,1,38,'#5a3420');
+    for(let i=0;i<10;i++)R(x-4+i,y-38-i,64-i*2,1,i<2?'#cfd8ee':'#f4f8fc');R(x-4,y-38,64,1,'#bcd2ec');for(let j=0;j<7;j++)R(x+j*9,y-37,1,2+(j%3),'#cfe2f4');
+    R(x+4,y-35,26,22,'#3a2418');R(x+6,y-33,22,18,'#ffcf7a');R(x+6,y-33,22,5,'#ffe4a8');R(x+20,y-28,6,1,'#8a5a36');R(x+21,y-31,2,3,'#d83a3a');R(x+24,y-30,2,2,'#2a6ad8');snFolk(R,x+13,y-14,{...snPal(3),face:'r',act:'phone',bust:1,h:'#e8682a'});
+    R(x+3,y-15,28,2,'#f4f8fc');R(x+34,y-28,14,28,'#5a3420');R(x+36,y-26,10,24,'#7a4a2a');R(x+44,y-14,1,2,'#f2c430');R(x+33,y-34,16,5,'#1a1a20');ktext(R,'CREW',x+34,y-33,1,'#f2c430');
+    R(x+46,y-56,4,12,'#3a3a44');R(x+45,y-57,6,2,'#2a2a30');
+    R(x-6,y-24,1,24,'#c8a060');R(x-8,y-4,5,4,'#2a6ad8');R(x-3,y-26,1,26,'#c8a060');for(let i=0;i<5;i++)R(x-5+i,y-27,1,2,'#5a5a68')}
+  {R(278,118,1,26,'#5a5a68');R(269,107,19,11,'#f2c430');R(270,108,17,9,'#1a1a20');ktext(R,'SLOW',271,110,1,'#f2c430');R(274,143,9,1,'rgba(70,90,140,.25)')}
+  {R(100,124,14,8,'#2a6ad8');R(100,124,14,2,'#f2f0ea');R(101,126,12,1,'#1a4aa8');R(98,132,18,1,'rgba(70,90,140,.25)')}
+  {R(258,120,7,24,'#a88ad8');R(258,120,7,1,'#c8b0f0');R(260,126,3,3,'#f2c430');R(260,136,3,3,'#f2c430');R(264,121,1,23,shade('#a88ad8',-.3));ell(262,144,6,2,'rgba(70,90,140,.22)')}
+  /* the foreground snow, tracks curving in toward the arch */
+  for(let x=0;x<W;x+=2){R(x,160+Math.round(Math.sin(x/40)*3),2,1,'#dfe6f0');R(x,164+Math.round(Math.sin(x/34+1)*2),1,1,'#e6edf6')}}
 /* ---------- Day 13's celebration: shred day ----------
    1. at the top of the park, strapped in: they look at each other, fists up: "Let's get it!";
    2. they drop in, and the camera pulls back up high: four lines weaving down the park, crossing, each rider ending on their own kicker;
@@ -9066,64 +9171,44 @@ function paintParkEdge(pt){const{R,circ,ell,W,H}=pt;snSky(R,W,0,90,'#8a94b8','#d
 const snAirCv=(fi,view,rot=0,pose='air')=>{const hi=SN_SOL1[fi].shelm,bi=SN_SOL1[fi].sboard;return spr('snair'+[fi,view,rot,pose].join('_'),()=>{
   let g=view==='F'?snStandGrid(fi,{bib:1,gloves:1,laced:1,helm:hi,gog:'down',arms:'up',board:bi}):view==='B'?snBackGrid(fi,hi,bi,{arms:'up',lean:1}):snSideGrid(fi,hi,bi,pose);
   if(view==='L')g=snFlipX(g);if(rot%16)g=snRot(g,(rot%16)*Math.PI/8);return hCanvas(g,SNOL)})};
-/* the park from high above, for the drop-in: the slope, groomed; the four kickers; the path; trees all round; the deck at the bottom */
-const SNKX=[70,135,225,290],SNKY=46;
-function paintParkHigh(pt){const{R,circ,ell,W,H}=pt;R(0,0,W,H,'#f4f7fb');
-  for(let x=0;x<W;x+=3)R(x,0,1,H,'rgba(214,226,240,.55)');for(let i=0;i<500;i++)R(Math.round(snH(i,61)*W),Math.round(snH(i,62)*H),1,1,'#e2e9f4');   /* the groomer's corduroy, down the fall line */
-  /* beyond the kickers: the landings, two rails and a box with their shadows, a far jump, tracks everywhere */
-  for(const[x,y,l]of[[92,16,26],[232,12,24],[290,20,18]]){R(x-l/2+2,y+3,l,2,'rgba(90,110,160,.25)');R(x-l/2,y,l,2,'#8a8a94');R(x-l/2,y,l,1,'#c8ccd8')}
-  R(198,4,10,16,'#d83a3a');R(198,4,10,1,'#f27070');R(208,6,3,16,'rgba(90,110,160,.25)');
-  for(let i=0;i<14;i++){const x0=40+snH(i,71)*280;for(let y=0;y<SNKY-8;y++)R(Math.round(x0+Math.sin(y/7+i)*5),y,1,1,'#d6e0ee')}
-  /* a big blue dye line across the top of the run-in, PINECREST dyed in the snow */
-  R(40,34,280,1,'#6aa0f0');ktext(R,'PINECREST',140,24,1,'#6aa0f0');
-  /* the kickers from above: the approach, the ramp face toward us, its lip and the drop beyond with its blue shadow */
-  SNKX.forEach((x,i)=>{for(let y=SNKY;y<SNKY+24;y++){const w=Math.round(10+(y-SNKY)*.5);R(x-w,y,w*2,1,y%2?'#ffffff':'#f9fbfd');R(x-w,y,1,1,'#c8d6ea');R(x+w-1,y,1,1,'#b8c8e0');R(x+w,y,2,1,'rgba(90,110,160,.18)')}
-    R(x-10,SNKY,20,2,'#2a6ad8');for(let y=SNKY-9;y<SNKY;y++){const w=10-Math.round((SNKY-y)*.55);R(x-w,y,w*2,1,'#d0dbea')}ktext(R,String(i+1),x-2,SNKY+9,2,'#2a6ad8');
-    R(x-14,SNKY+2,1,10,'#e8682a');R(x+13,SNKY+2,1,10,'#e8682a');R(x-15,SNKY+1,3,2,'#f2f0ea');R(x+12,SNKY+1,3,2,'#f2f0ea')});
-  /* the path down the middle: tracked, its poles; people walking up it; orange netting between the lanes */
-  for(let y=0;y<150;y++){R(173,y,14,1,y%3?'#eef3f9':'#e6edf6');if(y%6===0){R(172,y,1,3,'#e8682a');R(188,y,1,3,'#e8682a')}}
-  for(const[x,y,c]of[[178,96,'#d83a3a'],[182,118,'#2a6ad8'],[177,130,'#f2c430']]){R(x,y,3,3,c);R(x,y,3,1,'#2e2e36');R(x+3,y-3,1,7,'#a88ad8')}
-  for(const fx of[102,258])for(let y=40;y<140;y+=4)R(fx,y,1,2,'#f0a060');
-  /* the side fences, the crowd outside them with flags and phones, a cocoa tent, a snowcat parked, trees all round with shadows */
-  for(const fx of[38,322])for(let y=0;y<150;y+=2)R(fx,y,1,1,'#e8682a');
-  for(let i=0;i<34;i++){const side=i%2,x=side?326+Math.round(snH(i,81)*8):26+Math.round(snH(i,81)*8),y=20+Math.round(snH(i,82)*120),c=['#d83a3a','#f2c430','#2a6ad8','#86d8c0','#f088b0','#a88ad8','#e8743a'][i%7];
-    R(x+1,y+2,4,3,'rgba(90,110,160,.22)');R(x,y,4,4,c);R(x+1,y+1,2,2,['#2e2e36','#f2f0ea','#d83a3a','#f2c430'][i%4]);if(i%5===0){R(x+(side?-3:4),y-3,1,5,'#5a3820');R(x+(side?-6:5),y-3,3,2,c)}}
-  {R(4,96,18,14,'#d83a3a');R(4,96,18,2,'#f27070');for(let x=4;x<22;x+=3)R(x,98,1,12,'#a8262a');R(6,111,14,2,'rgba(90,110,160,.25)')}   /* the cocoa tent, from above */
-  {R(336,60,16,24,'#d83a3a');R(338,62,12,8,'#8ac2ec');R(334,58,20,2,'#2a2a30');R(334,84,20,2,'#2a2a30');R(352,62,3,22,'rgba(90,110,160,.25)')}   /* the snowcat */
-  for(let i=0;i<90;i++){const side=i%2?1:-1,x=side<0?Math.round(snH(i,1)*26)-8:Math.round(340+snH(i,1)*30),y=Math.round(snH(i,2)*(H+10))-5,r=3+Math.round(snH(i,3)*5);
-    ell(x+3,y+2,r,Math.max(1,r-2),'rgba(70,90,140,.25)');circ(x,y,r+1,'#1e3a30');circ(x,y,r,'#2e5a46');circ(x-1,y-1,r-2,'#3e7058');if(r>3){circ(x-1,y-2,r-3,'#f4f8fc');R(x+1,y,1,1,'#ffffff')}}
-  /* the start deck at the bottom: wood, the shack's roof, the DROP IN light, flags, the boards of others waiting */
-  R(0,150,W,20,'#f8fafc');R(0,148,W,2,'#8a5a36');R(0,150,W,1,'#a8743e');R(310,150,50,20,'#3a4a6a');for(let x=310;x<360;x+=4)R(x,150,1,20,'#2e3c58');R(176,150,9,6,'#1a1a20');R(178,152,2,2,'#3aff6a');
-  for(let x=10;x<300;x+=14)R(x,158,3,3,['#d83a3a','#f2c430','#2aa8a0','#2a6ad8'][(x/14|0)%4]);for(const x of[24,40,290])R(x,162,12,3,['#2aa8a0','#a88ad8','#e8682a'][x%3])}
-/* a rider from above: the board along the way they're going, the arms out, the body across it, the helmet */
-function snTopRider(R,x,y,a,fi){const f=SNF[fi],pb=SNB_PAL[SN_SOL1[fi].sboard],hc=SNHELM[SN_SOL1[fi].shelm].c,dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx;
-  R(Math.round(x)+2,Math.round(y)+2,6,3,'rgba(70,90,140,.25)');
-  for(let s=-7;s<=7;s++)for(let w=-1;w<=1;w++)R(Math.round(x+dx*s+px*w),Math.round(y+dy*s+py*w),1,1,Math.abs(s)>5?pb.rim:pb.base);
-  for(let w=-4;w<=4;w++)R(Math.round(x+px*w*.2+dx*w),Math.round(y+py*w*.2+dy*w),1,1,'#2a2a30');
-  R(Math.round(x)-2,Math.round(y)-2,5,5,f.hood);R(Math.round(x)-2,Math.round(y)-2,5,1,shade(f.hood,.2));R(Math.round(x)-1,Math.round(y)-1,3,3,hc);R(Math.round(x)-1,Math.round(y)-1,1,1,'#ffffff')}
 /* a broadcast-style side shot of one kicker: weather and crowd vary by ramp */
 const SNTG={inY:128,lipX:146,lipY:100,tabY:120,knX:214};
 const snGround=x=>x<100?128:x<146?Math.round(128-(28*((x-100)/46)**1.6)):x<214?120:Math.round(120+(x-214)*.26);
-function paintTrickBg(pt,k){const{R,circ,ell,W,H}=pt;const sky=[['#9aa8c8','#dfe2ee'],['#6aa0dc','#f0e0c0'],['#8a9ac0','#d8dcec'],['#e8a070','#f8d8a0']][k];
-  snSky(R,W,0,124,sky[0],sky[1]);if(k===1){circ(300,30,10,'#fff2c8');circ(300,30,7,'#fffae8')}if(k===3){circ(60,70,14,'#ffd890');circ(60,70,10,'#fff0c0')}
-  for(let x=0;x<W;x++){const y=Math.round(70-Math.abs(Math.sin(x/(30+k*5)+k))*24);R(x,y,1,124-y,k===3?'#c8a0b8':'#b0bad4');if(Math.abs(Math.sin(x/(30+k*5)+k))>.8)R(x,y,1,3,'#f2f4fa')}
-  for(let x=-4;x<W+4;x+=5){const y=104+Math.round(snH(x,k)*6);snTree(R,x,y,14+Math.round(snH(x,k+3)*10),{c:k===3?'#3a4a40':'#2e5a46',d:'#1e4234',l:'#3e7058'})}
-  /* the crowd behind the fence: jackets, a few flags and phones up, a banner */
-  R(0,106,W,3,'#e8682a');for(let x=0;x<W;x+=8)R(x,100,1,9,'#e8682a');
-  for(let i=0;i<40;i++){const x=4+i*9+Math.round(snH(i,k)*4),c=['#d83a3a','#2a6ad8','#f2c430','#86d8c0','#a88ad8','#e8743a','#f088b0'][(i+k)%7];R(x,96,6,8,c);R(x+1,91,4,5,['#2e2e36','#f2f0ea','#d83a3a','#f2c430'][(i*3+k)%4]);
-    if(i%6===k)R(x+5,86,1,8,'#5a3820'),R(x+6,86,6,4,['#d83a3a','#2a6ad8','#f2c430','#2aa8a0'][i%4]);if(i%5===2)R(x+4,88,2,3,'#1a1a20')}
-  R(40,78,90,10,'#2a2a34');ktext(R,'PINECREST PARK',44,81,1,'#f2c430');R(250,80,60,9,'#e8682a');ktext(R,'RAMP '+(k+1),258,82,1,'#ffffff');
-  /* the snowbank behind the course, its blue shadow, a photographer on a tripod and a cameraman in the pit by the knuckle, the judges' booth, banner poles */
-  R(0,109,W,61,'#e8eef6');for(let x=0;x<W;x+=3)R(x,109+Math.round(Math.abs(Math.sin(x/9+k))*2),3,1,'#f6f9fc');for(let y=112;y<140;y+=3)for(let x=(y*5+k)%9;x<W;x+=9)R(x,y,2,1,'#dbe4f0');
-  {const x=322;R(x,96,28,18,'#3a4a6a');R(x+2,98,24,8,'#8ac2ec');R(x+2,98,24,1,'#c8e4f8');R(x-2,94,32,3,'#f6f9fc');ktext(R,'JUDGES',x+3,108,1,'#f2c430');for(const[jx,c]of[[x+5,'#d83a3a'],[x+12,'#f2c430'],[x+19,'#2aa8a0']]){R(jx,101,4,5,c);R(jx,99,4,3,'#e8b890')}}
-  {const x=200,y=124;R(x,y-12,1,12,'#3a3a44');R(x-3,y,7,1,'#3a3a44');R(x-3,y-16,8,5,'#1a1a20');R(x+5,y-15,3,3,'#3a3a44');R(x+6,y-14,1,1,'#8ac2ec');R(x-6,y-14,4,8,'#2a6ad8');R(x-6,y-17,4,3,'#e8b890');R(x-6,y-18,4,2,'#d83a3a')}
-  for(const px of[20,190,330])R(px,86,1,24,'#8a8a94');R(20,86,170,1,'#5a5a68');
-  for(let x=0;x<W;x++){const y=snGround(x);R(x,y,1,H-y,'#f6f9fc');R(x,y,1,1,'#ffffff');if(x>=100&&x<146)R(x,y+1,1,1,'#e2e9f4')}
-  for(let x=100;x<146;x++){const y=snGround(x);R(x,y+2,1,Math.max(0,128-y-2),'#e6edf6')}R(144,100,3,2,'#2a6ad8');R(144,102,2,26,'#d0dbe8');
-  for(let x=0;x<W;x+=2)if(snH(x,k*7)<.3)R(x,snGround(x)+3+Math.round(snH(x,1)*20),1,1,'#e2e9f4');
-  ktext(R,String(k+1),114,110,2,'#2a6ad8')}
+function paintTrickBg(pt,k){const{R,circ,ell,W,H}=pt;
+  const SK=[['#8a98c0','#dfe2ee','#b8c0d8','#9aa6c6'],['#5a96dc','#e8f0f8','#b0c8e6','#8aa8d0'],['#7a88b0','#d0d6e8','#aab4d0','#8e9abe'],['#b07ab0','#f8d0a0','#d8a8b8','#b88aa8']][k];
+  snSky(R,W,0,100,SK[0],SK[1]);if(k===1){circ(300,26,9,'#fff6d0');circ(300,26,6,'#ffffff')}if(k===3){circ(64,72,13,'#ffe0a0');circ(64,72,9,'#fff4d0');for(let j=0;j<3;j++)R(20+j*10,66+j*3,90-j*20,1,'rgba(255,230,180,.35)')}
+  if(k!==1)for(let i=0;i<6;i++){const x=Math.round(snH(i,k*9+1)*W),y=10+Math.round(snH(i,k*9+2)*30);R(x,y,26,3,'rgba(255,255,255,.35)');R(x+5,y-2,14,2,'rgba(255,255,255,.3)')}
+  /* the far range: peaks with rock showing on their steep faces, hazy */
+  for(let x=0;x<W;x++){const y=Math.round(40+Math.abs(Math.sin(x/38+k))*22-Math.max(0,18-Math.abs(x-(90+k*60))*.35));R(x,y,1,100-y,SK[2]);R(x,y,1,1,'#ffffff');if(Math.sin(x/5+k)>.6&&(x+k)%3)R(x,y+4+(x%5),1,3+(x%4),SK[3])}
+  /* a nearer ridge with a groomed run and the lift line up it */
+  for(let x=0;x<W;x++){const y=Math.round(68+Math.abs(Math.sin(x/27+k*2))*9);R(x,y,1,100-y,shade(SK[2],.25));R(x,y,1,1,'#ffffff')}
+  for(let x=-2;x<W+2;x+=3){const y=88+Math.round(snH(x,k+2)*4);snTreeS(R,x,y,6+Math.round(snH(x,k+5)*6),1)}
+  for(let i=0;i<5;i++){const tx=40+i*70,ty=72+((i*3)%5);R(tx,ty,1,16,'#5a6280');R(tx-2,ty,5,1,'#5a6280')}snLnR(R,40,72,320,76,'#5a6280');
+  /* the nearer forest, bigger trees with snow on their boughs */
+  for(let x=-6;x<W+6;x+=9){const y=104+Math.round(snH(x,k)*3);snTree(R,x,y,18+Math.round(snH(x,k+3)*12),{c:k===3?'#3a4e44':'#2e5a46'})}
+  /* the spectator deck behind the course: the snow deck they stand on, folk in knots, the fence and its banners in front of their legs */
+  R(0,104,W,6,'#e6ecf4');R(0,104,W,1,'#ffffff');
+  const KN=[[14,['cheer','cheer']],[46,['cocoa','cocoa','phone']],[92,['point','kidC']],[132,['cheer','wave']],[188,['phone','cocoa']],[232,['cheer','sign']],[286,['cocoa','wave','cheer']]];
+  let n=k*3;KN.forEach(([x0,acts])=>{acts.forEach((a,j)=>{const x=x0+j*9,i=n++,f=(i+k)%2;
+    if(a==='kidC'){snFolk(R,x-9,110,{...snPal(i),act:'stand',face:'f'});snFolk(R,x-9,96,{...snPal(i+4),kid:1,act:'cheer',bust:1,f})}   /* a kid on a parent's shoulders */
+    else if(a==='sign'){snFolk(R,x,110,{...snPal(i),act:'cheer',face:'f',smile:1});R(x-8,84,17,8,'#f6ecd6');R(x-8,84,17,1,'#ffffff');ktext(R,'SEND IT',x-7,86,1,'#d83a3a')}
+    else snFolk(R,x,110,{...snPal(i),act:a,face:a==='point'?'r':'f',smile:a==='cheer',f,mug:SNJK[i%9]})})});
+  R(0,104,W,1,'#ffffff');for(let x=0;x<W;x+=12){R(x,98,1,12,'#5a5a68');R(x,97,2,1,'#f4f8fc')}for(let y=101;y<110;y+=2)R(0,y,W,1,'rgba(232,104,42,.55)');R(0,100,W,1,'#e8682a');
+  R(40,99,84,9,'#2a2a34');R(40,99,84,1,'#4a4a58');ktext(R,'PINECREST PARK',46,101,1,'#f2c430');R(214,99,46,9,'#e8682a');R(214,99,46,1,'#ffa060');ktext(R,'RAMP '+(k+1),222,101,1,'#ffffff');
+  /* the judges' tower at the right: a little cabin on stilts, three judges with cards, a flag */
+  {const x=318;R(x+2,96,2,14,'#5a3420');R(x+26,96,2,14,'#5a3420');R(x,76,30,20,'#3a4a6a');R(x+2,79,26,10,'#8ac2ec');R(x+2,79,26,2,'#c8e4f8');R(x-2,72,34,4,'#f4f8fc');R(x-2,75,34,1,'#cfd8ee');
+    [[x+6,'#d83a3a'],[x+14,'#f2c430'],[x+22,'#2aa8a0']].forEach(([jx,c],i)=>{R(jx-2,84,5,5,c);R(jx-1,81,3,3,SNSKIN[i+1]);R(jx-1,80,3,1,SNHAIR[i]);R(jx+2,82,3,3,'#ffffff');ktext(R,String(8+((i+k)%2)),jx+3,82,1,'#1a1a20')});
+    R(x+4,91,22,3,'#2a3a58');ktext(R,'JUDGES',x+5,91,1,'#f2c430');R(x+29,60,1,14,'#5a5a68');R(x+30,60,7,4,['#d83a3a','#2a6ad8','#f2c430','#2aa8a0'][k])}
+  R(0,110,W,60,'#e4eaf3');for(let x=0;x<W;x+=4)R(x,110+(x%8?1:2),3,1,'#f2f6fa');for(let y=114;y<130;y+=4)for(let x=(y*3)%11;x<W;x+=11)R(x,y,4,1,'#d8e0ec');   /* the snow between the fence and the course */
+  /* the course: the in-run, the kicker with its blue lip, the table, the knuckle (blue line) and the landing; corduroy, its shadow */
+  for(let x=0;x<W;x++){const y=snGround(x);R(x,y,1,H-y,'#f6f9fc');R(x,y,1,1,'#ffffff');for(let yy=y+3;yy<H;yy+=3)if((x+yy)%2)R(x,yy,1,1,'#eaf0f6')}
+  for(let x=100;x<146;x++){const y=snGround(x);R(x,y+1,1,Math.max(0,128-y-1),'#e2e9f4');R(x,y+1,1,1,'#f2f6fa')}R(146,100,1,28,'#c8d4e6');ell(170,129,24,2,'#dfe6f0');
+  R(143,100,4,2,'#2a6ad8');R(212,120,4,1,'#2a6ad8');R(216,121,4,1,'#2a6ad8');
+  ktext(R,String(k+1),114,111,2,'#2a6ad8');
+  /* the cameraman down in the pit by the knuckle, on his tripod, filming the take-off */
+  snFolk(R,240,140,{...snPal(k+6),act:'phone',face:'l',h:'#2a2a30'});R(232,124,1,16,'#3a3a44');R(229,140,7,1,'#3a3a44');R(226,121,9,5,'#1a1a20');R(224,122,2,3,'#3a3a44');R(223,123,1,1,'#8ac2ec')}
 /* the run down to the base, side on, 1100 wide: trees and people, a rail, a box, a roller, then the bullwheel at the bottom */
-function paintRunDown(pt){const{R,circ,ell,W,H}=pt;snSky(R,W,0,124,'#b8a0c8','#f8d0a8');
+function paintRunDown(pt,F4){const{R,circ,ell,W,H}=pt;snSky(R,W,0,124,'#b8a0c8','#f8d0a8');
   for(let i=0;i<10;i++){const x=Math.round(snH(i,91)*W),y=8+Math.round(snH(i,92)*30);R(x,y,30+i%3*10,3,'#f8e0e8');R(x+6,y-2,16,2,'#fbeaf0')}   /* clouds */
   for(let x=0;x<W;x++){const y=Math.round(66-Math.abs(Math.sin(x/53))*28-Math.abs(Math.sin(x/15+1))*5);R(x,y,1,124-y,'#c0a8cc');if(Math.abs(Math.sin(x/53))>.8)R(x,y,1,3,'#fbe0e0')}
   for(let x=0;x<W;x++){const y=Math.round(88-Math.abs(Math.sin(x/37+2))*14);R(x,y,1,124-y,'#d8c4dc');R(x,y,1,1,'#f4e4f0')}
@@ -9134,23 +9219,22 @@ function paintRunDown(pt){const{R,circ,ell,W,H}=pt;snSky(R,W,0,124,'#b8a0c8','#f
   for(let x=0;x<W;x+=6){const y=120+Math.round(snH(x,6)*3);snTree(R,x,y,14+Math.round(snH(x,7)*9),{sn:'#fff0f4'})}
   R(0,124,W,46,'#f6f2f8');for(let y=126;y<H;y+=2)for(let x=(y*3)%7;x<W;x+=7)if(snH(x,y)<.4)R(x,y,1,1,'#e8e0ee');
   for(let y=150;y<H;y+=4)for(let x=0;x<W;x+=1)if(Math.sin(x/11+y)>.96)R(x,y,3,1,'#dcd0e4');   /* old tracks */
-  /* bamboo poles with orange tips along the trail edge, a rope between them */
-  for(let x=10;x<W;x+=34){R(x,110,1,16,'#c8a050');R(x,110,1,3,'#e8682a')}for(let x=10;x<W-34;x+=34)snLnR(R,x,113,x+34,114,'#e8682a');
-  /* trail signs: a green circle, a blue square, a black diamond, SLOW ZONE */
-  [[40,'#2a9a4a','c','EASY'],[380,'#2a6ad8','s','CRUISER'],[640,'#1a1a20','d','EXPERTS'],[860,'#f2c430','b','SLOW ZONE']].forEach(([x,c,sh,t])=>{R(x,100,1,24,'#5a3820');R(x-14,96,30,10,'#f6ecd6');R(x-14,96,30,1,'#ffffff');
-    if(sh==='c')circ(x-9,101,3,c);else if(sh==='s')R(x-12,98,6,6,c);else if(sh==='d'){for(let j=0;j<4;j++)R(x-9-j,98+j,j*2+1,1,c);for(let j=0;j<3;j++)R(x-11+j,102+j,5-j*2,1,c)}else R(x-12,98,26,6,c);
-    ktext(R,t,sh==='b'?x-10:x-4,99,1,sh==='b'?'#1a1a20':'#3a2a20')});
-  /* the rail, the box, the roller, each with shadow */
-  R(252,131,80,2,'rgba(90,80,140,.2)');R(250,128,80,2,'#8a8a94');R(250,127,80,1,'#d0d4e0');for(const lx of[254,326])R(lx,130,2,10,'#5a5a68');
-  R(560,130,60,6,'#2a6ad8');R(560,130,60,1,'#6aa0f0');ktext(R,'PARK',578,131,1,'#ffffff');R(562,136,60,2,'rgba(90,80,140,.2)');
-  for(let x=420;x<470;x++){const y=140-Math.round(Math.sin((x-420)/50*Math.PI)*8);R(x,y,1,140-y,'#ffffff');R(x,y,1,1,'#f0e8f4')}
-  /* people at the side: cheering, filming, a kid on a sled pulled by a parent, a snowman, skis stuck in the snow, a dog */
-  [[340,140,'#d83a3a'],[352,141,'#f2c430'],[700,140,'#2aa8a0'],[712,142,'#a88ad8'],[150,142,'#e8743a'],[520,141,'#86d8c0']].forEach(([x,y,c],i)=>{R(x,y-14,6,10,c);R(x+1,y-19,4,5,'#e8b890');R(x+1,y-20,4,2,['#2e2e36','#d83a3a','#f2c430'][i%3]);
-    if(i%2){R(x-2,y-22,2,8,c);R(x+6,y-22,2,8,c)}else{R(x+6,y-16,4,2,c);R(x+9,y-19,3,4,'#1a1a20')}R(x,y-4,2,4,'#3a3a44');R(x+4,y-4,2,4,'#3a3a44')});
-  {const x=800;R(x,140,14,4,'#d83a3a');R(x+1,136,5,4,'#2a6ad8');R(x+1,133,4,3,'#e8b890');snLnR(R,x+14,141,x+24,134,'#5a3820');R(x+22,124,6,10,'#2aa8a0');R(x+23,119,4,5,'#e8b890');R(x+23,118,4,2,'#f2c430');R(x+22,134,2,6,'#3a3a44');R(x+26,134,2,6,'#3a3a44')}
-  {ell(760,136,7,5,'#ffffff');circ(760,124,5,'#ffffff');R(760,124,4,1,'#e8682a');R(758,122,1,1,'#1a1418');R(761,122,1,1,'#1a1418');R(756,128,8,2,'#2a6ad8');R(758,117,5,2,'#1a1a20');R(757,119,7,1,'#1a1a20')}
-  for(const[x,c]of[[620,'#d83a3a'],[624,'#2a6ad8'],[880,'#f2c430']])R(x,118,2,22,c),R(x,118,2,2,'#ffffff');
-  {const x=180;R(x,136,10,4,'#e09a4a');R(x+8,133,4,4,'#e09a4a');R(x+11,134,1,1,'#1a1418');R(x,140,2,2,'#c87a2a');R(x+8,140,2,2,'#c87a2a');R(x-2,135,2,2,'#e09a4a')}
+  /* trail signs on their posts: a green circle, a blue square, SLOW ZONE by the base */
+  [[30,'#2a9a4a','c','EASY'],[262,'#2a6ad8','s','CRUISER'],[790,'#f2c430','b','SLOW ZONE']].forEach(([x,c,sh,t])=>{R(x,100,1,24,'#5a3820');R(x+1,100,1,24,'#3a2410');R(x-14,96,30,10,'#f6ecd6');R(x-14,96,30,1,'#ffffff');R(x-14,105,30,1,'#c8b898');R(x-14,95,30,1,'#f4f8fc');
+    if(sh==='c')circ(x-9,101,3,c);else if(sh==='s')R(x-12,98,6,6,c);else R(x-12,98,26,6,c);
+    ktext(R,t,sh==='b'?x-10:x-4,99,1,sh==='b'?'#1a1a20':'#3a2a20');ell(x,124,6,1,'rgba(90,80,140,.2)')});
+  /* the roller and the rail, where the friends meet them; each with its shadow */
+  {const[a,b]=F4.roller;for(let x=Math.round(a);x<b;x++){const q=(x-a)/(b-a),y=136-Math.round(Math.sin(q*Math.PI)*9);R(x,y,1,136-y+2,q>.5?'#ece6f2':'#ffffff');R(x,y,1,1,'#ffffff')}ell((a+b)/2+6,138,(b-a)/2,2,'rgba(90,80,140,.15)')}
+  {const[a,b]=F4.rail;R(a+3,129,b-a,2,'rgba(90,80,140,.22)');R(a,124,b-a,2,'#8a8a94');R(a,124,b-a,1,'#e0e4ee');for(const lx of[a+4,(a+b)/2,b-6])R(Math.round(lx),126,2,10,'#5a5a68');R(a-4,126,4,8,'#f6f2f8')}
+  /* people at the side of the run, each knot doing something: a parent towing a kid on a sled, two friends with cocoa, a lesson of little skiers
+     following their instructor, a photographer and a friend cheering, two kids building a snowman, someone walking their dog */
+  {const x=90;snFolk(R,x,125,{...snPal(1),act:'hold',face:'r',walk:1});snLnR(R,x+4,117,x+14,124,'#5a3820');R(x+12,122,16,4,'#d83a3a');R(x+12,122,16,1,'#f27070');R(x+27,120,2,4,'#d83a3a');snFolk(R,x+19,123,{...snPal(5),kid:1,act:'cheer',bust:1,smile:1})}
+  snFolk(R,320,125,{...snPal(3),act:'cocoa',face:'r',smile:1,mug:'#f2f0ea'});snFolk(R,330,125,{...snPal(6),act:'cocoa',face:'l',long:1,mug:'#d83a3a'});
+  {const x=440;snFolk(R,x,125,{...snPal(0),act:'point',face:'l',h:'#d83a3a',c:'#d83a3a'});for(let j=0;j<4;j++){const kx=x+12+j*9;snFolk(R,kx,125,{...snPal(j+2),kid:1,face:'l',h:SNJK[j+1]});R(kx-3,125,7,1,'#e8e0d0')}}
+  {const x=690;snFolk(R,x,125,{...snPal(7),act:'phone',face:'l'});snFolk(R,x+10,125,{...snPal(8),act:'cheer',face:'l',smile:1})}
+  {const x=870;ell(x,124,7,2,'rgba(90,80,140,.2)');ell(x,119,7,5,'#ffffff');circ(x,110,4,'#ffffff');R(x-1,109,1,1,'#1a1418');R(x+1,109,1,1,'#1a1418');R(x-1,111,3,1,'#e8682a');R(x-4,113,8,2,'#2a9a4a');R(x-2,104,5,2,'#d83a3a');
+    snLnR(R,x-6,116,x-11,112,'#5a3820');snLnR(R,x+6,116,x+11,112,'#5a3820');snFolk(R,x-14,125,{...snPal(2),kid:1,act:'cheer',face:'r',smile:1});snFolk(R,x+14,125,{...snPal(4),kid:1,face:'l'});ell(x+22,123,3,2,'#ffffff')}
+  {const x=180;snFolk(R,x,125,{...snPal(5),act:'hold',face:'r',walk:1});snLnR(R,x+4,117,x+12,121,'#d83a3a');R(x+10,121,10,3,'#e09a4a');R(x+18,118,4,4,'#e09a4a');R(x+21,119,1,1,'#1a1418');R(x+10,124,2,1,'#c87a2a');R(x+17,124,2,1,'#c87a2a');R(x+8,121,2,1,'#e09a4a');ell(x+15,125,7,1,'rgba(90,80,140,.2)')}
   /* the base: the bullwheel on its tower, chairs swinging round, the booth, the lodge's corner with lights */
   {const cx=960,cy=70;R(cx-3,cy,7,70,'#5a5a68');R(cx-26,cy-4,52,8,'#4a4a58');circ(cx,cy,20,'#3a3a44');circ(cx,cy,18,'#6a6a78');circ(cx,cy,15,'#4a4a58');circ(cx,cy,3,'#8a8a94');
     for(let a=0;a<8;a++)snLnR(R,cx,cy,Math.round(cx+Math.cos(a/8*Math.PI*2)*15),Math.round(cy+Math.sin(a/8*Math.PI*2)*15),'#5a5a68');
@@ -9159,41 +9243,80 @@ function paintRunDown(pt){const{R,circ,ell,W,H}=pt;snSky(R,W,0,124,'#b8a0c8','#f
     R(1040,60,60,80,'#8a5a36');for(let y=62;y<140;y+=3)R(1040,y,60,1,'#6e4428');R(1036,56,68,5,'#f6f9fc');R(1050,80,16,14,'#ffd27a');R(1072,80,16,14,'#ffd27a');R(1057,80,2,14,'#6e4428');R(1079,80,2,14,'#6e4428');
     for(let x=1036;x<1100;x+=4)R(x,62,2,2,['#ffd27a','#ff8a8a','#8affd0'][(x/4)%3|0])}
   for(let x=0;x<W;x+=40){R(x+Math.round(snH(x,3)*20),146+Math.round(snH(x,4)*16),2,1,'#ffffff')}}
-/* night at the fire pit outside the lodge */
-function paintFireNight(pt){const{R,circ,ell,W,H}=pt;snSky(R,W,0,60,'#141a3a','#2a3060');
-  for(let i=0;i<70;i++)R(Math.round(snH(i,41)*W),Math.round(snH(i,42)*50),1,1,i%5?'#aab6e8':'#ffffff');
-  /* the lodge wall: logs, three warm windows with people inside, a wreath, the snowy eave, icicles */
-  R(0,24,W,104,'#5a3a26');for(let y=26;y<128;y+=5){R(0,y,W,1,'#4a2e1c');R(0,y+1,W,1,'#6a4630')}
-  R(0,20,W,5,'#f4f8fc');R(0,24,W,2,'#d8e2f0');for(let x=2;x<W;x+=5)R(x,26,1,2+((x*7)%5),'#cfe2f4');
-  for(const wx of[24,140,256]){R(wx-2,42,84,46,'#3a2418');R(wx,44,80,42,'#ffcf7a');R(wx,44,80,6,'#ffe4a8');R(wx+39,44,2,42,'#3a2418');R(wx,64,80,2,'#3a2418');R(wx-4,88,88,4,'#f4f8fc');
-    for(let k=0;k<3;k++)R(wx+8+k*24,72,10,14,['#d83a3a','#2a6ad8','#86d8c0','#f2c430','#a88ad8'][(wx/20+k)%5|0]),R(wx+10+k*24,66,6,6,'#e8b890')}
-  circ(180,34,7,'#2e5a46');circ(180,34,4,'#5a3a26');R(178,40,4,4,'#d83a3a');for(const[x,y]of[[175,30],[184,31],[181,28],[176,37]])R(x,y,1,1,'#f2c430');
-  /* string lights along the eave */
-  for(let x=0;x<W;x+=2){const y=30+Math.round(Math.abs(Math.sin(x/45*Math.PI))*6);R(x,y,1,1,'#2a1a10');if(x%10===0)R(x,y+1,2,2,['#ffd27a','#ff8a8a','#8affd0','#a8c8ff'][(x/10)%4])}
-  /* boards and helmets leant on the wall by the door */
-  [[112,1],[120,0],[322,3],[330,2]].forEach(([x,bi])=>{const p=SNB_PAL[bi];R(x,74,6,40,p.base);R(x,74,6,1,p.rim);R(x+5,74,1,40,p.edge)});
-  /* the snow in front, the bench behind the fire, the stone fire pit, a pot of cocoa on its stand, the corgi asleep */
-  R(0,124,W,46,'#c8d0e8');for(let y=124;y<H;y+=2)for(let x=(y*3)%5;x<W;x+=5)if(snH(x,y)<.4)R(x,y,1,1,'#b8c0dc');
-  R(70,124,220,4,'#a8743e');R(70,124,220,1,'#c8925a');R(70,128,220,4,'#7a4a28');for(const lx of[84,180,276]){R(lx-4,132,9,12,'#6e4428');R(lx+2,132,2,12,'#4a2e18')}
-  ell(180,156,58,14,'#d8c8c0');ell(180,156,44,11,'#e8d0b8');ell(180,156,34,10,'#5a5a64');ell(180,154,30,8,'#7a7a86');for(let a=0;a<14;a++){const x=Math.round(180+Math.cos(a/14*Math.PI*2)*30),y=Math.round(154+Math.sin(a/14*Math.PI*2)*8);R(x-3,y-2,6,4,a%2?'#8a8a96':'#6a6a76');R(x-3,y-2,6,1,'#a8a8b2')}
-  ell(180,154,24,6,'#2a1a14');
-  /* the cocoa table on the right: a kettle, a tin of marshmallows, a stack of mugs, a lantern */
-  {const x=300,y=146;R(x,y,48,3,'#8a5a36');R(x,y,48,1,'#a8743e');R(x+3,y+3,2,14,'#6e4428');R(x+43,y+3,2,14,'#6e4428');
-    R(x+4,y-10,12,10,'#3a3a44');R(x+6,y-12,8,2,'#5a5a68');R(x+16,y-8,4,2,'#3a3a44');R(x+8,y-14,4,2,'#1a1a20');R(x+6,y-6,8,1,'#5a5a68');
-    R(x+22,y-8,8,8,'#f2f0ea');R(x+22,y-8,8,2,'#d83a3a');ktext(R,'M',x+24,y-5,1,'#d83a3a');for(let j=0;j<3;j++)R(x+33,y-3-j*3,6,3,['#d83a3a','#2a6ad8','#f2c430'][j]);
-    R(x+41,y-12,5,10,'#2a2a30');R(x+42,y-10,3,6,'#ffd27a');R(x+42,y-14,3,2,'#2a2a30')}
-  /* a stack of split logs against the wall, a lantern hanging by the door, the moon over the roof, a snowman in a scarf, the lodge's sign */
-  {for(let r=0;r<4;r++)for(let c=0;c<7-r;c++){const lx=6+c*7+r*3,ly=118-r*6;circ(lx+3,ly+3,3,'#8a5a36');circ(lx+3,ly+3,2,'#c8925a');R(lx+3,ly+3,1,1,'#8a5a36')}}
-  {R(120,44,1,10,'#2a2a30');R(117,54,7,9,'#2a2a30');R(118,55,5,7,'#ffd27a');R(119,56,3,5,'#fff0c0')}
-  circ(340,10,6,'#f6f2d8');circ(338,9,4,'#fffbe8');
-  {ell(336,126,7,6,'#f4f8fc');circ(336,114,5,'#f4f8fc');R(336,114,4,1,'#e8682a');R(334,112,1,1,'#1a1418');R(337,112,1,1,'#1a1418');R(331,118,11,3,'#d83a3a');R(339,120,3,6,'#d83a3a');R(333,107,7,3,'#2a2a30')}
-  R(140,4,80,13,'#3a2418');R(142,6,76,9,'#6e4428');ktext(R,'PINECREST LODGE',146,8,1,'#ffd27a');
-  /* a plaid blanket over the middle of the bench, footprints in the snow */
-  for(let x=128;x<236;x++)for(let y=122;y<132;y++)R(x,y,1,1,((x>>2)+(y>>2))%2?'#b8343a':((x>>2)%2?'#2a3a5a':'#d85a5a'));
-  for(let i=0;i<16;i++)R(30+i*19,160+(i%2)*3,2,1,'#a8b0cc');
-  {const dx=96;R(dx,150,16,7,'#e09a4a');R(dx,155,16,2,'#c87a2a');R(dx+12,146,6,6,'#e09a4a');R(dx+16,147,2,2,'#f4ead0');R(dx+12,145,2,2,'#c87a2a');R(dx+16,145,2,2,'#c87a2a');R(dx+15,148,1,1,'#1a1418');
-    R(dx+2,150,10,5,'#d83a3a');R(dx+2,150,10,1,'#f27070');R(dx-2,152,3,2,'#e09a4a')}
-  for(const[x,y]of[[262,160],[24,156]]){R(x,y-14,1,14,'#8a5a36');R(x-1,y-16,3,3,'#f4f0e8')}}   /* marshmallow sticks in the snow */
+/* a campfire: a teepee of logs, a flame that tapers and licks (red rim, orange, yellow heart), the stones' lit tops */
+function snFire(R,x,y,u,w=16,h=20){
+  for(let r=0;r<h;r++){const q=r/h,wob=Math.sin(u*9+r*.55)*1.6*q+Math.sin(u*5.3+r*.3)*1.2*q,half=Math.max(0,(w/2)*(1-q**1.4)*(1+.12*Math.sin(u*13+r))),cx=x+wob,yy=y-r;
+    if(half<.5)continue;R(Math.round(cx-half),yy,Math.max(1,Math.round(half*2)),1,'#e8461e');
+    const m=half*.72;if(m>=.5)R(Math.round(cx-m),yy,Math.max(1,Math.round(m*2)),1,'#ff8a2a');const k=half*.42;if(k>=.5&&q<.75)R(Math.round(cx-k),yy,Math.max(1,Math.round(k*2)),1,'#ffd25a');
+    if(q<.35&&half>3)R(Math.round(cx-1),yy,2,1,'#fff4c0')}
+  for(let i=0;i<3;i++){const ph=(u*1.7+i*.33)%1,tx=x+Math.round(Math.sin(u*7+i*2)*w*.3),ty=y-h-Math.round(ph*8);if(ph<.7)R(tx,ty,1,2,ph<.35?'#ff8a2a':'#e8461e')}}   /* tongues breaking off the top */
+/* night at the fire pit outside the lodge: the lodge with people inside, the mountain beyond with the groomers working, the friends on the bench */
+function paintFireNight(pt){const{R,circ,ell,W,H}=pt;snSky(R,W,0,96,'#0e1430','#34386a');
+  for(let i=0;i<90;i++){const x=Math.round(snH(i,41)*W),y=Math.round(snH(i,42)*70);R(x,y,1,1,i%7?'#8a96d0':'#ffffff');if(i%23===0){R(x-1,y,3,1,'#c8d0f0');R(x,y-1,1,3,'#c8d0f0')}}
+  for(let y=10;y<30;y++)for(let x=308;x<328;x++){const a=(x-318)**2+(y-20)**2,b=(x-322)**2+(y-16)**2;if(a<=64&&b>49)R(x,y,1,1,a>42?'#e8e0c0':'#f8f2d8')}   /* a crescent moon */
+  /* the mountain beyond, moonlit: a far ridge, the big peak with its groomed runs lit, the lift towers' red lights, a snowcat's headlights crawling up */
+  for(let x=200;x<W;x++){const y=Math.round(52+Math.abs(Math.sin(x/40+.6))*16);R(x,y,1,96-y,'#3a4276');R(x,y,1,1,'#6a74a8')}
+  for(let x=220;x<W;x++){const y=Math.round(30+Math.abs(x-300)*.55);R(x,y,1,100-y,'#4a5288');if(x<300)R(x,y,1,2,'#8a94c8');else R(x,y,1,1,'#5a64a0')}
+  for(let i=0;i<4;i++){const x0=258+i*16;for(let y=50+i*3;y<98;y++){const x=Math.round(x0+(y-50)*.35*(i%2?1:-1));R(x,y,2,1,'#6a74a8')}}
+  for(let i=0;i<5;i++){const x=246+i*14,y=88-i*11;R(x,y,1,6,'#22284a');R(x-1,y,3,1,'#22284a');R(x,y-1,1,1,'#ff5050')}snLnR(R,246,88,302,44,'#22284a');
+  R(276,70,2,1,'#fff0a0');R(279,70,2,1,'#fff0a0');R(275,71,8,2,'#d83a3a');
+  /* the forest below the peak, dark with snow on its boughs */
+  for(let x=196;x<W+4;x+=4){const y=104+Math.round(snH(x,8)*5),hh=12+Math.round(snH(x,9)*10);for(let r=0;r<hh;r++){const w=Math.round((r/hh)*5);R(x-w,y-hh+r,w*2+1,1,'#18203a')}R(x,y-hh,1,1,'#c8d0f0');R(x-2,y-hh+5,2,1,'#8a94c8')}
+  /* the lodge: a steep snowy gable with its name, a stone chimney breathing smoke, log walls */
+  for(let y=6;y<38;y++){const half=Math.round((y-6)*4.1);R(118-half,y,half*2,1,'#5a3a2a')}
+  for(let y=4;y<40;y++){const half=Math.round((y-4)*4.1);R(118-half,y,3,1,'#f4f8fc');R(116+half,y,3,1,'#f4f8fc');R(118-half,y+1,2,1,'#cfd8ee');R(117+half,y+1,2,1,'#cfd8ee')}
+  R(88,16,60,13,'#3a2418');R(90,18,56,9,'#6e4428');ktext(R,'PINECREST',96,20,1,'#ffd27a');
+  {R(34,2,14,34,'#6a6a78');for(let y=4;y<36;y+=4)for(let x=34+(y%8?0:3);x<48;x+=6)R(x,y,5,3,y%8?'#7a7a88':'#5a5a68');R(32,0,18,3,'#f4f8fc')}
+  R(0,36,238,90,'#5a3a26');for(let y=38;y<126;y+=5){R(0,y,238,1,'#43291a');R(0,y+1,238,1,'#6a4630');for(let x=(y*7)%23;x<238;x+=23)R(x,y+2,1,2,'#4a2e1c')}
+  R(-2,33,242,4,'#f4f8fc');R(-2,36,242,2,'#cfd8ee');for(let x=1;x<238;x+=5)R(x,38,1,2+((x*7)%4),'#bcd2ec');
+  R(236,36,3,90,'#43291a');
+  /* the left window: two friends of the house at a little table, one sipping, one laughing; a lamp, a shelf of mugs, a mountain print */
+  const WIN=(x0,y0,w,h)=>{R(x0-3,y0-3,w+6,h+6,'#3a2418');R(x0,y0,w,h,'#f6c47a');for(let yy=y0;yy<y0+h;yy++)R(x0,yy,w,1,yy<y0+h*.45?'#f8cc86':'#f0b86c')};
+  WIN(16,52,72,36);R(20,56,22,14,'#e8e0c8');R(22,58,18,10,'#8ab0d0');for(let j=0;j<8;j++)R(23+j*2,66-Math.abs(j-4),2,2+Math.abs(j-4),'#f4f8fc');R(20,56,22,1,'#8a5a36');
+  R(52,58,30,2,'#8a5a36');for(let j=0;j<5;j++){R(54+j*6,54,4,4,['#d83a3a','#f2f0ea','#2a6ad8','#f2c430','#2aa8a0'][j]);R(57+j*6,55,1,2,['#d83a3a','#f2f0ea','#2a6ad8','#f2c430','#2aa8a0'][j])}
+  {R(50,78,22,2,'#8a5a36');R(60,80,2,8,'#6e4428');R(59,70,2,8,'#6e4428');R(56,66,8,4,'#ffe6a0');R(57,65,6,1,'#d8a050');R(53,77,4,1,'#f2f0ea')}
+  snFolk(snRs(R,2,40,90),40,90,{...snPal(1),h:null,hr:SNHAIR[2],long:1,face:'r',act:'cocoa',bust:1,mug:'#d83a3a'});snFolk(snRs(R,2,74,90),74,90,{...snPal(6),h:null,hr:SNHAIR[0],face:'l',act:'hands',bust:1,smile:1});
+  /* the right window: the fireplace inside, an armchair with someone reading by it, the tree in the corner with its lights */
+  WIN(140,52,72,36);{R(186,60,22,28,'#8a8a94');for(let y=60;y<88;y+=4)for(let x=186+(y%8?0:3);x<208;x+=6)R(x,y,5,3,'#9a9aa6');R(190,72,14,16,'#2a1a14');R(184,58,26,3,'#6e4428');
+    for(let j=0;j<3;j++)R(188+j*8,55,3,3,['#d83a3a','#2aa8a0','#f2c430'][j])}
+  {R(144,60,1,28,'#4a3018');for(let r=0;r<22;r++){const w=Math.round(r/22*8);R(152-w,62+r,w*2+1,1,r%5===4?'#1e4a34':'#2e6a46')}R(151,59,3,3,'#f2c430');for(let j=0;j<9;j++)R(146+((j*5)%12),66+j*2,1,1,['#ff6a6a','#ffd27a','#8affd0','#a8c8ff'][j%4])}
+  {R(162,70,20,18,'#8a2a3a');R(160,66,4,22,'#a83a4a');R(180,66,4,22,'#a83a4a');R(162,70,20,2,'#b84a5a')}
+  snFolk(snRs(R,2,172,90),172,90,{...snPal(4),h:null,hr:SNHAIR[1],face:'f',act:'stand',bust:1});R(163,72,19,10,'#2a6ad8');R(172,72,1,10,'#f2f0ea');R(163,72,19,1,'#4a8af8');R(165,74,6,1,'#c8d8f8');R(174,74,6,1,'#c8d8f8');R(165,76,5,1,'#c8d8f8');R(174,76,6,1,'#c8d8f8');R(162,80,3,3,'#e8b890');R(180,80,3,3,'#e8b890');
+  for(const wx of[16,140]){R(wx+(wx<100?35:20),52,2,36,'#3a2418');R(wx,56,72,2,'#3a2418');R(wx-5,88,82,4,'#f4f8fc');R(wx-5,91,82,1,'#cfd8ee')}
+  /* the door between them, ajar, warm light, a wreath; a lantern by it */
+  {R(100,56,28,68,'#3a2418');R(103,59,22,65,'#f6c47a');R(103,59,8,65,'#7a4a2e');for(let y=62;y<120;y+=6)R(104,y,6,1,'#6a3e24');R(109,90,1,2,'#f2c430');
+    circ(114,66,5,'#2e5a46');circ(114,66,3,'#f6c47a');R(112,70,4,3,'#d83a3a');for(const[a,b]of[[110,63],[118,64],[115,61],[111,68]])R(a,b,1,1,'#f2c430');
+    R(130,60,1,6,'#2a2a30');R(128,66,5,8,'#2a2a30');R(129,67,3,6,'#ffd27a')}
+  /* the woodpile under the eave, a hatchet in the block */
+  {for(let r=0;r<4;r++)for(let cc=0;cc<6-r;cc++){const lx=2+cc*7+r*3,ly=118-r*6;circ(lx+3,ly+3,3,'#7a4a2a');circ(lx+3,ly+3,2,'#c8925a');R(lx+3,ly+3,1,1,'#8a5a36')}}
+  /* string lights from the eave out to a lamp post on the right */
+  {R(250,72,3,58,'#2a2a30');R(246,66,11,7,'#2a2a30');R(247,67,9,5,'#ffd27a');R(248,68,7,3,'#fff0c0');R(245,64,13,2,'#f4f8fc');
+    for(let x=0;x<250;x+=2){const y=Math.round(40+(x/250)*30+Math.sin(x/250*Math.PI)*8);R(x,y,1,1,'#1a1010');if(x%8===0)R(x,y+1,2,2,['#ffd27a','#ff8a8a','#8affd0','#a8c8ff'][(x/8)%4])}}
+  /* the snow in front, blue in the night; the path of footprints from the door to the fire; the glow */
+  R(0,124,W,46,'#9aa4cc');for(let y=124;y<H;y+=2)for(let x=(y*3)%5;x<W;x+=5)if(snH(x,y)<.35)R(x,y,1,1,'#8a94bc');R(0,124,W,1,'#b8c0e0');
+  for(let x=236;x<W;x++){const y=124-Math.round(Math.abs(Math.sin(x/20))*4);R(x,y,1,124-y+1,'#aab4d8')}
+  for(const[rx,ry,col]of[[150,30,'rgba(255,170,90,.10)'],[110,22,'rgba(255,170,90,.12)'],[74,16,'rgba(255,180,100,.16)'],[46,11,'rgba(255,200,120,.2)']])ell(180,152,rx,ry,col);
+  for(let i=0;i<7;i++){const x=Math.round(114+i*10+(i%2)*3),y=128+i*3;R(x,y,2,1,'#7a84ac');R(x+1,y+1,1,1,'#7a84ac')}
+  ell(114,126,16,3,'rgba(255,200,120,.18)');for(const wx of[52,176])ell(wx,128,30,4,'rgba(255,200,120,.14)');
+  /* the bench they sit on, a plaid blanket over it */
+  R(80,122,200,4,'#8a5a36');R(80,122,200,1,'#b8824a');R(80,126,200,3,'#5a3a22');for(const lx of[88,180,272]){R(lx-3,129,7,10,'#5a3a22');R(lx+2,129,2,10,'#3a2414')}
+  for(let x=128;x<232;x++)for(let y=120;y<130;y++)R(x,y,1,1,((x>>2)+(y>>2))%2?'#b8343a':((x>>2)%2?'#2a3a5a':'#d85a5a'));R(128,130,104,1,'#7a2028');for(let x=130;x<232;x+=3)R(x,131,1,2,'#b8343a');
+  /* the stone ring of the fire pit: each stone lit on top, shadowed below */
+  ell(180,158,30,8,'#3a3040');for(let a=0;a<16;a++){const an=a/16*Math.PI*2,x=Math.round(180+Math.cos(an)*28),y=Math.round(157+Math.sin(an)*7);const front=Math.sin(an)>0;
+    R(x-3,y-2,6,4,front?'#6a6478':'#5a5468');R(x-3,y-2,6,1,front?'#c8a088':'#b89078');R(x-3,y+1,6,1,'#3a3448')}
+  ell(180,156,22,5,'#1a1014');R(166,152,28,3,'#3a2018');for(let i=0;i<5;i++)R(168+i*5,154,3,1,'#ff6a2a');
+  /* the ski rack: their four boards standing in it, helmets hung on the posts */
+  {const x0=292;R(x0-2,112,2,26,'#6e4428');R(x0+52,112,2,26,'#6e4428');R(x0-2,116,56,2,'#8a5a36');R(x0-2,130,56,2,'#8a5a36');R(x0-2,115,56,1,'#f4f8fc');
+    [0,1,2,3].forEach(fi=>{const pb=SNB_PAL[SN_SOL1[fi].sboard],bx=x0+3+fi*12;R(bx,96,8,42,pb.base);R(bx,96,8,2,pb.rim);R(bx+7,96,1,42,shade(pb.base,-.3));R(bx+1,98,1,38,shade(pb.base,.25));R(bx+2,104,4,3,pb.rim);R(bx+2,122,4,3,pb.rim)});
+    [[x0-4,0],[x0+50,3]].forEach(([hx,fi])=>{const hc=SNHELM[SN_SOL1[fi].shelm].c;R(hx,106,6,5,hc);R(hx,106,6,1,shade(hc,.3));R(hx+1,111,4,1,'#2a2a30')});
+    R(x0-4,138,62,2,'rgba(40,50,90,.3)')}
+  /* the cocoa table: a kettle on a little burner, a tin of marshmallows, a stack of mugs */
+  {const x=300,y=150;R(x,y,48,3,'#8a5a36');R(x,y,48,1,'#b8824a');R(x+3,y+3,2,12,'#5a3a22');R(x+43,y+3,2,12,'#5a3a22');R(x+2,y+15,46,1,'rgba(40,50,90,.3)');
+    R(x+4,y-3,12,3,'#3a3a44');R(x+6,y-1,1,1,'#5aa0ff');R(x+11,y-1,1,1,'#5aa0ff');R(x+5,y-12,10,9,'#c83a3a');R(x+5,y-12,10,1,'#e86a6a');R(x+7,y-14,6,2,'#a82a2a');R(x+9,y-15,2,1,'#2a2a30');R(x+15,y-10,4,2,'#c83a3a');R(x+1,y-10,4,5,'#2a2a30');R(x+2,y-9,2,3,'#c83a3a');
+    R(x+22,y-8,8,8,'#f2f0ea');R(x+22,y-8,8,2,'#6aa0dc');R(x+24,y-5,4,2,'#ffffff');R(x+25,y-6,2,1,'#f4d8e0');for(let j=0;j<3;j++){R(x+34,y-3-j*3,7,3,['#d83a3a','#2a6ad8','#f2c430'][j]);R(x+35,y-3-j*3,5,1,'#5a3020')}}
+  /* the corgi asleep by the fire, curled; a log stump stool with a forgotten mitten */
+  {const dx=126,dy=156;ell(dx+6,dy,9,4,'#e09a4a');ell(dx+6,dy-1,7,3,'#f0b060');R(dx+11,dy-4,5,4,'#e09a4a');R(dx+12,dy-6,1,2,'#c87a2a');R(dx+15,dy-6,1,2,'#c87a2a');R(dx+13,dy-2,2,1,'#1a1418');R(dx+14,dy-3,1,1,'#f4ead0');R(dx-2,dy-1,3,2,'#f4ead0');R(dx,dy+3,14,1,'rgba(40,50,90,.3)')}
+  {R(56,140,16,10,'#7a4a2a');ell(64,140,8,2,'#c8925a');ell(64,140,5,1,'#a8743e');R(60,136,5,4,'#2a6ad8');R(60,136,5,1,'#4a8af8');R(55,150,18,1,'rgba(40,50,90,.3)')}}
 CELEBRATE.snow=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F;
   const sol3=S.pz.sol,RF=sol3.map(s=>s.sfr2),RT=sol3.map(s=>s.strick),HE=fi=>SN_SOL1[fi].shelm,BO=fi=>SN_SOL1[fi].sboard,NAME=fi=>SNF[fi].name;
   const T1=2.2,T2=5.4,TT=[5.4,7.6,9.8,12.0],T4=14.2,T5=17.4,T6=19.6,DUR=23.6;
@@ -9202,18 +9325,25 @@ CELEBRATE.snow=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F;
   function s0(c){K.x.drawImage(top.cv,0,0);
     RF.forEach((fi,k)=>{const o=c<.5?{lean:1}:c<1.3?{turn:k<2?1:-1}:{arms:'up',turn:k<2?1:-1};const hop=c>1.3&&c<2.0&&Math.floor(c*8+k)%2?2:0;K.put(snBackCv(fi,HE(fi),BO(fi),o),SN3F[k]-19,SN3FY-1-hop)});
     snFlakes(K.R,c,150)}
-  sfx('*clack clack*',' sm',.1,.6,()=>[180,104]);say('Let’s get it!',' laugh',1.2,2.2,()=>[SN3F[1]+30,100]);
-  /* 2. dropping in, the camera pulling back up high: four lines weaving down to the kickers, crossing as they go */
-  const hi=snPainter();paintParkHigh(hi);const wide=snPainter();
-  const PATH=(k,t)=>{const s=k%2?1:-1,y=snL(160,SNKY+18,t),x=SNKX[k]+s*34*Math.sin(t*Math.PI*2)*(1-t*.2);return[x,y]};
-  function s1(c){const u=c-T1,X=wide.x;X.drawImage(hi.cv,0,0);
-    RF.forEach((fi,k)=>{const t=snE(snC((u-.1-k*.12)/2.4));if(t<=0){snTopRider(wide.R,SNKX[k],158,-Math.PI/2,fi);return}
-      for(let j=0;j<=40;j++){const q=t*j/40,[x,y]=PATH(k,q);wide.R(Math.round(x),Math.round(y),2,1,'#b8c8e0')}   /* the track behind */
-      if(t<1){const[x,y]=PATH(k,t),[x2,y2]=PATH(k,Math.min(1,t+.02));snTopRider(wide.R,x,y,Math.atan2(y2-y,x2-x),fi)}
-      else{const w=snC((u-.1-k*.12-2.4)/.5),y=SNKY+18-w*40;if(y>-6)snTopRider(wide.R,SNKX[k],y,-Math.PI/2,fi);if(w>0&&w<1)wide.R(SNKX[k]-2,SNKY-6-w*10,4,1,'rgba(30,26,36,.25)')}});
-    snFlakes(wide.R,c,90);
-    const e=snE(snC(u/2.6)),z=snL(1.7,1,e),sw=W/z,sh=H/z,sx=(W-sw)/2,sy=Math.max(0,Math.min(H-sh,snL(150,85,e)-sh/2));K.x.clearRect(0,0,W,H);K.x.drawImage(wide.cv,sx,sy,sw,sh,0,0,W,H)}
-  say('Dropping in!','',T1+.2,T1+1.1,()=>[180,90]);sfx('*whoosh*',' sm',T1+1.2,T1+1.8,()=>[110,80]);
+  sfx('*clack clack*',' sm',.1,.6,()=>[SN3F[0],SN3FY+40]);say('Let’s get it!',' laugh',1.2,2.2,()=>[SN3F[1],SN3FY-3]);
+  /* 2. dropping in: from behind, they push off and carve down the park, their lines crossing, each getting smaller toward their own kicker;
+     the camera eases back from close on them to the whole park */
+  const wide=snPainter(),CAM={sx:0,sy:0,z:1},TOP=[],FOOT0=SN3FY+57,LIP=73;
+  const PATHD=(k,t)=>{const sg=k%2?-1:1,fy=snL(FOOT0,LIP,t),x=snL(SN3F[k],SN3R[k],t)+sg*30*Math.sin(t*Math.PI*1.6)*(1-t);return[x,fy]};
+  const SCL=fy=>snL(.34,1,snC((fy-LIP)/(FOOT0-LIP)));
+  function s1(c){const u=c-T1,X=wide.x;X.drawImage(top.cv,0,0);
+    const st=RF.map((fi,k)=>{const t=snC((u-.15-k*.16)/2.3),e=t<.5?2*t*t:1-2*(1-t)*(1-t);return{fi,k,t,e}});
+    st.forEach(({k,e})=>{if(e<=0)return;for(let j=1;j<=30;j++){const[x,y]=PATHD(k,e*j/30),w=Math.max(1,Math.round(SCL(y)*3));wide.R(Math.round(x)-w,Math.round(y),1,1,'#c8d6ea');wide.R(Math.round(x)+w,Math.round(y),1,1,'#c8d6ea')}});   /* two edges' tracks */
+    st.slice().sort((a,b)=>PATHD(a.k,a.e)[1]-PATHD(b.k,b.e)[1]).forEach(({fi,k,t,e})=>{
+      if(t>=1){const v=(u-.15-k*.16-2.3)/.35;if(v>1)return;const s=SCL(LIP)*(1-v*.3),x=SN3R[k],y=LIP-Math.sin(v*Math.PI)*6;X.drawImage(snBackCv(fi,HE(fi),BO(fi),{arms:'up'}),Math.round(x-19*s),Math.round(y-58*s),Math.round(38*s),Math.round(58*s));TOP[k]=[x,y-58*s];return}
+      const[x,fy]=PATHD(k,e),[x2]=PATHD(k,Math.min(1,e+.03)),s=SCL(fy),lean=x2-x;
+      X.drawImage(snBackCv(fi,HE(fi),BO(fi),e<.02?{}:{turn:lean>0?1:-1,lean:1}),Math.round(x-19*s),Math.round(fy-58*s),Math.round(38*s),Math.round(58*s));TOP[k]=[x,fy-58*s];
+      if(e>.02&&e<.95)for(let j=0;j<3;j++)wide.R(Math.round(x-lean*8+j-1),Math.round(fy-((u*30+j*3)%4)),1,1,'#ffffff')});   /* spray off the edge */
+    snFlakes(wide.R,c,150);
+    const q=snE(snC(u/2.4)),z=snL(1.3,1,q),sw=W/z,sh=H/z,sx=(W-sw)/2,sy=snL(H-sh,0,q);CAM.sx=sx;CAM.sy=sy;CAM.z=z;
+    K.x.clearRect(0,0,W,H);K.x.drawImage(wide.cv,sx,sy,sw,sh,0,0,W,H)}
+  const TOPB=k=>()=>{const p=TOP[k];if(!p)return[SN3F[k],SN3FY];return[Math.round((p[0]-CAM.sx)*CAM.z),Math.round((p[1]-CAM.sy)*CAM.z)-2]};
+  say('Dropping in!','',T1+.05,T1+1.0,TOPB(1));sfx('*whoosh*',' sm',T1+1.1,T1+1.7,TOPB(2));
   /* 3. the four tricks, slow motion, side on */
   const bgs=[0,1,2,3].map(k=>{const p=snPainter();paintTrickBg(p,k);return p.cv});
   const drawC=(cv,x,y)=>K.x.drawImage(cv,Math.round(x-cv.width/2),Math.round(y-cv.height/2));
@@ -9239,21 +9369,26 @@ CELEBRATE.snow=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F;
     const tc=Math.floor((TT[k]+u)*30),ss=String(Math.floor(tc/30)%60).padStart(2,'0'),ff=String(tc%30).padStart(2,'0');ktext(K.R,'00 '+ss+' '+ff,300,160,1,'#8a8a94');
     if(u>.25){const a=snC((u-.25)/.2),w=Math.round(150*a);K.R(10,132,w,20,'#1a1a24');K.R(10,132,3,20,SNHELM[HE(fi)].c);if(a>=1){ktext(K.R,NAME(fi).toUpperCase(),18,135,1,'#ffffff');ktext(K.R,SNTRICK[ti].name.toUpperCase(),18,144,1,'#f2c430');ktext(K.R,'RAMP '+(k+1),124,135,1,'#8a8a94')}}}
   const CHEER=['Stomped it!','So clean!','No way!','Sick!'];
-  [0,1,2,3].forEach(k=>{sfx('*pop*',' sm',TT[k]+AIR0-.05,TT[k]+AIR0+.4,()=>[SNTG.lipX,86]);say(CHEER[k],' laugh',TT[k]+AIR1+.05,TT[k]+2.2,()=>[80+k*60,92])});
+  const RIDE=(k,dy)=>c=>{const[x,y]=riderAt(k,c-TT[k]);return[Math.round(x),Math.round(y)+dy]};
+  [0,1,2,3].forEach(k=>{sfx('*pop*',' sm',TT[k]+AIR0-.05,TT[k]+AIR0+.4,RIDE(k,-24));say(CHEER[k],' laugh',TT[k]+AIR1+.05,TT[k]+2.2,RIDE(k,-26))});
   /* 4. the rest of the run, side on: a rail, a butter, a spin, carving; the bullwheel at the bottom */
-  const run=snPainter(1100,170);paintRunDown(run);const RX4=[70,120,170,220],camR=u=>snL(0,740,1-(1-snC(u/3.2))**2);
+  const RX4=[70,120,170,220],camR=u=>snL(0,740,1-(1-snC(u/3.2))**2),SPIN=[.5,.85],RAIL=[1.05,1.5],BUT=[1.0,1.7];
+  const run=snPainter(1100,170);paintRunDown(run,{roller:[RX4[2]+camR(SPIN[0]),RX4[2]+camR(SPIN[1])],rail:[RX4[1]+camR(RAIL[0])-6,RX4[1]+camR(RAIL[1])+6]});
+  const order=[RF[3],RF[1],RF[2],RF[0]],R4=[];   /* where each rider is this frame, for their bubbles */
   function s3(c){const u=c-T4,cx=Math.round(camR(u));K.x.drawImage(run.cv,cx,0,W,H,0,0,W,H);
-    for(let j=0;j<14;j++){const y=60+((j*37)%70),x=((j*91-u*420)%420+420)%420-30;K.R(Math.round(x),y,14,1,'rgba(255,255,255,.5)')}   /* speed lines */
-    const order=[RF[3],RF[1],RF[2],RF[0]];
-    order.forEach((fi,k)=>{const sx=RX4[k]+(u>2.6?(u-2.6)*30*(k-1.5):0),wx=sx+cx;let pose=Math.floor(u*1.6+k)%3===0?'tuck':'ride',view=null,rot=0,y=118+Math.round(Math.sin(u*3+k*1.3)*2),fr=0;
-      if(k===1&&wx>250&&wx<330){y=104;pose='ride'}   /* on the rail */
-      if(k===0&&u>.9&&u<1.7){const q=(u-.9)/.8;view=['R','F','L','B','R'][Math.floor(q*4.99)];rot=0;pose='butter'}
-      if(k===2&&wx>420&&wx<520){const q=(wx-420)/100;y=118-Math.sin(q*Math.PI)*26;view=['R','F','L','B','R'][Math.floor(q*4.99)]}
+    for(let j=0;j<10;j++){const y=40+((j*37)%60),x=((j*91-u*420)%420+420)%420-30;K.R(Math.round(x),y,10,1,'rgba(255,255,255,.35)')}   /* speed lines in the air */
+    order.forEach((fi,k)=>{const sx=RX4[k]+(u>2.6?(u-2.6)*30*(k-1.5):0);let pose=Math.floor(u*1.6+k)%3===0?'tuck':'ride',view=null,y=118+Math.round(Math.sin(u*3+k*1.3)*2);
+      const inW=w=>u>=w[0]&&u<w[1],q=w=>(u-w[0])/(w[1]-w[0]);
+      if(k===1&&inW(RAIL))y=106;   /* sliding the rail */
+      if(k===0&&inW(BUT)){view=['R','F','L','B','R'][Math.floor(q(BUT)*4.99)];pose='butter'}
+      if(k===2&&inW(SPIN)){y=118-Math.round(Math.sin(q(SPIN)*Math.PI)*24);view=['R','F','L','B','R'][Math.floor(q(SPIN)*4.99)]}
       if(k===3&&u>1.9&&u<2.3)pose='tuck';if(u>2.9)pose='one';
-      const cv=view&&view!=='R'?snAirCv(fi,view,rot):view==='R'?snSideCv(fi,HE(fi),BO(fi),pose):snSideCv(fi,HE(fi),BO(fi),pose);
-      K.put(cv,Math.round(sx-cv.width/2),Math.round(y-(cv.height-58)/2-34));
-      if(k===1&&wx>250&&wx<330&&Math.floor(u*12)%2)K.R(Math.round(sx)-4,126,3,1,'#ffd27a')})}
-  sfx('*grind*',' sm',T4+.7,T4+1.4,()=>[RX4[1],96]);say('Butter!',' laugh',T4+1.0,T4+1.7,()=>[RX4[0],92]);sfx('*spin*',' sm',T4+1.6,T4+2.3,()=>[RX4[2],70]);
+      const cv=view&&view!=='R'?snAirCv(fi,view,0):snSideCv(fi,HE(fi),BO(fi),pose),ty=Math.round(y-(cv.height-58)/2-34);
+      if(!(k===2&&inW(SPIN))&&!(k===1&&inW(RAIL)))K.R(Math.round(sx)-14,y+20,28,2,'rgba(90,80,140,.18)');
+      K.put(cv,Math.round(sx-cv.width/2),ty);R4[k]=[sx,ty];
+      if(k===1&&inW(RAIL)&&Math.floor(u*12)%2)K.R(Math.round(sx)-4,123,3,1,'#ffd27a')})}
+  const HEAD=k=>()=>R4[k]?[R4[k][0],R4[k][1]+2]:[RX4[k],86];
+  sfx('*spin*',' sm',T4+SPIN[0],T4+SPIN[1]+.1,HEAD(2));sfx('*grind*',' sm',T4+RAIL[0],T4+RAIL[1],HEAD(1));say('Butter!',' laugh',T4+BUT[0]+.1,T4+BUT[1],HEAD(0));
   /* 5. at the bottom, by the bench: a four-way high five */
   const base=snPainter();paintSnow1(base,{noFriends:1});
   const HX=[[128,128],[158,166],[202,194],[232,232]];
@@ -9261,18 +9396,21 @@ CELEBRATE.snow=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F;
     [0,1,2,3].forEach(fi=>{const t=snE(snC((u-.2)/.5)),x=snL(HX[fi][0],HX[fi][1],t),up=u>.25,arms=!up?'down':fi===0||fi===3?'up':fi===1?'five':'fiveL';
       K.put(snStandCv(fi,{bib:1,gloves:1,laced:1,helm:HE(fi),gog:'up',arms,open:u>.9&&u<2,board:BO(fi)}),Math.round(x)-17,152-66+(u>.7&&u<.85?-2:0))});
     if(u>.7&&u<.95)for(let j=0;j<8;j++){const a=j/8*Math.PI*2;K.R(Math.round(180+Math.cos(a)*(8+(u-.7)*40)),Math.round(90+Math.sin(a)*(6+(u-.7)*30)),2,1,'#ffe58a')}}
-  say('SMACK!',' bang',T5+.7,T5+1.3,()=>[180,82]);say('That was sick!',' laugh',T5+1.35,T5+3.0,()=>[180,70]);
+  say('SMACK!',' bang',T5+.7,T5+1.3,()=>[180,82]);say('That was sick!',' laugh',T5+1.35,T5+3.0,()=>[232,85]);
   /* 6. night: the fire pit, cocoa, the four on the bench */
   const night=snPainter();paintFireNight(night);const MUG=['#d83a3a','#f2f0ea','#2a6ad8','#f2c430'],FX4=[104,148,212,256];
   function s5(c){const u=c-T6;K.x.drawImage(night.cv,0,0);
-    [0,1,2,3].forEach((fi,k)=>{K.put(snSeatCv(fi,{mug:MUG[fi],cheeks:1}),FX4[k]-16,93+(u>1.6&&u<2.6&&Math.floor(u*6+k)%2?-1:0));
-      for(let j=0;j<3;j++){const y=112-((u*10+j*4+k*2)%12);K.R(FX4[k]-1+Math.round(Math.sin(u*2+j+k)*1.5),y,1,1,'rgba(255,255,255,.65)')}});
-    /* the fire: flames licking up, embers, sparks floating up, its glow on the snow */
-    K.x.fillStyle='rgba(255,170,80,.10)';for(const[rx,ry]of[[90,26],[64,20],[40,14]])K.ell(180,150,rx,ry,'rgba(255,170,80,.08)');
-    for(let i=0;i<26;i++){const x=164+(i*13)%34,h=8+Math.round((Math.sin(u*9+i*1.7)+1)*5+snH(i,3)*6),w=2+(i%3);K.R(x,152-h,w,h,i%3===0?'#ff6a2a':i%3===1?'#ffa040':'#ffd060');K.R(x,152-h,w,2,'#fff0a0')}
-    K.R(166,150,28,4,'#5a3020');K.R(170,148,20,3,'#7a4a28');for(let i=0;i<6;i++){const y=140-((u*26+i*11)%60),x=176+Math.round(Math.sin(u*3+i)*8)+i;K.R(x,y,1,1,i%2?'#ffd060':'#ff8a3a')}
-    snFlakes(K.R,c*.6,60)}
-  say('Best day ever!',' laugh',T6+.7,T6+2.6,()=>[FX4[1]+30,90]);sfx('*crackle*',' sm',T6+2.7,T6+3.6,()=>[180,124]);
+    /* a curl of chimney smoke, drifting */
+    for(let i=0;i<10;i++){const q=((u*.25+i/10)%1),x=Math.round(41+q*30+Math.sin(q*6+u)*3),y=Math.round(-q*2-2+0);K.R(x,y+0,3,2,'rgba(200,200,220,'+(.35*(1-q)).toFixed(2)+')')}
+    [0,1,2,3].forEach((fi,k)=>{const bob=u>1.4&&u<2.6&&Math.floor(u*6+k)%2?-1:0;K.put(snSeatCv(fi,fi===0?{cheeks:1}:{mug:MUG[fi],cheeks:1}),FX4[k]-16,93+bob);
+      if(fi!==0)for(let j=0;j<3;j++){const q=((u*.8+j/3+k*.2)%1),y=Math.round(115-q*12);K.R(FX4[k]-1+Math.round(Math.sin(u*2+j+k+q*4)*1.5),y,1,1,'rgba(255,255,255,'+(.7*(1-q)).toFixed(2)+')')}});
+    /* Dex toasts a marshmallow on a stick over the fire: it turns golden */
+    {const hx=FX4[0]+2,hy=93+28,ex=166,ey=134,gold=snC(u/2.4);for(let i=0;i<=24;i++){const t=i/24;K.R(Math.round(hx+(ex-hx)*t),Math.round(hy+(ey-hy)*t-Math.sin(t*Math.PI)*3),1,1,'#8a5a36')}
+      K.R(ex-1,ey-2,4,3,gold<.5?'#f8f4ec':gold<.9?'#f0c878':'#c88a3a');K.R(ex-1,ey-2,4,1,'#ffffff')}
+    snFire(K.R,180,152,u,18,22);
+    for(let i=0;i<7;i++){const q=(u*.55+i/7)%1,x=Math.round(180+Math.sin(u*2.3+i*1.9)*6+q*(i%2?6:-6)),y=Math.round(130-q*56);if(q<.85)K.R(x,y,1,1,q<.4?'#ffd060':'#ff8a3a')}   /* sparks */
+    snFlakes(K.R,c*.6,50)}
+  say('Best day ever!',' laugh',T6+.7,T6+2.6,()=>[FX4[1],92]);sfx('*crackle*',' sm',T6+2.7,T6+3.6,()=>[180,124]);
   return F.film([[0,s0],[T1,s1],[TT[0],shot(0)],[TT[1],shot(1)],[TT[2],shot(2)],[TT[3],shot(3)],[T4,s3],[T5,s4],[T6,s5]],DUR,'Best day ever!')};
 /*SNOW-END*/
 /* ---------- Day 11's celebration: the arena and its crowd, "Climbers ready… attention…", 3, 2, 1, the race (every climber the same
