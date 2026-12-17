@@ -12256,10 +12256,6 @@ function knightG(hc,sc,pc,f){const g=grid(14,15,3),R=g.r,P=g.p,m='#3a2a26';
   R(5,6,2,2,'#a8b2c4');R(5,2,3,4,'#c9d2dc');R(5,0,3,2,'#a8b2c4');P(7,1,K);P(5,-1,pc);P(4,-2,pc);R(4,3,2,3,sc);P(4,4,'#fffaf0');
   [[8,3],[9,2],[10,1],[11,0],[12,-1],[13,-2]].forEach(([x,y])=>P(x,y,'#9a6634'));P(12,-3,pc);P(13,-3,pc);
   return gcv(g)}
-/* Day 14's café cat for the town: a calico head with a red bow on one ear, peeking over something */
-ANI.boxcat=k=>G(9,6,2,(R,P)=>{const w='#fbf6ee',o='#f0a25a',b='#3a3036';R(1,1,7,5,w);P(1,0,o);P(1,-1,o);P(2,0,o);P(7,0,b);P(7,-1,b);P(6,0,b);R(1,1,2,2,o);R(6,1,2,1,b);
-  if(k){R(2,3,2,1,'#c8b8a8');R(5,3,2,1,'#c8b8a8')}else{R(2,2,2,2,K);R(5,2,2,2,K);P(2,2,'#ffffff');P(5,2,'#ffffff')}P(4,4,'#f29bb0');P(0,4,w);P(8,4,w);
-  P(6,-2,'#d9473b');P(8,-2,'#d9473b');P(7,-2,'#a82a30');P(6,-1,'#d9473b');P(8,-1,'#d9473b')});
 const ani=(k,f=0)=>sc('a'+k+f,()=>ANI[k](f)),aniF=(k,f=0)=>scf('a'+k+f,()=>ANI[k](f));
 
 /* ---- the town ---- */
@@ -12443,7 +12439,7 @@ function paintBG(){const mk=()=>{const c=document.createElement('canvas');c.widt
   /* flower beds and bushes */
   const bed=(x,y)=>{ell(x,y,14,4,'#5a3a22');for(let i=0;i<9;i++){const fx=x-11+i*3,c=['#ff7fbf','#f2c14e','#fffaf0','#a070e0'][i%4];R(fx,y-3-(i%2),1,3,'#3f8f45');R(fx-1,y-4-(i%2),3,1,c);R(fx,y-5-(i%2),1,1,c)}};
   bed(150,302);bed(296,314);bed(30,240);bed(486,238);
-  for(const [bx,by] of [[8,262],[228,236],[312,274],[82,322]])leaf(bx,by,5,'#4f9a45');
+  for(const [bx,by] of [[8,262],[228,236],[312,274],[120,314]])leaf(bx,by,5,'#4f9a45');
   /* benches */
   const bench=(x,y)=>{R(x,y-6,16,2,'#9a6634');R(x,y-3,16,2,'#b07a44');R(x+1,y-1,1,3,'#3a2a26');R(x+14,y-1,1,3,'#3a2a26')};bench(296,248);T.bench=[[304,248]];
   /* picnic blanket */
@@ -12454,18 +12450,6 @@ function paintBG(){const mk=()=>{const c=document.createElement('canvas');c.widt
   line(28,262,36,226,'#c4553f');line(44,262,36,226,'#c4553f');line(68,262,60,226,'#c4553f');line(84,262,60,226,'#c4553f');R(36,225,25,2,'#c4553f');
   /* outdoor class: an easel chalkboard */
   R(178,242,1,14,'#7a4a22');R(194,242,1,14,'#7a4a22');R(174,232,24,14,'#8b5a2b');R(175,233,22,12,'#2f5d4a');txt('ABC',177,235,'#f4f4ec');R(186,241,8,1,'#ffd0e0');
-  /* Day 9's dig: a roped-off sandy pit with a dinosaur coming out of it, a sieve and a bucket */
-  ell(336,319,17,5,'#b08a52');ell(336,318,16,4,'#d8b878');for(let i=0;i<10;i++)R(324+((i*7)%24),316+((i*3)%5),1,1,'#c4a062');
-  R(323,318,4,1,'#f4efe6');R(327,317,13,1,'#f4efe6');for(let i=0;i<4;i++){R(329+i*3,315,1,2,'#f4efe6');R(329+i*3,318,1,2,'#e6dccb')}R(340,315,5,3,'#f4efe6');R(341,318,4,1,'#e6dccb');P2(343,316,'#3a2a26');
-  for(let i=0;i<34;i++)R(320+i,311,1,1,(i>>2)%2?'#2b2b33':'#f2c14e');R(319,310,1,5,'#7a4a22');R(354,310,1,5,'#7a4a22');
-  R(355,318,5,3,'#4fa3f7');R(355,318,5,1,'#8ac4ff');R(356,317,3,1,'#3a3a46');
-  /* Day 12's brunch, with Day 7's bottle chilling in an ice bucket: a little round table under a striped umbrella */
-  for(let j=0;j<4;j++){const w=5+j*3;for(let i=-w;i<=w;i++)R(178+i,300+j,1,1,((i+40)>>1)%2?'#fffaf0':'#d9473b')}R(170,303,17,1,'#b03a30');R(178,299,1,1,'#fffaf0');
-  R(178,304,1,13,'#e6e0d6');ell(178,317,9,2,'#e6e0d6');ell(178,316,9,2,'#fffaf0');R(177,319,2,6,'#7a6a5e');R(174,324,7,1,'#7a6a5e');
-  R(171,314,4,2,'#e0a95a');P2(172,314,'#b8763a');R(176,315,2,1,'#fffaf0');R(179,314,2,2,'#fffaf0');P2(181,314,'#fffaf0');
-  R(183,313,4,3,'#c9d2dc');R(183,313,4,1,'#e6eef4');R(184,309,2,4,'#2f6a42');P2(184,308,'#8a1f3a');P2(185,308,'#8a1f3a');P2(184,311,'#f3e6c8');
-  /* Day 14: a cardboard box, which a cat has claimed */
-  R(256,317,13,8,'#c99a5a');R(256,317,13,1,'#a87a42');R(256,324,13,1,'#9a6a36');R(262,318,1,6,'#b8884a');R(253,315,4,2,'#d8aa6a');R(268,315,4,2,'#d8aa6a');R(257,317,11,1,'#6a4a2a');
   X.setTransform(1,0,0,1,0,0);T.sky=sky;T.back=back;T.bg=c;X=keep}
 const P2=(a,b,c)=>R(a,b,1,1,c);
 const pathY=x=>Math.round(288+5*Math.sin(x/38)+Math.max(0,x-320)*.12);
@@ -12497,15 +12481,6 @@ function drawScene(t,dt){const W=TW;X.drawImage(T.sky,0,0);X.translate(0,T.oy);
    for(let k=0;k<2;k++){let kx=98-k*14,face=1,f=Math.floor(t*4+k)%2;
      if(q<.55)kx=98-k*14+(q/.55)*46;else if(q<.64)kx=144-k*14;else if(run){kx=144-k*14-((q-.64)/.2)*70;face=-1;f=Math.floor(t*9+k)%2}else kx=-99;
      if(kx>92)put(face>0?ani(k?'knight2':'knight',f):aniF(k?'knight2':'knight',f),kx,127)}
-   /* Day 11: a climber on a top rope up the massif's left face, then lowered back down */
-   {const ax=128,top=Math.round(rockY(ax))+2,u=pp(t,24),lo=104,hi=top+14,cy=u<.55?lo-(u/.55)*(lo-hi):u<.66?hi:u<.94?hi+((u-.66)/.28)*(lo-hi):lo,mv=u<.55;
-    R(ax,top,1,Math.round(cy)-top-8,'#f2c14e');R(ax-1,top-1,3,1,'#c9d2dc');const f=mv?Math.floor(t*3)%2:0;
-    put(mini('climb'+f,{skin:'#e8b894',hair:'#c0702e',shirt:'#62c94f',pants:'#3a4a65',style:'cap',hat:'#d9473b'},{armR:f?'up':'out',armL:f?'out':'up',step:!!f}),ax,Math.round(cy)+3);
-    if(u>.55&&u<.6)for(let k=0;k<3;k++)R(ax-3+k*3,Math.round(cy)-4-k,1,1,'rgba(255,255,255,.8)')}   /* a puff of chalk at the top */
-   /* Day 13: a skier carving down the big pale peak behind the coaster */
-   {const u=pp(t,14);if(u<.75){const v=u/.75,y=53+v*25,x=392+(y-44)*(.45+.3*Math.sin(v*12));
-     for(let k=1;k<10;k++){const w=Math.max(0,v-k*.02),yy=53+w*25,xx=392+(yy-44)*(.45+.3*Math.sin(w*12));R(Math.round(xx),Math.round(yy)+1,1,1,'#c6d8ea')}
-     const X0=Math.round(x),Y0=Math.round(y);R(X0-1,Y0-5,2,2,'#f2c14e');R(X0-1,Y0-3,2,3,'#d9473b');R(X0-2,Y0,5,1,'#3a3a46');R(X0+2,Y0-3,1,3,'#6b7a99')}}
    for(const [a,b,ph] of [[322,62,0],[396,50,1.3],[468,70,2.1],[440,64,3.3]])if(Math.sin(t*1.7+ph)>.85){R(a,b,1,1,'#ffffff');R(a-1,b,3,1,'rgba(255,255,255,.6)');R(a,b-1,1,3,'rgba(255,255,255,.6)')}}
   X.setTransform(1,0,0,1,0,0);X.drawImage(T.bg,0,0);X.translate(0,T.oy);
   /* city hall's flag and clock */
@@ -12520,10 +12495,10 @@ function drawScene(t,dt){const W=TW;X.drawImage(T.sky,0,0);X.translate(0,T.oy);
   {const u=pp(t+6,26);if(u<.45){const v=u/.45,bx=W+20-v*(W+50),by=60+Math.sin(v*9)*6;line(bx-2,by+9,bx+12,by+9,'#9a6634');R(bx+12,by+8,4,3,'#e0c070');put(miniF('fizzy',WITCH(WITCHES[1]),{robe:true,hat:'witch',hatc:WITCHES[1].hat,sit:true}),bx+4,by+10);put(ani('frog'),bx+10,by+8);
     for(let k=1;k<4;k++)if((Math.floor(t*8)+k)%3===0)R(bx+14+k*4,by+9+(k%2),1,1,'#ffe58a')}}
   /* baby dragon looping over the park */
-  {const a=t*.45,dx=200+Math.sin(a)*70,dy=141+Math.sin(a*2)*9,face=Math.cos(a)>0;put(face?ani('dragon',Math.floor(t*5)%2):aniF('dragon',Math.floor(t*5)%2),dx,dy)}
-  /* kite: Kai flies it low over the open grass between the picnic table and the class, on a short solid string */
-  {const kx=150+Math.round(Math.sin(t*.7)*5),ky=224+Math.round(Math.sin(t*1.3)*3),hx=153,hy=259;{let px=kx,py=ky+7;for(let i=1;i<=8;i++){const u=i/8,nx=Math.round(kx+(hx-kx)*u+Math.sin(u*3.14)*2),ny=Math.round(ky+7+(hy-ky-7)*u+Math.sin(u*3.14)*3);line(px,py,nx,ny,'#f4efe6');px=nx;py=ny}}
-   put(ani('kite'),kx,ky+6);for(let k=1;k<5;k++)R(kx-1+Math.round(Math.sin(t*4+k)*1.5),ky+6+k*3,1,1,k%2?'#ff7fbf':'#4fa3f7')}
+  {const a=t*.45,dx=200+Math.sin(a)*70,dy=150+Math.sin(a*2)*16,face=Math.cos(a)>0;put(face?ani('dragon',Math.floor(t*5)%2):aniF('dragon',Math.floor(t*5)%2),dx,dy)}
+  /* kite */
+  {const kx=28+Math.round(Math.sin(t*.7)*6),ky=112+Math.round(Math.sin(t*1.3)*4);for(let i=0;i<=20;i++){const u=i/20;R(kx+(36-kx)*u+Math.sin(u*3.14)*4,ky+3+(286-ky-3)*u+Math.sin(u*3.14)*10,1,1,'#fffaf0')}
+   put(ani('kite'),kx,ky+4);for(let k=1;k<6;k++)R(kx+Math.round(Math.sin(t*4+k)*1.5),ky+4+k*3,1,1,k%2?'#ff7fbf':'#4fa3f7')}
   /* Cosmo's saucer: parked, lifts off, does a few laps of the sky, then settles back onto the pad */
   {const[px,py]=T.pad,u=pp(t+10,56),LY=58,lap=v=>({x:260+214*Math.cos(v*Math.PI*6),y:LY+24*Math.sin(v*Math.PI*6)+Math.sin(v*44)*2});let sx=px,sy=py,legs=true,beam=0,fly=null;
    if(u<.18){}else if(u<.26){const v=(u-.18)/.08,e=v*v*(3-2*v);sy=py-e*(py-LY);legs=v<.25;beam=1-v}
@@ -12585,7 +12560,7 @@ function drawScene(t,dt){const W=TW;X.drawImage(T.sky,0,0);X.translate(0,T.oy);
    for(const wx of [ex-11,ex-5,ex])R(wx,342,3,4,'#3a2a26');for(let k=0;k<4;k++){const v=pp(t*1.4+k/4,1);disc(ex-2-v*18,329-v*10,v<.6?1:2,'#f4f4f4')}}
   for(let k=0;k<10;k++){const v=pp(t*1.2+k/10,1),side=k%2?1:-1,dx=side*(1+v*9),dy=-4*v+11*v*v;R(380+dx,320+dy,1,1,v<.85?'#9ad8e8':'#cdeefa')}
   /* Kai flies the kite; Iris reads on the bench with her cat; Rosa and her parrot by the pond; Omar fishes off the dock */
-  put(mini('kai',D1('Kai'),{armR:'up'}),150,272);
+  put(mini('kai',D1('Kai'),{armR:'up'}),36,296);
   {const[bx,by]=T.bench[0];put(mini('iris',D1('Iris'),{sit:true,armR:'fwd',armL:'fwd',hat:HATS1.Iris}),bx-2,by);R(bx-5,by-9,5,3,'#4f86c6');R(bx-3,by-9,1,3,'#fffaf0');put(ani('cat',Math.floor(t)%2),bx+6,by-3)}
   {const fl=Math.floor(t*4)%2&&pp(t,6)<.4;put(miniF('rosa',D1('Rosa'),{hat:HATS1.Rosa,armL:'out'}),478,266);put(ani('parrot',fl?1:0),474,255)}
   {const bob=Math.round(Math.sin(t*2.4));put(mini('omar',D1('Omar'),{sit:true,armR:'fwd'}),340,264);line(346,257,366,248,'#9a6634');line(366,248,370,264+bob,'#fffaf0');R(370,264+bob,2,2,'#d9473b');R(370,265+bob,2,1,'#fffaf0');
@@ -12596,22 +12571,6 @@ function drawScene(t,dt){const W=TW;X.drawImage(T.sky,0,0);X.translate(0,T.oy);
   /* a bunny hops through the grass; butterflies over the flowers */
   {const u=pp(t,16),bx=u*(W+30)-15,hop=Math.abs(Math.sin(t*6))*4;put(ani('bunny',hop>2?1:0),bx,pathY(bx)+6-hop)}
   for(const [fx,fy,k] of [[150,290,0],[300,300,1],[34,228,2],[488,290,3]]){const bx=fx+Math.sin(t*1.3+k)*10,by=fy+Math.sin(t*2.1+k*2)*5-6,f=Math.floor(t*8+k)%2;R(bx-1,by,1,f?2:1,['#ffe58a','#ff9ad0','#9ad0ff','#fffaf0'][k]);R(bx+1,by,1,f?2:1,['#ffe58a','#ff9ad0','#9ad0ff','#fffaf0'][k]);R(bx,by,1,2,'#3a2a26')}
-  /* Easter eggs from the newer puzzles */
-  {const EGG={dig:{skin:'#e8b894',hair:'#6a4428',shirt:'#c9a86a',pants:'#8a6a42',style:'cap',hat:'#b8945a'},
-     fan:{skin:'#c98d62',hair:'#2a1a14',shirt:'#3b7ddd',pants:'#2b2b33',style:'short'},fan2:{skin:'#f0c8a0',hair:'#c0702e',shirt:'#d9473b',pants:'#2b2b33',style:'ponytail'},
-     br1:{skin:'#f0c8a0',hair:'#3a2a26',shirt:'#e8a0b8',pants:'#4a4a58',style:'bob'},br2:{skin:'#8a5a3a',hair:'#2a1a14',shirt:'#f2c14e',pants:'#3a4a65',style:'short',beard:1}};
-   /* Day 9: brushing the dinosaur clean, a puff of dust now and then */
-   {const b=Math.floor(t*3)%2;put(mini('dig'+b,EGG.dig,{sit:true,armR:b?'fwd':'out'}),321,322);if(pp(t,3)<.3)for(let k=0;k<3;k++)R(328+k*2,314-k,1,1,'rgba(216,184,120,.9)')}
-   /* Day 10: two kids throwing a football back and forth */
-   {const u=pp(t,3.2),half=u<.5,v=half?u*2:(u-.5)*2,ax=415,ay=311,bx=453,by=307,x0=half?ax:bx,x1=half?bx:ax,y0=half?ay:by,y1=half?by:ay;
-    const fx=x0+(x1-x0)*v,fy=y0+(y1-y0)*v-Math.sin(v*Math.PI)*9,aUp=(!half&&v>.75)||(half&&v<.12),bUp=(half&&v>.75)||(!half&&v<.12);
-    put(mini('fanA'+aUp,EGG.fan,{armR:aUp?'up':'down',armL:aUp?'up':'down'}),410,321);put(miniF('fanB'+bUp,EGG.fan2,{armR:bUp?'up':'down',armL:bUp?'up':'down'}),458,317);
-    R(Math.round(fx)-1,Math.round(fy),3,2,'#8a4a22');P2(Math.round(fx),Math.round(fy),'#fffaf0')}
-   /* Day 12 (and 7): brunch for two under the umbrella, a sip of coffee, a bite of croissant */
-   {const s1=pp(t,5)<.3,s2=pp(t+2.5,6)<.3;put(mini('br1'+s1,EGG.br1,{sit:true,armR:s1?'up':'fwd'}),167,325);put(miniF('br2'+s2,EGG.br2,{sit:true,armL:s2?'up':'fwd'}),190,325)}
-   /* Day 14: Mochi (a calico with a red bow) peeks over the rim of the box, blinks, and ducks back in */
-   {const u=pp(t,8),up=u<.1?u/.1:u<.7?1:u<.8?1-(u-.7)/.1:0;if(up>0){const bl=pp(t,2.6)<.06?1:0;put(ani('boxcat',bl),262,318+Math.round((1-up)*9));
-     R(256,318,13,7,'#c99a5a');R(256,324,13,1,'#9a6a36');R(262,318,1,6,'#b8884a');R(256,317,13,1,'#a87a42');R(253,315,4,2,'#d8aa6a');R(268,315,4,2,'#d8aa6a')}}}
   X.setTransform(1,0,0,1,0,0);
   /* evening: everything dims through a sunset glow, then the lights come on */
   if(night>0){X.globalCompositeOperation='multiply';const k=night;X.fillStyle=`rgb(${Math.round(255-150*k)},${Math.round(255-140*k)},${Math.round(255-70*k)})`;X.fillRect(0,0,TW,T.H);X.globalCompositeOperation='source-over';
