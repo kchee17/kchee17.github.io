@@ -730,6 +730,13 @@ button{font:inherit;color:inherit}
 .row{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:3px 8px 7px;flex:0 1 auto}
 .row>b{font:700 14px "Logixels C","Pixelify Sans",sans-serif}
 .tokens{display:flex;gap:6px;flex-wrap:wrap}
+/* desktop, when the tray would squeeze the board: each row's name sits beside its pieces and the tokens are shorter */
+@media(min-width:1101px){.tray.tight h2{display:none}.tray.tight #trayRows{padding:6px 4px 3px;row-gap:3px}
+ .tray.tight .row{flex-direction:row;align-items:center;gap:8px;padding:2px 8px}.tray.tight .row>b{min-width:58px;font-size:13px}
+ .tray.tight .token{min-height:52px;padding:3px 5px 2px;gap:2px}.tray.tight .token img{height:30px}.tray.tight .token small{display:none}
+ .tray.snug #trayRows{column-gap:16px}.tray.snug .row>b{min-width:0;font-size:12px}.tray.snug .tokens{gap:4px}
+ .tray.snug .token{min-width:50px;min-height:42px;padding:2px 4px 1px;border-width:2px;border-radius:7px;box-shadow:0 2px 0 var(--ink)}
+ .tray.snug .token img{height:24px;max-width:38px}.tray.snug .token span{font-size:11.5px}.tray.snug .token .ptag{font-size:10px;padding:3px 5px;border-width:2px;margin:2px 0}}
 .token{min-width:60px;min-height:66px;padding:4px 5px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#fff8e6;border:3px solid var(--ink);border-radius:9px;box-shadow:0 3px 0 var(--ink);cursor:grab;touch-action:none;user-select:none}
 .token img{height:36px;max-width:48px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
 .token[data-kind="buddy"] img{height:40px;margin:-2px 0}
@@ -11533,16 +11540,24 @@ function fitStage(){const L=$('layout'),top=L.getBoundingClientRect().top+scroll
     const tt=document.querySelector('.top .timer').getBoundingClientRect().top,ct=document.querySelector('aside.clues').getBoundingClientRect().top;
     document.documentElement.style.setProperty('--clueMax',Math.max(200,Math.round(innerHeight-(ct-tt)-16))+'px');return}
   /* the scene keeps the full width of its column; the column narrows until scene + tray fit above the Submit row, and the clue panel takes the rest */
-  const gap=parseFloat(getComputedStyle($('stage')).rowGap)||12,most=Math.min(L.clientWidth-(parseFloat(getComputedStyle(L).paddingLeft)||16)-(parseFloat(getComputedStyle(L).paddingRight)||16)-18-340,1000);let W=most,fitW=0,near=null;
-  for(;W>=480;W-=8){document.documentElement.style.setProperty('--stage',W+'px');const over=(W-6)*170/360+6+$('tray').offsetHeight+gap+5-avail;
-    if(over<=0){fitW=W;break}if(!near||over<near.over-2)near={W,over}}
-  document.documentElement.style.setProperty('--stage',(fitW||near.W)+'px');
+  const gap=parseFloat(getComputedStyle($('stage')).rowGap)||12,most=Math.min(L.clientWidth-(parseFloat(getComputedStyle(L).paddingLeft)||16)-(parseFloat(getComputedStyle(L).paddingRight)||16)-18-340,1000);
+  /* the board is the focus: if the pieces' tray would squeeze it below its usual width, the tray goes compact (each row's name beside
+     its pieces, shorter tokens) so every day's board comes out about the same size */
+  const tray=$('tray'),tryFit=()=>{let W=most,fitW=0,near=null;
+    for(;W>=480;W-=8){document.documentElement.style.setProperty('--stage',W+'px');const over=(W-6)*170/360+6+tray.offsetHeight+gap+5-avail;
+      if(over<=0){fitW=W;break}if(!near||over<near.over-2)near={W,over}}return fitW||near.W};
+  /* short screens get a second, snugger step: smaller tokens, and the rows sit side by side where they fit */
+  let lv=0,best=0;for(let i=0;i<3;i++){tray.classList.toggle('tight',i>0);tray.classList.toggle('snug',i>1);const t=tryFit();if(t>best+4){best=t;lv=i}if(best>=most*.97)break}
+  tray.classList.toggle('tight',lv>0);tray.classList.toggle('snug',lv>1);
+  document.documentElement.style.setProperty('--stage',best+'px');
   document.querySelector('aside.clues').style.height=$('stage').offsetHeight+'px'}  /* clue panel matches the board + tray height */
 /* the header's height depends on the box's width and the box's width on the header's height, so settle them in two rounds */
 function fit(){const L=$('layout'),cz=L.classList.contains('cozying');if(cz)L.classList.remove('cozying');  /* the cozy corner sizes itself from the puzzle's layout, so measure that */
   fitStage();fitHeader();const t=L.getBoundingClientRect().top;fitStage();fitHeader();
   if(Math.abs(L.getBoundingClientRect().top-t)>1){fitStage();fitHeader()}moreClues();
-  if(cz){document.documentElement.style.setProperty('--cozyH',($('stage').offsetHeight+$('actions').offsetHeight+(parseFloat(getComputedStyle(L).rowGap)||12))+'px');L.classList.add('cozying')}}
+  if(cz){const full=$('stage').offsetHeight+$('actions').offsetHeight+(parseFloat(getComputedStyle(L).rowGap)||12),
+    tall=Math.round($('stage').offsetWidth*356/504);  /* never taller than the town picture, so no bare grass shows under it */
+    document.documentElement.style.setProperty('--cozyH',(innerWidth>1100?Math.min(full,tall):full)+'px');L.classList.add('cozying')}}
 addEventListener('resize',fit);$('clues').addEventListener('scroll',moreClues);if(document.fonts)document.fonts.ready.then(fit);
 /* expand: show every clue at full length (the page scrolls instead of the clue list) */
 /* the rules box: shown at first for every puzzle; folding it is remembered for that puzzle (and that part) only */
