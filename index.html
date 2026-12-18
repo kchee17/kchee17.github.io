@@ -696,6 +696,22 @@ button{font:inherit;color:inherit}
 .cats.fxon .ctbadge{visibility:hidden}
 @container (max-width:620px){.cats .ctbadge:has(b) .bsn{display:none}.cats .ctbadge{padding:0 .4em;font-size:7px}}
 .token[data-kind="ccat"] img{height:40px}
+.bayou .line{inset:0;display:block}
+.bayou .slot{position:absolute;inset:0;display:block;padding:0;border-radius:0;pointer-events:none;background:none}
+.bayou .slot::before{content:"";position:absolute;inset:0;pointer-events:auto;transition:background .1s}
+.bayou .slot:nth-of-type(1)::before{clip-path:inset(29.41% 79.17% 8.24% 1.39%)}.bayou .slot:nth-of-type(2)::before{clip-path:inset(29.41% 59.72% 8.24% 20.83%)}.bayou .slot:nth-of-type(3)::before{clip-path:inset(29.41% 40.28% 8.24% 40.28%)}.bayou .slot:nth-of-type(4)::before{clip-path:inset(29.41% 20.83% 8.24% 59.72%)}.bayou .slot:nth-of-type(5)::before{clip-path:inset(29.41% 1.39% 8.24% 79.17%)}
+.bayou .slot.hover{background:none}
+.bayou .slot.hover::before{background:rgba(255,236,170,.18)}
+.bayou .zone{position:absolute;pointer-events:auto;min-width:0;min-height:0;padding:0;z-index:2;border-radius:.6cqw;justify-content:center}
+.bayou .zone.bin,.bayou .zone.bcap{z-index:3}
+.bayou .zone img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.bayou .zone:not(.full){background:rgba(255,250,235,.72);border-color:rgba(58,42,38,.8)}
+.bayou .zone:not(.full) .q{color:#3a2a26;font-size:max(6px,.9cqw)}
+.bayou .zone.full{border:0;background:none}
+.bayou .bybadge{position:absolute;transform:translate(-50%,-50%);z-index:4;pointer-events:none;font-size:max(8px,1.05cqw);padding:.1cqw .5cqw;min-height:1.1em;white-space:nowrap}
+.bayou.fxon .bybadge{visibility:hidden}
+@container (max-width:620px){.bayou .bybadge:has(b) .bsn{display:none}.bayou .bybadge{padding:0 .4em;font-size:7px}}
+.token[data-kind="ban"] img{height:40px}
 .token[data-kind="ctoy"] img,.token[data-kind="chat"] img{height:24px}
 .token[data-kind="sfr"] img,.token[data-kind="sfr2"] img{height:40px;max-width:none}
 .token[data-kind="strick"] img{height:36px}
@@ -2369,7 +2385,7 @@ try{if(store.get('pixellogic:datav')!==DATA_V){const keep=new Set(['pixellogic:m
   Object.keys(localStorage).forEach(k=>{if(k.startsWith('pixellogic:')&&!keep.has(k))localStorage.removeItem(k)});store.set('pixellogic:datav',DATA_V)}}catch(e){}
 let S;
 
-function setScene(pz){stopTrain();stopHailSnow();stopSnowfall();$('scene').className='scene '+pz.theme+(pz.layout?' '+pz.layout:'');SCENE[pz.scene||pz.theme]()}
+function setScene(pz){stopTrain();stopHailSnow();stopSnowfall();stopBayou();$('scene').className='scene '+pz.theme+(pz.layout?' '+pz.layout:'');SCENE[pz.scene||pz.theme]()}
 /* a practice level solved before full records were kept: rebuilt from the best time saved then (or a cozy solve), and kept */
 function oldPractice(id){if(!id.startsWith('practice-'))return null;const q=(store.get('pixellogic:practice')||{})[id.slice(9)];if(!q||!(+q.n>0))return null;
   const r=q.best!=null?{raw:q.best,mistakes:0,hints:{mini:0,mega:0},mode:'practice',at:0}:{raw:0,mistakes:0,hints:{mini:0,mega:0},mode:'practice',at:0,cozy:true};store.set('pixellogic:'+id,r);return r}
@@ -2431,6 +2447,7 @@ function inner(kind,it,k){
   if(kind==='route'||kind==='mph')return`<span class="ptag">${it.name}</span>`;
   if(kind==='bfr'||kind==='bdish'||kind==='bdrink')return bInner(kind,it,k);  /* Day 12: drawn to sit at the table */
   if(kind==='sboard'||kind==='shelm'||kind==='sfr'||kind==='sfr2'||kind==='strick')return snInner(kind,it,k);  /* Day 13: drawn into the bench, the chair, the park */
+  if(kind==='ban'||kind==='bin'||kind==='bcap')return byInner(kind,it,k);  /* Day 15: standing on its lily pad with its instrument and cap */
   if(kind==='ccat'||kind==='ctoy'||kind==='chat')return ctInner(kind,it,k);  /* Day 14: drawn napping in its bed on the cat tree */
   if(kind==='csp'||kind==='cbag')return`<span class="sr">${it.aria||it.name}</span>`;  /* Day 11: drawn into the climber's picture */  /* Day 10: a route or speed chip at the receiver's feet */
   if(kind==='rider')return`<span class="tag">${it.name}</span><img src="${seatedSpr(it)}" alt="" style="height:${(riderRows(it.h)*PXU).toFixed(2)}cqw;width:${(24*PXU).toFixed(2)}cqw">`;  /* name tag rides just above the head */
@@ -10686,6 +10703,772 @@ function ctHomeLive(R,ci,c,hi,ti){const f=Math.floor(c*5),big=(pose,x,y,sleep)=>
     R(98,90,34,8,'#c8586a');R(98,90,34,1,'#e07a8a');R(99,98,32,2,'#a8485a');   /* a cushion on the window bench, near us */
     big('loaf',116,94)}}
 /*CAT-END*/
+/*BAYOU-START*/
+/* ---------- Day 15: the Bayou Band (five lily pads, one part) ----------
+   A swamp at dusk, deep in the bayou: five lily pads float in a row on the slow brown river, and on each one stands a member of
+   the band, on two feet: the alligator, the turtle, the frog, the river otter and the raccoon. Which pad each one stands on (Pad 1
+   on the far left), the instrument each one plays, and the colour of each one's newsboy cap. */
+const BYAN=[
+ {id:'gator',name:'Alligator',aria:'The alligator: big and green, with a long toothy snout and a heavy tail'},
+ {id:'turtle',name:'Turtle',aria:'The turtle: olive green, with a brown shell on its back and a pale yellow belly'},
+ {id:'frog',name:'Frog',aria:'The frog: small and bright green, with big golden eyes'},
+ {id:'otter',name:'River Otter',aria:'The river otter: sleek and brown, with a cream chest and a long tail'},
+ {id:'raccoon',name:'Raccoon',aria:'The raccoon: grey, with a black mask and a ringed tail'}];
+const BYIN=[
+ {id:'drum',name:'Bass Drum',aria:'A big brass-band bass drum with a cymbal on top, played with a mallet'},
+ {id:'sax',name:'Saxophone',aria:'A brass saxophone'},
+ {id:'tuba',name:'Tuba',aria:'A big brass tuba'},
+ {id:'trumpet',name:'Trumpet',aria:'A brass trumpet'},
+ {id:'banjo',name:'Banjo',aria:'A banjo, with a round drum-like body and a long neck'}];
+const BYCAP=[
+ {id:'purple',name:'Purple Cap',aria:'A purple newsboy cap',c:'#7a4aa8'},
+ {id:'green',name:'Green Cap',aria:'A green newsboy cap',c:'#1f7a52'},
+ {id:'gold',name:'Gold Cap',aria:'A gold newsboy cap',c:'#d8a830'},
+ {id:'red',name:'Red Cap',aria:'A red newsboy cap',c:'#c83a3a'},
+ {id:'blue',name:'Blue Cap',aria:'A blue newsboy cap',c:'#3a6ac8'}];
+const BYPAD=['Pad 1','Pad 2','Pad 3','Pad 4','Pad 5'];
+/* the answer, pad by pad (Pad 1 on the far left): [animal, instrument, cap] */
+const BY_SOL=[[4,4,3],[1,0,2],[0,2,0],[2,3,1],[3,1,4]].map(([ban,bin,bcap])=>({ban,bin,bcap}));
+const BYOL='#1e1620';
+
+/* ---- drawing kit: a canvas with rects, pixels, ellipses and lines, then a dark outline round everything solid ---- */
+function byKit(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+  const R=(a,b,ww,hh,col)=>{if(!col)return;x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),Math.round(ww),Math.round(hh))},P=(a,b,col)=>R(a,b,1,1,col);
+  const E=(cx,cy,rx,ry,col)=>{for(let j=-Math.ceil(ry);j<=Math.ceil(ry);j++){const v=1-(j*j)/(ry*ry);if(v<0)continue;const w=Math.round(rx*Math.sqrt(v)-.15);R(Math.round(cx)-w,Math.round(cy)+j,2*w+1,1,col)}};
+  const L=(x0,y0,x1,y1,col,th=1)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let s=0;s<=n;s++){const xx=x0+(x1-x0)*s/n,yy=y0+(y1-y0)*s/n;R(Math.round(xx-(th-1)/2),Math.round(yy-(th-1)/2),th,th,col)}};
+  return{c,x,R,P,E,L}}
+function byOutline(c,ol=BYOL){const x=c.getContext('2d'),W=c.width,H=c.height,d=x.getImageData(0,0,W,H),a=d.data,on=(i,j)=>i>=0&&j>=0&&i<W&&j<H&&a[(j*W+i)*4+3]>40;
+  x.fillStyle=ol;for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(!on(i,j)&&(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)))x.fillRect(i,j,1,1);return c}
+const bySh=(c,a)=>shade(c,a);
+
+/* ---- the five animals, standing upright and turned a little to our right. Each is drawn on its own grid with its feet on the
+   bottom row; the rig says where its mouth, chest, shoulders, neck and the top of its head are, so any instrument sits at its lips
+   or in its paws and any cap sits on its head. ---- */
+const BYRIG={
+ gator:{w:38,h:62,mouth:[31,19],chest:[19,33],sh:[[12,27],[27,27]],neck:[22,23],cap:[17,7,13],arm:'#4f7d34',armD:'#3a5f26',paw:'#5f8d40',aw:3},
+ turtle:{w:30,h:42,mouth:[25,10],chest:[15,26],sh:[[8,19],[22,19]],neck:[18,15],cap:[16,2,12],arm:'#8ab060',armD:'#6a9048',paw:'#9ac070',aw:2},
+ frog:{w:24,h:34,mouth:[22,12],chest:[12,20],sh:[[6,16],[18,16]],neck:[14,14],cap:[12,5,10],arm:'#5aaa3a',armD:'#3e8a2a',paw:'#6aba4a',aw:2},
+ otter:{w:28,h:50,mouth:[24,11],chest:[14,25],sh:[[8,18],[20,18]],neck:[15,15],cap:[14,2,12],arm:'#7a5230',armD:'#5a3a20',paw:'#4a2e1a',aw:2},
+ raccoon:{w:30,h:46,mouth:[27,13],chest:[15,27],sh:[[8,21],[22,21]],neck:[16,18],cap:[14,5,10],arm:'#8a8a96',armD:'#6a6a76',paw:'#2e2a30',aw:2}};
+
+function byGator(k,f){const{R,P,E,L}=k,G='#4f7d34',Gd='#3a5f26',Gdd='#2c4a1c',Gl='#6f9c48',Gll='#8ab45a',B='#ddd8a4',Bd='#bcb682',Bl='#eeeac0';
+  /* the tail, sweeping out behind to the left and resting on the pad, with a ridge of scutes along its top */
+  for(let i=0;i<22;i++){const u=i/21,x=13-i*.62,y=45+u*u*14,th=Math.round(7-u*5);R(x-1,y-th/2,3,th,u<.5?G:Gd);R(x-1,y-th/2,3,1,Gl);if(i%3===0&&th>2)P(x,y-th/2-1,Gd)}
+  /* legs: thick thighs, shins and three-toed feet with pale claws */
+  for(const[lx,s]of[[13,-1],[22,1]]){R(lx,47,6,8,G);R(lx,47,2,8,Gl);R(lx+4,47,2,8,Gd);R(lx+1,54,5,6,G);R(lx+s,60,7,2,Gd);R(lx+s,59,7,1,G);for(let t=0;t<3;t++)P(lx+s+(s>0?4+t:t)+(s>0?-2:0),61,'#e8e0c8')}
+  /* the body: a big round belly with its pale plates in bands */
+  E(19,36,10,13,G);E(18,35,9,12,Gl);E(20,37,9,12,G);E(22,38,7,10,Gd);E(19,37,7,10,B);
+  for(let y=29;y<48;y+=3){const w=Math.round(6*Math.sqrt(Math.max(0,1-((y-37)/10)**2)));R(19-w,y,2*w+1,1,Bd)}R(15,30,3,6,Bl);
+  for(const[a,b]of[[11,32],[12,40],[26,31],[27,39]])P(a,b,Gdd);
+  /* neck, head and the long snout to the right: a flat skull with eye ridges, nostrils at the tip, a row of teeth */
+  R(15,20,10,7,G);R(15,20,3,7,Gl);R(22,21,3,6,Gd);
+  E(18,13,7,7,G);E(17,12,6,6,Gl);E(19,14,6,6,G);R(19,11,17,6,G);R(19,11,17,1,Gl);R(19,16,17,2,Gd);R(20,18,15,3,G);R(20,20,15,1,Gd);
+  R(33,10,3,2,G);P(34,10,Gdd);P(32,11,Gdd);R(36,12,1,6,Gd);   /* the nostril bump and the blunt tip */
+  for(let tx=21;tx<35;tx+=2){P(tx,17,'#f4f0e0');P(tx+1,18,'#f4f0e0')}R(20,17,15,0,'#000');
+  for(const[a,b]of[[24,12],[28,13],[31,12],[22,15],[27,15]])P(a,b,Gd);
+  /* the eyes, up on bumps: gold with a slit */
+  R(15,9,11,1,Gl);
+  R(19,22,2,2,'#1e1620');P(24,10,Gdd)}
+function byTurtle(k,f){const{R,P,E,L}=k,S='#8ab060',Sd='#6a9048',Sl='#a8c87a',Sh='#7a5228',Shl='#a0703a',Shd='#5a3a1a',Pl='#e8d28a',Pd='#c8b068';
+  /* the shell, on its back, showing round both sides: scutes in a darker rim */
+  E(15,27,14,14,Shd);E(15,27,13,13,Sh);for(const[a,b]of[[4,20],[3,28],[5,35],[25,20],[26,28],[24,35],[9,15],[21,15]]){E(a,b,3,3,Shl);E(a+.5,b+.5,2,2,Sh)}
+  /* legs: short and stout, with rounded toes */
+  for(const lx of[8,17]){R(lx,36,6,5,S);R(lx,36,2,5,Sl);R(lx+4,36,2,5,Sd);R(lx-1,40,8,2,Sd);R(lx-1,40,8,1,S);P(lx,41,Shd);P(lx+3,41,Shd);P(lx+6,41,Shd)}
+  /* the plastron on the front: pale plates with seams */
+  E(15,27,9,11,Pd);E(15,27,8,10,Pl);R(15,17,1,20,Pd);for(const y of[21,25,30,34])R(8,y,15,1,Pd);R(11,19,2,4,'#f4e4a8');
+  /* neck and head: a round head with a little hooked beak and a kind eye */
+  R(13,12,8,6,S);R(13,12,2,6,Sl);R(19,12,2,6,Sd);
+  E(17,7,7,6,S);E(16,6,6,5,Sl);E(18,8,6,5,S);R(22,7,3,4,S);R(24,8,2,3,'#c8b878');P(25,10,'#a89858');R(21,10,4,1,Sd);
+  E(20,6,1.6,1.6,'#1e1620');P(20,5,'#ffffff');for(const[a,b]of[[13,8],[15,11],[12,5]])P(a,b,Sd)}
+function byFrog(k,f){const{R,P,E,L}=k,G='#5aaa3a',Gd='#3e8a2a',Gdd='#2e6a20',Gl='#82c85a',Y='#e6e89c',Yd='#c8c878';
+  /* long legs, knees out, big webbed feet flat on the pad */
+  for(const[lx,s]of[[4,-1],[15,1]]){L(lx+3,24,lx+1+s*2,29,G,3);L(lx+1+s*2,29,lx+3,32,G,3);R(lx-1+(s>0?1:0),32,7,2,Gd);R(lx-1+(s>0?1:0),32,7,1,G);P(lx+(s>0?1:0),33,Gdd);P(lx+3,33,Gdd);P(lx+5+(s>0?1:0),33,Gdd)}
+  /* a pear-shaped body with a pale throat and belly, dark spots on the back */
+  E(12,21,7,7,G);E(11,20,6,6,Gl);E(13,22,6,6,G);E(12,22,5,5,Y);R(9,18,2,3,'#f4f4c0');
+  for(const[a,b]of[[5,19],[19,20],[6,24],[18,25]])R(a,b,2,1,Gdd);
+  /* the wide head, the long smile, and the big eyes up top */
+  E(12,10,9,5,G);E(11,9,8,4,Gl);E(13,11,8,4,G);R(5,12,16,2,G);R(6,13,15,1,Yd);L(7,12,21,11,Gdd);P(22,11,Gdd);P(21,12,Gd);
+  P(20,9,Gdd);P(18,9,Gdd)}   /* nostrils */
+function byOtter(k,f){const{R,P,E,L}=k,B='#7a5230',Bd='#5a3a20',Bdd='#42281a',Bl='#9a6a42',C='#e2cca6',Cd='#c8ae88';
+  /* the long thick tail along the pad, behind to the left */
+  for(let i=0;i<16;i++){const u=i/15,x=9-i*.6,y=40+u*7,th=Math.round(5-u*3);R(x-1,y-th/2,3,th,B);R(x-1,y+th/2-1,3,1,Bd)}
+  /* short legs and dark webbed feet */
+  for(const[lx,s]of[[9,-1],[16,1]]){R(lx,40,5,7,B);R(lx,40,2,7,Bl);R(lx+3,40,2,7,Bd);R(lx+s,47,7,3,Bdd);R(lx+s,47,7,1,'#5a3a26')}
+  /* a long sleek body, cream from chin to belly */
+  E(14,31,8,12,B);E(13,30,7,11,Bl);E(15,32,7,11,B);E(16,33,5,10,Bd);E(14,29,5,11,C);E(15,31,4,10,Cd);E(14,28,4,9,C);
+  /* the head: small round ears, a broad whiskered muzzle, a dark nose */
+  E(15,8,7,7,B);E(14,7,6,6,Bl);E(16,9,6,6,B);for(const ex of[10,18]){E(ex,2,2,1.6,Bd);P(ex,2,'#a07a5a')}
+  E(19,10,5,3.4,C);E(20,11,4,2.4,Cd);E(23,9,1.6,1.2,'#1e1620');P(23,8,'#7a6a6a');R(19,13,4,1,Bd);
+  E(17,6,1.5,1.5,'#1e1620');P(17,5,'#ffffff');R(15,4,4,1,Bd);
+  for(const[a,b,c,d]of[[20,10,26,8],[20,11,26,12],[19,12,25,14]])L(a,b,c,d,'#f4ecdc');
+  R(11,14,8,3,B);R(13,14,4,3,C)}
+function byRaccoon(k,f){const{R,P,E,L}=k,G='#8a8a96',Gd='#6a6a76',Gdd='#4e4e5a',Gl='#a8a8b4',W='#ecebf0',M='#26222a';
+  /* the big bushy tail curving up behind, ringed black and grey */
+  for(let i=0;i<=16;i++){const u=i/16,x=9-u*6.5,y=41-u*13+u*u*2,rr=2.4+Math.sin(u*Math.PI)*.7-(u>.92?.7:0);E(x,y,rr,rr,u>.9?M:(i>>1)%2?M:Gl)}
+  /* legs with black paws */
+  for(const[lx,s]of[[9,-1],[17,1]]){R(lx,37,5,6,G);R(lx,37,2,6,Gl);R(lx+3,37,2,6,Gd);R(lx+s,43,7,3,M);R(lx+s,43,7,1,'#4a4450')}
+  /* the round body, paler down the front */
+  E(15,30,8,10,G);E(14,29,7,9,Gl);E(16,31,7,9,G);E(17,32,5,8,Gd);E(15,30,5,8,'#c4c4cc');E(16,31,4,7,'#b0b0ba');
+  /* the head: tall pointed ears, the black mask over the eyes with white above and below, a pointed snout with a black nose */
+  for(const ex of[7,21]){for(let j=0;j<6;j++){const w=Math.floor(j/2);R(ex-w,j,2*w+2,1,j<1?M:G)}R(ex,2,2,3,M)}
+  E(15,10,8,7,G);E(14,9,7,6,Gl);E(16,11,7,6,G);R(9,7,14,2,W);R(8,9,16,3,M);R(19,9,2,3,M);E(11,10,2,1.6,'#3a3640');
+  E(17,10,1.6,1.6,'#f2e8c0');P(17,10,'#1e1620');P(18,9,'#ffffff');E(11,10,1.2,1.2,'#f2e8c0');P(11,10,'#1e1620');
+  R(19,12,6,3,W);R(22,11,4,3,W);R(25,12,2,2,M);P(25,11,'#5a5460');R(10,13,8,3,W);R(19,15,5,1,Gd);
+  R(11,17,9,3,G);R(13,17,5,3,'#c4c4cc')}
+const BYDRAW={gator:byGator,turtle:byTurtle,frog:byFrog,otter:byOtter,raccoon:byRaccoon};
+const BYTOP={gator(k){const{E,R,P}=k;for(const ex of[22,28]){E(ex,7,2.6,2.6,'#3a5f26');E(ex,7,2,2,'#e8c030');R(ex,6,1,3,'#1e1620');P(ex-1,6,'#fff4b0')}},
+  frog(k){const{E,R,P}=k;for(const ex of[4,20]){E(ex,5,3.5,3.5,'#5aaa3a');E(ex-.5,4.5,3,3,'#82c85a');E(ex,5,2.2,2.2,'#e8b828');R(ex-1,5,3,1,'#1e1620');P(ex-1,4,'#fff4b0')}}};
+
+/* ---- the instruments: drawn at their place on a player (where the rig says the mouth and the chest are), or lying down on a
+   lily pad. Each returns where the paws grip it. f: 0 or 1, the beat (a strum up or down, the mallet up or down). ---- */
+const BRASS=['#f6d86a','#e8b830','#c08a1e','#8a5c12'];
+function byBrassTube(k,pts,th=2){const[Bl,B,Bd]=BRASS;for(let i=0;i<pts.length-1;i++){const[a,b]=pts[i],[c,d]=pts[i+1];k.L(a,b,c,d,B,th);k.L(a,b-1,c,d-1,Bl,1)}}
+function byInstr(k,id,o,f=0){const{R,P,E,L}=k,[Bl,B,Bd,Bdd]=BRASS;
+  if(id==='trumpet'){const[mx,my]=o.mouth;   /* from the lips out to our right, tilted a little down, the bell flaring */
+    const tilt=f?1:0;R(mx,my,2,1,'#c8ccd4');byBrassTube(k,[[mx+2,my],[mx+13,my+2+tilt]],2);
+    R(mx+5,my+2,6,3,B);R(mx+5,my+2,6,1,Bl);R(mx+5,my+4,6,1,Bd);for(const v of[6,8,10])R(mx+v,my-1,1,3,'#c8ccd4');
+    for(let j=-2;j<=3;j++){const w=Math.abs(j)<=1?3:2;R(mx+13,my+1+tilt+j,w,1,j<0?Bl:j>1?Bd:B)}R(mx+16,my-1+tilt,1,6,Bdd);P(mx+15,my+tilt,'#fff4c0');
+    return[[mx+6,my+3],[mx+10,my+3]]}
+  if(id==='sax'){const[mx,my]=o.mouth,[cx,cy]=o.chest,top=[mx+6,my+4],bot=[mx+8,Math.max(cy+8,my+20)];   /* the mouthpiece in the lips pointing back at the player, the neck curving forward and down into the body out in front, keys down its front, the bell turned up at the bottom */
+    R(mx-1,my,3,1,'#2a2228');P(mx+2,my,'#c8ccd4');L(mx+3,my,mx+5,my+1,B,1);L(mx+5,my+1,top[0],top[1],B,2);P(mx+4,my,Bl);
+    for(let y=top[1];y<=bot[1];y++){const u=(y-top[1])/Math.max(1,bot[1]-top[1]),w=2+Math.floor(u*2.5),x0=Math.round(top[0]+u*(bot[0]-top[0]));R(x0,y,w,1,B);P(x0,y,Bl);P(x0+w-1,y,Bd)}
+    E(bot[0]+3,bot[1]+1,4,2.5,B);E(bot[0]+3,bot[1]+2,3,1.5,Bd);for(let j=0;j<7;j++){const x=bot[0]+5+Math.round(j*.3),y=bot[1]-j;R(x,y,3+Math.floor(j/3),1,B);P(x,y,Bl)}
+    R(bot[0]+4,bot[1]-7,6,1,Bl);R(bot[0]+5,bot[1]-8,5,1,Bdd);
+    for(let y=top[1]+3;y<bot[1]-1;y+=3){const u=(y-top[1])/Math.max(1,bot[1]-top[1]);P(Math.round(top[0]+u*(bot[0]-top[0])),y,'#d8dce4')}
+    return[[top[0],top[1]+5],[bot[0],bot[1]-4]]}
+  if(id==='tuba'){const[mx,my]=o.mouth,[cx,cy]=o.chest,bodyY=cy+3,bx=Math.round(o.headL)-2,top=o.headTop-4;
+    /* the bell: a wide cone rising behind the shoulder on the far side of the head, its dark mouth open to the sky, a rim band round it */
+    if(o.layer==='back'){const y0=top+3;for(let y=y0;y<bodyY+2;y++){const u=(y-y0)/Math.max(1,bodyY+2-y0),w=Math.max(2,Math.round(6.5-Math.sqrt(u)*4.5));R(bx-w,y,2*w,1,B);P(bx-w,y,Bl);P(bx-w+1,y,Bl);P(bx+w-1,y,Bd);P(bx+w-2,y,Bd)}
+      R(bx-7,y0,14,2,B);R(bx-7,y0,14,1,Bl);E(bx,y0-1,7,2,B);E(bx,y0-1,6,1.4,Bdd);E(bx,y0-1,4,1,'#5a3c10');R(bx-7,y0+3,14,1,Bd);R(bx-6,y0+4,12,1,Bl);
+      L(bx,bodyY+2,cx-3,bodyY+5,B,3);return null}
+    /* in front: the coiled body seen side on (a fat ring of tubing round a darker middle), the valve block with its three silver
+       buttons, the bottom bow, and the mouthpipe curving up to the lips */
+    const rx=o.small?6:8,ry=o.small?5:7,X=cx-1,Y=bodyY+3;
+    E(X,Y,rx,ry,Bd);E(X,Y,rx-1,ry-1,B);E(X-1,Y-1,rx-2,ry-2,Bl);E(X,Y,rx-2,ry-2,B);E(X,Y,rx-3,ry-3,Bd);E(X,Y,rx-4,ry-4,Bdd);E(X,Y,rx-5,ry-5,B);E(X-1,Y-1,Math.max(1,rx-6),Math.max(1,ry-6),Bl);
+    P(X-rx+2,Y-2,'#fff4c0');P(X-rx+2,Y-1,'#f8e490');
+    const vx=X+rx-3,vy=Y-ry+1;R(vx-1,vy,6,5,B);R(vx-1,vy,6,1,Bl);R(vx+4,vy,1,5,Bd);for(const v of[0,2,4])R(vx-1+v,vy-2,1,2,'#9aa0ac'),P(vx-1+v,vy-3,'#e8ecf2');
+    L(vx+1,vy,mx+1,my+2,B,2);R(mx-1,my,3,2,'#c8ccd4');P(mx-1,my,'#ffffff');
+    return[[vx+1,vy+1],[X-rx+1,Y+1]]}
+  if(id==='banjo'){const[cx,cy]=o.chest,px=cx+4,py=cy+5,hx=px-17,hy=py-12;   /* the pot at the hip, the neck up across the chest to our left */
+    L(px,py,hx,hy,'#7a4a22',2);L(px,py-1,hx,hy-1,'#9a6634',1);for(let s=0;s<5;s++){const u=.2+s*.18;P(Math.round(px+(hx-px)*u),Math.round(py+(hy-py)*u)-1,'#d8d2c0')}
+    R(hx-3,hy-2,4,4,'#b07a42');R(hx-3,hy-2,4,1,'#c8945a');P(hx-4,hy-2,'#e8e4d8');P(hx-4,hy+1,'#e8e4d8');P(hx-1,hy-3,'#e8e4d8');P(hx+1,hy-3,'#e8e4d8');
+    E(px,py,7,7,'#8a5a2a');E(px,py,6,6,'#b8bcc6');E(px,py,5,5,'#f2ecdc');E(px-1,py-1,3,3,'#fbf8ee');for(let a=0;a<14;a++)P(Math.round(px+Math.cos(a*.449)*7),Math.round(py+Math.sin(a*.449)*7),'#8a8e98');
+    R(px-1,py+1,3,1,'#8a5a2a');L(px,py+1,hx,hy,'#e8e0cc');   /* the bridge and the strings */
+    return[[px+3+(f?1:0),py+1+(f?2:0)],[hx+6,hy+4]]}
+  /* the bass drum: a deep red shell with gold hoops, a cream head with a gold fleur-de-lis, a little brass cymbal on a post at the top */
+  const[cx,cy]=o.chest,dx=cx,dy=cy+5,r=o.small?7:8;
+  E(dx,dy,r+1,r+1,'#8a2228');E(dx,dy,r,r,'#c83a40');E(dx,dy,r-2,r-2,'#f4efe2');E(dx-1,dy-1,r-4,r-4,'#fbf8ee');
+  for(let a=0;a<8;a++)P(Math.round(dx+Math.cos(a*.785)*(r-.5)),Math.round(dy+Math.sin(a*.785)*(r-.5)),'#f2c14e');
+  byFleur(k,dx,dy,'#d8a830');
+  const px=dx+r-3;R(px,dy-r-3,1,3,'#6a6a76');E(px,dy-r-4,3.5,1,f?'#f6e080':'#d8b840');P(px,dy-r-5,'#8a6a20');
+  const up=f?0:3,hx=dx+r-1,hy=dy-3-up,gx=dx+r+3,gy=dy+3;L(gx,gy,hx,hy,'#8a5a32');E(hx,hy,1.6,1.6,'#e8dcc4');
+  return[[gx,gy],[dx-r+2,dy-r+1]]}
+/* the fleur-de-lis, New Orleans' own sign, about 7 px */
+function byFleur(k,x,y,c){const{R,P}=k;R(x,y-3,1,6,c);P(x,y-4,c);R(x-1,y-2,3,2,c);P(x-2,y-2,c);P(x-3,y-1,c);P(x-3,y,c);P(x+2,y-2,c);P(x+3,y-1,c);P(x+3,y,c);R(x-2,y+1,5,1,c);P(x-1,y+3,c);P(x+1,y+3,c)}
+
+/* ---- the newsboy cap: a soft round crown in eight panels with a button on top and a short brim, turned to our right ---- */
+function byCap(k,cx,by,w,c,o={}){const{R,P,E}=k,cl=shade(c,.22),cd=shade(c,-.22),cdd=shade(c,-.42);const hw=w/2;
+  E(cx,by-2,hw,3.2,c);E(cx-1,by-3,hw-1.5,2.4,cl);R(cx-hw+1,by-1,w-1,2,cd);R(cx-hw+2,by,w-3,1,cdd);
+  for(const s of[-.45,0,.45])P(Math.round(cx+s*hw),by-2,cd);R(cx-1,by-6,2,1,cd);P(cx,by-6,cl);
+  if(!o.flat){R(cx+hw-2,by,5,2,cdd);R(cx+hw-1,by,4,1,cd)}else R(cx-hw+1,by+1,w-1,1,cdd)}
+
+/* ---- a band member: the animal, its instrument (or none), its arms, its cap (or none). f: the beat. Returns a canvas with room
+   round the animal, and .foot, the middle of the feet in the canvas; .geo, where the instrument and cap ended up ---- */
+const BYBOX={w:70,h:88};
+function byMember(ai,ii,ci,f=0,o={}){const key='bym'+ai+'.'+ii+'.'+ci+'.'+f+(o.noOl?'n':'');if(SPR[key])return SPR[key];
+  const A=BYAN[ai].id,Rg=BYRIG[A],k=byKit(BYBOX.w,BYBOX.h),ox=Math.round((BYBOX.w-Rg.w)/2)-2,oy=BYBOX.h-Rg.h-1,bob=f?1:0;
+  const small=A==='frog',at0=([x,y])=>[x+ox,y+oy+bob],io=ii!=null?{mouth:at0(Rg.mouth),chest:at0(Rg.chest),headTop:oy+bob+Math.min(Rg.cap[1],6),headL:ox+Rg.cap[0]-Rg.cap[2]/2-1,small}:null;
+  if(ii!=null&&BYIN[ii].id==='tuba'){const bk=byKit(BYBOX.w,BYBOX.h);byInstr(bk,'tuba',{...io,layer:'back'},f);byOutline(bk.c);k.x.drawImage(bk.c,0,0)}
+  const sub=byKit(Rg.w+2,Rg.h+2);sub.x.translate(1,1);BYDRAW[A](sub,f);sub.x.setTransform(1,0,0,1,0,0);byOutline(sub.c);
+  k.x.drawImage(sub.c,ox-1,oy+bob-1);
+  const at=at0;
+  const geo={inst:null,cap:null};
+  let grips=null;
+  if(ii!=null){const ik=byKit(BYBOX.w,BYBOX.h);grips=byInstr(ik,BYIN[ii].id,{...io,layer:'front'},f);
+    byOutline(ik.c);k.x.drawImage(ik.c,0,0);geo.inst=bbox(ik.c)}
+  /* the arms: from each shoulder to its grip on the instrument (or hanging, holding nothing) */
+  const arm=(s,g)=>{const[sx,sy]=at(s);k.L(sx,sy,g[0],g[1],Rg.armD,Rg.aw+1);k.L(sx,sy-1,g[0],g[1]-1,Rg.arm,Rg.aw);k.E(g[0],g[1],1.5,1.5,Rg.paw)};
+  const ak=byKit(BYBOX.w,BYBOX.h),AK=ak;
+  {const k0=k;const L=(a,b,c,d,col,th)=>AK.L(a,b,c,d,col,th),E=(a,b,c,d,col)=>AK.E(a,b,c,d,col);
+   const armD=(s,g)=>{const[sx,sy]=at(s);L(sx,sy,g[0],g[1],Rg.armD,Rg.aw+1);L(sx,sy-1,g[0],g[1]-1,Rg.arm,Rg.aw);E(g[0],g[1],1.6,1.6,Rg.paw)};
+   if(grips){armD(Rg.sh[1],grips[0]);armD(Rg.sh[0],grips[1])}
+   else{const[c0,c1]=[at(Rg.sh[0]),at(Rg.sh[1])],cy=at(Rg.chest)[1];armD(Rg.sh[0],[c0[0]-2,cy+7]);armD(Rg.sh[1],[c1[0]+2,cy+7])}}
+  byOutline(ak.c);k.x.drawImage(ak.c,0,0);
+  /* a little black bow tie at the collar: they're a proper band */
+  {const[nx,ny]=at(Rg.neck);const bk=byKit(BYBOX.w,BYBOX.h);bk.R(nx-3,ny-1,3,3,'#2a2430');bk.R(nx+1,ny-1,3,3,'#2a2430');bk.R(nx,ny,1,1,'#4a4252');bk.P(nx-3,ny-1,'#4a4252');k.x.drawImage(bk.c,0,0)}
+  if(ci!=null){const ck=byKit(BYBOX.w,BYBOX.h),[cx,cy]=at([Rg.cap[0],Rg.cap[1]]);byCap(ck,cx,cy,Rg.cap[2],BYCAP[ci].c);byOutline(ck.c);k.x.drawImage(ck.c,0,0);geo.cap=bbox(ck.c)}
+  if(BYTOP[A]){const tk=byKit(Rg.w+2,Rg.h+2);tk.x.translate(1,1);BYTOP[A](tk);tk.x.setTransform(1,0,0,1,0,0);byOutline(tk.c);k.x.drawImage(tk.c,ox-1,oy+bob-1)}
+  const out=k.c;
+  /* the animal's own outline goes round the whole figure last, so arms and instruments read against the body */
+  out.foot=[ox+Math.round(Rg.w/2),BYBOX.h-1];out.geo=geo;
+  SPR[key]=out;return out}
+function bbox(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
+  for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>40){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+  return x1<0?null:[x0,y0,x1-x0+1,y1-y0+1]}
+/* ---------- Day 15's board: the bayou at dusk ----------
+   A violet sky going gold at the horizon, the moon coming up, bald cypresses hung with Spanish moss along the far bank, a Cajun
+   cabin on stilts with its lamp lit, a riverboat's lights far off downstream, and the slow brown-green river in front with five
+   big lily pads floating in a row, Pad 1 on the left. Cypress knees poke up from the water, cattails and irises line the banks,
+   and the near cypresses frame it all at both edges. Fireflies and the water's glints move on a canvas over the picture. */
+const byH=(i,s)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)};
+const BYPADX=[40,110,180,250,320],BYPADY=140,BYPADR=[25,7];   /* each pad's middle, where the feet stand, and its radii */
+const BYSKY=['#2a1f4a','#3a2758','#4e3066','#6a3a70','#8a4672','#b0566e','#d07062','#e89a62','#f2c070'];
+function paintBayouBack(pt,o={}){const{R,ell,circ,W}=pt;
+  /* the sky, in dithered bands */
+  const bh=8;BYSKY.forEach((c,i)=>R(0,i*bh,W,bh,c));R(0,BYSKY.length*bh,W,4,BYSKY[BYSKY.length-1]);
+  for(let i=1;i<BYSKY.length;i++)for(let a=0;a<W;a+=2){R(a+(i%2),i*bh-1,1,1,BYSKY[i]);R(a+1-(i%2),i*bh,1,1,BYSKY[i-1])}
+  /* stars, only up in the dark part */
+  for(let i=0;i<60;i++){const x=Math.floor(byH(i,1)*W),y=Math.floor(byH(i,2)*30);if(x>255&&x<290&&y<38)continue;R(x,y,1,1,byH(i,3)>.8?'#fff6d8':'#c8b8e8')}
+  for(const[x,y]of[[40,8],[122,5],[206,14],[344,10]]){R(x,y-1,1,3,'#fff6d8');R(x-1,y,3,1,'#fff6d8')}
+  /* the moon, a soft halo round it, a few grey seas on its face */
+  circ(272,22,15,'#5e4478');circ(272,22,13,'#76589a');circ(272,22,11,'#f6ecc8');circ(270,20,9,'#fbf4dc');
+  for(const[x,y,r]of[[268,18,2],[275,25,3],[277,17,1],[266,26,1]])circ(x,y,r,'#e2d6b0');
+  /* far cypress line: tall straight trunks with flat, layered, feathery crowns, grey-violet with distance; a lower row behind */
+  const far='#4a3a5e',far2='#56446c',far0='#3e3252';
+  R(0,58,W,14,far0);for(let x=0;x<W;x+=2)R(x,57-Math.floor(byH(x,6)*4),2,3,far0);
+  let tx=-4;for(let i=0;tx<W+8;i++){const h=18+Math.floor(byH(i,4)*22),top=70-h,cw=5+Math.floor(byH(i,5)*5);
+    R(tx,top+3,2,h-3,far);R(tx-1,66,4,4,far);   /* the trunk, flaring at the foot */
+    for(let t=0;t<3;t++){const ty=top+t*4+Math.floor(byH(i*3+t,7)*2),w=cw-t+Math.floor(byH(i*3+t,8)*3),ox=Math.floor((byH(i*3+t,9)-.5)*6);
+      R(tx+ox-w,ty,2*w+1,2,far);R(tx+ox-w+1,ty-1,2*w-1,1,far2);for(let q=-w;q<=w;q+=2)if(byH(q+i*9,t)>.5)R(tx+ox+q,ty+2,1,1,far)}
+    /* moss hanging from the lowest tier */
+    for(let q=-cw+1;q<cw;q+=3){const len=2+Math.floor(byH(q+i*7,11)*5);R(tx+q,top+10,1,len,'#6a6080')}
+    tx+=8+Math.floor(byH(i,12)*10)}
+  /* the cabin on stilts, far upstream: tin roof, a porch, a lit window, a lamp, its stilts down into the water */
+  {const cx=150,cy=50;R(cx,cy+6,26,12,'#5a3e34');R(cx,cy+6,26,1,'#6e4c3e');for(let i=0;i<26;i+=3)R(cx+i,cy+7,1,11,'#4a3028');
+   for(let j=0;j<7;j++)R(cx-3+j,cy+j,32-2*j,1,j<2?'#8a8a9a':'#6e6e80');R(cx-3,cy+6,32,1,'#5a5a6a');   /* the tin roof's slope */
+   R(cx+4,cy+9,6,5,'#f8c858');R(cx+4,cy+9,6,1,'#fff0a0');R(cx+6,cy+9,1,5,'#5a3e34');R(cx+4,cy+11,6,1,'#5a3e34');   /* a lit window with a cross bar */
+   R(cx+16,cy+10,5,8,'#3a2620');P_(R,cx+19,cy+14,'#c8a050');   /* the door */
+   R(cx-4,cy+18,34,2,'#4a3028');for(const sx of[-3,4,12,20,28])R(cx+sx,cy+20,2,6,'#3a2620');   /* porch deck and stilts */
+   R(cx+28,cy+10,1,8,'#3a2620');R(cx+27,cy+9,3,2,'#f2c14e');R(cx+28,cy+8,1,1,'#fff0a0');   /* a lantern on a post */
+   R(cx+30,cy+19,10,1,'#4a3028');R(cx+39,cy+19,1,6,'#3a2620')}   /* a little dock */
+  /* the riverboat, far off downstream on the right: white decks, a red paddle-wheel, two tall stacks, lights in every window */
+  if(!o.noBoat){const bx=228,by=62;R(bx,by,30,4,'#e8e0d0');R(bx+3,by-4,22,4,'#f2ece0');R(bx+7,by-7,12,3,'#f6f2e8');R(bx-2,by+4,34,2,'#8a5a4a');
+   for(let i=0;i<9;i++)R(bx+2+i*3,by+1,1,1,'#f8c858');for(let i=0;i<6;i++)R(bx+5+i*3,by-3,1,1,'#f8c858');
+   R(bx+9,by-14,2,7,'#2a2030');R(bx+15,by-14,2,7,'#2a2030');R(bx+8,by-15,4,1,'#2a2030');R(bx+14,by-15,4,1,'#2a2030');R(bx+9,by-16,1,1,'#f2c14e');R(bx+16,by-16,1,1,'#f2c14e');
+   ell(bx+31,by+2,3,4,'#a83a3a');R(bx+31,by-1,1,7,'#e8e0d0')}
+  /* the water: dark green-brown, lighter where the sky shines in it, ripple lines across */
+  const WT=72;const wc=['#3a3e4a','#34404a','#2e4246','#2a443e','#264236','#22402f','#1e3a2a','#1a3426'];
+  wc.forEach((c,i)=>R(0,WT+i*13,W,13,c));for(let i=1;i<wc.length;i++)for(let a=0;a<W;a+=2)R(a+(i%2),WT+i*13-1,1,1,wc[i]);
+  /* the sky's warm glow and the moon's path in the water */
+  for(let y=WT;y<WT+20;y+=2)R(0,y,W,1,y<WT+6?'#6a4a5e':'rgba(240,160,100,.12)');
+  for(let y=WT+2;y<160;y+=3){const w=Math.max(1,8-Math.floor((y-WT)/10)),o=Math.floor(byH(y,8)*5)-2;R(272-w+o,y,w*2,1,y%2?'#c8b890':'#9a9070')}
+  /* reflections of the cabin's lamp and window */
+  for(let y=WT+1;y<WT+16;y+=2){R(154+Math.floor(byH(y,9)*3)-1,y,4,1,'#b89048');R(178,y,1,1,'#b89048')}
+  /* ripple lines: short pale strokes across the river */
+  for(let i=0;i<90;i++){const x=Math.floor(byH(i,10)*W),y=WT+4+Math.floor(byH(i,11)*92),w=3+Math.floor(byH(i,12)*8);R(x,y,w,1,y<110?'#4e5a60':'#355446')}
+  /* far bank cattails and the near bank: mud and grass at both edges */
+  for(let x=0;x<W;x+=4){if(x>140&&x<196)continue;const h=3+Math.floor(byH(x,13)*5);R(x,WT-h+1,1,h,'#3a3448');if(byH(x,14)>.6)R(x,WT-h-1,1,2,'#5a3a2a')}
+  /* cypress knees: little brown cones poking up out of the water */
+  for(const[x,y,h]of[[8,108,5],[16,112,4],[74,96,4],[144,100,3],[214,94,3],[284,98,4],[350,110,5],[340,114,3],[206,160,4],[140,162,3],[72,160,4],[282,162,3]]){
+    for(let j=0;j<h;j++){const w=Math.max(1,Math.floor((j+1)/2));R(x-w+1,y-h+j,2*w,1,j<1?'#8a6a4a':'#6a4a32')}R(x-2,y,6,1,'#4e6a56')}
+  /* a pirogue tied by the left bank, and a little turtle on a log by the right */
+  {const x=75,y=84;ell(x,y,10,2,'#6a4026');R(x-9,y-2,18,1,'#9a6034');R(x-7,y-1,14,1,'#4a2a18');R(x-3,y-3,1,1,'#7a5a3a');R(x+3,y-3,1,1,'#7a5a3a');R(x-14,y-6,1,7,'#5a3e2e');R(x-13,y-5,4,1,'#c8b89a')}   /* a pirogue, tied to a stake */
+  {const x=279,y=88;R(x,y,16,3,'#5a3e2e');R(x,y,16,1,'#7a5a42');R(x+15,y,2,3,'#4a3226');R(x+4,y-2,5,2,'#6a7a3a');R(x+5,y-3,3,1,'#8a9a4a');R(x+9,y-1,2,1,'#8aa060');R(x-1,y+3,19,1,'#3e5a48')}   /* a little turtle sunning on a log */
+  /* small lily pads dotted about the open water */
+  for(const[x,y,r]of[[110,96,3],[250,98,3],[196,90,2]]){ell(x,y,r,Math.max(1,Math.round(r/3)),'#3e7a36');R(x,y,Math.max(1,r-1),1,'#2a4a30');R(x-r+1,y-1,r,1,'#4e9044')}
+}
+/* the near trees at the edges, the banks' cattails and irises, the five lily pads and the small pads in front */
+function paintBayouFront(pt,o={}){const{R,ell,circ,W}=pt;
+  /* the near cypresses framing the picture: a wide fluted trunk at each edge flaring into the water, a big feathery crown across
+     the top corner, long grey Spanish moss hanging from it */
+  const trunk=(dir)=>{const edge=dir>0?0:W;
+    for(let y=0;y<150;y++){const w=11+Math.floor(y/30)+(y>108?Math.floor(((y-108)/4)**1.5):0),x0=dir>0?0:W-w;R(x0,y,w,1,'#5e4230');
+      const inner=dir>0?x0+w-2:x0;R(inner,y,2,1,'#3e2a20');for(let f=3;f<w-2;f+=4)R(dir>0?x0+f:x0+w-1-f,y,1,1,'#4a3226');if(y%7===3)R(dir>0?x0+w-5:x0+3,y,2,1,'#7a5a42')}
+    for(let i=0;i<18;i++){const y=150+Math.floor(i/6);}
+    R(dir>0?0:W-34,149,34,2,'#22382a');
+    /* a big crown across the corner: layered clumps of needles, dark under, bright on top */
+    const cl=[[4,6,16,6],[16,3,14,5],[30,9,15,5],[44,4,12,4],[56,10,11,4],[8,14,13,4],[24,17,12,4],[40,15,10,4]];
+    for(const[ox,oy,rx,ry]of cl){const cx=dir>0?ox:W-ox;ell(cx,oy+1,rx,ry,'#1e3a20');ell(cx-dir,oy,rx-2,ry-1,'#2e4e28');ell(cx-dir*2,oy-1,rx-5,Math.max(1,ry-3),'#40663a');
+      for(let q=-rx+2;q<rx-1;q+=3)R(cx+q,oy+ry,1,2,'#1e3a20')}
+    /* branches out to the crown, half hidden */
+    for(let i=0;i<40;i++){const bx=dir>0?10+i:W-11-i;R(bx,20+Math.floor(i*.15),1,2,'#4a3226')}
+    /* Spanish moss: long grey-green strands in clumps from the crown's underside */
+    for(let i=0;i<16;i++){const ox=4+i*3.6+Math.floor(byH(i,17)*2),mx=Math.round(dir>0?ox:W-ox),my=14+Math.floor(byH(i,18)*8)+(ox>36?2:0),len=10+Math.floor(byH(i+dir,16)*20);
+      for(let j=0;j<len;j++)R(mx+(Math.floor(j/5)%2?1:0)*dir,my+j,1,1,j%4===3?'#7e8c78':'#a4b09c');if(len>16){R(mx+dir*2,my+len-9,1,7,'#8e9a88');R(mx-dir,my+len-6,1,4,'#8e9a88')}}};
+  trunk(1);trunk(-1);
+  /* cattails and irises on the near banks, by the trunks */
+  const cattail=(x,y,h)=>{R(x,y-h,1,h,'#4e6a32');R(x,y-h-1,2,5,'#7a4a2a');R(x+1,y-h-1,1,4,'#5a3420');R(x,y-h-2,1,1,'#4e6a32')};
+  for(const[x,h]of[[14,22],[18,16],[22,26],[344,24],[338,18],[334,14]])cattail(x,166,h);
+  const iris=(x,y)=>{R(x,y,1,8,'#4e7a3a');R(x-1,y-2,3,2,'#8a5ac8');R(x-2,y-1,1,1,'#6a3aa8');R(x+2,y-1,1,1,'#6a3aa8');R(x,y-3,1,1,'#b08ae0');R(x,y-1,1,1,'#f2c14e')};
+  iris(26,152);iris(30,156);iris(330,152);
+  /* the five lily pads: deep green with lighter veins, a notch toward us, a flower or a bud on some, ripples round each */
+  if(!o.noPads)BYPADX.forEach((x,k)=>byPadPaint(pt,x,BYPADY,k));
+  /* small lily pads dotted about the open water */
+  for(const[x,y,r]of[[76,120,4],[146,118,3],[214,124,4],[286,116,3],[148,158,5],[216,160,4],[78,162,4],[286,160,5]]){ell(x,y,r,Math.max(1,Math.round(r/3)),'#3e7a36');R(x,y,Math.max(1,r-1),1,'#2a4a30');R(x-r+1,y-1,r,1,'#4e9044')}
+}
+/* one big lily pad, its middle at x,y; k picks the flower beside it */
+function byPadPaint(pt,x,y,k){const{R,ell}=pt,[rx,ry]=BYPADR;
+    ell(x,y+3,rx+3,ry+1,'#1a3020');   /* its shadow on the water */
+    ell(x,y,rx,ry,'#3e8a3a');ell(x-2,y-1,rx-3,ry-2,'#4e9e44');
+    for(let a=0;a<10;a++){const ang=a/10*Math.PI*2;const ex=Math.round(x+Math.cos(ang)*(rx-3)),ey=Math.round(y+Math.sin(ang)*(ry-1));const n=Math.max(Math.abs(ex-x),Math.abs(ey-y));for(let s=1;s<n;s+=2)R(Math.round(x+(ex-x)*s/n),Math.round(y+(ey-y)*s/n),1,1,'#62ae52')}
+    for(let j=0;j<ry;j++)R(x+2+Math.floor(j*1.2),y+j,Math.max(1,6-j),1,'#2a4a30');   /* the notch, cut in toward us */
+    for(let i=-rx;i<=rx;i+=2){const yy=y+Math.round(ry*Math.sqrt(Math.max(0,1-(i*i)/(rx*rx))));R(x+i,yy,2,1,'#2e6a2e')}   /* its rim */
+    ell(x,y+ry+3,rx+6,1,'#3e5a48');R(x-rx-8,y+2,4,1,'#4e6a58');R(x+rx+5,y+4,5,1,'#4e6a58');
+    /* a water lily blooms beside some pads */
+    if(k===0||k===2||k===4){const fx=x+(k===2?-rx-4:rx+3),fy=y+4;ell(fx,fy+1,4,1,'#3e8a3a');R(fx-2,fy-2,5,2,'#f2d8e8');R(fx-1,fy-3,3,1,'#fbe8f2');R(fx-3,fy-1,1,1,'#e0a8c8');R(fx+3,fy-1,1,1,'#e0a8c8');R(fx,fy-2,1,1,'#f2c14e')}
+    if(k===1||k===3){const fx=x-rx-2,fy=y+5;ell(fx,fy,3,1,'#3e8a3a');R(fx,fy-3,1,3,'#4e7a3a');R(fx-1,fy-5,2,2,'#e8a8c8')}}
+function paintBayou(pt){paintBayouBack(pt);paintBayouFront(pt)}
+const P_=(R,x,y,c)=>R(x,y,1,1,c);
+SCENE.bayou=()=>{const pt=painter();paintBayou(pt);pt.flush();startBayou()};
+
+/* ---- on a canvas over the picture: fireflies blinking and drifting over the water, glints sliding on the ripples ---- */
+const BYFX={raf:0,cv:null};
+function byFireflies(R,t,n=26){for(let i=0;i<n;i++){const ph=byH(i,20)*6.28,sp=.3+byH(i,21)*.5,x=Math.round(20+byH(i,22)*320+Math.sin(t*sp+ph)*14),y=Math.round(14+byH(i,23)*74+Math.sin(t*sp*1.3+ph*2)*7);
+  const glow=Math.max(0,Math.sin(t*(1.2+byH(i,24))+ph*3));if(glow<.25)continue;
+  if(glow>.7){R(x-1,y,3,1,'rgba(240,250,140,.35)');R(x,y-1,1,3,'rgba(240,250,140,.35)')}R(x,y,1,1,glow>.5?'#f8ff9a':'#c8d860')}}
+function byGlints(R,t){for(let i=0;i<14;i++){const y=78+Math.floor(byH(i,30)*78);if(BYPADX.some(px=>Math.abs(y-BYPADY)<11&&Math.abs(((byH(i,31)*360+t*6*(i%2?1:-1))%360+360)%360-px)<34))continue;
+  const x=Math.round(((byH(i,31)*360+t*6*(i%2?1:-1))%360+360)%360),a=.5+.5*Math.sin(t*2+i);if(x<14||x>346)continue;R(x,y,2+Math.round(a*2),1,`rgba(200,220,210,${(.15+a*.25).toFixed(2)})`)}}
+function stopBayou(){cancelAnimationFrame(BYFX.raf);BYFX.raf=0;if(BYFX.cv){BYFX.cv.remove();BYFX.cv=null}}
+function startBayou(){stopBayou();const cv=document.createElement('canvas');cv.className='hsnow';cv.width=360;cv.height=170;$('bg').after(cv);BYFX.cv=cv;
+  const x=cv.getContext('2d'),R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},draw=t=>{x.clearRect(0,0,360,170);byGlints(R,t);byFireflies(R,t)};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw(3);return}
+  let last=0;const loop=now=>{BYFX.raf=requestAnimationFrame(loop);if(now-last<33)return;last=now;draw(now/1000)};BYFX.raf=requestAnimationFrame(loop)}
+/* ---- Day 15's pieces: the tray's pictures, and an instrument or a cap resting on a lily pad with no one on it ---- */
+function byCrop(c){const b=bbox(c);if(!b)return c;const o=document.createElement('canvas');o.width=b[2];o.height=b[3];o.getContext('2d').drawImage(c,-b[0],-b[1]);return o}
+/* an instrument on its own (the tray's picture, and lying on an empty pad): each drawn for itself, upright or side on, at the same
+   pixel size as the band, so every picture in the tray has the same chunkiness */
+function byInstrIcon(k,id){const{R,P,E,L}=k,[Bl,B,Bd,Bdd]=BRASS,Ag='#d8dce4',Agd='#9aa0ac';
+  if(id==='tuba'){   /* upright: the big bell opening up top, the bell tube down into the round coil, four valves on the side, the mouthpiece */
+    for(let y=4;y<16;y++){const w=Math.round(4+(15-y)*.45);R(10-w,y,2*w,1,B);P(10-w,y,Bl);P(10-w+1,y,Bl);P(10+w-1,y,Bd)}
+    E(10,3,10,2.5,B);E(10,2,9,1.6,Bdd);E(10,2,7,1,'#5a3c10');R(1,4,19,1,Bd);P(2,3,Bl);P(18,3,Bl);
+    E(10,23,9,8,B);E(9,22,8,7,Bl);E(10,23,8,7,B);E(11,25,7,5,Bd);E(10,23,4,3,Bdd);E(10,22,3,2,B);E(7,19,2,1.5,'#f8e490');
+    R(15,13,6,6,B);R(15,13,6,1,Bl);for(const v of[15,17,19])R(v,12,2,1,Ag),P(v,11,'#ffffff');R(17,14,1,5,Bd);R(19,14,1,5,Bd);R(15,19,6,1,Bd);
+    L(15,15,5,13,B,2);L(5,13,2,10,B,2);R(0,9,3,2,Ag);P(0,9,'#ffffff');return}
+  if(id==='trumpet'){   /* side on: mouthpiece, leadpipe, three valves with their buttons, the slide below, the flaring bell */
+    R(0,6,3,2,Ag);P(0,6,'#ffffff');R(3,6,17,2,B);R(3,6,17,1,Bl);
+    R(8,10,13,2,B);R(8,11,13,1,Bd);R(6,7,2,4,B);R(21,7,2,5,B);P(6,7,Bl);
+    R(10,4,8,8,B);R(10,4,8,1,Bl);R(10,11,8,1,Bd);for(const v of[10,13,16])R(v+1,1,1,3,Agd),R(v,0,2,1,Ag),P(v,0,'#ffffff'),R(v+2,5,1,6,Bd);
+    for(let x=18;x<32;x++){const u=(x-18)/13,h=Math.round(1+u*u*5);R(x,7-h,1,2*h,B);P(x,7-h,Bl);P(x,7+h-1,Bd)}R(31,1,1,12,Bdd);R(30,2,1,10,'#5a3c10');P(29,3,'#fff4c0');return}
+  if(id==='sax'){   /* the mouthpiece pointing back toward the player, the neck curving into the body, keys down the front, the bell turned up */
+    R(0,2,3,2,'#2a2228');P(0,2,'#4a4250');R(3,2,1,2,Ag);L(4,3,8,4,B,2);L(8,4,10,7,B,2);P(5,2,Bl);R(6,5,2,1,Ag);
+    for(let y=7;y<27;y++){const w=3+Math.floor((y-7)/8),x0=9+Math.round((y-7)*.12);R(x0,y,w,1,B);P(x0,y,Bl);P(x0+w-1,y,Bd)}
+    E(14,28,5,3.4,B);E(14,29,4,2.4,Bd);E(13,28,2,1.4,Bl);
+    for(let j=0;j<10;j++){const w=3+Math.floor(j/3),x0=16+Math.round(j*.15);R(x0,28-j,w,1,B);P(x0,28-j,Bl);P(x0+w-1,28-j,Bd)}
+    R(15,17,8,2,B);R(15,17,8,1,Bl);R(16,16,6,1,Bdd);R(17,18,4,1,'#5a3c10');
+    for(const y of[10,13,16,19,22])P(10+Math.round((y-7)*.12),y,'#c8ccd4');for(const y of[11,17,23])P(11+Math.round((y-7)*.12),y,Bdd);P(9,7,'#c8ccd4');return}
+  if(id==='banjo'){   /* upright: the round pot with its resonator and brackets, the long neck with frets, the fifth-string peg, the headstock */
+    R(6,4,4,19,'#8a5428');R(6,4,1,19,'#a8703c');R(9,4,1,19,'#6a3e1c');for(let y=6;y<22;y+=3)R(6,y,4,1,'#d8d2c0');R(7,4,2,19,'#e8e0cc');R(8,4,1,19,'#8a5428');
+    R(5,0,6,5,'#b07a42');R(5,0,6,1,'#c8945a');for(const[x,y]of[[4,1],[4,3],[11,1],[11,3]])P(x,y,'#e8e4d8');P(10,13,'#e8e4d8');P(11,13,'#e8e4d8');
+    E(8,28,8,8,'#7a4a22');E(8,28,7,7,'#b8bcc6');for(let a=0;a<16;a++)P(Math.round(8+Math.cos(a*.39)*7),Math.round(28+Math.sin(a*.39)*7),'#6a6e78');E(8,28,6,6,'#f2ecdc');E(7,27,3,3,'#fbf8ee');
+    R(5,29,6,1,'#8a5a2a');R(7,23,2,12,'#e8e0cc');R(6,33,4,2,'#9aa0ac');return}
+  /* the bass drum, face on, with its cymbal on a post and the mallet leaning against it */
+  const dx=12,dy=15,r=10;E(dx,dy,r+1,r+1,'#8a2228');E(dx,dy,r,r,'#c83a40');E(dx,dy,r-2,r-2,'#f4efe2');E(dx-1,dy-1,r-4,r-4,'#fbf8ee');
+  for(let a=0;a<10;a++)P(Math.round(dx+Math.cos(a*.628)*(r-.5)),Math.round(dy+Math.sin(a*.628)*(r-.5)),'#f2c14e');byFleur(k,dx,dy,'#d8a830');
+  R(dx+6,2,1,4,'#6a6a76');E(dx+6,2,4.5,1,'#d8b840');R(dx+3,1,7,1,'#f6e080');P(dx+6,0,'#8a6a20');
+  L(dx+r+4,dy+11,dx+r+1,dy-3,'#8a5a32');E(dx+r+1,dy-4,1.8,1.8,'#e8dcc4')}
+const byInstrCv=ii=>spr('byic2'+ii,()=>{const k=byKit(40,40);k.x.translate(2,2);byInstrIcon(k,BYIN[ii].id);k.x.setTransform(1,0,0,1,0,0);byOutline(k.c);return byCrop(k.c)});
+const byCapCv=ci=>spr('bycc'+ci,()=>{const k=byKit(20,12);byCap(k,9,8,12,BYCAP[ci].c);byOutline(k.c);return byCrop(k.c)});
+const byAnimalCv=ai=>spr('byac'+ai,()=>byCrop(byMember(ai,null,null,0)));
+const byBig=(c,n=8)=>{const o=document.createElement('canvas');o.width=c.width*n;o.height=c.height*n;const x=o.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(c,0,0,o.width,o.height);return o.toDataURL()};
+const byAnSpr=it=>spr('byans'+it.id,()=>byBig(byAnimalCv(BYAN.indexOf(it)),6));
+const byInSpr=it=>spr('byins'+it.id,()=>byBig(byInstrCv(BYIN.indexOf(it)),6));
+const byCapSpr=it=>spr('bycaps'+it.id,()=>byBig(byCapCv(BYCAP.indexOf(it)),8));
+
+/* ---- the board: each pad's slot is its column of the picture (the ::before takes taps and drops); an animal is drawn standing on
+   its pad with its instrument and cap; an instrument or a cap put on an empty pad lies on the pad ---- */
+SPRITE.ban=byAnSpr;SPRITE.bin=byInSpr;SPRITE.bcap=byCapSpr;
+EMPTY.ban='who?';EMPTY.bin='plays?';EMPTY.bcap='cap?';
+const byPct=(x,y,w,h)=>`left:${(x/3.6).toFixed(3)}%;top:${(y/1.7).toFixed(3)}%;width:${(w/3.6).toFixed(3)}%;height:${(h/1.7).toFixed(3)}%`;
+/* where a band member's picture sits on pad k (scene pixels) */
+const byBoxAt=k=>{const c=byMember(0,null,null,0);return[BYPADX[k]-c.foot[0],BYPADY-c.foot[1]+2,BYBOX.w,BYBOX.h]};
+/* where an instrument or a cap lies on an empty pad: the instrument left of the middle, the cap to the right */
+const byRest=(kind,k,i)=>{const c=kind==='bin'?byInstrCv(i):byCapCv(i),x=BYPADX[k]+(kind==='bin'?-9:15),y=BYPADY+2;return[Math.round(x-c.width/2),y-c.height,c.width,c.height]};
+const byCv2url=c=>{if(!c.__u)c.__u=c.toDataURL();return c.__u};
+const byInner=(kind,it,k)=>{const s=S.slots[k];let src='';
+  if(kind==='ban')src=byCv2url(byMember(BYAN.indexOf(it),s.bin,s.bcap,0));
+  else if(s.ban==null)src=byCv2url(kind==='bin'?byInstrCv(BYIN.indexOf(it)):byCapCv(BYCAP.indexOf(it)));
+  return(src?`<img src="${src}" alt="">`:'')+`<span class="sr">${it.aria||it.name}</span>`};
+function byZones(k){const s=S.slots[k],[bx,by,bw,bh]=byBoxAt(k),Z={};
+  if(s.ban!=null){const m=byMember(s.ban,s.bin,s.bcap,0),b=bbox(m),Rg=BYRIG[BYAN[s.ban].id],ox=Math.round((BYBOX.w-Rg.w)/2)-2,oy=BYBOX.h-Rg.h-1;
+    Z.ban=byPct(bx,by,bw,bh);
+    const g=m.geo;
+    Z.bin=s.bin!=null&&g.inst?byPct(bx+g.inst[0],by+g.inst[1],g.inst[2],g.inst[3]):byPct(bx+ox+Rg.chest[0]-9,by+oy+Rg.chest[1]-2,18,8);
+    Z.bcap=s.bcap!=null&&g.cap?byPct(bx+g.cap[0],by+g.cap[1],g.cap[2],g.cap[3]):byPct(bx+ox+Rg.cap[0]-8,by+oy+Rg.cap[1]-12,16,8)}
+  else{const top=s.bin!=null?byRest('bin',k,s.bin)[1]:BYPADY;Z.ban=byPct(BYPADX[k]-11,Math.min(BYPADY-26,top-11),22,9);
+    for(const kind of['bin','bcap']){const v=s[kind];if(v!=null){const[x,y,w,h]=byRest(kind,k,v);Z[kind]=byPct(x,y,w,h)}else Z[kind]=byPct(BYPADX[k]+(kind==='bin'?-19:7),BYPADY-12,16,8)}}
+  return Z}
+LAYOUT.bayou=(k,z)=>{const s=S.slots[k],Z=byZones(k),put=kind=>z(k,kind).replace('<button class="zone','<button style="'+Z[kind]+'" class="zone');
+  const who=s.ban!=null?BYAN[s.ban].name:'';
+  return['ban','bin','bcap'].map(put).join('')+`<div class="badge qbadge bybadge" style="left:${(BYPADX[k]/3.6).toFixed(2)}%;top:${(158/1.7).toFixed(2)}%"><span class="bsn">${S.pz.slots[k]}</span>${who?`<b>${who}</b>`:''}</div>`};
+/* ---- the clues (s: the pads, Pad 1 first). One answer; drop any clue and there are more; a chain with no guessing ---- */
+const byAt=(s,c,v)=>s.findIndex(x=>x[c]===v);
+const BY_CLUES=[
+  {t:'The <b>alligator</b> stands on the <b>middle lily pad</b>.',f:s=>byAt(s,'ban',0)===2},
+  {t:'The <b>saxophone</b> is on a lily pad <b>at one end</b>.',f:s=>{const p=byAt(s,'bin',1);return p===0||p===4}},
+  {t:'The <b>turtle</b> wears the <b>gold cap</b>.',f:s=>byAt(s,'ban',1)===byAt(s,'bcap',2)},
+  {t:'The <b>frog</b> is <b>directly left of</b> the <b>saxophone</b>.',f:s=>byAt(s,'bin',1)===byAt(s,'ban',2)+1},
+  {t:'The <b>raccoon</b> plays the <b>banjo</b>.',f:s=>byAt(s,'ban',4)===byAt(s,'bin',4)},
+  {t:'The <b>tuba</b> is <b>directly right of</b> the <b>gold cap</b>.',f:s=>byAt(s,'bin',2)===byAt(s,'bcap',2)+1},
+  {t:'The <b>river otter</b> wears the <b>blue cap</b>.',f:s=>byAt(s,'ban',3)===byAt(s,'bcap',4)},
+  {t:'Whoever plays the <b>trumpet</b> wears the <b>green cap</b>.',f:s=>byAt(s,'bin',3)===byAt(s,'bcap',1)},
+  {t:'The <b>red cap</b> is <b>somewhere left of</b> the <b>purple cap</b>.',f:s=>byAt(s,'bcap',3)<byAt(s,'bcap',0)}];
+const BY_RULES='<b>Five lily pads</b> float in a row on the river, <b>Pad 1</b> on the <b>far left</b> to <b>Pad 5</b> on the <b>far right</b>, with one animal standing on each. Work out <b>which pad</b> each animal stands on, the <b>instrument</b> it plays and the colour of its <b>newsboy cap</b>.<ul>'+
+  '<li><b>Directly left of</b>: on the very next pad to the left, like Pad 2 directly left of Pad 3. <b>Directly right of</b>: on the very next pad to the right.</li>'+
+  '<li><b>Somewhere left of</b>: on any pad further left, right next door or further along.</li>'+
+  '<li><b>The middle lily pad</b> is Pad 3. A pad <b>at one end</b> is Pad 1 or Pad 5.</li></ul>';
+THEMES.bayou={theme:'bayou',place:'Bayou Band',tray:'Band Box',slotAttr:0,make(){return{n:5,A:[]}},
+  intro:'<p>The sun is going down over the bayou, the fireflies are coming out, and the <b>Bayou Band</b> is warming up for tonight’s big show on the riverboat! Five friends stand on five lily pads in a row on the river: the <b>alligator</b>, the <b>turtle</b>, the <b>frog</b>, the <b>river otter</b> and the <b>raccoon</b>. Work out <b>which lily pad</b> each one stands on, the <b>instrument</b> each one plays and the colour of each one’s <b>newsboy cap</b>.</p>',
+  rules:()=>BY_RULES};
+LEVELS.bayou={...LEVELS.medium,theme:'bayou',label:'Daily',daily:true};
+LOGO.bayou=()=>byAnSpr(BYAN[2]);
+function bayouPuzzle(d){const T=THEMES.bayou;
+  return{id:d.id,label:d.label,level:null,theme:'bayou',place:T.place,tray:T.tray,anchor:null,stage:0,
+    cats:[{key:'ban',label:'Animals',aria:'animal',items:BYAN},{key:'bin',label:'Instruments',aria:'instrument',items:BYIN},{key:'bcap',label:'Caps',aria:'cap',items:BYCAP}],
+    slots:BYPAD,fixed:null,sol:BY_SOL,checks:null,gen:null,tables:null,logo:LOGO.bayou(),intro:T.intro,rules:T.rules(),
+    clues:BY_CLUES.map(c=>c.t),
+    hints:{mega:['The <b>frog</b> is on <b>Pad 4</b>, and the <b>river otter</b> plays the <b>saxophone</b> on <b>Pad 5</b>.','The <b>raccoon</b> is on <b>Pad 1</b> and the <b>turtle</b> is on <b>Pad 2</b>.'],
+      mini:['The <b>saxophone</b> is at one end, and the <b>frog</b> stands right next to it on its left. Can the sax be on Pad 1?','The <b>raccoon</b> plays the banjo, so it can’t be on the saxophone’s pad. Who else could stand there?']}}}
+/* ---------- Day 15's celebration: the Bayou Band's big night ----------
+   0. On the lily pads the band strikes up, and the five pads float off down the river in a row.
+   1. Round the bend they drift up to the riverboat Bayou Belle, a 1920s masquerade in full swing on its deck; the captain calls
+      "The music's here! Hop aboard, y'all!" and the band hops up onto the deck one by one.
+   2. On board: the party on the main deck under strings of purple, green and gold lights, the band on the little stage, the guests
+      in black tie and Mardi Gras masks dancing, the moonlit bayou sliding by behind the rail.
+   3. The camera pulls back: the whole boat, lit up and paddling along, notes rising off it.
+   4. Further back: the boat small on the river under the big moon and a sky of stars, fireflies everywhere. */
+/* the riverboat, side on, bow to the right: x the stern's left edge, y the waterline. About 188 wide and 80 tall. c: the time */
+function byBoatBig(K,x,y,c,o={}){const{R,ell,circ}=K;x=Math.round(x);y=Math.round(y);
+  const Wh='#f4eee2',Wd='#d8d0c0',Wdd='#a89e8e',Rd='#b83038',Rdd='#7a1e26',Gd='#e0b040',Lt='#f8d878',Ltd='#e8b050',In='#3a2438';
+  /* the stern wheel, half under the water, turning */
+  const wx=x+13,wy=y-9,wr=16,a0=-c*2.2;
+  for(let j=-wr;j<=wr;j++){if(wy+j>y)break;const w=Math.floor(Math.sqrt(wr*wr-j*j));R(wx-w,wy+j,1,1,Rdd);R(wx+w,wy+j,1,1,Rdd)}
+  for(let s=0;s<10;s++){const a=a0+s*Math.PI/5;for(let r=2;r<=wr;r++){const px=Math.round(wx+Math.cos(a)*r),py=Math.round(wy+Math.sin(a)*r);if(py<=y)R(px,py,1,1,r>wr-3?Rd:'#8a6a4a')}
+    const bx=Math.round(wx+Math.cos(a)*(wr-1)),by=Math.round(wy+Math.sin(a)*(wr-1));if(by<=y-1)R(bx-1,by-1,3,3,Rd)}
+  circ(wx,wy,3,Rdd);R(wx-1,wy-1,2,2,Gd);
+  for(let i=0;i<7;i++){const sx=wx-12+i*4+Math.round(Math.sin(c*9+i)*1.5);R(sx,y-1-((i+Math.floor(c*8))%3),2,1,'#e8f0f0');R(sx+1,y,2,1,'#c8d8dc')}   /* spray where the paddles dip */
+  /* the hull: white, a red stripe, the bow rising a little */
+  for(let i=0;i<160;i++){const hx=x+26+i,rise=i>140?Math.floor((i-140)/7):0;R(hx,y-7-rise,1,7+rise,Wh);R(hx,y-4-rise,1,1,Rd);R(hx,y-1,1,1,Wdd)}
+  R(x+24,y-8,4,8,Wd);
+  if(!o.noName)ktext(R,'BAYOU BELLE',x+70,y-6,1,Rdd);
+  /* the main deck: open between white posts, warm lantern light inside, people dancing in it, a railing */
+  const d1=y-24;R(x+28,d1,142,17,Ltd);R(x+28,d1,142,6,Lt);for(let i=0;i<142;i+=3)R(x+28+i,d1+6,1,1,'#f0c060');
+  for(let i=0;i<14;i++){const px=x+34+i*10+Math.round(byH(i,50)*4),bob=(Math.floor(c*2.2+i)%2),tall=5+Math.floor(byH(i,51)*3);R(px,d1+16-tall-bob,2,tall,In);R(px,d1+14-tall-bob,2,2,In);if(byH(i,52)>.6)R(px+2,d1+11-tall-bob+((Math.floor(c*2.2+i))%2?0:2),1,2,In)}
+  for(let i=0;i<=142;i+=10)R(x+28+i,d1,2,17,Wh);R(x+28,d1+11,142,1,Wh);for(let i=0;i<142;i+=2)R(x+28+i,d1+12,1,4,Wd);
+  /* its roof edge with gingerbread trim */
+  R(x+24,d1-3,150,3,Wh);for(let i=0;i<150;i+=4){R(x+25+i,d1,2,1,Wh);R(x+26+i,d1+1,1,1,Wd)}R(x+24,d1-3,150,1,'#fffaf0');
+  /* the upper deck: arched windows all lit, white walls, posts, its own railing */
+  const d2=d1-16;R(x+40,d2,112,13,Wh);for(let i=0;i<10;i++){const wx2=x+45+i*10;R(wx2,d2+3,5,7,Lt);R(wx2+1,d2+2,3,1,Lt);R(wx2,d2+3,5,1,'#fff0b0');R(wx2+2,d2+3,1,7,Wd)}
+  R(x+38,d2+11,116,1,Wd);for(let i=0;i<116;i+=3)R(x+38+i,d2+12,1,1,Wdd);R(x+36,d2-2,120,2,Wh);for(let i=0;i<120;i+=4)R(x+37+i,d2,2,1,Wd);
+  /* the pilot house on top, its windows lit, a gold ball on the roof */
+  R(x+118,d2-11,22,9,Wh);for(let i=0;i<4;i++)R(x+120+i*5,d2-9,3,4,Lt);R(x+116,d2-13,26,2,Rd);R(x+128,d2-15,2,2,Gd);
+  /* two tall black stacks with gold crowns, smoke drifting back */
+  for(const sx of[x+96,x+106]){R(sx,d2-36,4,36,'#26222c');R(sx,d2-36,1,36,'#4a4452');for(let k=0;k<4;k++)R(sx-1-(k%2),d2-40+k,6+(k%2)*2,1,Gd);R(sx-2,d2-36,8,1,'#a07a20')}
+  for(let i=0;i<7;i++){const age=(c*.7+i/7)%1,sx=x+104-age*60,sy=d2-44-age*16+Math.sin(c+i)*2,r=Math.round(2+age*5);K.x.globalAlpha=(1-age)*.55;ell(Math.round(sx),Math.round(sy),r,Math.max(1,Math.round(r*.6)),'#9a94a8');K.x.globalAlpha=1}
+  /* strings of lights from the stacks to the bow and the stern, blinking purple, green and gold */
+  const BUL=['#b068e8','#4ad070','#f8d040','#f06060'],blink=Math.floor(c*3);
+  const swag=(x0,y0,x1,y1,sag)=>{const n=Math.round(Math.abs(x1-x0)/5);for(let i=0;i<=n;i++){const u=i/n,px=Math.round(x0+(x1-x0)*u),py=Math.round(y0+(y1-y0)*u+Math.sin(u*Math.PI)*sag);R(px,py,1,1,'#3a3040');if(i%1===0){const on=(i+blink)%3!==0;R(px,py+1,1,1,on?BUL[i%4]:'#4a4050')}}};
+  swag(x+98,d2-38,x+186,y-30,6);swag(x+98,d2-38,x+26,d2-6,6);
+  /* the jackstaff at the bow with a purple, green and gold pennant; a flagpole at the stern */
+  R(x+186,y-30,1,22,'#5a4a3a');const fl=Math.floor(c*4)%2;R(x+187,y-30,6,2,'#7a3aa8');R(x+187,y-28,5+fl,2,'#2e9a4a');R(x+187,y-26,4,2,'#e0b040');
+  R(x+26,d2-14,1,22,'#5a4a3a');R(x+20-fl,d2-14,6+fl,3,'#7a3aa8');R(x+21,d2-11,5,2,'#e0b040');
+  /* the splash guard arched over the wheel, red with a gold rim and a gold sunburst at its heart */
+  for(let a=Math.PI*1.05;a<=Math.PI*1.95;a+=.035)for(const[r,cl]of[[wr+2,Rd],[wr+3,Rd],[wr+4,Gd]])R(Math.round(wx+Math.cos(a)*r),Math.round(wy+Math.sin(a)*r),1,1,cl);
+  for(let i=0;i<7;i++){const a=Math.PI*1.15+i*Math.PI*.1;R(Math.round(wx+Math.cos(a)*(wr+3)),Math.round(wy+Math.sin(a)*(wr+3))-1,1,1,'#f8e080')}
+  /* the hull: a gold rubbing strake along the top, plank seams, gold scrolls either side of the name, an anchor at the bow, a stern lamp */
+  R(x+26,y-8,161,1,Gd);for(let i=0;i<160;i+=13)R(x+28+i,y-6,1,2,Wd);
+  if(!o.noName){for(const sx of[x+64,x+124]){R(sx,y-6,3,1,Gd);P2(sx+1,y-7);P2(sx+1,y-5)}}
+  function P2(px,py){R(px,py,1,1,Gd)}
+  R(x+176,y-12,1,6,'#3a3040');R(x+174,y-12,5,1,'#3a3040');R(x+173,y-7,7,1,'#3a3040');R(x+173,y-8,1,1,'#3a3040');R(x+179,y-8,1,1,'#3a3040');R(x+175,y-13,3,1,'#5a5060');
+  R(x+182,y-16,2,1,'#3a3040');R(x+181,y-15,4,1,'#3a3040');R(x+182,y-12,2,1,'#3a3040');R(x+182,y-14,2,2,(Math.floor(c*2)%2)?'#f06060':'#d84040');
+  /* life rings, red and white, hung on the main deck's rail; the bow's capstan and coiled rope */
+  for(const lx of[x+52,x+112,x+156]){K.circ(lx,d1+13,3,Wh);for(const[dx,dy]of[[-3,0],[3,0],[0,-3],[0,3],[-2,-2],[2,2]])R(lx+dx,d1+13+dy,1,1,Rd);R(lx,d1+13,1,1,Ltd)}
+  R(x+174,y-11,4,3,'#6a4a2a');R(x+174,y-11,4,1,'#8a6a4a');
+  /* the grand staircase sweeping up from the bow to the upper deck, with its white banister */
+  for(let i=0;i<14;i++){const sx=x+168-i,sy=d1+15-i;R(sx,sy,3,1,Wd);R(sx,sy+1,3,1,Wdd)}L2(x+170,d1+11,x+156,d1-3);L2(x+171,d1+12,x+171,d1+16);
+  function L2(ax,ay,bx,by){const n=Math.max(Math.abs(bx-ax),Math.abs(by-ay));for(let i=0;i<=n;i++)R(Math.round(ax+(bx-ax)*i/n),Math.round(ay+(by-ay)*i/n),1,1,Wh)}
+  /* gingerbread brackets curling under the upper deck's roof between the windows, and window boxes of flowers below them */
+  for(let i=0;i<=10;i++){const gx=x+43+i*10;R(gx,d2,1,2,Wd);R(gx+1,d2+1,1,1,Wd);R(gx-1,d2+1,1,1,Wd)}
+  for(let i=0;i<10;i++){const wx2=x+45+i*10;R(wx2-1,d2+10,7,1,'#2e5a2e');for(let q=0;q<3;q++)R(wx2+q*2,d2+9+(q%2),1,1,['#e85a8a','#f8f4f0','#b068e8'][(i+q)%3])}
+  /* the hog chains: iron trusses arching over the upper deck to hold the long hull straight */
+  for(let i=0;i<=40;i++){const u=i/40,hx=Math.round(x+44+u*104),hy=Math.round(d2-3-Math.sin(u*Math.PI)*9);R(hx,hy,1,1,'#3a3040')}for(const hx of[x+70,x+122])R(hx,d2-11,1,9,'#3a3040');
+  /* a gold spreader bar with a fleur-de-lis between the stacks, a brass bell by the pilot house, its searchlight */
+  R(x+99,d2-26,8,1,Gd);R(x+102,d2-30,2,4,Gd);R(x+101,d2-29,1,2,Gd);R(x+104,d2-29,1,2,Gd);
+  R(x+143,d2-7,3,3,Gd);R(x+144,d2-9,1,2,'#3a3040');R(x+143,d2-4,3,1,'#a07a20');
+  R(x+139,d2-14,3,2,'#c8ccd4');if(Math.floor(c*1.4)%2){K.x.globalAlpha=.18;for(let i=0;i<20;i++)R(x+142+i,d2-15-Math.floor(i/4),1,1+Math.floor(i/5),'#fff6c8');K.x.globalAlpha=1}}
+/* the same boat far off, about 60 wide: hull, two decks of lights, the stacks, the wheel */
+function byBoatSmall(K,x,y,c){const{R}=K;x=Math.round(x);y=Math.round(y);
+  const a=-c*2.2;for(let s=0;s<6;s++){const px=Math.round(x+4+Math.cos(a+s*1.05)*5),py=Math.round(y-3+Math.sin(a+s*1.05)*5);if(py<=y)R(px,py,1,1,'#b83038')}
+  R(x+8,y-3,52,3,'#f4eee2');R(x+8,y-2,52,1,'#b83038');R(x+56,y-4,5,1,'#f4eee2');
+  R(x+10,y-9,46,6,'#e8b050');R(x+10,y-9,46,2,'#f8d878');for(let i=0;i<46;i+=4)R(x+10+i,y-9,1,6,'#f4eee2');
+  R(x+15,y-14,36,5,'#f4eee2');for(let i=0;i<9;i++)R(x+17+i*4,y-13,2,3,'#f8d878');R(x+38,y-17,6,3,'#f4eee2');R(x+39,y-16,2,1,'#f8d878');
+  R(x+30,y-26,2,12,'#26222c');R(x+34,y-26,2,12,'#26222c');R(x+29,y-27,4,1,'#e0b040');R(x+33,y-27,4,1,'#e0b040');
+  const blink=Math.floor(c*3);for(let i=0;i<8;i++){R(x+32+i*3,y-24+Math.round(i*1.6),1,1,['#b068e8','#4ad070','#f8d040'][(i+blink)%3])}
+  for(let i=0;i<8;i++){const px=x+14+i*5;for(let j=1;j<7;j+=2)R(px+Math.round(Math.sin(c*3+i+j)),y+j,2,1,'rgba(248,216,120,'+(.5-j*.06).toFixed(2)+')')}}   /* the lights in the water */
+/* a pixel music note, one or two heads */
+const byTextW=t=>{let w=0;for(const ch of t){const g=KFONT[ch];w+=((g&&g[0].length)||3)+1}return w-1};
+/* a crystal chandelier hung from the ceiling at y0: a gold chain and bowl, curling arms with candles that flicker, crystal drops */
+function byChandelier(R,K,cx,y0,c){R(cx,y0,1,6,'#c8a040');K.x.globalAlpha=.16;K.circ(cx,y0+11,11,'#ffd890');K.x.globalAlpha=1;
+  R(cx-2,y0+6,5,4,'#e0b040');R(cx-1,y0+10,3,1,'#a07a20');R(cx-1,y0+6,1,2,'#f8e080');
+  for(const s of[-1,1]){R(cx+s*2,y0+8,s*5||1,1,'#e0b040');R(cx+(s>0?2:-6),y0+8,5,1,'#e0b040');R(cx+s*7,y0+6,1,2,'#e0b040');R(cx+s*4,y0+9,1,1,'#e0b040')}
+  for(const dx of[-7,-3,3,7]){const fl=Math.sin(c*14+dx)>0;R(cx+dx,y0+4,1,2,'#f4eee2');R(cx+dx,y0+2+(fl?0:1),1,fl?2:1,fl?'#ffd060':'#ff9a30');R(cx+dx,y0+3,1,1,'#fff4c0')}
+  for(const dx of[-6,-2,0,2,6])R(cx+dx,y0+11+(dx%4===0?1:0),1,2,'#d8f0ff');R(cx,y0+14,1,1,'#ffffff')}
+function byNote(R,x,y,col,two){x=Math.round(x);y=Math.round(y);R(x,y+3,2,2,col);R(x+1,y,1,4,col);if(two){R(x+4,y+3,2,2,col);R(x+5,y,1,4,col);R(x+1,y,5,1,col)}else{R(x+2,y,1,1,col);R(x+3,y+1,1,1,col)}}
+/* a Mardi Gras mask over a guest's eyes (x their middle, y their feet; as the people drawer puts the eyes), a feather on one side */
+function byMask(R,x,y,o,f){const bob=o.walk&&(f%4===1||f%4===3)?1:0,ex=o.v==='l'?-1:o.v==='r'?1:0,ey=y-(o.kid?28:38)-bob+(o.old?1:0),c=o.mask,cl=shade(c,.3),cd=shade(c,-.3);
+  R(x-4+ex,ey-1,9,3,c);R(x-5+ex,ey,1,1,c);R(x+5+ex,ey,1,1,c);R(x-4+ex,ey-1,9,1,cl);R(x-1+ex,ey+1,3,1,cd);
+  R(x-2+ex,ey,1,2,'#1a1016');R(x+2+ex,ey,1,2,'#1a1016');R(x-3+ex,ey-1,1,1,'#fff8d0');
+  if(o.feather===0)return;const fx=x+(ex>=0?5:-5)+ex,fc=o.feather||'#f2c14e';R(fx,ey-6,1,6,fc);R(fx+(ex>=0?1:-1),ey-7,1,3,fc);R(fx,ey-7,1,1,shade(fc,.3))}
+/* the 1920s finery over a guest drawn by the people drawer (x their middle, y their feet): a top hat or a straw boater, a flapper's
+   jewelled headband with a plume, pearls, a fringed hem that shimmies, a bow tie, and the captain's cap and brass buttons */
+function byFinery(R,x,y,o,f){const bob=o.walk&&(f%4===1||f%4===3)?1:0,ex=o.v==='l'?-1:o.v==='r'?1:0,d=(o.old?1:0)-bob,hy=y-43+d,ty=y-32+d;
+  if(o.tie){if(o.c==='#23232e'||o.c==='#3a2a5a'){R(x-3,ty,1,7,'#4a4a5c');R(x+2,ty,1,7,'#4a4a5c');R(x+3,ty+3,2,1,'#e0b040')}R(x-2,ty,5,2,'#141418');R(x,ty,1,1,'#3a3040')}
+  if(o.skirt){for(let i=0;i<4;i++){const gx=x-5+((f*3+i*5+x)%11),gy=ty+2+((f*2+i*7)%(o.fringe?20:14));R(gx,gy,1,1,i%2?'#fff8d8':shade(o.skirt,.55))}}   /* sequins catching the light */
+  if(o.boa){const b=o.boa,bl=shade(b,.25),bd=shade(b,-.2);R(x-7,ty-1,15,2,b);for(let i=-7;i<8;i+=2)R(x+i,ty-2+(i&2?1:0),1,1,bl);for(const sx of[x-8,x+6]){R(sx,ty+1,2,9,b);R(sx+(sx<x?-1:2),ty+3,1,5,bl);R(sx,ty+10,2,1,bd);R(sx+1,ty+4,1,1,bd)}}
+  if(o.pearls){for(let i=-3;i<=3;i++)R(x+i,ty+1+(Math.abs(i)<2?1:0),1,1,i%2?'#f8f4e8':'#d8d0c0');R(x,ty+3,1,3,'#f8f4e8')}
+  if(o.fringe){const sk=o.skirt;for(let i=x-7;i<=x+6;i++)if((i+f)%2===0)R(i,y-10,1,2+((i+f)%4===0?1:0),shade(sk,.3))}
+  if(o.top){R(x-5,hy+1,11,1,'#141418');R(x-3,hy-6,7,7,'#1c1c24');R(x-3,hy-1,7,1,o.top);R(x-2,hy-5,1,3,'#3a3a4a')}
+  if(o.boater){R(x-6,hy+1,13,1,'#e0c888');R(x-4,hy-2,9,3,'#ecd8a0');R(x-4,hy,9,1,o.boater);R(x-4,hy-2,9,1,'#f6e8c0')}
+  if(o.hb){R(x-5,hy+2,11,1,o.hb);R(x-1+ex,hy+2,2,1,'#f8f4e8');const px=x+(ex>=0?4:-4),pc=o.plume;R(px,hy-4,1,6,pc);R(px+(ex>=0?1:-1),hy-6,1,4,pc);R(px-(ex>=0?1:-1),hy-5,1,2,shade(pc,.3))}
+  if(o.capt){R(x-5,hy-2,11,3,'#f4f0e8');R(x-4,hy-3,9,1,'#f4f0e8');R(x-5,hy+1,11,1,'#1c1c24');R(x-3+ex*2,hy+2,7,1,'#1c1c24');R(x-1,hy-1,3,2,'#e0b040');
+    for(const j of[3,6,9])R(x-2,ty+j,1,1,'#e0b040');R(x-6,ty,2,1,'#e0b040');R(x+5,ty,2,1,'#e0b040')}}
+/* the guests: 1920s finery, tails and top hats, flapper gowns with pearls and plumes, every one in a Mardi Gras mask */
+const BYGUEST=[
+ {c:'#23232e',pat:'cardi',c2:'#f4f0e8',p:'#23232e',sh:'#141418',hs:'short',hr:CTHAIRC[0],sk:CTSKIN[4],mask:'#e0b040',feather:'#7a3aa8',tie:1,top:'#7a3aa8'},
+ {c:'#7a3aa8',skirt:'#7a3aa8',tights:'#6a2a98',sh:'#e0b040',hs:'bob',hr:CTHAIRC[4],sk:CTSKIN[5],mask:'#e0b040',feather:0,ear:'#f2c14e',hb:'#e0b040',plume:'#2e9a4a',pearls:1,fringe:1,boa:'#f4eef0'},
+ {c:'#2e7a4a',skirt:'#2e7a4a',tights:'#226a3a',sh:'#2a1a14',hs:'bob',hr:CTHAIRC[3],sk:CTSKIN[0],mask:'#7a3aa8',feather:0,ear:'#f2efe8',hb:'#7a3aa8',plume:'#f2c14e',pearls:1,fringe:1},
+ {c:'#f2efe8',pat:'cardi',c2:'#e8e2d4',p:'#f2efe8',sh:'#5a3a22',hs:'short',hr:CTHAIRC[6],sk:CTSKIN[2],old:1,mask:'#2e9a4a',feather:'#e0b040',tie:1,boater:'#c83a3a'},
+ {c:'#e0a830',skirt:'#e0a830',tights:'#c89020',sh:'#7a3aa8',hs:'bob',hr:CTHAIRC[0],sk:CTSKIN[3],mask:'#2e9a4a',feather:0,hb:'#1c1c24',plume:'#f8f4e8',pearls:1,fringe:1},
+ {c:'#23232e',pat:'cardi',c2:'#f4f0e8',p:'#23232e',sh:'#141418',hs:'short',hr:CTHAIRC[4],sk:CTSKIN[5],mask:'#7a3aa8',feather:'#e0b040',tie:1,beard:CTHAIRC[4],top:'#e0b040'},
+ {c:'#c83a5a',skirt:'#c83a5a',tights:'#a82a4a',sh:'#2a1a14',hs:'bob',hr:CTHAIRC[2],sk:CTSKIN[1],mask:'#e0b040',feather:0,hb:'#e0b040',plume:'#7a3aa8',pearls:1,fringe:1,boa:'#2a2430'},
+ {c:'#3a2a5a',pat:'cardi',c2:'#f4f0e8',p:'#23232e',sh:'#141418',hs:'short',hr:CTHAIRC[1],sk:CTSKIN[1],mask:'#c83a5a',feather:'#f2c14e',tie:1,boater:'#2e7a4a'}];
+const BYCAPTAIN={c:'#1e2a4a',p:'#1e2a4a',sh:'#141418',hs:'short',hr:CTHAIRC[6],beard:'#e8e4dc',sk:CTSKIN[1],old:1,capt:1};
+CELEBRATE.bayou=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F,R=K.R;
+  const sol=S.pz.sol,Q=60/132,TB=4.8,T1=10.6,T2=19.2,T3=23.8,DUR=30.2;
+  const beatF=c=>Math.floor(c/Q)%2;
+  for(let f=0;f<2;f++)sol.forEach(s=>byMember(s.ban,s.bin,s.bcap,f));
+  const put=(cv,x,y)=>K.x.drawImage(cv,Math.round(x),Math.round(y));
+  const member=(k,x,y,f)=>{const s=sol[k],c=byMember(s.ban,s.bin,s.bcap,f);put(c,x-c.foot[0],y-c.foot[1])};
+  const headAt=(k,x,y)=>{const s=sol[k],Rg=BYRIG[BYAN[s.ban].id],c=byMember(s.ban,s.bin,s.bcap,0),ox=Math.round((BYBOX.w-Rg.w)/2)-2,oy=BYBOX.h-Rg.h-1;return[x-c.foot[0]+ox+Rg.cap[0],y-c.foot[1]+oy+Rg.cap[1]-7]};
+  const animalK=id=>sol.findIndex(s=>BYAN[s.ban].id===id);
+  /* notes rising off each player, fading as they go */
+  const NC=['#f8e080','#ffffff','#c898f0','#80e0a0'];
+  const notes=(c,spots,sc=1)=>{spots.forEach(([x,y],k)=>{for(let n=0;n<2;n++){const per=1.7,age=((c+k*.37+n*per/2)%per)/per;K.x.globalAlpha=Math.min(1,(1-age)*1.6)*.95;
+    byNote(R,x+Math.sin((c+k)*3+n)*3*sc+n*4*sc,y-age*22*sc,NC[(k+n)%4],(k+n)%3===0);K.x.globalAlpha=1}})};
+  /* ---- 0. the band plays on the lily pads, then the pads float off down the river in a row ---- */
+  const b0=snPainter();paintBayouBack({...b0,W});const f0=snPainter();paintBayouFront({...f0,W},{noPads:true});
+  const PK={R,ell:K.ell};
+  const drift=c=>c<1.9?0:430*snC((c-1.9)/2.9)**2;
+  const padAt=(k,c)=>[BYPADX[k]+drift(c),BYPADY+Math.round(Math.sin(c*2.4+k*1.3)*(c<1.9?0:1))];
+  const s0=c=>{K.x.drawImage(b0.cv,0,0);K.x.drawImage(f0.cv,0,0);const f=beatF(c),dx=drift(c);
+    for(let k=0;k<5;k++){const[x,y]=padAt(k,c);if(x>W+40)continue;
+      if(dx>2)for(let w=1;w<4;w++){const wx=x-BYPADR[0]-w*7,ww=4+w*3;R(wx,y-2-w,ww,1,'#5a7a72');R(wx,y+4+w*2,ww,1,'#4e6a62')}   /* the wake behind */
+      byPadPaint(PK,x,y,k);member(k,x,y,f)}
+    notes(c,[0,1,2,3,4].map(k=>{const[x,y]=padAt(k,c),[hx,hy]=headAt(k,x,y);return[hx+6,hy-2]}));byFireflies(R,c)};
+  {const g=animalK('gator');say('Hit it, y’all!','',.3,1.8,c=>{const[x,y]=padAt(g,c),[hx,hy]=headAt(g,x,y);return[hx+4,hy]})}
+  {const fr=animalK('frog');say('Here we go!','',2.0,3.6,c=>{const[x,y]=padAt(fr,c),[hx,hy]=headAt(fr,x,y);return[hx,hy]})}
+  /* ---- 1. round the bend: the riverboat and its masquerade, and the captain calling them aboard ---- */
+  const PADB=[26,72,118,164,210],LAND=[184,218,252,286,320],HOP0=3.2,HOPD=.62,HOPGAP=.42;
+  const hopT=k=>HOP0+(4-k)*HOPGAP;   /* the one nearest the boat jumps first */
+  const padB=(k,u)=>[PADB[k]-280*(1-snE(snC(u/2.3))),156+Math.round(Math.sin(u*2.4+k*1.3))];
+  const nearBoat=(c,people)=>{const u=c-TB,Wh='#f4eee2',Wd='#d8d0c0',WL=132;
+    /* the stern wheel, turning slowly, half in the water */
+    const wx=128,wy=114,wr=20,a0=-c*.7;for(let s2=0;s2<12;s2++){const a=a0+s2*Math.PI/6;for(let r=3;r<=wr;r++){const px=Math.round(wx+Math.cos(a)*r),py=Math.round(wy+Math.sin(a)*r);if(py<WL)R(px,py,1,1,r>wr-3?'#b83038':'#7a5a3a')}}
+    for(let j=-wr;j<=wr;j++){if(wy+j>=WL)break;const w=Math.floor(Math.sqrt(wr*wr-j*j));R(wx-w,wy+j,1,1,'#7a1e26');R(wx+w,wy+j,1,1,'#7a1e26')}K.circ(wx,wy,4,'#7a1e26');R(wx-1,wy-1,3,3,'#e0b040');
+    /* the upper deck: white wall, arched windows lit, people's shadows moving in them, its railing and roof; the stacks */
+    R(300,0,7,30,'#26222c');R(300,0,2,30,'#4a4452');R(318,0,7,30,'#26222c');R(318,0,2,30,'#4a4452');
+    R(146,28,214,4,'#b83038');R(146,32,214,2,Wh);R(150,34,210,26,Wh);for(let x=150;x<360;x+=3)R(x,34,1,4,Wd);R(150,38,210,1,Wh);
+    for(let i=0;i<10;i++){const x=158+i*20;R(x,42,9,14,'#f8d878');R(x+1,41,7,1,'#f8d878');R(x+4,42,1,14,Wd);R(x,48,9,1,Wd);if((i+Math.floor(c*1.5))%3===0)R(x+1+((i+Math.floor(c*3))%2)*4,47,3,9,'#5a3a48')}
+    /* the main deck: a warm lit cabin wall at the back with doors and windows, lanterns, gingerbread trim, posts, strings of lights */
+    R(150,60,210,60,'#c88a48');R(150,60,210,8,'#e8b060');for(let i=0;i<7;i++){const x=160+i*30;R(x,74,14,40,'#f8e090');R(x+1,72,12,2,'#f8e090');R(x+2,71,10,1,'#f8e090');R(x+7,74,1,40,'#c88a48');R(x,92,14,1,'#c88a48');R(x-1,74,1,40,'#8a5a30');R(x+14,74,1,40,'#8a5a30')}
+    R(146,58,214,4,Wh);for(let x=146;x<360;x+=6){R(x+1,62,4,2,Wh);R(x+2,64,2,1,Wh);R(x+2,62,2,1,'#c88a48')}R(146,58,214,1,'#e0b040');
+    for(const px of[150,206,262,318,356])R(px,62,4,58,Wh);
+    const blink=Math.floor(c/Q);for(const[x0,x1]of[[154,206],[210,262],[266,318],[322,356]]){const n=Math.round((x1-x0)/5);for(let i=0;i<=n;i++){const v=i/n,px=Math.round(x0+(x1-x0)*v),py=Math.round(66+Math.sin(v*Math.PI)*7);R(px,py,1,1,'#3a3040');R(px,py+1,1,2,(i+blink)%4?BUL[i%4]:'#4a4050')}}
+    people();
+    /* the deck's edge, the hull with its name, and the railing in front of the people */
+    R(146,119,214,2,Wh);R(146,121,214,11,Wh);R(146,125,214,2,'#b83038');R(146,131,214,1,'#a89e8e');R(146,119,4,13,Wd);R(146,121,214,1,'#e0b040');for(let x=160;x<360;x+=18)R(x,127,1,3,Wd);
+    R(234,122,8,1,'#e0b040');R(236,121,2,3,'#e0b040');R(306,122,8,1,'#e0b040');R(310,121,2,3,'#e0b040');ktext(R,'BAYOU BELLE',246,122,1,'#7a1e26');
+    R(348,121,1,7,'#3a3040');R(345,121,7,1,'#3a3040');R(344,127,9,1,'#3a3040');R(344,126,1,1,'#3a3040');R(352,126,1,1,'#3a3040');R(346,120,5,1,'#5a5060');
+    for(let x=150;x<360;x+=4){R(x,105,2,14,Wh);R(x+1,105,1,14,Wd)}R(146,103,214,3,Wh);R(146,103,214,1,'#fffaf0');R(146,106,214,1,'#e0b040');
+    for(const lx of[214,318]){K.circ(lx,112,4,Wh);K.circ(lx,112,2,'#c88a48');for(const[dx,dy]of[[-4,0],[4,0],[0,-4],[0,4],[-3,-3],[3,3],[-3,3],[3,-3]])R(lx+dx,112+dy,1,1,(dx*dy>=0)?'#c83a3a':Wh)}
+    /* the boat's lights in the water */
+    for(let i=0;i<9;i++){const x=158+i*22;for(let j=2;j<34;j+=3)R(x+Math.round(Math.sin(c*3+i+j)*1.5),WL+j,3,1,'rgba(248,216,120,'+(.4-j*.01).toFixed(2)+')')}};
+  const sB=c=>{const u=c-TB;K.x.drawImage(sky1.cv,0,0);for(let i=0;i<40;i++){const x=Math.floor(byH(i,60)*W),y=Math.floor(byH(i,61)*60);if(Math.hypot(x-98,y-58)<16)continue;if(Math.sin(c*3+i*1.7)>-.3)R(x,y,1,1,i%5?'#c8b8e8':'#fff6d8')}
+    farTrees(12+u*1.5,100,'#2e2648','#3a3058');water(96,H,u*2,c);
+    const f=beatF(c),bt=Math.floor(c/Q);
+    const landed=k=>u>=hopT(k)+HOPD;
+    nearBoat(c,()=>{ctFolk(R,170,119,{...BYCAPTAIN,act:u>1.4&&u<3.4?'wave':'stand',f:bt%2,v:'l'});byFinery(R,170,119,BYCAPTAIN,0);
+      [[226,1,'r'],[248,0,'l'],[274,6,'r'],[300,5,'l'],[330,2,'r'],[352,3,'l']].forEach(([x,gi,v],i)=>{const o={...BYGUEST[gi],v,act:'wave',walk:1,f:(bt+i)%4,eyes:'smile',mouth:'smile'};ctFolk(R,x,119,o);byMask(R,x,119,o,o.f);byFinery(R,x,119,o,o.f)});
+      for(let k=0;k<5;k++)if(landed(k))member(k,LAND[k],119,f)});
+    for(let k=0;k<5;k++){const t=hopT(k);if(landed(k))continue;const[px,py]=padB(k,u);byPadPaint(PK,px,py,k);
+      if(u<t)member(k,px,py,f);else{const v=(u-t)/HOPD,x=snL(px,LAND[k],v),y=snL(py,119,v)-Math.sin(v*Math.PI)*36;member(k,x,y,0)}}
+    for(let k=0;k<5;k++)if(landed(k)){const[px,py]=padB(k,u);byPadPaint(PK,px,py,k)}
+    notes(c,[0,1,2,3,4].filter(k=>u<hopT(k)).map(k=>{const[x,y]=padB(k,u),[hx,hy]=headAt(k,x,y);return[hx+6,hy-2]}));byFireflies(R,c,14)};
+  say('The music’s here! Hop aboard, y’all!','',TB+1.4,TB+3.3,()=>[168,70]);
+  say('Ooh, a band!','',TB+3.5,TB+5.2,()=>[274,72]);
+  sfx('*boing!*',' sm',TB+hopT(4)+.05,TB+hopT(4)+.7,()=>[PADB[4]+30,110]);
+  /* ---- 1. on board: the party ---- */
+  const SKY2=['#14102a','#1c1636','#241c44','#2e2252','#3a2a5e','#4a3468'];
+  const sky1=snPainter();{const p=sky1;SKY2.forEach((cl,i)=>p.R(0,i*17,W,17,cl));for(let i=1;i<SKY2.length;i++)for(let a=0;a<W;a+=2)p.R(a+(i%2),i*17-1,1,1,SKY2[i]);
+    p.circ(98,58,14,'#3a3060');p.circ(98,58,12,'#5a4a80');p.circ(98,58,10,'#f6ecc8');p.circ(96,56,8,'#fbf4dc');for(const[x,y,r]of[[94,54,2],[101,61,2],[102,53,1]])p.circ(x,y,r,'#e2d6b0')}
+  const deck=snPainter();{const p=deck,dR=p.R,Wh='#f4eee2',Wd='#d8d0c0';
+    /* the railing at the back, bunting along it */
+    dR(0,107,W,3,Wh);dR(0,107,W,1,'#fffaf0');dR(0,123,W,2,Wh);for(let x=1;x<W;x+=5){dR(x,110,2,13,Wh);dR(x,114,2,1,Wd);dR(x+1,110,1,13,Wd)}
+    const BC=['#7a3aa8','#2e9a4a','#e0b040'];for(let s=0;s<12;s++){const x0=s*30;for(let i=0;i<30;i++){const d=Math.round(Math.sin(i/30*Math.PI)*6);dR(x0+i,110,1,d+1,BC[s%3]);dR(x0+i,110+d,1,1,shade(BC[s%3],-.3))}dR(x0,108,2,4,'#e0b040')}
+    /* the deck: planks, lighter in the lantern light near the middle */
+    for(let y=125;y<H;y++){const k=y-125;dR(0,y,W,1,k%6===0?'#6a4228':'#8a5a36')}for(let y=127;y<H;y+=6)for(let x=(y*7)%40;x<W;x+=40)dR(x,y,1,5,'#6a4228');
+    for(let y=128;y<H;y+=6)for(let x=(y*3)%23;x<W;x+=23)dR(x,y,1,1,'#b08050');p.x.globalAlpha=.18;p.ell(100,150,90,14,'#f8d878');p.x.globalAlpha=1;
+    /* the ceiling of the upper deck, its gingerbread trim */
+    dR(0,0,W,8,Wh);dR(0,8,W,1,Wd);for(let x=0;x<W;x+=8){dR(x+1,9,6,2,Wh);dR(x+2,11,4,1,Wh);dR(x+3,10,2,1,'#2a2040');dR(x,9,1,3,Wh)}dR(0,3,W,1,'#e0b040');
+    /* the posts */
+    for(const px of[0,170,355]){dR(px,8,5,138,Wh);dR(px+3,8,2,138,Wd);dR(px-1,12,7,2,Wh);dR(px-1,140,7,6,Wd)}
+    /* the stage: its top, a purple skirt with gold fringe and fleurs-de-lis */
+    dR(177,130,178,9,'#9a6a40');dR(177,130,178,1,'#c8945a');dR(177,139,178,11,'#5a2a6a');dR(177,139,178,1,'#e0b040');for(let x=179;x<354;x+=3)dR(x,149,1,2,'#e0b040');
+    for(let x=195;x<354;x+=35)byFleur({R:dR,P:(a,b,c)=>dR(a,b,1,1,c)},x,144,'#e0b040');
+    /* red velvet drapes swagged at the stage's sides, gold tie-backs and tassels, a scalloped valance with gold fringe along the top */
+    for(const[dx,dir]of[[175,1],[348,-1]]){for(let y=9;y<130;y++){const w=y<70?7:y<80?3:5+Math.floor((y-80)/14);const x0=dir>0?dx:dx+7-w;dR(x0,y,w,1,'#7a1a2a');if(w>3)dR(dir>0?x0+2:x0+w-3,y,1,1,'#5a0e1e');dR(dir>0?x0:x0+w-1,y,1,1,'#a83a4a')}
+      dR(dx,74,8,2,'#e0b040');dR(dx+(dir>0?6:1),76,1,5,'#e0b040');dR(dx+(dir>0?5:0),81,3,2,'#c89020')}
+    for(let x=177;x<355;x++){const d=Math.round(Math.abs(Math.sin((x-177)/178*Math.PI*6))*4);dR(x,9,1,4+d,'#7a1a2a');dR(x,12+d,1,1,'#e0b040');if(x%2)dR(x,13+d,1,1,'#c89020')}
+    /* the banner over the band, hung from the ceiling */
+    dR(232,9,1,11,'#5a4a3a');dR(314,9,1,11,'#5a4a3a');dR(220,19,106,15,'#e0b040');dR(222,21,102,11,'#6a2a8a');dR(222,21,102,1,'#8a4aaa');
+    ktext(dR,'BAYOU BAND',273-Math.round(byTextW('BAYOU BAND')/2),23,1,'#f8e080');for(let x=222;x<324;x+=6)dR(x,34,3,2,'#e0b040')}
+  const BUL=['#b068e8','#4ad070','#f8d040','#f06060'];
+  const lights=c=>{const blink=Math.floor(c/Q);for(const[x0,x1]of[[5,170],[175,355]]){const n=Math.round((x1-x0)/7);for(let i=0;i<=n;i++){const u=i/n,px=Math.round(x0+(x1-x0)*u),py=Math.round(14+Math.sin(u*Math.PI)*14);R(px,py,1,1,'#3a3040');R(px-2,py,2,1,'#3a3040');const on=(i+blink)%4!==0;R(px,py+1,2,2,on?BUL[i%4]:'#4a4050');if(on){K.x.globalAlpha=.25;R(px-1,py,4,4,BUL[i%4]);K.x.globalAlpha=1}}}
+    for(const cx of[58,124])byChandelier(R,K,cx,9,c)};
+  const farTrees=(off,base,col,col2)=>{const sp=12,i0=Math.floor(off/sp)-2;for(let i=i0;i<i0+W/sp+4;i++){const x=Math.round(i*sp-off+byH(i,40)*6),h=16+Math.floor(byH(i,41)*20),top=base-h,cw=4+Math.floor(byH(i,42)*5);
+      R(x,top+3,2,h-3,col);for(let t=0;t<3;t++){const w=cw-t+Math.floor(byH(i*3+t,43)*3),ox=Math.floor((byH(i*3+t,44)-.5)*6);R(x+ox-w,top+t*4,2*w+1,2,col);R(x+ox-w+1,top+t*4-1,2*w-1,1,col2)}
+      for(let q=-cw+1;q<cw;q+=3)R(x+q,top+10,1,2+Math.floor(byH(q+i*7,45)*4),'#5a5070')}R(0,base-6,W,6,col)};
+  const water=(top,bot,off,c)=>{const wc=['#1a2a3a','#182838','#162634','#142230'];const bh=Math.ceil((bot-top)/wc.length);wc.forEach((cl,i)=>R(0,top+i*bh,W,bh,cl));
+    for(let i=0;i<40;i++){const y=top+2+Math.floor(byH(i,46)*(bot-top-3)),x=((byH(i,47)*W*2-off*(1+(y-top)/40))%W+W)%W;R(Math.round(x),y,3+Math.floor(byH(i,48)*5),1,'#34485a')}};
+  const nearTrunks=(off,top,bot)=>{const sp=150,i0=Math.floor(off/sp)-1;for(let i=i0;i<i0+4;i++){const x=Math.round(i*sp-off+byH(i,49)*40);if(x<-20||x>W+20)continue;
+    R(x,top,9,bot-top,'#2a2030');R(x+7,top,2,bot-top,'#1e1826');R(x-3,bot-6,15,6,'#2a2030');for(let j=0;j<9;j++){const mx=x-14+j*4,len=8+Math.floor(byH(j+i*9,53)*16);for(let q=0;q<len;q++)R(mx+(Math.floor(q/4)%2),top+14+q,1,1,q%3===2?'#4a5048':'#5e665a')}
+    for(let k=0;k<5;k++)K.ell(x+4+(k-2)*9,top+6+(k%2)*3,8,3,'#1a2a1c')}};
+  const guests=[[24,137,0,'r','wave'],[58,137,1,'l','wave'],[100,137,4,'r','wave'],[146,137,6,'f','wave'],[42,163,2,'r','hold'],[66,163,3,'l','hold'],[118,163,5,'r','hold'],[142,163,7,'l','hold']];
+  const s1=c=>{K.x.drawImage(sky1.cv,0,0);for(let i=0;i<40;i++){const x=Math.floor(byH(i,60)*W),y=Math.floor(byH(i,61)*70);if(Math.hypot(x-98,y-58)<16)continue;if(Math.sin(c*3+i*1.7)>-.3)R(x,y,1,1,i%5?'#c8b8e8':'#fff6d8')}
+    const u=c-T1;farTrees(u*9,100,'#2e2648','#3a3058');water(96,107,u*9,c);nearTrunks(u*38,9,107);
+    for(let i=0;i<10;i++){const x=Math.round(((byH(i,62)*W-u*30)%W+W)%W),y=74+Math.round(byH(i,63)*30);if(Math.sin(c*2+i)>.2){R(x,y,1,1,'#f8ff9a');K.x.globalAlpha=.3;R(x-1,y-1,3,3,'#f8ff9a');K.x.globalAlpha=1}}
+    K.x.drawImage(deck.cv,0,0);lights(c);
+    const f=beatF(c),bx=k=>195+k*35;for(let k=0;k<5;k++)member(k,bx(k),138,f);
+    const bt=Math.floor(c/Q);guests.forEach(([x,y,gi,v,act],i)=>{const o={...BYGUEST[gi],v,act,walk:1,f:(bt+i)%4,dir:v==='r'?1:-1,eyes:'smile',mouth:i%3?'smile':'o'};
+      if(act==='wave')o.f=(bt+i)%4;ctFolk(R,x,y,o);byMask(R,x,y,o,o.f);byFinery(R,x,y,o,o.f)});
+    notes(c,[0,1,2,3,4].map(k=>{const[hx,hy]=headAt(k,bx(k),138);return[hx+6,hy-2]}))};
+  {const g=animalK('gator'),[gx,gy]=headAt(g,195+g*35,138);say('Laissez les bons temps rouler!','',T1+.4,T1+2.6,()=>[gx,gy])}
+  say('Ooh, I love this song!','',T1+2.8,T1+4.5,()=>[58,92]);
+  {const fr=animalK('frog'),[fx,fy]=headAt(fr,195+fr*35,138);say('Take it away, Raccoon!','',T1+4.7,T1+6.4,()=>[fx,fy])}
+  say('Now <i>that’s</i> jazz!','',T1+6.6,T1+8.4,()=>[66,118]);
+  /* ---- 2. pulling back: the whole boat paddling along ---- */
+  const sky2=snPainter();{const p=sky2;SKY2.forEach((cl,i)=>p.R(0,i*20,W,20,cl));for(let i=1;i<SKY2.length;i++)for(let a=0;a<W;a+=2)p.R(a+(i%2),i*20-1,1,1,SKY2[i]);
+    p.circ(300,34,16,'#3a3060');p.circ(300,34,13,'#5a4a80');p.circ(300,34,11,'#f6ecc8');p.circ(298,32,9,'#fbf4dc');for(const[x,y,r]of[[296,30,2],[303,37,2],[304,29,1]])p.circ(x,y,r,'#e2d6b0')}
+  const s2=c=>{const u=c-T2;K.x.drawImage(sky2.cv,0,0);for(let i=0;i<50;i++){const x=Math.floor(byH(i,64)*W),y=Math.floor(byH(i,65)*90);if(Math.hypot(x-300,y-34)<18)continue;if(Math.sin(c*2.6+i*2.1)>-.4)R(x,y,1,1,i%6?'#c8b8e8':'#fff6d8')}
+    farTrees(u*6,118,'#2e2648','#3a3058');water(114,H,u*6,c);for(let y=116;y<H;y+=3){const w=Math.max(1,6-Math.floor((y-116)/10));R(300-w+Math.round(Math.sin(c*2+y)*2),y,w*2,1,'#a89a78')}
+    const bx=78+u*5;
+    for(let i=0;i<14;i++){const px=bx+34+i*10;for(let j=2;j<20;j+=3)R(px+Math.round(Math.sin(c*3+i+j)*1.5),136+j,2,1,'rgba(248,216,120,'+(.45-j*.02).toFixed(2)+')')}   /* the boat's lights in the water */
+    byBoatBig(K,bx,136,c);
+    notes(c,[[bx+60,104],[bx+90,100],[bx+130,104],[bx+160,108]],1);
+    /* a cypress close to us on the left, moss hanging, and cattails along the bottom */
+    R(0,0,10,H,'#1a1424');R(8,0,2,H,'#120e1a');for(let j=0;j<12;j++){const mx=4+j*4,len=12+Math.floor(byH(j,66)*22);for(let q=0;q<len;q++)R(mx+(Math.floor(q/4)%2),q,1,1,'#3a4038')}
+    for(let k=0;k<6;k++)K.ell(10+k*9,3+(k%2)*3,9,4,'#141e16');
+    for(let x=14;x<W;x+=6+Math.floor(byH(x,67)*6)){const h=6+Math.floor(byH(x,68)*12);R(x,H-h,1,h,'#141e16');if(byH(x,69)>.5)R(x,H-h-2,2,4,'#1e1418')}
+    byFireflies(R,c,18)};
+  sfx('TOOT TOOT!',' bang',T2+.6,T2+1.8,c=>[78+(c-T2)*5+104,54]);
+  /* ---- 3. far back: the boat small under the moon and the stars ---- */
+  const sky3=snPainter();{const p=sky3,SK=['#0e0c22','#14102c','#1a1436','#221a42','#2c2250','#3a2a5e','#4a3468'];SK.forEach((cl,i)=>p.R(0,i*17,W,17,cl));for(let i=1;i<SK.length;i++)for(let a=0;a<W;a+=2)p.R(a+(i%2),i*17-1,1,1,SK[i]);
+    p.circ(96,46,28,'#2a2450');p.circ(96,46,25,'#3a3266');p.circ(96,46,22,'#5a4a80');p.circ(96,46,19,'#f6ecc8');p.circ(93,43,16,'#fbf4dc');
+    for(const[x,y,r]of[[88,40,4],[102,52,5],[104,38,2],[86,54,2],[96,46,1]])p.circ(x,y,r,'#e8dcb8');
+    /* the horizon: a long line of cypresses, the far bank */
+    for(let i=0;i<40;i++){const x=i*10+Math.floor(byH(i,70)*6),h=10+Math.floor(byH(i,71)*16),top=120-h,cw=3+Math.floor(byH(i,72)*4);p.R(x,top+2,1,h-2,'#1e1830');for(let t=0;t<3;t++){const w=cw-t;p.R(x-w,top+t*3,2*w+1,2,'#1e1830')}}
+    p.R(0,116,W,5,'#1e1830');
+    const wc=['#161a30','#14182c','#121628','#101424'];wc.forEach((cl,i)=>p.R(0,121+i*13,W,13,cl));
+    for(let y=122;y<H;y+=3){const w=Math.max(1,10-Math.floor((y-121)/6));p.R(96-w+Math.floor(byH(y,73)*4)-2,y,w*2,1,'#8a8070')}}
+  const fg3=snPainter();{const p=fg3,D='#07090c',D2='#0c1014',RIM='#2a2644',MOSS='#1a2020';
+    /* the far bank's second, paler treeline for depth, a cabin on stilts with one lit window, pilings and their reflections */
+    p.R(276,108,16,9,'#16122a');for(let q=0;q<5;q++)p.R(274+q,108-q,20-2*q,1,'#16122a');p.R(281,111,3,3,'#f8d878');p.R(282,111,1,3,'#c8a050');for(const sx of[277,290])p.R(sx,117,1,4,'#16122a');
+    for(let j=0;j<10;j+=2)p.R(281+(j%4?1:0),122+j,3,1,'rgba(248,216,120,'+(.4-j*.03).toFixed(2)+')');
+    for(const[px,ph]of[[262,10],[266,8],[300,9]]){p.R(px,121-ph,2,ph,'#14102a');for(let j=0;j<ph;j+=2)p.R(px,123+j,2,1,'#1a1838')}
+    /* the big cypress on the right: a flared trunk with the moon catching its edge, knees in the shallows, a long branch reaching over with moss */
+    for(let y=0;y<H;y++){const w=y<110?14:14+Math.round((y-110)**1.5/14);p.R(W-w,y,w,1,D);p.R(W-w,y,1,1,RIM)}
+    for(const[kx,kh]of[[318,9],[326,6],[309,5]]){for(let q=0;q<kh;q++){const w=Math.max(0,Math.round((kh-q)/3));p.R(kx-w,H-12-q+6,2*w+1,1,D)}p.R(kx,H-12-kh+6,1,1,RIM)}
+    for(let i=0;i<=100;i++){const u=i/100,bx=Math.round(W-12-u*110),by=Math.round(20-Math.sin(u*2.4)*10+u*6);p.R(bx,by,1,3-Math.round(u*1.5),D)}
+    for(let i=0;i<=30;i++){const u=i/30;p.R(Math.round(316-u*28),Math.round(16+u*14+Math.sin(u*3)*2),1,2-Math.round(u),D)}
+    for(let k=0;k<9;k++){const lx=W-14-k*13,ly=Math.round(16-Math.sin((k*13/110)*2.4)*10+k*0.7);p.ell(lx,ly,8,4,'#0a1210');p.ell(lx-2,ly-2,4,2,'#121c18')}
+    for(let j=0;j<22;j++){const u=j/22,mx=Math.round(W-16-u*104),my=Math.round(22-Math.sin(u*2.4)*10+u*6),len=8+Math.floor(byH(j,89)*26);for(let q=0;q<len;q++)p.R(mx+(Math.floor(q/5)%2),my+q,1,1,MOSS);p.R(mx,my+len,1,2,'#141a1a')}
+    /* a heron standing in the shallows on the left, one leg tucked, beak out */
+    {const hx=44,hy=150;p.R(hx,hy-14,1,14,D);p.R(hx+1,hy-10,2,1,D);p.ell(hx+1,hy-18,7,4,D);p.R(hx-7,hy-17,4,2,D);p.R(hx-9,hy-16,3,1,D);
+      for(const[a,b]of[[6,-21],[7,-23],[7,-25],[6,-27],[5,-29],[6,-31],[7,-32]])p.R(hx+a,hy+b,2,2,D);p.ell(hx+8,hy-33,2,2,D);p.R(hx+10,hy-33,7,1,D);p.R(hx+6,hy-35,1,1,D);p.R(hx+4,hy-35,2,1,D);
+      p.R(hx-6,hy-18,12,1,RIM);for(let j=1;j<10;j+=2)p.R(hx-3+(j%4?1:0),hy+j,8,1,'#141834')}
+    /* lily pads and a pale flower afloat on the moonlit water */
+    for(const[lx,ly,lw]of[[82,146,7],[102,152,9],[160,148,6],[196,156,8],[134,158,6]]){p.ell(lx,ly,lw,2,'#0c1612');p.R(lx,ly-1,1,1,'#0c1612');p.R(lx-lw+1,ly-2,lw*2-2,1,'#1a2a2a')}
+    p.R(101,148,3,2,'#e8e0f0');p.R(102,147,1,1,'#ffffff');p.R(100,149,1,1,'#c8b8e0');p.R(104,149,1,1,'#c8b8e0')}
+  const s3=c=>{const u=c-T3;K.x.drawImage(sky3.cv,0,0);
+    for(let i=0;i<120;i++){const x=Math.floor(byH(i,74)*W),y=Math.floor(byH(i,75)*108);if(Math.hypot(x-96,y-46)<30)continue;const tw=Math.sin(c*(1.5+byH(i,76)*2)+i*2.3);if(tw<-.5)continue;
+      R(x,y,1,1,tw>.6&&i%4===0?'#fff6d8':i%3?'#a898d0':'#d8d0f0');if(i%17===0&&tw>.7){R(x-1,y,3,1,'#fff6d8');R(x,y-1,1,3,'#fff6d8')}}
+    if(u>2.6&&u<3.4){const k=(u-2.6)/.8;for(let i=0;i<8;i++){K.x.globalAlpha=(1-i/8)*(1-k);R(Math.round(200+k*90-i*3),Math.round(14+k*26-i*.9),2,1,'#fff6d8')}K.x.globalAlpha=1}   /* a shooting star */
+    const bx=150+u*3.2;byBoatSmall(K,bx,128,c);notes(c,[[bx+20,106],[bx+40,104]],.6);
+    /* mist drifting low over the water */
+    for(let i=0;i<6;i++){const mx=((i*83+c*4)%460)-50;K.x.globalAlpha=.07;K.ell(Math.round(mx),122+(i%3)*4,40,3,'#c8c0e8');K.x.globalAlpha=1}
+    K.x.drawImage(fg3.cv,0,0);
+    /* a gator's eyes poking up out of the water, glinting, its ripples spreading */
+    {const gx=228,gy=150,bl=Math.sin(c*1.3)>.92;R(gx,gy,4,2,'#0a0c10');R(gx+7,gy,4,2,'#0a0c10');R(gx+2,gy+1,7,1,'#0a0c10');if(!bl){R(gx+1,gy,1,1,'#d8e070');R(gx+8,gy,1,1,'#d8e070')}
+      for(let r=0;r<2;r++){const a=((c*.5+r*.5)%1);K.x.globalAlpha=.5*(1-a);const w=Math.round(8+a*16);R(gx+5-w,gy+3+Math.round(a*2),w*2,1,'#6a6488');K.x.globalAlpha=1}}
+    /* cattails and blades of grass along the bottom, swaying, their velvet heads and spikes against the moonlit water */
+    for(let i=0;i<26;i++){const bx0=Math.round(i*14+byH(i,85)*10),h=16+Math.floor(byH(i,86)*22),sw=Math.sin(c*1.1+i*.9)*1.6,D='#07090c';
+      for(let q=0;q<h;q++){const xo=Math.round(sw*(q/h)**2);R(bx0+xo,H-q,1,1,D)}const tx=bx0+Math.round(sw);
+      if(byH(i,87)>.25){R(tx-1,H-h-6,3,7,'#120a0a');R(tx-1,H-h-6,1,7,'#24161a');R(tx,H-h-9,1,3,D)}
+      for(const dir of[-1,1]){const lh=8+Math.floor(byH(i*2+dir,88)*12);for(let q=0;q<lh;q++){const xo=Math.round(dir*(q*q)/(lh*2.2)+sw*(q/lh)**2);R(bx0+xo,H-q,1,1,D)}}}
+    for(let i=0;i<34;i++){const ph=byH(i,81)*6.28,x=Math.round(byH(i,82)*W+Math.sin(c*.4+ph)*10),y=Math.round(110+byH(i,83)*56+Math.sin(c*.6+ph*2)*5),g=Math.sin(c*(1.1+byH(i,84))+ph*3);if(g<.2)continue;
+      if(g>.65){K.x.globalAlpha=.3;R(x-1,y-1,3,3,'#f0ff90');K.x.globalAlpha=1}R(x,y,1,1,g>.5?'#f8ff9a':'#b8c860')}};
+  return F.film([[0,s0],[TB,sB],[T1,s1],[T2,s2],[T3,s3]],DUR,'Laissez les bons temps rouler!',{after(c){if(c<DUR-1.3){if(!BYJAZZ.live&&c<DUR-2)BYJAZZ.start()}else BYJAZZ.stop()}})};
+/* ---- the Bayou Band's tune for the celebration: an original, swinging New Orleans number played live with Web Audio (no files).
+   F, 132 bpm, hard swing, 16 bars round and round. The first 8: the trumpet takes the tune, full of blue notes and pushes ahead of
+   the beat, falling off its long notes, while the sax slips fills into the gaps and plays a break at the end. The next 8: the sax
+   takes a bluesy solo and the trumpet answers with stabs. Underneath, the tuba walks a bass line, the banjo chunks on 2 and 4, and
+   the drums swing a ride cymbal, a snare backbeat with ghost notes, and a roll into each turnaround. It plays while the film runs,
+   when the sound is on, and the café music steps aside for it and comes back after. ---- */
+const BYJAZZ=(()=>{const BPM=132,Q=60/BPM,SW=.67,LEN=64;let ctx=null,out=null,timer=0,next=0,j=0,live=false,resumeCafe=false,noise=null;
+  const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11},mid=n=>{const m=/^([A-G])([b#]?)(\d)$/.exec(n);return 12*(+m[3]+1)+PC[m[1]]+(m[2]==='b'?-1:m[2]==='#'?1:0)},hz=m=>440*2**((m-69)/12);
+  const TPT=['C5:1 D5:1 F5:2 -:1 A5:3','Ab5:1 A5:1 G5:1 F5:1 Eb5:2 C5:2','-:1 D5:1 F5:1 Ab5:2 F5:1 D5:2','B4:1 D5:1 F5:1 Ab5:3 G5:2',
+    'A5:2 F5:1 C5:2 F#5:1 A5:2','Bb5:1 B5:1 D6:2 B5:1 G5:1 F5:2','E5:1 G5:1 Bb5:2 A5:1 Ab5:1 G5:2','F5:3 -:5',
+    '-:6 C6:1 A5:1','-:8','-:6 D6:1 Ab5:1','-:8','-:6 C6:1 A5:1','-:6 B5:1 D6:1','-:6 Bb5:1 G5:1','A5:3 -:5'];
+  const SAX=['-:5 A4:1 C5:1 D5:1','-:6 C5:1 Bb4:1','-:8','-:5 F4:1 Ab4:1 B4:1','-:8','-:6 F4:1 G4:1','-:8','-:3 C5:1 Bb4:1 A4:1 Ab4:1 G4:1',
+    'F4:1 Ab4:1 A4:1 C5:1 D5:2 C5:2','Eb5:1 D5:1 C5:1 A4:1 Ab4:1 F4:1 -:2','D5:1 F5:1 Ab5:3 F5:1 D5:2','B4:1 D5:1 F5:1 Ab5:1 G5:2 F5:2',
+    'A4:1 C5:1 D5:1 F5:1 F#5:2 A5:2','G5:1 F5:1 D5:1 B4:1 -:1 G4:1 B4:1 D5:1','E5:2 Eb5:1 D5:1 Db5:1 C5:1 Bb4:2','A4:3 -:5'];
+  const CH=['F6','F7','Bb7','Bo7','F6|D7','G7','C7','F6|C7'],TONES={F6:'F A C D',F7:'F A C Eb',Bb7:'Bb D F Ab',Bo7:'B D F Ab',D7:'D F# A C',G7:'G B D F',C7:'C E G Bb'};
+  const parse=L=>{const r={};L.forEach((bar,b)=>{let k=b*8;bar.split(' ').forEach(t=>{const[n,d]=t.split(':');if(n!=='-')r[k]={m:mid(n),d:+d};k+=+d})});return r};
+  const mel=parse(TPT),sax=parse(SAX);
+  const pc=n=>mid(n+'4')%12;
+  function setup(){ctx=new(window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=0;const comp=ctx.createDynamicsCompressor();comp.threshold.value=-8;comp.ratio.value=3;out.connect(comp);comp.connect(ctx.destination);
+    const n=ctx.sampleRate;noise=ctx.createBuffer(1,n,n);const d=noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}
+  const vca=(t,a,peak,hold,rel)=>{const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+a+hold);g.gain.linearRampToValueAtTime(0,t+a+hold+rel);return g};
+  const osc=(type,f,t,end)=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=f;o.start(t);o.stop(end);return o};
+  /* a horn: scoops up into each note (more on the blue notes), vibrato on the long ones, and a fall-off at the end of the longest */
+  function horn(f,t,dur,vol,bright,o2={}){const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(bright*.5,t);lp.frequency.linearRampToValueAtTime(bright,t+.05);lp.Q.value=o2.q||2;
+    const g=vca(t,.025,vol,Math.max(.02,dur-.07),o2.fall?.16:.06);const o=osc(o2.wave||'sawtooth',f*(o2.blue?.94:.97),t,t+dur+.25);o.frequency.linearRampToValueAtTime(f,t+(o2.blue?.09:.04));
+    if(o2.fall){o.frequency.setValueAtTime(f,t+dur-.04);o.frequency.linearRampToValueAtTime(f*.8,t+dur+.16)}
+    if(dur>.3){const l=osc('sine',5.6,t,t+dur+.25),lg=ctx.createGain();lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*(o2.vib||.012),t+dur);l.connect(lg);lg.connect(o.frequency)}
+    o.connect(lp);lp.connect(g);g.connect(out)}
+  function snare(t,vol){const s=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;bp.type='bandpass';bp.frequency.value=2200;bp.Q.value=.7;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.003);g.gain.exponentialRampToValueAtTime(.0005,t+.14);s.connect(bp);bp.connect(g);g.connect(out);s.start(t,Math.random()*.5);s.stop(t+.2);
+    const o=osc('triangle',190,t,t+.08),og=ctx.createGain();og.gain.setValueAtTime(vol*.6,t);og.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(og);og.connect(out)}
+  /* tuba: a round low note, quick to speak */
+  function tuba(f,t,dur,vol){const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;const g=vca(t,.02,vol,dur*.5,dur*.4);osc('sawtooth',f,t,t+dur+.1).connect(lp);osc('sine',f,t,t+dur+.1).connect(g);lp.connect(g);g.connect(out)}
+  /* banjo: a bright pluck that dies away fast, three strings at once */
+  function pluck(f,t,vol){const hp=ctx.createBiquadFilter();hp.type='bandpass';hp.frequency.value=f*3;hp.Q.value=.8;const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.003);g.gain.exponentialRampToValueAtTime(.0005,t+.22);
+    osc('sawtooth',f,t,t+.25).connect(hp);osc('triangle',f*2,t,t+.25).connect(g);hp.connect(g);g.connect(out)}
+  function kick(t,vol){const o=osc('sine',110,t,t+.3),g=ctx.createGain();o.frequency.exponentialRampToValueAtTime(48,t+.15);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g);g.connect(out)}
+  function cym(t,vol,len){const s=ctx.createBufferSource(),hp=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;hp.type='highpass';hp.frequency.value=6500;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+len);s.connect(hp);hp.connect(g);g.connect(out);s.start(t,Math.random()*.5);s.stop(t+len+.05)}
+  const blueNote=m=>[8,3,11].includes(m%12);   /* the flat 3rd, flat 7th and the bent notes get a bigger scoop */
+  function beat(n,t){const bar=Math.floor(n/4)%16,b=n%4,cb=bar%8,ch=CH[cb].split('|'),c=ch.length>1&&b>=2?ch[1]:ch[0],tones=TONES[c].split(' ');
+    [0,1].forEach(h=>{const k=bar*8+b*2+h,tt=t+(h?SW*Q:0);
+      const x=mel[k];if(x){const dur=x.d*Q*.5*.92;horn(hz(x.m),tt,dur,bar<8?.075:.06,3400,{blue:blueNote(x.m),fall:x.d>=3&&bar<8})}
+      const y=sax[k];if(y){const dur=y.d*Q*.5*.92;horn(hz(y.m-12),tt+.008,dur,bar<8?.05:.07,1500,{wave:'sawtooth',q:4,blue:blueNote(y.m),vib:.018})}});
+    /* the tuba walks: the root, up through the chord, then a half step into the next chord's root */
+    const lo=nm=>{let m=36+mid(nm+'4')%12;return m<40?m+12:m};const nb=CH[(cb+(b===3?1:0))%8].split('|'),nextRoot=b===3?lo(TONES[nb[0]].split(' ')[0]):0;
+    const split=ch.length>1,walk=b===3?nextRoot+(n%8===3?1:-1):split?(b%2?lo(tones[0])+7:lo(tones[0])):lo(tones[b===0?0:b===1?1:2]);
+    tuba(hz(walk>52?walk-12:walk),t,Q*.85,b===0?.2:.16);
+    if(b===1||b===3){tones.forEach((tn,i)=>pluck(hz(55+((mid(tn+'4')%12-55%12+12)%12)),t+i*.008,.045))}
+    /* the drums: ride cymbal ding, ding-a ding; snare on 2 and 4 with ghost notes; a soft kick; a roll into the turnaround */
+    cym(t,.035,.32);if(b===1||b===3)cym(t+SW*Q,.022,.18);
+    if(b===1||b===3)snare(t,.08);if(b===0||b===2){if((n*7)%5<2)snare(t+SW*Q,.02)}
+    if(b===0)kick(t,.16);if(b===2)kick(t,.1);if(b===3&&bar%2)kick(t+SW*Q,.12);
+    if(cb===7&&b>=2){for(let r=0;r<3;r++)snare(t+r*Q/3,.03+r*.015)}
+    if(n%32===0)cym(t,.07,1.1)}
+  function pump(){if(!live)return;if(!document.querySelector('.scene.fxon')){stop();return}while(next<ctx.currentTime+.4){beat(j,next);next+=Q;j=(j+1)%LEN}}
+  function start(){if(live)return;const music=typeof MUSIC!=='undefined'&&MUSIC.on;if(!music&&!(typeof SFX!=='undefined'&&SFX.on))return;
+    try{if(!ctx)setup();const p=ctx.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){return}
+    if(music){resumeCafe=true;MUSIC.set(false)}live=true;j=0;next=ctx.currentTime+.12;out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setValueAtTime(0,ctx.currentTime);out.gain.linearRampToValueAtTime(.55,ctx.currentTime+.3);
+    clearInterval(timer);timer=setInterval(pump,60);pump()}
+  function stop(){if(!live)return;live=false;clearInterval(timer);const t=ctx.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+1.2);
+    if(resumeCafe){resumeCafe=false;setTimeout(()=>{if(!live&&!MUSIC.on)MUSIC.set(true)},1300)}}
+  return{start,stop,get live(){return live}}})();
+/*BAYOU-END*/
 /* ---------- Day 11's celebration: the arena and its crowd, "Climbers ready… attention…", 3, 2, 1, the race (every climber the same
    moves, hold for hold), the winner slapping the top pad at 6.13, everyone lowered off, then the podium ---------- */
 const cLine=(R,x0,y0,x1,y1,w,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let s=0;s<=n;s++){const x=x0+(x1-x0)*s/n,y=y0+(y1-y0)*s/n;R(Math.round(x-w/2+.01),Math.round(y-w/2+.01),w,w,c)}};
@@ -11247,7 +12030,7 @@ function celebrate(done){const f=CELEBRATE[S.pz.theme];
 /* ---------- results box ---------- */
 /* Simulated player times until real ones exist: a log-normal hill around a typical (median) time per puzzle,
    from about a quarter of it (fastest) to about 3.5 times it (slowest). */
-const PACE={cats:330,snow:300,brunch:270,climb:420,hail:450,dig:390,quest:600,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:95,tree:220,vet:180,shop:330,space:590},SIG=.5;
+const PACE={bayou:330,cats:330,snow:300,brunch:270,climb:420,hail:450,dig:390,quest:600,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:95,tree:220,vet:180,shop:330,space:590},SIG=.5;
 const erf=v=>{const sg=Math.sign(v),a=Math.abs(v),t=1/(1+.3275911*a);return sg*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a))};
 const nice=s=>s<120?Math.round(s/5)*5:Math.round(s/15)*15;
 function simPace(theme){const m=PACE[theme]||180;
@@ -11482,7 +12265,8 @@ const SCHEDULE=[
  {date:'2026-12-13',label:'Day 11',lv:'climb',seed:'climb-0',id:'day-11-speed',diff:'Hard',size:'5×3',msg:'Chalking up…'},
  {date:'2026-12-15',label:'Day 12',lv:'brunch',seed:'brunch-0',id:'day-12-brunch',diff:'Medium',size:'4×3',msg:'Warming the croissants…'},
  {date:'2026-12-16',label:'Day 13',lv:'snow',seed:'snow-0',id:'day-13-snow',diff:'Medium',size:'3 parts',msg:'Waxing the boards…'},
- {date:'2026-12-17',label:'Day 14',lv:'cats',seed:'cats-0',id:'day-14-catnap',diff:'Medium',size:'5×3',msg:'Fluffing the cat beds…'}];
+ {date:'2026-12-17',label:'Day 14',lv:'cats',seed:'cats-0',id:'day-14-catnap',diff:'Medium',size:'5×3',msg:'Fluffing the cat beds…'},
+ {date:'2026-12-18',label:'Day 15',lv:'bayou',seed:'bayou-0',id:'day-15-bayou',diff:'Medium',size:'5×3',msg:'Tuning the banjo…'}];
 /* today's date in US Central time, as YYYY-MM-DD (handles daylight saving) */
 const ctDate=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
 /* DAYS = the puzzles released so far; the last one is today's, the rest are in the Archive */
@@ -11503,7 +12287,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDa
   check();setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
 /* a day's number for its permanent link: Day 1 is logixels.io/?day=1 */
 const dayNum=id=>(SCHEDULE.find(d=>d.id===id)||{label:''}).label.replace(/\D/g,'');
-const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):d.lv==='theater'?theaterPuzzle(d):d.lv==='joust'?joustPuzzle(d):d.lv==='fridge'?fridgePuzzle(d):d.lv==='quest'?questPuzzle(d):d.lv==='dig'?digPuzzle(d):d.lv==='hail'?hailPuzzle(d):d.lv==='climb'?climbPuzzle(d):d.lv==='brunch'?brunchPuzzle(d):d.lv==='snow'?snowPuzzle(d):d.lv==='cats'?catsPuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;for(let p=pz;p.next;p=p.next){p.next.level=pz.level;p.next.prev=p}return pz};  /* difficulty and size, shown like the practice levels */
+const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):d.lv==='theater'?theaterPuzzle(d):d.lv==='joust'?joustPuzzle(d):d.lv==='fridge'?fridgePuzzle(d):d.lv==='quest'?questPuzzle(d):d.lv==='dig'?digPuzzle(d):d.lv==='hail'?hailPuzzle(d):d.lv==='climb'?climbPuzzle(d):d.lv==='brunch'?brunchPuzzle(d):d.lv==='snow'?snowPuzzle(d):d.lv==='cats'?catsPuzzle(d):d.lv==='bayou'?bayouPuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;for(let p=pz;p.next;p=p.next){p.next.level=pz.level;p.next.prev=p}return pz};  /* difficulty and size, shown like the practice levels */
 /* every new daily starts timed: the first time a player opens a new day's puzzle, cozy mode switches off
    (unless they've already begun or finished that day in cozy). They can switch it back on any time before starting. */
 let cozyNews=false;
@@ -13002,7 +13786,7 @@ document.addEventListener('visibilitychange',()=>{if(!open)return;if(document.hi
 addEventListener('resize',()=>{if(open){T.bg=null;townSize();ZEN.size()}});
 tab.querySelector('img').src=sc('tabicon',()=>G(9,9,0,(R,P)=>{R(1,3,6,5,'#fffaf0');R(2,8,4,1,'#d8ccb8');R(7,4,2,1,'#fffaf0');R(8,5,1,2,'#fffaf0');R(2,4,4,1,'#c98b4f');P(3,1,'#cdd6de');P(4,0,'#cdd6de');P(5,1,'#cdd6de')})).toDataURL();
 }
-window.PixelLogic={gridPuzzle,gridGen,THEMES,LEVELS,PRACTICE,coasterPuzzle,theaterPuzzle,joustPuzzle,fridgePuzzle,digPuzzle,hailPuzzle,brunchPuzzle,snowPuzzle,catsPuzzle,climbPuzzle,SCHEDULE};
+window.PixelLogic={gridPuzzle,gridGen,THEMES,LEVELS,PRACTICE,coasterPuzzle,theaterPuzzle,joustPuzzle,fridgePuzzle,digPuzzle,hailPuzzle,brunchPuzzle,snowPuzzle,catsPuzzle,bayouPuzzle,climbPuzzle,SCHEDULE};
 }
 </script>
 </body>
