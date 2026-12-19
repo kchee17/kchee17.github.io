@@ -11878,19 +11878,17 @@ LAYOUT.dogs=(k,z)=>{const s=S.slots[k],Z=dgZones(k),put=kind=>z(k,kind).replace(
 /* ---- the clues (s: the dogs, the Corgi first). One answer; drop any clue and there are more; a chain with no guessing ---- */
 const dgWho=(s,c,v)=>s.findIndex(x=>x[c]===v),dgPl=(s,c,v)=>s[dgWho(s,c,v)].dgpl;
 const DG_CLUES=[
-  {t:'<b>Hank</b> showed the <b>Aussie</b>.',f:s=>s[1].dghd===1},
-  {t:'The dog in the <b>purple bandana</b> was shown by either <b>Mia</b> or <b>Theo</b>.',f:s=>{const w=dgWho(s,'dgbd',3);return s[w].dghd===2||s[w].dghd===3}},
-  {t:'<b>Mia</b>’s dog wore neither the <b>green</b> nor the <b>purple</b> bandana.',f:s=>{const b=s[dgWho(s,'dghd',2)].dgbd;return b!==2&&b!==3}},
-  {t:'The dog in the <b>purple bandana</b> placed <b>5th</b>.',f:s=>dgPl(s,'dgbd',3)===4},
-  {t:'The <b>Poodle</b> placed <b>somewhere ahead of</b> the dog in the <b>purple bandana</b>.',f:s=>s[4].dgpl<dgPl(s,'dgbd',3)},
-  {t:'The <b>Aussie</b> wore either the <b>red</b> or the <b>purple</b> bandana.',f:s=>s[1].dgbd===0||s[1].dgbd===3},
-  {t:'The <b>hoop jumper</b> was neither the <b>Aussie</b> nor the <b>Dalmatian</b>.',f:s=>{const w=dgWho(s,'dgtr',0);return w!==1&&w!==3}},
-  {t:'The <b>Golden Retriever</b> was shown by neither <b>Mia</b> nor <b>Theo</b>.',f:s=>s[2].dghd!==2&&s[2].dghd!==3},
-  {t:'The <b>Corgi</b> placed <b>two places ahead of</b> <b>Rosa</b>’s dog.',f:s=>s[0].dgpl+2===dgPl(s,'dghd',0)},
-  {t:'The dog that ran the <b>tunnel</b> placed <b>one place ahead of</b> the dog in the <b>orange bandana</b>.',f:s=>dgPl(s,'dgtr',1)+1===dgPl(s,'dgbd',4)},
-  {t:'The dog that did the <b>weave poles</b> placed <b>two places ahead of</b> <b>Priya</b>’s dog.',f:s=>dgPl(s,'dgtr',3)+2===dgPl(s,'dghd',4)},
-  {t:'The dog in the <b>red bandana</b> placed <b>two places ahead of</b> the dog that did the <b>A-frame</b>.',f:s=>dgPl(s,'dgbd',0)+2===dgPl(s,'dgtr',4)},
-  {t:'The dog that did the <b>A-frame</b> placed <b>one place ahead of</b> the <b>Golden Retriever</b>.',f:s=>dgPl(s,'dgtr',4)+1===s[2].dgpl}];
+  {t:'<b>Rosa</b> showed either the <b>Corgi</b> or the <b>Golden Retriever</b>.',f:s=>s[0].dghd===0||s[2].dghd===0},
+  {t:'The <b>Poodle</b> was shown by either <b>Rosa</b> or <b>Priya</b>.',f:s=>s[4].dghd===0||s[4].dghd===4},
+  {t:'<b>Priya</b>’s dog placed <b>3rd</b>.',f:s=>dgPl(s,'dghd',4)===2},
+  {t:'The dog that ran the <b>tunnel</b> placed <b>one place ahead of</b> the <b>Poodle</b>.',f:s=>dgPl(s,'dgtr',1)+1===s[4].dgpl},
+  {t:'The <b>weave poles</b> dog was neither the <b>Golden Retriever</b> nor the <b>Dalmatian</b>.',f:s=>{const w=dgWho(s,'dgtr',3);return w!==2&&w!==3}},
+  {t:'The dog that did the <b>A-frame</b> placed <b>two places ahead of</b> the dog in the <b>purple bandana</b>.',f:s=>dgPl(s,'dgtr',4)+2===dgPl(s,'dgbd',3)},
+  {t:'The dog in the <b>orange bandana</b> placed <b>two places ahead of</b> the <b>Dalmatian</b>.',f:s=>dgPl(s,'dgbd',4)+2===s[3].dgpl},
+  {t:'The <b>seesaw</b> dog was shown by either <b>Theo</b> or <b>Priya</b>.',f:s=>{const h=s[dgWho(s,'dgtr',2)].dghd;return h===3||h===4}},
+  {t:'The <b>green bandana</b> was worn by either the <b>Golden Retriever</b> or the <b>Poodle</b>.',f:s=>{const w=dgWho(s,'dgbd',2);return w===2||w===4}},
+  {t:'<b>Mia</b>’s dog placed <b>two places ahead of</b> the <b>Golden Retriever</b>.',f:s=>dgPl(s,'dghd',2)+2===s[2].dgpl},
+  {t:'The <b>Aussie</b> placed <b>somewhere ahead of</b> the dog in the <b>blue bandana</b>.',f:s=>s[1].dgpl<dgPl(s,'dgbd',1)}];
 const DG_RULES='<b>Five dogs</b> made the finals: the <b>Corgi</b>, the <b>Aussie</b> (an Australian Shepherd), the <b>Golden Retriever</b>, the <b>Dalmatian</b> and the <b>Poodle</b>. Work out the colour of each dog’s <b>bandana</b>, the agility <b>trick</b> it did best, the <b>handler</b> who showed it and the <b>place</b> it won, from <b>1st</b> to <b>5th</b>. Each dog has exactly one of each.<ul>'+
   '<li><b>One place ahead of</b>: the very next place up, like 2nd one place ahead of 3rd. <b>Two places ahead of</b>: like 1st two places ahead of 3rd. <b>Somewhere ahead of</b>: any better place.</li>'+
   '<li><b>1st</b> is the best place and <b>5th</b> the last.</li></ul>';
@@ -11904,20 +11902,23 @@ function dogsPuzzle(d){const T=THEMES.dogs;
     cats:[{key:'dgbd',label:'Bandanas',aria:'bandana',items:DGBD},{key:'dgtr',label:'Tricks',aria:'trick',items:DGTR},{key:'dghd',label:'Handlers',aria:'handler',items:DGHD},{key:'dgpl',label:'Places',aria:'place',items:DGPL}],
     slots:DGDOG,fixed:null,sol:DG_SOL,checks:null,gen:null,tables:null,logo:LOGO.dogs(),intro:T.intro,rules:T.rules(),
     clues:DG_CLUES.map(c=>c.t),
-    hints:{mega:['The <b>Aussie</b> won <b>1st</b> in the <b>red bandana</b>, doing the <b>weave poles</b>, and <b>Theo</b>’s <b>Dalmatian</b> came <b>5th</b> in <b>purple</b>.','<b>Mia</b>’s <b>Corgi</b> came <b>2nd</b> and ran the <b>tunnel</b>; <b>Priya</b>’s <b>Poodle</b> came <b>3rd</b> doing the <b>A-frame</b>.'],
-      mini:['The <b>purple bandana</b> went to Mia’s dog or Theo’s, but Mia’s dog didn’t wear purple. And purple came 5th. What does that make the <b>Aussie</b>’s bandana?','The <b>red bandana</b> placed two ahead of the <b>A-frame</b>, which placed one ahead of the <b>Golden</b>. If red is 1st, where do they land?']}}}
+    hints:{mega:['<b>Priya</b>’s <b>Poodle</b> came <b>3rd</b> doing the <b>A-frame</b> in the <b>orange bandana</b>, and <b>Theo</b>’s <b>Dalmatian</b> came <b>5th</b> on the <b>seesaw</b>.','The <b>Aussie</b> won <b>1st</b> on the <b>weave poles</b>, and <b>Mia</b>’s <b>Corgi</b> came <b>2nd</b> through the <b>tunnel</b>.'],
+      mini:['The <b>Poodle</b> was shown by Rosa or Priya, but Rosa showed the Corgi or the Golden Retriever. So who showed the Poodle, and where did that dog place?','The Poodle is 3rd. The <b>orange bandana</b> placed two places ahead of the <b>Dalmatian</b>, and the <b>tunnel</b> one place ahead of the Poodle. Where can the Dalmatian go?']}}}
 /* ---------- Day 16's celebration: the finals of the National Dog Show ----------
    0. The packed arena, the five dogs in the ring with their handlers. Up in the booth the announcer welcomes everyone; a fan
       leaning on the front rail shouts for the dogs.
    1–5. The runs, live on TV and pulled out wide: the camera pans along the agility course (hoop, weave poles, tunnel, A-frame,
-      seesaw) as each dog runs it, 5th place first and the winner last. Each handler races alongside shouting the next obstacle,
+      seesaw, the finish arch) as each dog runs three obstacles of it, 5th place first and the winner last, while a wave rolls
+      round the stands. Each handler races alongside shouting the next obstacle,
       the dog's best trick plays in slow motion, the run clock stops, the judge holds up a score, the dog's fan club in the front
       row jumps up with its sign, and each dog celebrates its own way (the corgi's sploot, the Aussie's spins, the golden's paw,
       the Dalmatian's play bow, the poodle's prance).
+   F. The freestyle round, one dog at a time in the spotlight: Waffles high-fives Mia, Ranger leaps for Hank's frisbee, Honey
+      balances a treat on her nose and flips it, Domino dances on his hind legs, Coco twirls.
    6. The results come up on the big screen, 5th to 1st, the crowd's phones held up in front of it.
    7. The podium: five steps on a red carpet, every dog sitting tall in its medal, the trophy on its stand, the handlers cheering,
       the announcer naming Best in Show, the fans chanting, confetti, sparklers, spotlights and flashes. */
-const DGCW=1260,DGLN=148,DGHLN=137;   /* the course's width, the dogs' lane and the handlers' lane behind it */
+const DGCW=1400,DGLN=148,DGHLN=137;   /* the course's width, the dogs' lane and the handlers' lane behind it */
 const DGOB=[{ti:0,x:210,hw:22},{ti:3,x:385,hw:36},{ti:1,x:565,hw:36},{ti:4,x:745,hw:30},{ti:2,x:915,hw:32}];   /* the course, in running order */
 const DGHOOP={r:12,rx:5,post:16};
 const DGTIME=['28.4','29.1','30.6','31.8','33.5'],DGMARK=['10','9.9','9.7','9.5','9.2'];   /* by place */
@@ -11933,7 +11934,7 @@ const DGSAYS=[
 const DGFAN=['He did the SPLOOT!!','Look at him spin!!','She’s waving at us!','Domino, you’re spot on!','Ooh là là, Coco!'];
 /* the course, painted once: the stands all along, screens hanging from the roof, the balcony's banners, the front row, the ring
    wall, the striped turf with its lane, the start gate and the finish arch, a numbered cone by each obstacle */
-function dgCourse(){const p=snPainter(DGCW,170),{R}=p,W=DGCW,P=(a,b,c)=>R(a,b,1,1,c),SCR=[190,570,950,1170];
+function dgCourse(){const p=snPainter(DGCW,170),{R}=p,W=DGCW,P=(a,b,c)=>R(a,b,1,1,c),SCR=[190,570,950,1330];
   R(0,0,W,66,'#1a1f38');for(let y=0;y<66;y+=2)R(0,y,W,1,'#1c2240');
   R(0,0,W,6,'#10142a');for(let x=0;x<W;x+=12)for(let i=0;i<6;i++){P(x+i,i,'#2a304a');P(x+11-i,i,'#2a304a')}R(0,6,W,1,'#3a4060');
   for(let r=0;r<6;r++){const y=10+r*8;R(0,y+6,W,2,'#6a2232');R(0,y+6,W,1,'#8a3040')}
@@ -11965,11 +11966,11 @@ function dgCourse(){const p=snPainter(DGCW,170),{R}=p,W=DGCW,P=(a,b,c)=>R(a,b,1,
   const gate=(gx,t,chk)=>{for(const px of[gx-26,gx+24]){for(let y=98;y<DGLN;y++)R(px,y,3,1,chk?((y>>2)%2?'#1a1a22':'#f8f6f0'):((y>>2)%2?'#d23a3a':'#f8f6f0'));R(px-1,DGLN-1,5,2,'#5a5a66');R(px+3,128,2,3,'#2a2a34');P(px+3,129,'#ff4a4a')}
     R(gx-27,92,55,9,chk?'#1a1a22':'#d23a3a');R(gx-27,92,55,1,'#e0b040');if(chk)for(let i=0;i<55;i+=4){R(gx-27+i,93,2,2,'#f8f6f0');R(gx-25+i,95,2,2,'#f8f6f0');R(gx-27+i,97,2,2,'#f8f6f0')}
     if(chk)R(gx-t.length*2-2,93,t.length*4+3,7,'rgba(26,26,34,.9)');ktext(R,t,gx-t.length*2,94,1,chk?'#f2c14e':'#f8f6f0')};
-  gate(70,'START',0);gate(1160,'FINISH',1);
+  gate(70,'START',0);gate(1180,'FINISH',1);
   DGOB.forEach((o,i)=>{const cx=o.x-o.hw-10;for(let j=0;j<8;j++){const w=Math.max(1,3-Math.floor(j/3));R(cx-w,DGHLN-8+j,2*w+1,1,j%4<2?'#f07a2a':'#f8f6f0')}R(cx-4,DGHLN,9,1,'#d85a1a');R(cx-3,DGHLN-15,7,7,'#f8f6f0');R(cx-3,DGHLN-15,7,1,'#d8d4cc');ktext(R,String(i+1),cx-1,DGHLN-14,1,'#2a3a7a')});
   /* water bowl and towel by the start, a coach's bag of toys by the finish */
   R(28,150,11,4,'#a8b0bc');R(29,151,9,1,'#6ab0e0');R(14,148,9,6,'#e86aa0');R(14,150,9,1,'#f8f6f0');
-  R(1196,146,14,8,'#c83040');R(1196,146,14,1,'#e05060');R(1200,144,6,2,'#2a2a34');R(1210,142,3,4,'#f2c14e');P(1211,141,'#f8f6f0');
+  R(1316,146,14,8,'#c83040');R(1316,146,14,1,'#e05060');R(1320,144,6,2,'#2a2a34');R(1330,142,3,4,'#f2c14e');P(1331,141,'#f8f6f0');
   return p}
 /* a fan club in the front row: three fans in their dog's bandana colour behind a sign; o.up when they're jumping. Gives back
    where the middle fan's head is, for what they shout */
@@ -11989,9 +11990,12 @@ function dgFans(R,x,o={}){const P=(a,b,c)=>R(a,b,1,1,c),t=o.t||0,txt=o.sign||'',
 /* the judge: a white-haired gentleman in a tan blazer and glasses, a judge's rosette on his lapel and a lanyard */
 function dgJudge(R,x,y,o={}){ctFolk(R,x,y,{c:'#b89a6a',pat:'cardi',c2:'#f4f0e8',p:'#4a3a2a',sh:'#2a1a14',hs:'bald',hr:CTHAIRC[6],beard:CTHAIRC[6],sk:CTSKIN[2],gl:'#3a3a3a',old:1,v:'l',book:'#2a4a8a',...o});
   const ty=y-31;R(x+2,ty+2,3,3,'#c83030');R(x+3,ty+5,1,2,'#c83030');R(x-3,ty,1,6,'#3a64d0');R(x-3,ty+6,3,2,'#f8f6f0')}
+function dgWave(R,t,cam=0){const front=((t*170)%900)-120;
+  for(let r=0;r<6;r++){const y=10+r*8;for(let sx=Math.floor((front-cam%900-20)/6)*6;sx<front-cam%900+20;sx+=6){const x=Math.round(sx+((cam%900)?0:0));if(x<0||x>359)continue;
+    const d=Math.abs(x-(front-cam%900)),h=d<8?4:d<14?2:0;if(!h)continue;const sk=CTSKIN[(x*7+r)%6];R(x-1,y-h,1,h+1,sk);R(x+4,y-h,1,h+1,sk);R(x-1,y-h-1,1,1,sk);R(x+4,y-h-1,1,1,sk)}}}
 CELEBRATE.dogs=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F,R=K.R,X=K.x;
   const sol=S.pz.sol,byPl=[0,1,2,3,4].map(p=>sol.findIndex(s=>s.dgpl===p)),order=[4,3,2,1,0].map(p=>byPl[p]);
-  const T0=3.6,SH=3.7,T6=T0+5*SH,T7=T6+3.8,DUR=T7+9;
+  const T0=3.6,SH=4.3,TF=T0+5*SH,T6=TF+9.7,T7=T6+3.8,DUR=T7+9;
   const put=(cv,x,y)=>X.drawImage(cv,Math.round(x),Math.round(y));
   const putDog=(c,x,y,flip)=>{if(!flip){put(c,x-c.foot[0],y-c.foot[1]);return}X.save();X.translate(Math.round(x),0);X.scale(-1,1);X.drawImage(c,-c.foot[0],Math.round(y-c.foot[1]));X.restore()};
   const dog=(k,o)=>dgDog(k,{bd:sol[k].dgbd,...o});
@@ -12012,7 +12016,7 @@ CELEBRATE.dogs=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F,R
   const tipOf=(o,x)=>x<o.x-2?1:x>o.x+4?-1:1-2*(x-o.x+2)/6;
   const inOb=(x,o,pad=0)=>x>o.x-o.hw-pad&&x<o.x+o.hw+pad;
   const mkRun=(k,i)=>{const s=sol[k],ti=s.dgtr,hi=s.dghd,pl=s.dgpl,B=DGB[k],si=DGOB.findIndex(o=>o.ti===ti),ob=DGOB[si];
-    const xs=si===0?40:DGOB[si-1].x-DGOB[si-1].hw-50,xe=ob.x+ob.hw+70,TR=2.45;
+    const nx=DGOB[si+1],xs=si===0?40:DGOB[si-1].x-DGOB[si-1].hw-50,xe=nx?nx.x+nx.hw+70:1250,TR=3.05;
     const f=x=>{let v=1;for(const o of DGOB)if(inOb(x,o,4))v*=o.ti===3?.6:o.ti===4?.75:1;if(inOb(x,ob,10))v*=.34;if(xe-x<40)v*=Math.max(.1,(xe-x)/40);return v};
     const path=base=>{const a=[xs];let x=xs;while(x<xe-.5&&a.length<2000){x+=base*f(x)/60;a.push(Math.min(x,xe))}return a};
     let lo=40,hi2=600;for(let n=0;n<24;n++){const m=(lo+hi2)/2;if(path(m).length/60>TR)lo=m;else hi2=m}const pth=path(hi2);
@@ -12021,7 +12025,7 @@ CELEBRATE.dogs=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F,R
     const cam=u=>Math.round(Math.max(0,Math.min(DGCW-W,dX(u)-150)));
     const hX=u=>Math.min(xe-30,dX(u-.35)-30+(u>TR?Math.min(1,(u-TR)/.4)*12:0));
     const kid=!!DGHOUT[hi].kid,old=!!DGHOUT[hi].old,hTop=DGHLN-(kid?31:43)+(old?1:0);
-    const fx=xe+16,jx=xe+26,tSig=tAt(ob.x-ob.hw-10),tSigEnd=tAt(ob.x+ob.hw+10),tGo=tAt(ob.x-ob.hw-60);
+    const fx=xe+16,jx=xe+27,tSig=tAt(ob.x-ob.hw-10),tSigEnd=tAt(ob.x+ob.hw+10),tGo=tAt(ob.x-ob.hw-60),tNx=nx?tAt(nx.x-nx.hw-40):99;
     /* where the dog is on the course: on the ground, in the air, up a ramp, out of sight in the tunnel */
     const lane=x=>{let dy=0,pose=null,clipT=null;
       for(const o of DGOB){if(!inOb(x,o,o.ti===1?24:0))continue;const v=(x-(o.x-o.hw))/(2*o.hw);
@@ -12032,14 +12036,14 @@ CELEBRATE.dogs=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F,R
         else{const tip=tipOf(o,x);dy=Math.round(-10-(x-o.x)/32*tip*8)}}
       return{dy,pose,clipT}};
     const run=u=>{const c=u,x=dX(u),cm=cam(u),sx=x-cm,moving=u<TR-.05;
-      X.drawImage(course.cv,-cm,0);dgWavers(R,c);dgFlashes(R,c,12,1);
+      X.drawImage(course.cv,-cm,0);dgWavers(R,c);dgWave(R,c,cm);dgFlashes(R,c,12,1);
       /* the fan club in the front row, jumping when their dog finishes */
       dgFans(R,fx-cm,{t:c,up:u>TR,c:DGBD[s.dgbd].c,sign:'GO '+call(k).toUpperCase()+'!'});
       /* the judge upstage with a clipboard, then the score card */
       const sc=u>TR+.2;dgJudge(R,Math.round(jx-cm),DGHLN-5,{act:sc?'wave':'read',eyes:sc?'smile':undefined,mouth:sc?'o':'flat'});
       if(sc){const cx=Math.round(jx-cm)+4,cy=DGHLN-60+(Math.floor(c*4)%2);R(cx-1,cy,13,9,'#f8f6f0');R(cx-1,cy,13,1,'#d8d4cc');ktext(R,DGMARK[pl],cx+1,cy+2,1,pl===0?'#c89a20':'#c83030');R(cx+5,cy+9,1,4,'#8a6a4a')}
       /* the handler racing along behind, then cheering */
-      const hx=hX(u),cheer=u>TR+.3,shout=u>tGo-.1&&u<tGo+1.05;
+      const hx=hX(u),cheer=u>TR+.3,shout=(u>tGo-.1&&u<tGo+1.05)||(u>tNx-.1&&u<tNx+.7);
       dgHandlerAt(R,Math.round(hx-cm),DGHLN,hi,{v:'r',walk:!cheer,f:cheer?Math.floor(c*4)%2:Math.floor(c*9)%4,act:cheer?'wave':'stand',eyes:cheer?'smile':undefined,mouth:shout||cheer?'o':'smile'});
       /* the obstacles on screen, the moving ones as they are now */
       for(const o of DGOB){const ox=Math.round(o.x-cm);if(ox<-60||ox>W+60)continue;
@@ -12072,17 +12076,54 @@ CELEBRATE.dogs=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F,R
       /* the TV graphics: the run clock, LIVE, slow-mo, the name strap */
       const fin=+DGTIME[pl],tt=Math.min(u/TR,1)*fin;R(5,5,74,11,'rgba(10,12,30,.82)');R(5,5,74,1,'#e0b040');ktext(R,'RUN '+(i+1)+'/5',8,8,1,'#a8b0c8');ktext(R,tt.toFixed(1),56,8,1,u>TR?'#4ad070':'#f8d040');
       R(W-31,5,26,9,'rgba(10,12,30,.82)');if(Math.floor(c*2)%2)R(W-28,8,3,3,'#e83a3a');ktext(R,'LIVE',W-23,7,1,'#f8f6f0');
-      if(slow){R(W/2-18,5,36,9,'rgba(10,12,30,.7)');ktext(R,'SLOW-MO',W/2-14,7,1,Math.floor(c*4)%2?'#f8f6f0':'#f8d040');X.globalAlpha=.14;R(0,0,W,4,'#000');R(0,H-4,W,4,'#000');X.globalAlpha=1}
+      if(slow){R(W/2-18,5,36,9,'#0a0c1e');R(W/2-18,13,36,1,'#e0b040');ktext(R,'SLOW-MO',W/2-14,7,1,Math.floor(c*4)%2?'#f8f6f0':'#f8d040');X.globalAlpha=.14;R(0,0,W,4,'#000');R(0,H-4,W,4,'#000');X.globalAlpha=1}
       if(u>TR+.1){const t1=(call(k)+' - '+full(k)).toUpperCase(),t2=DGTIME[pl]+'S  '+DGMARK[pl],w1=t1.length*4+12,w2=t2.length*4+10,y0=H-14,sl=Math.min(1,(u-TR-.1)/.25),ox2=Math.round((1-sl)*-(w1+w2+10));
         R(ox2+6,y0,w1,11,'#1a2450');R(ox2+6,y0,w1,1,DGBD[s.dgbd].c);R(ox2+6,y0,3,11,DGBD[s.dgbd].c);ktext(R,t1,ox2+12,y0+3,1,'#f8f6f0');R(ox2+6+w1,y0,w2,11,'#e0b040');ktext(R,t2,ox2+11+w1,y0+3,1,'#1a2450');
         if(pl===0&&Math.floor(c*3)%2){R(5,17,34,9,'#e0b040');ktext(R,'RECORD!',8,19,1,'#1a2450')}}};
-    return{run,cam,dX,hX,hTop,fx,ob,tSig,tSigEnd,TR,tGo,hi,k,pl,ti}};
+    return{run,cam,dX,hX,hTop,fx,ob,nx,tSig,tSigEnd,TR,tGo,tNx,hi,k,pl,ti}};
   const RUNS=order.map((k,i)=>mkRun(k,i));
   const NOISE=[['WHOOSH!',' bang'],['*fwump fwump*',''],['CLACK!',' bang'],['*zip zip zip*',''],['*scrabble scrabble*','']];
-  RUNS.forEach((r,i)=>{const t0=T0+i*SH,n=call(r.k),cmd=DGCMD[r.ti],tg=Math.max(.45,r.tGo-.1);SC.push([t0,c=>r.run(c-t0)]);
+  RUNS.forEach((r,i)=>{const t0=T0+i*SH,n=call(r.k),cmd=DGCMD[r.ti],tg=Math.max(.45,r.tGo-.1);SC.push(i?[t0,c=>r.run(c-t0),1]:[t0,c=>r.run(c-t0)]);
     say(DGSAYS[r.hi].go(cmd,n),'',t0+tg,t0+tg+1.15,c=>{const u=c-t0;return[Math.round(r.hX(u)-r.cam(u)),r.hTop-4]});
+    if(r.nx&&r.tNx>tg+1.3)say(DGCMD[r.nx.ti]+(r.nx.ti===3?' In and out!':r.nx.ti===1?' Through!':r.nx.ti===4?' Up, up!':r.nx.ti===2?' Easy…':' Over!'),'',t0+r.tNx-.05,t0+Math.min(r.tNx+.7,r.TR),c=>{const u=c-t0;return[Math.round(r.hX(u)-r.cam(u)),r.hTop-4]});
     const[nt,nc]=NOISE[r.ti];sfx(nt,nc,t0+r.tSig+.1,t0+r.tSigEnd+.25,c=>{const u=c-t0;return[Math.round(r.ob.x-r.cam(u)),DGLN-(r.ti===0?46:r.ti===4?36:30)]});
     say(DGFAN[r.k],'',t0+r.TR+.15,t0+SH+.1,c=>{const u=c-t0;return[Math.round(r.fx-r.cam(u)),50]})});
+  /* ---- F. the freestyle round: each dog's party trick in the spotlight, one after another ---- */
+  const TS=1.3,TD=1.5,ring2=snPainter();ring2.x.drawImage(ring.cv,0,0);DGCX.forEach((_,k)=>{const rc=dgRosCv(sol[k].dgpl);ring2.x.drawImage(rc,Math.round(dgHookX(k)-rc.width/2),DGHOOKY)});
+  const hTopK=k=>{const H2=DGHOUT[sol[k].dghd];return DGG-(H2.kid?31:43)+(H2.old?1:0)};
+  const frisbee=(x,y)=>{R(x-3,y,7,2,'#e8402a');R(x-2,y-1,5,1,'#f06a4a');R(x-1,y,3,1,'#f8f6f0');R(x-3,y+2,7,1,'#a82a1a')};
+  const note=(x,y)=>{R(x+2,y-5,1,5,'#f8f6f0');R(x,y-1,3,2,'#f8f6f0');R(x+3,y-5,2,1,'#f8f6f0')};
+  const sF=c=>{const u=c-TF,act=u<TS?-1:Math.floor((u-TS)/TD),g=u-TS-act*TD;
+    X.drawImage(ring2.cv,0,0);dgWavers(R,c*1.4);dgWave(R,c,0);dgFlashes(R,c,18);dgBooth(R,{talk:u>.15&&u<1.25,t:c});dgScore(R,{time:'FREE',faults:'0',meter:Math.min(1,.6+u*.05)});
+    dgFans(R,284,{t:c,up:u>TS+5*TD-.1||(act>=0&&g>1),c:'#e872a8',sign:'ENCORE!'});
+    for(let k=0;k<5;k++){const on=act===k,hi=sol[k].dghd,hx=dgHandX(k),dx0=dgDogX(k);let pose='sit',dx=0,dy=0,beam=Math.floor(c*.7+k)%3===0,flip=false,hact='stand',hf=0,extra=null;
+      if(on){beam=false;
+        if(k===0){dx=Math.round(12*Math.min(1,g/.3));pose=g<.3?'run0':g<1.15?'beg':'sit';dy=pose==='beg'&&Math.floor(g/.3)%2?-2:0;hact=g>.25&&g<1.2?'hold':'wave';beam=g>1.15}
+        else if(k===1){hact=g<.45?'wave':'stand';hf=g<.25?0:1;const tc=.85;if(g>.55&&g<1.1){const v=(g-.55)/.55;pose='fly';dy=-Math.round(Math.sin(v*Math.PI)*16);dx=Math.round(v*2)}else{pose=g<.55?'stand':'sit';dx=g>=1.1?2:0}
+          extra=dc=>{const hdx=dx0+dx-dc.foot[0]+dc.head[0]+dc.r+3,hdy=DGG+dy-dc.foot[1]+dc.head[1]+3;
+            if(g>.2&&g<tc){const v=(g-.2)/(tc-.2),fx2=snL(hx-6,hdx,v),fy2=snL(DGG-50,hdy,v)-Math.sin(v*Math.PI)*34;frisbee(Math.round(fx2),Math.round(fy2))}else if(g>=tc)frisbee(hdx,hdy)};beam=g>1.1}
+        else if(k===2){hact=g<.9?'wave':'stand';hf=0;
+          extra=dc=>{const nx2=dx0-dc.foot[0]+dc.head[0]+dc.r+DGB[2].mz-3,ny2=DGG-dc.foot[1]+dc.head[1]-1;let tx=nx2,ty=ny2;
+            if(g>.85&&g<1.2){const v=(g-.85)/.35;ty=ny2-Math.round(Math.sin(v*Math.PI)*12);tx=nx2+Math.round(v*2)}
+            if(g<1.2){R(tx-1,ty-1,4,2,'#c8904a');R(tx-1,ty-1,4,1,'#e0b070');R(tx,ty-1,1,1,'#8a5a2a')}else if(g<1.45){R(nx2-2,ny2+6,1,1,'#c8904a');R(nx2+2,ny2+7,1,1,'#c8904a')}};beam=g>1.2}
+        else if(k===3){pose='beg';dy=Math.floor(g/.2)%2?-2:0;flip=Math.floor(g/.32)%2===1;dx=Math.round(Math.sin(g*6)*3);hact='wave';hf=Math.floor(g*8)%2;beam=true;
+          extra=()=>{for(let j=0;j<3;j++){const a=(g*1.3+j/3)%1;X.globalAlpha=1-a;note(dx0+8+j*7-6,Math.round(DGG-40-a*16));X.globalAlpha=1}}}
+        else{pose='beg';flip=Math.floor(g/.12)%2===1;dy=-Math.round(Math.abs(Math.sin(g*8))*3);hact='wave';hf=Math.floor(g*6)%2;beam=true;
+          extra=()=>{for(let j=0;j<6;j++){const a=g*6+j,px=Math.round(dx0+4+Math.cos(a)*14),py=Math.round(DGG-20+Math.sin(a)*10);R(px,py,1,1,'#fff6b0');if(j%2)R(px-1,py,3,1,'rgba(255,246,176,.6)')}}}}
+      dgHandlerAt(R,hx,DGG,hi,{v:'l',act:hact,dir:-1,f:hf,eyes:on||beam?'smile':undefined,mouth:on?'o':'smile'});
+      const dc=dog(k,{pose,beam,wag:Math.floor(c*8+k)%2});putDog(dc,dx0+dx,DGG+dy,flip);if(extra)extra(dc);
+      if(!on&&act>k&&Math.floor(c*1.5+k)%4===0)hearts(c,dx0+4,DGG-30,2)}
+    /* the spotlight on whoever's performing, the rest of the arena dimmed */
+    if(act>=0&&act<5){const cx=DGCX[act]+6;X.save();X.globalAlpha=.32;X.fillStyle='#0a0c1c';X.beginPath();X.rect(0,0,W,H);X.moveTo(cx-6,0);X.lineTo(cx+6,0);X.lineTo(cx+40,DGG+14);X.lineTo(cx-40,DGG+14);X.closePath();X.fill('evenodd');X.restore();
+      X.globalAlpha=.1;for(let y=0;y<DGG+14;y++){const w=Math.round(6+y*.23);R(cx-w,y,2*w,1,'#fff8d8')}X.globalAlpha=1;ell2(cx,DGG+4,34,4)}};
+  const ell2=(cx,cy,rx,ry)=>{X.globalAlpha=.18;for(let j=-ry;j<=ry;j++){const w=Math.round(rx*Math.sqrt(1-(j*j)/(ry*ry)));R(cx-w,cy+j,2*w,1,'#fff8d8')}X.globalAlpha=1};
+  SC.push([TF,sF]);
+  say('And now… the <b>freestyle tricks</b>!','',TF+.15,TF+1.25,()=>[BM[0],BM[1]-4]);
+  const FSAY=['High five, Waffles!','Go get it, Ranger!','Waaait… okay!','Dance, Domino, dance!','Twirl, Coco, twirl!'];
+  for(let k=0;k<5;k++){const a=TF+TS+k*TD;say(FSAY[k],'',a+(k===0?-.15:.05),a+(k===0?.55:k===2?.95:k===1?.8:1.05),()=>[dgHandX(k),hTopK(k)-4]);
+    sfx(['*pat*','*snap!*','*gulp*','*tap tap tap*','*swish swish*'][k],'',a+(k===0?.6:k===1?.85:k===2?1.15:1.1),a+TD-.05,()=>[DGCX[k]+(k===1?-4:k===0?6:0),DGG-(k===1?50:k===0?30:46)]);
+    sfx('*applause*','',a+1.1,a+TD,()=>[DGCX[k]+6,32])}
+  say('ENCORE! ENCORE!','',TF+TS+5*TD-.05,T6+.2,()=>[284,50]);
   /* ---- 6. the results on the big screen ---- */
   const res=snPainter();{const{R:qR}=res,P=(a,b,c)=>qR(a,b,1,1,c);qR(0,0,W,H,'#141830');for(let y=0;y<H;y+=2)qR(0,y,W,1,'#161a34');
     for(let x=0;x<W;x+=14)for(let i=0;i<7;i++){P(x+i,i,'#2a304a');P(x+13-i,i,'#2a304a')}qR(0,7,W,1,'#3a4060');
@@ -12138,7 +12179,7 @@ CELEBRATE.dogs=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F,R
   say(`${call(w0).toUpperCase()}! ${call(w0).toUpperCase()}!`,'',T7+4.4,T7+5.8,()=>[284,50]);
   say(DGSAYS[sol[w1].dghd].proud(call(w1)),'',T7+5.9,T7+7.3,()=>[hAt(1),hTopAt(1)-4]);
   {const b=POD.find(q=>q.p===0),dc=dog(w0,{pose:'sit'});sfx('WOOF!',' bang',T7+7.3,T7+8.7,()=>[b.x+b.w/2-3-dc.foot[0]+dc.head[0]+6,DGG-b.h-dc.foot[1]+dc.head[1]-8])}
-  return F.film(SC,DUR,'Good dogs, every single one of them!')};
+  return F.film(SC,DUR,'Good dogs, every single one of them!',{cut:.35})};
 /*DOGS-END*/
 /* ---------- Day 11's celebration: the arena and its crowd, "Climbers ready… attention…", 3, 2, 1, the race (every climber the same
    moves, hold for hold), the winner slapping the top pad at 6.13, everyone lowered off, then the podium ---------- */
