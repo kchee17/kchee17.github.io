@@ -712,6 +712,26 @@ button{font:inherit;color:inherit}
 .bayou.fxon .bybadge{visibility:hidden}
 @container (max-width:620px){.bayou .bybadge:has(b) .bsn{display:none}.bayou .bybadge{padding:0 .4em;font-size:7px}}
 .token[data-kind="ban"] img{height:40px}
+.dogs .line{inset:0;display:block}
+.dogs .slot{position:absolute;inset:0;display:block;padding:0;border-radius:0;pointer-events:none;background:none}
+.dogs .slot::before{content:"";position:absolute;inset:0;pointer-events:auto;transition:background .1s}
+.dogs .slot:nth-of-type(1)::before{clip-path:inset(45.88% 73.89% 2.35% 1.67%)}.dogs .slot:nth-of-type(2)::before{clip-path:inset(45.88% 49.44% 2.35% 26.11%)}.dogs .slot:nth-of-type(3)::before{clip-path:inset(45.88% 25.00% 2.35% 50.56%)}.dogs .slot:nth-of-type(4)::before{clip-path:inset(45.88% 0.56% 2.35% 75.00%)}
+.dogs .slot.hover{background:none}
+.dogs .slot.hover::before{background:rgba(255,236,170,.16)}
+.dogs .zone{position:absolute;pointer-events:auto;min-width:0;min-height:0;padding:0;z-index:2;border-radius:.6cqw;justify-content:center}
+.dogs .zone.dgtr{z-index:1}.dogs .zone.dgpl{z-index:3}.dogs .zone.dgbd{z-index:4}
+.dogs .zone img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.dogs .dgleash,.dogs .dgdog{position:absolute;image-rendering:pixelated;pointer-events:none;z-index:3}.dogs .dgdog{z-index:2}
+.dogs .zone:not(.full){background:rgba(255,250,235,.78);border-color:rgba(58,42,38,.8)}
+.dogs .zone:not(.full) .q{color:#3a2a26;font-size:max(6px,.9cqw)}
+.dogs .zone.full{border:0;background:none}
+.dogs .bybadge{position:absolute;transform:translate(-50%,-50%);z-index:5;pointer-events:none;font-size:max(8px,1.05cqw);padding:.1cqw .5cqw;min-height:1.1em;white-space:nowrap}
+.dogs.fxon .bybadge,.dogs.fxon .dgleash,.dogs.fxon .dgdog{visibility:hidden}
+@container (max-width:620px){.dogs .bybadge{padding:0 .4em;font-size:7px}}
+.token[data-kind="dghd"] img{height:44px}
+.token[data-kind="dgtr"] img{height:28px;max-width:44px}
+.token[data-kind="dgpl"] img{height:34px}
+.token[data-kind="dgbd"] img{height:24px;max-width:40px}
 .token[data-kind="ctoy"] img,.token[data-kind="chat"] img{height:24px}
 .token[data-kind="sfr"] img,.token[data-kind="sfr2"] img{height:40px;max-width:none}
 .token[data-kind="strick"] img{height:36px}
@@ -2385,7 +2405,7 @@ try{if(store.get('pixellogic:datav')!==DATA_V){const keep=new Set(['pixellogic:m
   Object.keys(localStorage).forEach(k=>{if(k.startsWith('pixellogic:')&&!keep.has(k))localStorage.removeItem(k)});store.set('pixellogic:datav',DATA_V)}}catch(e){}
 let S;
 
-function setScene(pz){stopTrain();stopHailSnow();stopSnowfall();stopBayou();$('scene').className='scene '+pz.theme+(pz.layout?' '+pz.layout:'');SCENE[pz.scene||pz.theme]()}
+function setScene(pz){stopTrain();stopHailSnow();stopSnowfall();stopBayou();stopDogs();$('scene').className='scene '+pz.theme+(pz.layout?' '+pz.layout:'');SCENE[pz.scene||pz.theme]()}
 /* a practice level solved before full records were kept: rebuilt from the best time saved then (or a cozy solve), and kept */
 function oldPractice(id){if(!id.startsWith('practice-'))return null;const q=(store.get('pixellogic:practice')||{})[id.slice(9)];if(!q||!(+q.n>0))return null;
   const r=q.best!=null?{raw:q.best,mistakes:0,hints:{mini:0,mega:0},mode:'practice',at:0}:{raw:0,mistakes:0,hints:{mini:0,mega:0},mode:'practice',at:0,cozy:true};store.set('pixellogic:'+id,r);return r}
@@ -2447,6 +2467,7 @@ function inner(kind,it,k){
   if(kind==='route'||kind==='mph')return`<span class="ptag">${it.name}</span>`;
   if(kind==='bfr'||kind==='bdish'||kind==='bdrink')return bInner(kind,it,k);  /* Day 12: drawn to sit at the table */
   if(kind==='sboard'||kind==='shelm'||kind==='sfr'||kind==='sfr2'||kind==='strick')return snInner(kind,it,k);  /* Day 13: drawn into the bench, the chair, the park */
+  if(kind==='dgbd'||kind==='dgtr'||kind==='dghd'||kind==='dgpl')return dgInner(kind,it,k);  /* Day 16: on the dog, by it, or on the wall above it */
   if(kind==='ban'||kind==='bin'||kind==='bcap')return byInner(kind,it,k);  /* Day 15: standing on its lily pad with its instrument and cap */
   if(kind==='ccat'||kind==='ctoy'||kind==='chat')return ctInner(kind,it,k);  /* Day 14: drawn napping in its bed on the cat tree */
   if(kind==='csp'||kind==='cbag')return`<span class="sr">${it.aria||it.name}</span>`;  /* Day 11: drawn into the climber's picture */  /* Day 10: a route or speed chip at the receiver's feet */
@@ -11469,6 +11490,452 @@ const BYJAZZ=(()=>{const BPM=132,Q=60/BPM,SW=.67,LEN=64;let ctx=null,out=null,ti
     if(resumeCafe){resumeCafe=false;setTimeout(()=>{if(!live&&!MUSIC.on)MUSIC.set(true)},1300)}}
   return{start,stop,get live(){return live}}})();
 /*BAYOU-END*/
+/*DOGS-START*/
+/* ---------- Day 16: the National Dog Show (four dogs, four things each) ----------
+   The finals of the national dog show, in a packed arena: four dogs wait in the ring, the corgi, the Australian shepherd, the golden
+   retriever and the Dalmatian. The colour of each one's bandana, the agility trick each one did, which handler showed it, and the
+   place each one won. */
+const DGB=[
+ {id:'corgi',name:'Corgi',aria:'The corgi: a short, long dog, ginger and white, with big pointed ears and a fluffy bottom',
+  m:'#e08a3a',lt:'#fbf1e2',dk:'#a85a22',len:11,bh:5,leg:5,hr:6,ears:'up',tail:'nub',mz:4,mzc:'#fbf1e2',sock:'#fbf1e2',bib:1,blaze:1},
+ {id:'aussie',name:'Australian Shepherd',aria:'The Australian shepherd: fluffy blue merle, grey with black patches and copper cheeks, one blue eye',
+  m:'#9aa2b4',lt:'#f6f2ea',dk:'#2a2a36',cu:'#c8783a',len:11,bh:6,leg:9,hr:6.5,ears:'fold',tail:'bob',mz:4,mzc:'#f6f2ea',sock:'#f6f2ea',bib:1,blaze:1,merle:1,ruff:1,blue:1},
+ {id:'golden',name:'Golden Retriever',aria:'The golden retriever: big, soft and golden, with floppy ears and a feathery tail',
+  m:'#e3ad55',lt:'#f6d896',dk:'#b8823a',len:12,bh:6.5,leg:10,hr:7,ears:'flop',tail:'plume',mz:4.5,mzc:'#f2cc84',sock:null,feather:1},
+ {id:'dalmatian',name:'Dalmatian',aria:'The Dalmatian: tall and white, covered in black spots, with black floppy ears',
+  m:'#f6f4ee',lt:'#ffffff',dk:'#1c1c24',len:12,bh:6,leg:12,hr:6.5,ears:'flop',tail:'long',mz:4.5,mzc:'#ffffff',sock:null,spots:1}];
+const DGBD=[
+ {id:'red',name:'Red Bandana',aria:'A red bandana',c:'#d23a3a'},
+ {id:'blue',name:'Blue Bandana',aria:'A blue bandana',c:'#3a64d0'},
+ {id:'green',name:'Green Bandana',aria:'A green bandana',c:'#2a9450'},
+ {id:'purple',name:'Purple Bandana',aria:'A purple bandana',c:'#8a46c4'}];
+const DGTR=[
+ {id:'hoop',name:'Hoop Jump',aria:'The hoop jump: leaping through a striped hoop on a stand'},
+ {id:'tunnel',name:'Tunnel',aria:'The tunnel: dashing through a long fabric tunnel'},
+ {id:'seesaw',name:'Seesaw',aria:'The seesaw: running up a plank that tips down the other side'},
+ {id:'weave',name:'Weave Poles',aria:'The weave poles: zigzagging in and out of a row of poles'}];
+const DGHD=[
+ {id:'rosa',name:'Rosa',aria:'Rosa: a grandma with a grey bun, glasses, pearls and a pink cardigan'},
+ {id:'hank',name:'Hank',aria:'Hank: a big bearded man in a cowboy hat and a blue plaid shirt'},
+ {id:'mia',name:'Mia',aria:'Mia: a girl with a red ponytail and a bow, in a yellow hoodie and sneakers'},
+ {id:'theo',name:'Theo',aria:'Theo: a young man in a navy suit, bow tie and glasses'}];
+const DGPL=[
+ {id:'p1',name:'1st Place',aria:'The 1st place rosette, gold',c:'#e8b42c',n:'1'},
+ {id:'p2',name:'2nd Place',aria:'The 2nd place rosette, silver',c:'#b8c2d0',n:'2'},
+ {id:'p3',name:'3rd Place',aria:'The 3rd place rosette, bronze',c:'#c8783a',n:'3'},
+ {id:'p4',name:'4th Place',aria:'The 4th place rosette, pink',c:'#e872a8',n:'4'}];
+const DGDOG=DGB.map(b=>b.name);
+/* the answer, dog by dog (the corgi first): bandana, trick, handler, place */
+const DG_SOL=[[1,1,2,1],[0,3,1,0],[2,0,0,2],[3,2,3,3]].map(([dgbd,dgtr,dghd,dgpl])=>({dgbd,dgtr,dghd,dgpl}));
+const DGNOSE='#1c1416',DGEYE='#1c1416';
+
+/* ---- a dog, side on and facing our right, feet on the bottom row of a 52 x 46 grid. pose: stand | sit | run0 | run1 | fly | beg;
+   o.beam: eyes shut in a big happy smile; o.wag: the tail's frame; o.bd: a bandana colour. Gives back where its neck, head and
+   feet are, so a bandana, a rosette or a medal can go on it and a leash can reach its collar. ---- */
+const DGBOX={w:52,h:46};
+function dgDog(bi,o={}){const key='dg'+bi+(o.pose||'stand')+(o.beam?'b':'')+(o.wag||0)+(o.bd==null?'':'d'+o.bd)+(o.medal==null?'':'m'+o.medal)+(o.tongue===false?'t':'');
+  if(SPR[key])return SPR[key];
+  const k=byKit(DGBOX.w,DGBOX.h),{R,P,E,L}=k,B=DGB[bi],m=B.m,lt=B.lt,dk=B.dk,G=DGBOX.h-2,pose=o.pose||'stand',md=shade(m,-.16),mh=shade(m,.1),far=shade(m,-.24);
+  const sock=B.sock||m,sockFar=shade(sock,-.2);
+  let bx=22,by,hx,hy,nk,lift=0;
+  /* tail first, behind everything */
+  const tail=(tx,ty,up,n=9)=>{const w=o.wag||0;
+    if(B.tail==='nub'){E(tx,ty-w,3,2.5,m);E(tx-1,ty-1-w,2,1.5,lt);P(tx-2,ty-w,lt)}
+    else if(B.tail==='bob'){E(tx,ty-1-w,2.5,2,dk);P(tx-1,ty-2-w,'#4a4a58')}
+    else if(B.tail==='plume'){for(let i=0;i<n;i++){const x=tx-i,y=ty-Math.round(Math.sin(i/8*Math.PI*.9)*(3+up))+(w?-1:1)*Math.round(i/4);E(x,y,1.7,1.7,i>5?shade(m,.06):m);if(i>1)P(x,y+2,lt);if(i>3)P(x-1,y+2,lt)}}
+    else{for(let i=0;i<Math.min(10,n+1);i++){const x=tx-i,y=ty-Math.round(i*.5)-(w?Math.round(i*.35):-Math.round(i*.15));R(x,y,1,i<5?2:1,m);if(i===4||i===8)P(x,y,dk)}}};
+  const leg=(x,y0,dx,y1,c,pc,far,back)=>{const mid=Math.round((y0+y1)/2);
+    if(back){L(x+1,y0,x+dx*.4-1,mid,c,3);L(x+dx*.4-1,mid,x+dx,y1-1,c,3)}else{L(x,y0,x+dx,y1-1,c,3)}
+    R(x+dx-1,y1-1,4,1,pc);R(x+dx,y1-2,3,1,pc===c?c:pc);P(x+dx+2,y1-1,shade(pc,-.25));if(!far)P(x+dx,y1-2,shade(c,.08))};
+  if(pose==='sit'||pose==='beg'){
+    /* sitting up straight: haunch on the ground, chest up, front legs straight down (or paws up, begging) */
+    by=G-10;hx=bx+5;hy=G-21-Math.round(B.leg*.55)-(pose==='beg'?2:0);nk=[bx+5,hy+B.hr-1];
+    tail(bx-6,G-3,4,5);
+    E(bx-3,G-5,6,5,m);E(bx-4,G-6,4,3,mh);R(bx-8,G-1,6,1,sock);   /* the haunch and the back paw */
+    E(bx+2,G-9-Math.round(B.leg*.3),5,8+Math.round(B.leg*.3),m);E(bx+1,G-11-Math.round(B.leg*.3),3,5,mh);
+    if(B.bib||B.ruff)E(bx+5,hy+B.hr+3,3,4,lt);if(B.feather)for(let j=0;j<5;j++)P(bx+7,hy+B.hr+3+j,lt);
+    if(pose==='beg'){L(bx+5,G-14,bx+9,G-18,m,3);R(bx+8,G-19,3,2,sock);L(bx+3,G-13,bx+7,G-17,md,3);R(bx+6,G-18,3,2,sockFar)}
+    else{R(bx+2,G-10,3,10,md);R(bx+1,G-1,4,1,sockFar);R(bx+5,G-10,3,10,m);R(bx+5,G-1,4,1,sock);P(bx+8,G-1,shade(sock,-.25));if(B.sock){R(bx+2,G-3,3,2,sockFar);R(bx+5,G-3,3,2,sock)}}
+    if(B.merle){for(const[a,b2,r]of[[-4,-6,2],[0,-13,2],[2,-6,1.5]])E(bx+a,G+b2,r,r*.8,dk);R(bx+5,G-5,3,3,B.cu)}
+    if(B.spots)for(let i=0;i<9;i++)P(bx-7+Math.floor(byH(i,bi+40)*14),G-12+Math.floor(byH(i,bi+41)*11),dk)}
+  else{
+    lift=pose==='run1'?1:pose==='fly'?4:0;by=G-B.leg-B.bh-lift;
+    const spread=pose==='run0'?5:pose==='run1'?-2:pose==='fly'?8:0,fy=pose==='fly'?G-5:pose==='run0'?G-1:G,ty0=by+B.bh-2;
+    const xb=bx-B.len+4,xf=bx+B.len-5;
+    tail(bx-B.len+1,by-2,pose==='fly'?2:0);
+    /* the far legs, a shade darker */
+    leg(xb+2,ty0,pose==='stand'?0:-spread+(pose==='run1'?3:0),fy-(pose==='run1'?1:0),far,sockFar,1,1);leg(xf+2,ty0,pose==='stand'?0:spread-(pose==='run1'?1:0),fy,far,sockFar,1);
+    /* the body, its shading, the belly */
+    E(bx+3,by+1,B.len-3,B.bh+.5,m);E(bx-4,by-1,B.len-4,B.bh-1,m);R(bx-B.len+2,by-B.bh+1,2*B.len-4,B.bh,m);E(bx-1,by-2,B.len-3,B.bh-2.5,mh);R(bx+1,by+B.bh,B.len-5,1,md);
+    if(B.bib)E(bx+3,by+B.bh-2,B.len-5,1.6,lt);
+    if(B.feather)for(let i=-B.len+4;i<B.len-3;i+=2)P(bx+i,by+B.bh,lt);
+    if(B.merle){for(const[a,b2,r]of[[-6,-2,2.5],[-1,-3,2],[4,0,2.2],[-4,2,1.5],[7,-3,1.5]])E(bx+a,by+b2,r,r*.75,dk);for(const[a,b2]of[[-8,0],[1,-1],[6,2],[-3,-1]])P(bx+a,by+b2,'#c8ced8')}
+    if(B.spots)for(let i=0;i<16;i++){const sx=bx-B.len+2+Math.floor(byH(i,bi+40)*(2*B.len-4)),sy=by-B.bh+2+Math.floor(byH(i,bi+41)*(2*B.bh-3));if(byH(i,bi+42)>.6)R(sx,sy,2,1,dk);else P(sx,sy,dk)}
+    /* the near legs */
+    leg(xb,ty0,pose==='stand'?0:-spread,fy,m,sock,0,1);E(xb+1,by+1,3.5,B.bh-1,m);P(xb,by,mh);leg(xf,ty0,pose==='stand'?0:spread,fy,m,sock,0);
+    if(B.merle){R(xb,fy-4,3,2,B.cu);R(xf,fy-4,3,2,B.cu)}
+    if(B.feather){P(xb-1,ty0+3,lt);P(xb-1,ty0+5,lt);P(xf-1,ty0+3,lt)}
+    if(B.spots){P(xb+1,ty0+4,dk);P(xf+1,ty0+6,dk)}
+    /* the neck and chest, rising to the head */
+    hx=bx+B.len+1;hy=by-B.bh-3-Math.round(B.leg*.25);
+    E(bx+B.len-3,by-2,4,B.bh,m);E(hx-2,hy+4,3.5,4,m);
+    if(B.bib||B.ruff){E(bx+B.len-1,by,3,B.bh-1,lt);E(hx-1,hy+5,2.5,3,lt)}
+    if(B.spots){P(hx-3,hy+6,dk);P(bx+B.len-4,by-3,dk)}
+    nk=[hx-1,hy+B.hr-1]}
+  /* ---- the head ---- */
+  const r=B.hr;
+  if(B.ears==='up'){for(let j=0;j<6;j++){const w=Math.max(0,3-Math.floor(j/2));R(hx-6+(2-w),hy-r+2-j,w*2,1,shade(m,-.2))}   /* the far ear */
+    }
+  E(hx,hy,r,r-.6,m);E(hx-1,hy-1,r-2,r-2.6,mh);
+  if(B.ruff)E(hx-3,hy+4,3,3,lt);
+  if(B.merle){E(hx-4,hy-1,1.6,2.4,dk);P(hx-2,hy+1,dk);P(hx+3,hy-4,dk);P(hx-1,hy-4,'#c8ced8');P(hx-2,hy-3,'#6a6a7a')}
+  if(B.spots)for(const[a,b2]of[[-3,-3],[-1,-5],[2,-4],[-4,1],[3,3]])P(hx+a,hy+b2,dk);
+  /* the muzzle, the nose, the smile and the tongue */
+  E(hx+r-1,hy+2,B.mz,2.6,B.mzc);E(hx+r-1,hy+1,B.mz-1,1.4,shade(B.mzc,.05));
+  if(B.blaze){L(hx+r-3,hy,hx+1,hy-r+1,lt,2)}
+  R(hx+r+B.mz-3,hy,3,2,DGNOSE);P(hx+r+B.mz-3,hy,'#5a4a50');
+  const mx=hx+r+B.mz-4;P(mx,hy+3,'#3a2228');R(mx-3,hy+4,3,1,'#3a2228');P(mx-4,hy+3,'#3a2228');
+  if(o.tongue!==false){R(mx-2,hy+5,2,2,'#ec6a84');P(mx-2,hy+6,'#c84a64')}
+  /* the eye: big and shiny, or shut in a happy smile; a little blush */
+  const ex=hx+1,ey=hy-2;
+  if(o.beam){P(ex-1,ey+1,DGEYE);P(ex,ey,DGEYE);P(ex+1,ey,DGEYE);P(ex+2,ey+1,DGEYE)}
+  else{R(ex,ey-1,2,3,B.blue?'#4a8ac8':DGEYE);P(ex,ey-1,'#ffffff');if(B.blue)P(ex+1,ey+1,'#1a3a5a');P(ex-1,ey,B.merle?'#1a1a22':shade(m,-.35))}
+  P(ex+2,ey+3,'#f4a0a0');
+  if(B.merle){P(ex+1,ey-3,B.cu);P(ex+3,ey+2,B.cu)}
+  /* the ears */
+  if(B.ears==='up'){for(let j=0;j<7;j++){const w=Math.max(0,3-Math.floor(j/2));R(hx-2+(3-w),hy-r+2-j,w*2,1,m);if(w>1)R(hx-1+(3-w),hy-r+2-j,w*2-2,1,'#f0b0a0')}}
+  else if(B.ears==='fold'){R(hx-4,hy-r+1,4,2,dk);R(hx-3,hy-r,3,1,dk);R(hx-1,hy-r+2,2,2,'#4a4a58');P(hx,hy-r+4,'#4a4a58');P(hx-3,hy-r+1,'#6a6a7a')}
+  else{const ec=B.spots?dk:shade(m,-.1);E(hx-3,hy+1,2.6,r*.72,ec);R(hx-4,hy-r+2,4,2,ec);if(!B.spots){P(hx-4,hy+3,shade(ec,-.15));P(hx-3,hy+r-1,lt)}else P(hx-2,hy,'#3a3a44')}
+  /* the bandana tied round the neck: a band, the knot behind, the point hanging on the chest */
+  if(o.bd!=null)dgBandana(k,nk[0],nk[1],DGBD[o.bd].c,bi===0?.8:1);
+  if(o.medal!=null)dgMedal(k,nk[0]+1,nk[1]+1,o.medal);
+  byOutline(k.c);
+  k.c.foot=[bx,G];k.c.neck=nk;k.c.head=[hx,hy];k.c.r=r;SPR[key]=k.c;return k.c}
+/* a bandana at neck point (x,y): the band round the neck, a little knot at the back, the triangle hanging down the chest with white dots */
+function dgBandana(k,x,y,c,sc=1){const{R,P}=k,cd=shade(c,-.25),cl=shade(c,.22),n=Math.round(5*sc);
+  R(x-4,y-1,7,2,c);R(x-4,y-1,7,1,cl);R(x-6,y-1,2,2,cd);P(x-7,y,cd);P(x-7,y+1,c);P(x-6,y+2,c);
+  for(let j=0;j<n;j++){const w=Math.max(1,n-j);R(x-w+2,y+1+j,w*2-1,1,c);P(x-w+2,y+1+j,cd);if(j===0)R(x-w+3,y+1,w*2-3,1,cl)}
+  P(x,y+2,'#ffffff');P(x+3,y+2,'#ffffff');P(x+1,y+4,'#ffffff');P(x-2,y+2,'#ffffff')}
+/* a medal on a ribbon round the neck: the ribbon in the dog's place's colour, the medal hanging on the chest */
+function dgMedal(k,x,y,pi){const{R,P,E}=k,c=DGPL[pi].c,cd=shade(c,-.3);R(x-3,y-1,1,3,'#3a64d0');R(x+2,y-1,1,3,'#d23a3a');R(x-2,y+2,4,1,'#f4f0e8');E(x,y+5,2.5,2.5,c);E(x-1,y+4,1,1,shade(c,.4));P(x+1,y+6,cd);P(x,y+5,cd)}
+
+/* ---- a handler, standing, from the people drawer, dressed for the ring: o.dir which way their leash hand reaches, o.act ---- */
+const DGHOUT=[
+ {c:'#e07a9a',pat:'cardi',c2:'#fbe8ee',skirt:'#5a4a7a',tights:'#e8d0c0',sh:'#6a3a4a',hs:'bun',hr:CTHAIRC[6],sk:CTSKIN[0],old:1,gl:'#8a5a4a',pearls:1,leash:'#d84a7a'},
+ {c:'#3a6aa8',pat:'flannel',c2:'#a8c8e8',p:'#3a4a6a',jeans:1,sh:'#5a3a22',hs:'short',hr:CTHAIRC[1],beard:CTHAIRC[1],sk:CTSKIN[3],wide:1,hat:1,leash:'#8a5a2a'},
+ {c:'#f2c14e',pat:'hood',p:'#3a5a9a',jeans:1,sh:'#e04a4a',sneak:1,hs:'pony',hr:CTHAIRC[2],sk:CTSKIN[1],kid:1,bow:'#e04a6a',leash:'#f08a2a'},
+ {c:'#243458',collar:'#f4f0e8',p:'#243458',sh:'#141418',hs:'curly',hr:CTHAIRC[0],sk:CTSKIN[5],gl:'#2a2a2a',tie:1,suit:1,leash:'#2a2a34'}];
+const DGHBOX={w:36,h:58};
+function dgHandlerAt(R,x,y,hi,o={}){const P=(a,b,c)=>R(a,b,1,1,c);const H=DGHOUT[hi],kid=!!H.kid,O={...H,v:o.v||'f',act:o.act||'stand',dir:o.dir,f:o.f||0,eyes:o.eyes,mouth:o.mouth||'smile',walk:o.walk};
+  ctFolk(R,x,y,O);const hy=y-(kid?31:43)+(H.old?1:0),ty=y-(kid?21:32)+(H.old?1:0);
+  if(H.pearls)byFinery(R,x,y,{pearls:1,v:O.v},0);
+  if(H.tie){R(x-2,ty,5,2,'#a82a3a');R(x,ty,1,1,'#701a28');if(H.suit){R(x-3,ty,1,8,'#3a4a70');R(x+2,ty,1,8,'#3a4a70');R(x+3,ty+3,2,1,'#f4f0e8')}}
+  if(H.hat){R(x-8,hy+1,17,2,'#7a4a28');R(x-8,hy+1,17,1,'#8a5a32');R(x-9,hy,2,1,'#7a4a28');R(x+8,hy,2,1,'#7a4a28');R(x-5,hy-5,11,6,'#9a6436');R(x-5,hy-5,11,1,'#b07a44');R(x-1,hy-5,3,1,'#7a4a28');R(x-5,hy-1,11,1,'#3a2418');P(x+3,hy-1,'#e0b040')}
+  if(H.bow){const bx=x+(O.v==='l'?3:-4),byy=hy;R(bx,byy,2,2,H.bow);R(bx+3,byy,2,2,H.bow);P(bx+2,byy,shade(H.bow,-.3));P(bx+2,byy+1,shade(H.bow,-.3))}
+  /* the number card pinned to the arm, like at a real show */
+  if(!kid){const ax=x-(H.wide?7:6)-3;R(ax,ty+3,3,3,'#f8f6f0');P(ax+1,ty+4,'#3a3040')}else{R(x-7,ty+2,2,3,'#f8f6f0');P(x-7,ty+3,'#3a3040')}
+  const hand=o.act==='hold'?(o.dir>0?[x+(kid?7:9),ty+(kid?8:12)]:[x-(kid?8:11),ty+(kid?8:12)]):[x-(kid?6:8),ty+(kid?9:14)];
+  return{hand,hy,ty}}
+function dgHandler(hi,o={}){const key='dgh'+hi+JSON.stringify(o);if(SPR[key])return SPR[key];
+  const k=byKit(DGHBOX.w,DGHBOX.h),g=dgHandlerAt(k.R,18,DGHBOX.h-2,hi,o);byOutline(k.c);k.c.foot=[18,DGHBOX.h-2];k.c.hand=g.hand;k.c.hy=g.hy;SPR[key]=k.c;return k.c}
+
+/* ---- the agility kit, each drawn standing on the ground: x the middle, y the ground ---- */
+function dgProp(R,x,y,ti,o={}){const P=(a,b,c)=>R(a,b,1,1,c),W='#f8f6f0',Wd='#c8c4bc';
+  if(ti===0){/* the hoop: a striped ring on a white stand with two feet */
+    const r=o.r||8,cy=y-7-r;R(x-1,cy+r,3,y-cy-r,W);R(x+1,cy+r,1,y-cy-r,Wd);R(x-6,y-2,13,2,W);R(x-6,y-1,13,1,Wd);R(x-1,cy-r-2,3,2,W);
+    for(let a=0;a<40;a++){const t=a/40*Math.PI*2,px=Math.round(x+Math.cos(t)*r),py=Math.round(cy+Math.sin(t)*r),c=Math.floor(a/4)%2?'#f8f6f0':'#e04040';R(px,py,2,2,c)}
+    if(o.glow)for(let a=0;a<12;a++){const t=a/12*Math.PI*2;R(Math.round(x+Math.cos(t)*(r+3)),Math.round(cy+Math.sin(t)*(r+3)),1,1,'#fff6b0')}return}
+  if(ti===1){/* the tunnel: a long blue fabric tube with its ribs, the dark open mouth at each end */
+    const len=o.len||26,x0=x-(len>>1),h=o.h||11,ty=y-h,bulge=o.bulge==null?-99:o.bulge;
+    for(let i=0;i<len;i++){const d=Math.abs(i-bulge),b=d<6?Math.round((o.bump||1)*(1-d/6))+(o.wig?Math.round(Math.sin(o.wig*30+i)*.6):0):0,c=i%4===0?'#2a4a9a':'#3a64c8';R(x0+i,ty-b,1,h+b,c);R(x0+i,ty-b,1,2,'#5a84e0');R(x0+i,y-2,1,2,'#2a3a7a')}
+    for(const ex of[x0-1,x0+len-2]){R(ex,ty,3,h,'#2a3a7a');R(ex+1,ty+2,1,h-3,'#10142a')}
+    R(x0+4,y,len-8,1,'rgba(0,0,0,.18)');return}
+  if(ti===2){/* the seesaw: a red triangle base, a yellow plank with grip slats, tipped one way */
+    const tip=o.tip==null?1:o.tip,len=o.len||28;R(x-4,y-7,9,7,'#d83a3a');R(x-3,y-8,7,1,'#d83a3a');R(x-2,y-9,5,1,'#d83a3a');R(x-4,y-1,9,1,'#a82a2a');R(x-3,y-7,2,5,'#e86a6a');
+    const dy=Math.round(tip*(o.lift||6));for(let i=-len/2;i<=len/2;i++){const py=Math.round(y-10-i/(len/2)*dy);R(x+i,py,1,3,'#f2c838');P(x+i,py,'#f8e070');P(x+i,py+2,'#c89a20');if(Math.abs(i)%4===0)P(x+i,py+1,'#c89a20')}
+    for(const s of[-1,1]){const ex=x+s*len/2,ey=Math.round(y-10-s*dy);R(ex-1,ey,3,3,'#3a64c8')}return}
+  /* the weave poles: six white poles with red bands on a long base bar */
+  const n=o.n||6,gap=o.gap||5,x0=x-Math.round((n-1)*gap/2);R(x0-3,y-2,(n-1)*gap+7,2,'#d8d4cc');R(x0-3,y-1,(n-1)*gap+7,1,'#a8a49c');
+  for(let i=0;i<n;i++){const px=x0+i*gap,h=o.h||17;R(px,y-h,2,h-2,W);R(px+1,y-h,1,h-2,Wd);for(let j=y-h+2;j<y-3;j+=5)R(px,j,2,2,'#e04040');R(px,y-h-1,2,1,'#f2c838')}}
+const dgPropCv=ti=>spr('dgpc'+ti,()=>{const k=byKit(40,27);dgProp(k.R,20,24,ti,ti===3?{n:5,gap:6}:{});byOutline(k.c);k.x.globalAlpha=.22;k.R(4,25,32,1,'#000');k.x.globalAlpha=1;return byCrop(k.c)});
+
+/* ---- a rosette: a pleated ring round a disc with the place's number, two ribbon tails with notched ends ---- */
+function dgRosette(R,x,y,pi){const P=DGPL[pi],c=P.c,cd=shade(c,-.28),cl=shade(c,.3);
+  for(const s of[-1,1]){for(let j=0;j<9;j++)R(x+s*(1+Math.floor(j/3))-(s<0?2:0),y+4+j,3,1,j%3===0?cd:c);R(x+s*4-(s<0?2:0),y+13,1,1,cd);R(x+s*4+(s<0?0:2)-(s<0?2:0),y+13,1,1,cd)}
+  for(let a=0;a<24;a++){const t=a/24*Math.PI*2;for(let r=4;r<=7;r++)R(Math.round(x+Math.cos(t)*r),Math.round(y+Math.sin(t)*r),1,1,a%2?c:cd)}
+  for(let j=-4;j<=4;j++){const w=Math.round(Math.sqrt(16-j*j));R(x-w,y+j,2*w+1,1,'#fbf8f0')}R(x-3,y-3,2,1,'#ffffff');
+  ktext(R,P.n,x-1,y-2,1,cd);for(let a=0;a<8;a++){const t=a/8*Math.PI*2;R(Math.round(x+Math.cos(t)*7.6),Math.round(y+Math.sin(t)*7.6),1,1,cl)}}
+const dgRosCv=pi=>spr('dgrc'+pi,()=>{const k=byKit(18,24);dgRosette(k.R,9,8,pi);byOutline(k.c);return byCrop(k.c)});
+/* the tray's bandana: tied round in a loop as if round a neck, seen from the front, the back of the loop behind, the point hanging */
+const dgBdCv=di=>spr('dgbc2'+di,()=>{const k=byKit(22,17);const{R,P}=k,c=DGBD[di].c,cd=shade(c,-.28),cl=shade(c,.22),cdd=shade(c,-.45);
+  for(let x=3;x<=18;x++){const u=(x-10.5)/7.6,a=Math.sqrt(Math.max(0,1-u*u));R(x,Math.round(4-a*3),1,1,cdd);R(x,Math.round(5-a*3),1,1,cd)}
+  for(let x=2;x<=19;x++){const u=(x-10.5)/8.6,a=Math.sqrt(Math.max(0,1-u*u)),y=Math.round(4+a*2);R(x,y,1,3,c);P(x,y,cl);P(x,y+2,cd)}
+  for(let j=0;j<9;j++){const w=Math.max(0,7-Math.round(j*.85)),y=8+j;if(w<1){P(10,y,cd);continue}R(11-w,y,w*2-1,1,c);P(11-w,y,cd);P(11+w-2,y,cd)}
+  for(let j=0;j<5;j++)P(13-j,9+j,cd);
+  for(const[a,b]of[[6,8],[9,9],[14,8],[12,11],[8,11],[10,13],[4,6],[16,6]])P(a,b,'#ffffff');byOutline(k.c);return byCrop(k.c)});
+/* ---------- Day 16's board: the finals of the National Dog Show ----------
+   A packed indoor arena: steel trusses and spotlights up in the roof, a big screen hanging in the middle, tiers of cheering fans
+   waving pennants and signs, the "NATIONAL DOG SHOW" banner on the balcony with bunting, a front row of fans leaning on the rail
+   with cameras, the green ring wall with its paw-print panels and a brass hook for each dog's rosette, and the striped turf ring
+   lit by four spotlights. The four dogs wait in a row, the corgi on the left. Camera flashes, waving arms and fluttering pennants
+   move on a canvas over the picture. */
+const DGCX=[50,138,226,314],DGG=150;            /* each dog's spot (its middle) and the ground line */
+const dgDogX=k=>DGCX[k]-5,dgHandX=k=>DGCX[k]+31,dgPropX=k=>DGCX[k]-22,dgHookX=k=>DGCX[k]+9,DGHOOKY=83,DGPROPY=121;
+const DGCROWD=['#d84a4a','#3a6ad0','#f2c14e','#4aa86a','#9a5ad0','#f08a3a','#f4f0e8','#e86aa0','#3aa8b8','#2a2a3a'];
+function dgCrowdRow(R,y,seed,o={}){const P=(a,b,c)=>R(a,b,1,1,c),W=360,sc=o.big?1:0;
+  for(let x=2+((seed*3)%5);x<W-2;x+=(o.big?9:6)+Math.floor(byH(x,seed)*2)){
+    if(!o.big&&x>146&&x<214&&y<30)continue;
+    if(o.skip&&o.skip(x))continue;
+    const sk=CTSKIN[Math.floor(byH(x,seed+1)*6)],sh=DGCROWD[Math.floor(byH(x,seed+2)*10)],hr=CTHAIRC[Math.floor(byH(x,seed+3)*8)],hw=3+sc,bw=5+sc*2;
+    R(x-1-sc,y+hw,bw,5+sc*2,sh);R(x-1-sc,y+hw,bw,1,shade(sh,.18));   /* the shirt */
+    R(x,y,hw,hw,sk);R(x,y-1,hw,1+(byH(x,seed+4)>.6?1:0),hr);if(byH(x,seed+5)>.5)R(x,y,1,2,hr);P(x+1,y+1+sc,'#2a1a16');if(sc)P(x+2,y+2,'#2a1a16');
+    const r=byH(x,seed+6);
+    if(r>.86){R(x-2-sc,y-2,1,4,sk);R(x+hw+1,y-2,1,4,sk)}                 /* both arms up, cheering */
+    else if(r>.78){const fc=DGCROWD[Math.floor(byH(x,seed+7)*6)];R(x+hw+1,y-5,1,8,'#7a5a3a');R(x+hw+2,y-5,4,1,fc);R(x+hw+2,y-4,3,1,fc);R(x+hw+2,y-3,2,1,fc)}   /* a pennant */
+    else if(r>.73&&!o.nosign){R(x-2,y-6,9,5,'#f8f6f0');R(x-2,y-6,9,1,'#d8d4cc');if(byH(x,seed+8)>.5){R(x+1,y-5,1,1,'#e04a5a');R(x+3,y-5,1,1,'#e04a5a');R(x+1,y-4,3,1,'#e04a5a');R(x+2,y-3,1,1,'#e04a5a')}else{R(x+1,y-4,3,2,'#6a4a3a');P(x,y-5,'#6a4a3a');P(x+2,y-6+1,'#6a4a3a');P(x+4,y-5,'#6a4a3a')}R(x+2,y-1,1,2,'#7a5a3a')}   /* a sign: a heart or a paw */
+    else if(r<.06&&o.big){R(x+hw,y+1,3,2,'#2a2a34');P(x+hw+2,y+1,'#8ab0e0')}}}   /* a camera */
+function dgPaw(R,x,y,c){R(x,y+2,3,2,c);R(x+1,y+4,1,1,c);dgP(R,x-1,y,c);dgP(R,x+1,y-1,c);dgP(R,x+3,y,c)}
+function dgP(R,x,y,c){R(x,y,1,1,c)}
+function paintDogRing(pt){const{R,ell,circ,text,W,H,x:X}=pt,P=(a,b,c)=>R(a,b,1,1,c);
+  /* the back wall of the arena and the roof: steel trusses, the spotlight rigs */
+  R(0,0,W,66,'#1a1f38');for(let y=0;y<66;y+=2)R(0,y,W,1,'#1c2240');
+  R(0,0,W,6,'#10142a');for(let x=0;x<W;x+=12){for(let i=0;i<6;i++){P(x+i,i,'#2a304a');P(x+11-i,i,'#2a304a')}}R(0,6,W,1,'#3a4060');
+  /* the stands: rows of seats packed with fans, aisles with steps between the sections */
+  for(let r=0;r<6;r++){const y=10+r*8;R(0,y+6,W,2,'#6a2232');R(0,y+6,W,1,'#8a3040')}
+  for(let r=0;r<6;r++)dgCrowdRow(R,10+r*8,r*7+3,{skip:x=>x%90>84});
+  for(const ax of[86,176,266])for(let y=8;y<56;y+=3){R(ax,y,5,2,'#4a5070');R(ax,y,5,1,'#5a6080')}
+  /* the big screen hanging in the middle: a paw, BEST IN SHOW, its cables */
+  R(150,0,1,4,'#4a5070');R(209,0,1,4,'#4a5070');R(140,4,80,24,'#0c0e18');R(142,6,76,20,'#1a3a7a');for(let y=6;y<26;y+=2)R(142,y,76,1,'#1c3e80');
+  R(141,27,78,1,'#2a2e40');dgPaw(R,148,10,'#f2c14e');dgPaw(R,206,10,'#f2c14e');ktext(R,'BEST IN',166,9,1,'#f8f6f0');ktext(R,'SHOW',174,17,1,'#f2c14e');
+  for(let i=0;i<6;i++)P(143+i*13,25,['#e04a5a','#4ad070','#f8d040'][i%3]);
+  /* the balcony front: the banner, bunting both ways, a rosette at each end */
+  R(0,56,W,10,'#24305a');R(0,56,W,1,'#3a4a80');R(0,65,W,1,'#141a34');
+  R(108,55,144,12,'#f4ecd8');R(108,55,144,1,'#e0b040');R(108,66,144,1,'#e0b040');R(108,56,1,10,'#c8a040');R(251,56,1,10,'#c8a040');
+  ktext(R,'NATIONAL DOG SHOW',146,58,1,'#c8303a');
+  for(const rx of[118,242]){for(let a=0;a<12;a++){const t=a/12*Math.PI*2;R(Math.round(rx+Math.cos(t)*4),Math.round(61+Math.sin(t)*4),1,1,'#3a64d0')}circ(rx,61,2,'#e0b040');R(rx-2,64,1,3,'#3a64d0');R(rx+2,64,1,3,'#3a64d0')}
+  for(const[x0,x1]of[[2,106],[254,358]])for(let x=x0;x<x1;x+=6){const c=['#d84a4a','#f2c14e','#3a6ad0','#4aa86a'][(x/6|0)%4];for(let j=0;j<4;j++)R(x+j,57+j,5-2*j>0?5-2*j:1,1,c)}
+  /* the front row behind the rail: bigger fans, cheering, a few cameras */
+  R(0,66,W,16,'#202848');dgCrowdRow(R,68,91,{big:1,nosign:0});
+  /* the ring wall: green panels with white trim, paw prints, bones and trophies; the top rail with a brass hook for each dog */
+  R(0,80,W,20,'#2a7a48');R(0,80,W,3,'#f4f0e8');R(0,82,W,1,'#c8c4bc');R(0,99,W,1,'#1e5a34');
+  for(let x=0;x<W;x+=30){R(x,83,1,16,'#1e5a34');R(x+1,83,1,16,'#3a9a5a')}
+  for(let i=0;i<12;i++){const px=15+i*30,kind=i%3;if(kind===0)dgPaw(R,px-2,88,'#8ad0a0');else if(kind===1){R(px-4,90,9,2,'#f4f0e8');R(px-5,89,2,2,'#f4f0e8');R(px-5,91,2,2,'#f4f0e8');R(px+4,89,2,2,'#f4f0e8');R(px+4,91,2,2,'#f4f0e8')}
+    else{R(px-3,87,7,4,'#f2c14e');R(px-1,91,3,3,'#e0a830');R(px-3,94,7,1,'#e0a830');P(px-4,88,'#f2c14e');P(px+4,88,'#f2c14e');P(px-1,88,'#fff4c0')}}
+  DGCX.forEach((_,k)=>{const hx=dgHookX(k);R(hx-2,80,5,2,'#c8a040');R(hx,82,1,2,'#e0b040');P(hx,83,'#a07a20')});
+  /* the ring floor: turf mown in stripes, the chalk line, a spot for each dog, planters at the ends */
+  for(let x=-40;x<W;x+=24){for(let y=100;y<H;y++){const sx=x+Math.round((y-100)*.35);R(sx,y,12,1,'#4a9a48');R(sx+12,y,12,1,'#55a852')}}
+  for(let i=0;i<70;i++){const gx=Math.floor(byH(i,95)*W),gy=102+Math.floor(byH(i,96)*66);P(gx,gy,byH(i,97)>.5?'#6ab864':'#3e8a3c')}
+  R(0,102,W,1,'#f4f0e8');R(0,103,W,1,'#d8e8d0');R(0,165,W,1,'#e8f0e0');
+  DGCX.forEach((cx,k)=>{ell(cx+4,DGG+1,40,3,'#3e8a3c');ell(cx+4,DGG+1,36,2,'#448f42');for(const dx of[-14,22])dgPaw(R,cx+dx-1,DGG+7,'#5aac56')});
+  /* the spotlights' cones, faint, onto each dog */
+  X.globalAlpha=.06;DGCX.forEach(cx=>{for(let y=6;y<DGG;y++){const w=Math.round(3+(y-6)*.32);R(cx+4-w,y,2*w,1,'#fff8d8')}});X.globalAlpha=1;
+  for(const lx of[...DGCX.map(c=>c+4)]){R(lx-4,4,9,4,'#3a4060');R(lx-3,8,7,2,'#e8e0c0');R(lx-2,9,5,1,'#fffbe8')}
+  /* water bowls between the dogs' spots, each with a bone-shaped tag; striped agility cones at the ends */
+  for(const bx of[DGCX[0]+45,DGCX[1]+45,DGCX[2]+45]){ell(bx,163,6,2,'#3a6a3a');R(bx-5,159,11,4,'#a8b0bc');R(bx-5,159,11,1,'#d8dce4');R(bx-4,160,9,1,'#6ab0e0');R(bx-3,160,3,1,'#9ad0f0');R(bx+4,161,1,2,'#7a828e');
+    R(bx-2,163,5,1,'#f4f0e8');R(bx-3,162,1,1,'#f4f0e8');R(bx+3,162,1,1,'#f4f0e8');R(bx-3,164,1,1,'#f4f0e8');R(bx+3,164,1,1,'#f4f0e8')}
+  for(const cx of[7,353]){R(cx-4,166,9,2,'#d85a1a');for(let j=0;j<9;j++){const w=Math.max(1,4-Math.floor(j/2.5));R(cx-w,157+j,2*w+1,1,j%4<2?'#f07a2a':'#f8f6f0')}R(cx,156,1,1,'#f07a2a')}
+  /* planters at each end of the wall */
+  for(const px of[6,354]){R(px-6,92,13,8,'#a86a3a');R(px-6,92,13,1,'#c88a4a');R(px-6,99,13,1,'#7a4a28');for(let i=0;i<7;i++){const fx=px-6+i*2;R(fx,86+(i%2),2,6,'#3a8a3a');P(fx,85+(i%2),['#f05a7a','#f8d040','#f8f6f0'][i%3])}}}
+const DGFX={raf:0,cv:null};
+/* the crowd's life over the picture: flashes going off, arms waving, pennants fluttering */
+function dgFlashes(R,t,n=10){for(let i=0;i<n;i++){const per=1.3+byH(i,120)*1.6,ph=(t/per+byH(i,121))%1;if(ph>.12)continue;const x=6+Math.floor(byH(i+Math.floor(t/per)*7,122)*348),y=12+Math.floor(byH(i+Math.floor(t/per)*5,123)*60);if(x>140&&x<220&&y<28)continue;
+  const a=1-ph/.12;R(x,y,1,1,'#ffffff');if(a>.4){R(x-1,y,3,1,'rgba(255,255,255,.8)');R(x,y-1,1,3,'rgba(255,255,255,.8)')}if(a>.7){R(x-2,y,5,1,'rgba(255,255,240,.45)');R(x,y-2,1,5,'rgba(255,255,240,.45)')}}}
+function dgWavers(R,t){for(let i=0;i<16;i++){const x=10+Math.floor(byH(i,130)*340),row=Math.floor(byH(i,131)*6),y=10+row*8;if(x>140&&x<220&&y<30)continue;if(x%90>84)continue;
+  const up=Math.sin(t*6+i*1.7)>0,sk=CTSKIN[i%6];if(up){R(x-1,y-3,1,3,sk);R(x+4,y-3,1,3,sk)}else{R(x-2,y-1,1,2,sk);R(x+5,y-1,1,2,sk)}}}
+function stopDogs(){cancelAnimationFrame(DGFX.raf);DGFX.raf=0;if(DGFX.cv){DGFX.cv.remove();DGFX.cv=null}}
+function startDogs(){stopDogs();const cv=document.createElement('canvas');cv.className='hsnow';cv.width=360;cv.height=170;$('bg').after(cv);DGFX.cv=cv;
+  const x=cv.getContext('2d'),R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},draw=t=>{x.clearRect(0,0,360,170);dgWavers(R,t);dgFlashes(R,t)};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw(3);return}
+  let last=0;const loop=now=>{DGFX.raf=requestAnimationFrame(loop);if(now-last<50)return;last=now;draw(now/1000)};DGFX.raf=requestAnimationFrame(loop)}
+/* the four dogs waiting in the ring (drawn into the picture: they're always there) */
+function paintDogsBoard(pt){paintDogRing(pt);DGB.forEach((b,k)=>{const c=dgDog(k,{});pt.x.drawImage(c,dgDogX(k)-c.foot[0],DGG-c.foot[1])})}
+SCENE.dogs=()=>{const pt=painter();paintDogRing(pt);pt.flush();startDogs()};
+/* ---- Day 16's pieces on the board: a bandana tied on the dog's neck, the trick's kit on the ground beside it, the handler standing
+   by it holding its leash, the rosette hung on the ring wall's hook above it ---- */
+const dgDogAt=k=>{const c=dgDog(k,{});return[dgDogX(k)-c.foot[0],DGG-c.foot[1],c]};
+/* the bandana alone, cut out where it sits on dog k's neck: [canvas, x, y] in board pixels */
+const dgBdOn=(k,di)=>spr('dgbo'+k+'.'+di,()=>{const[ox,oy,c]=dgDogAt(k),kk=byKit(DGBOX.w,DGBOX.h);dgBandana(kk,c.neck[0],c.neck[1],DGBD[di].c,k===0?.8:1);byOutline(kk.c);
+  const b=bbox(kk.c),o=byCrop(kk.c);o.bx=ox+b[0];o.by=oy+b[1];return o});
+/* the handler standing by dog k, turned to it, the leash from their hand down to its collar (the leash on a canvas of its own) */
+const dgHdOn=hi=>dgHandler(hi,{v:'l',act:'hold',dir:-1});
+const dgLeash=(k,hi)=>spr('dgl'+k+'.'+hi,()=>{const[ox,oy,c]=dgDogAt(k),h=dgHdOn(hi),hx=dgHandX(k)-h.foot[0]+h.hand[0],hy=DGG-h.foot[1]+h.hand[1]+1,nx=ox+c.neck[0]-1,ny=oy+c.neck[1],
+  x0=Math.min(hx,nx)-2,y0=Math.min(hy,ny)-2,w=Math.abs(hx-nx)+5,hgt=Math.max(hy,ny)-y0+8,kk=byKit(w,hgt),col=DGHOUT[hi].leash;
+  for(let i=0;i<=40;i++){const u=i/40,px=Math.round(snL(hx,nx,u))-x0,py=Math.round(snL(hy,ny,u)+Math.sin(u*Math.PI)*4)-y0;kk.R(px,py,1,1,col)}
+  kk.R(nx-x0-1,ny-y0-1,2,2,'#c8c4bc');kk.c.bx=x0;kk.c.by=y0;return kk.c});
+const dgBig=(c,n)=>byBig(c,n);
+SPRITE.dgbd=it=>spr('dgbds'+it.id,()=>dgBig(dgBdCv(DGBD.indexOf(it)),6));
+SPRITE.dgtr=it=>spr('dgtrs'+it.id,()=>dgBig(dgPropCv(DGTR.indexOf(it)),5));
+SPRITE.dghd=it=>spr('dghds'+it.id,()=>dgBig(byCrop(dgHandler(DGHD.indexOf(it),{})),5));
+SPRITE.dgpl=it=>spr('dgpls'+it.id,()=>dgBig(dgRosCv(DGPL.indexOf(it)),6));
+EMPTY.dgbd='bandana?';EMPTY.dgtr='trick?';EMPTY.dghd='handler?';EMPTY.dgpl='place?';
+const dgPct=byPct;
+const dgCanvas=(kind,i,k)=>kind==='dgbd'?dgBdOn(k,i):kind==='dgtr'?dgPropCv(i):kind==='dghd'?byCrop(dgHdOn(i)):dgRosCv(i);
+const dgBox=(kind,i,k)=>{const c=dgCanvas(kind,i,k);
+  if(kind==='dgbd')return[c.bx,c.by,c.width,c.height];
+  if(kind==='dgtr')return[Math.round(dgPropX(k)-c.width/2),DGPROPY-c.height,c.width,c.height];
+  if(kind==='dghd'){const h=dgHdOn(i),b=bbox(h);return[dgHandX(k)-h.foot[0]+b[0],DGG-h.foot[1]+b[1],b[2],b[3]]}
+  return[Math.round(dgHookX(k)-c.width/2),DGHOOKY,c.width,c.height]};
+const dgInner=(kind,it,k)=>{const list=kind==='dgbd'?DGBD:kind==='dgtr'?DGTR:kind==='dghd'?DGHD:DGPL;
+  return`<img src="${byCv2url(dgCanvas(kind,list.indexOf(it),k))}" alt=""><span class="sr">${it.aria||it.name}</span>`};
+function dgZones(k){const s=S.slots[k],[ox,oy,c]=dgDogAt(k),Z={};
+  Z.dgbd=s.dgbd!=null?dgPct(...dgBox('dgbd',s.dgbd,k)):dgPct(ox+c.neck[0]-9,oy+c.neck[1]-1,18,8);
+  Z.dgtr=s.dgtr!=null?dgPct(...dgBox('dgtr',s.dgtr,k)):dgPct(dgPropX(k)-11,DGPROPY-12,22,8);
+  Z.dghd=s.dghd!=null?dgPct(...dgBox('dghd',s.dghd,k)):dgPct(dgHandX(k)-8,DGG-22,24,8);
+  Z.dgpl=s.dgpl!=null?dgPct(...dgBox('dgpl',s.dgpl,k)):dgPct(dgHookX(k)-10,DGHOOKY+3,20,8);
+  return Z}
+LAYOUT.dogs=(k,z)=>{const s=S.slots[k],Z=dgZones(k),put=kind=>z(k,kind).replace('<button class="zone','<button style="'+Z[kind]+'" class="zone');
+  let leash='';if(s.dghd!=null){const l=dgLeash(k,s.dghd);leash=`<img class="dgleash" alt="" src="${byCv2url(l)}" style="${dgPct(l.bx,l.by,l.width,l.height)}">`}
+  const[ox,oy,dc]=dgDogAt(k),dog=`<img class="dgdog" alt="" src="${byCv2url(dc)}" style="${dgPct(ox,oy,dc.width,dc.height)}">`;
+  return dog+leash+['dgtr','dghd','dgpl','dgbd'].map(put).join('')+`<div class="badge qbadge bybadge" style="left:${((DGCX[k]+2)/3.6).toFixed(2)}%;top:${(160/1.7).toFixed(2)}%"><b>${DGB[k].name}</b></div>`};
+/* ---- the clues (s: the dogs, the corgi first). One answer; drop any clue and there are more; a chain with no guessing ---- */
+const dgWho=(s,c,v)=>s.findIndex(x=>x[c]===v),dgPl=(s,c,v)=>s[dgWho(s,c,v)].dgpl;
+const DG_CLUES=[
+  {t:'The dog that did the <b>weave poles</b> placed <b>one place ahead of</b> the dog in the <b>blue bandana</b>.',f:s=>dgPl(s,'dgtr',3)+1===dgPl(s,'dgbd',1)},
+  {t:'The <b>golden retriever</b> placed <b>3rd</b>.',f:s=>s[2].dgpl===2},
+  {t:'<b>Mia</b>’s dog ran the <b>tunnel</b>.',f:s=>dgWho(s,'dghd',2)===dgWho(s,'dgtr',1)},
+  {t:'The <b>corgi</b> wasn’t shown by <b>Hank</b> or <b>Theo</b>.',f:s=>s[0].dghd!==1&&s[0].dghd!==3},
+  {t:'The <b>Australian shepherd</b> placed <b>one place ahead of</b> the dog in the <b>blue bandana</b>.',f:s=>s[1].dgpl+1===dgPl(s,'dgbd',1)},
+  {t:'The dog in the <b>green bandana</b> did neither the <b>tunnel</b> nor the <b>weave poles</b>.',f:s=>dgWho(s,'dgbd',2)!==dgWho(s,'dgtr',1)&&dgWho(s,'dgbd',2)!==dgWho(s,'dgtr',3)},
+  {t:'<b>Rosa</b> showed the <b>golden retriever</b>.',f:s=>s[2].dghd===0},
+  {t:'<b>Theo</b>’s dog placed <b>3rd or 4th</b>.',f:s=>dgPl(s,'dghd',3)>=2},
+  {t:'The <b>hoop jumper</b> placed <b>somewhere ahead of</b> the dog in the <b>purple bandana</b>.',f:s=>dgPl(s,'dgtr',0)<dgPl(s,'dgbd',3)}];
+const DG_RULES='<b>Four dogs</b> made the finals: the <b>corgi</b>, the <b>Australian shepherd</b>, the <b>golden retriever</b> and the <b>Dalmatian</b>. Work out the colour of each dog’s <b>bandana</b>, the <b>trick</b> it did, the <b>handler</b> who showed it and the <b>place</b> it won, from <b>1st</b> to <b>4th</b>. Each dog has exactly one of each.<ul>'+
+  '<li><b>One place ahead of</b>: the very next place up, like 2nd one place ahead of 3rd. <b>Somewhere ahead of</b>: any better place, the next one up or higher still.</li>'+
+  '<li><b>1st</b> is the best place and <b>4th</b> the last.</li></ul>';
+THEMES.dogs={theme:'dogs',place:'National Dog Show',tray:'Show Kit',slotAttr:0,make(){return{n:4,A:[]}},
+  intro:'<p>The arena is packed, the cameras are flashing and it’s the finals of the <b>National Dog Show</b>! Four dogs are waiting in the ring: the <b>corgi</b>, the <b>Australian shepherd</b>, the <b>golden retriever</b> and the <b>Dalmatian</b>. Work out the colour of each one’s <b>bandana</b>, the agility <b>trick</b> it did, the <b>handler</b> who showed it, and the <b>place</b> it won.</p>',
+  rules:()=>DG_RULES};
+LEVELS.dogs={...LEVELS.hard,theme:'dogs',label:'Daily',daily:true};
+LOGO.dogs=()=>spr('dglogo',()=>dgBig(byCrop(dgDog(0,{})),6));
+function dogsPuzzle(d){const T=THEMES.dogs;
+  return{id:d.id,label:d.label,level:null,theme:'dogs',place:T.place,tray:T.tray,anchor:null,stage:0,
+    cats:[{key:'dgbd',label:'Bandanas',aria:'bandana',items:DGBD},{key:'dgtr',label:'Tricks',aria:'trick',items:DGTR},{key:'dghd',label:'Handlers',aria:'handler',items:DGHD},{key:'dgpl',label:'Places',aria:'place',items:DGPL}],
+    slots:DGDOG,fixed:null,sol:DG_SOL,checks:null,gen:null,tables:null,logo:LOGO.dogs(),intro:T.intro,rules:T.rules(),
+    clues:DG_CLUES.map(c=>c.t),
+    hints:{mega:['The <b>Australian shepherd</b> won <b>1st place</b>, doing the <b>weave poles</b>, and the <b>corgi</b> came <b>2nd</b> in the <b>blue bandana</b>.','<b>Mia</b> showed the <b>corgi</b>, and the <b>Dalmatian</b> came <b>4th</b>.'],
+      mini:['Two clues say a dog placed <b>one place ahead of</b> the <b>blue bandana</b>. What does that tell you about the <b>Australian shepherd</b>?','The golden retriever is <b>3rd</b>. Which places could the <b>blue bandana</b> be, with a dog one place ahead of it?']}}}
+/* ---------- Day 16's celebration: the finals of the National Dog Show ----------
+   0. The packed arena: the four dogs in the ring with their handlers, flashes going off, the announcer calls the finals.
+   1–4. The montage, close up and live on the big screen: one by one, from 4th place to 1st, each dog runs its trick with its handler
+      racing alongside (the hoop jump, the tunnel, the seesaw, the weave poles), nails it, and the crowd goes wild.
+   5. Good dogs: all four sit in a row beaming while their handlers give them treats and pats, hearts floating up, the crowd on its feet.
+   6. The podium: 1st in the middle with the trophy, 2nd and 3rd either side, 4th on its own step, every dog sitting proudly in its
+      medal, confetti falling, sparkler fountains, spotlights sweeping, handlers clapping. */
+/* the close-up shots are painted at half size and doubled, like the camera zooming in */
+const DGC={W:180,H:85,G:74};
+function dgCloseBack(){const p=snPainter(DGC.W,DGC.H),{R,W}=p;
+  R(0,0,W,36,'#1a1f38');for(let r=0;r<3;r++){R(0,9+r*10,W,2,'#6a2232')}
+  for(let r=0;r<3;r++)dgCrowdRow(R,1+r*10,40+r*11,{big:1});
+  R(0,33,W,18,'#2a7a48');R(0,33,W,3,'#f4f0e8');R(0,35,W,1,'#c8c4bc');R(0,50,W,1,'#1e5a34');for(let x=0;x<W;x+=30){R(x,36,1,14,'#1e5a34');R(x+1,36,1,14,'#3a9a5a')}
+  for(let i=0;i<6;i++){const px=15+i*30;if(i%2)dgPaw(R,px-2,40,'#8ad0a0');else{R(px-3,39,7,4,'#f2c14e');R(px-1,43,3,3,'#e0a830');R(px-3,46,7,1,'#e0a830')}}
+  for(let x=-30;x<W;x+=16)for(let y=51;y<DGC.H;y++){const sx=x+Math.round((y-51)*.4);R(sx,y,8,1,'#4a9a48');R(sx+8,y,8,1,'#55a852')}
+  R(0,53,W,1,'#f4f0e8');return p}
+/* the judge: a white-haired gentleman in a tan blazer and glasses, a judge's rosette on his lapel and a lanyard */
+function dgJudge(R,x,y,o={}){ctFolk(R,x,y,{c:'#b89a6a',pat:'cardi',c2:'#f4f0e8',p:'#4a3a2a',sh:'#2a1a14',hs:'bald',hr:CTHAIRC[6],beard:CTHAIRC[6],sk:CTSKIN[2],gl:'#3a3a3a',old:1,v:'l',book:'#2a4a8a',...o});
+  const ty=y-31;R(x+2,ty+2,3,3,'#c83030');R(x+3,ty+5,1,2,'#c83030');R(x-3,ty,1,6,'#3a64d0');R(x-3,ty+6,3,2,'#f8f6f0')}
+CELEBRATE.dogs=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F,R=K.R;
+  const sol=S.pz.sol,order=[0,1,2,3].sort((a,b)=>sol[b].dgpl-sol[a].dgpl);   /* 4th place first, the winner last */
+  const T0=3.4,SH=3.4,T5=T0+4*SH,T6=T5+3.6,DUR=T6+7.6;
+  const put=(cv,x,y,k=K)=>k.x.drawImage(cv,Math.round(x),Math.round(y));
+  const dog=(k,o)=>dgDog(k,{bd:sol[k].dgbd,...o});
+  const putDog=(c,x,y,k=K)=>put(c,x-c.foot[0],y-c.foot[1],k);
+  const runPose=c=>Math.floor(c/.09)%2?'run0':'run1';
+  /* ---- 0. the arena, the dogs and handlers waiting in the ring ---- */
+  const ring=snPainter();paintDogRing(ring);
+  const s0=c=>{K.x.drawImage(ring.cv,0,0);dgWavers(R,c);dgFlashes(R,c,14);
+    for(let k=0;k<4;k++){const s=sol[k],dc=dog(k,{wag:Math.floor(c*6+k)%2}),ox=dgDogX(k),pc=dgPropCv(s.dgtr);put(pc,dgPropX(k)-pc.width/2,DGPROPY-pc.height);
+      const rc=dgRosCv(s.dgpl);put(rc,dgHookX(k)-rc.width/2,DGHOOKY);const l=dgLeash(k,s.dghd);putDog(dc,ox,DGG);put(l,l.bx,l.by);const h=dgHdOn(s.dghd);put(h,dgHandX(k)-h.foot[0],DGG-h.foot[1])}};
+  say('Ladies and gentlemen… the <b>agility finals</b>!','',.4,3.2,()=>[180,40]);
+  /* ---- 1–4. the montage ---- */
+  const cb=dgCloseBack(),small=snPainter(DGC.W,DGC.H),sR=small.R,G=DGC.G;
+  const lower=(name,trick)=>{const t=(name+' - '+trick).toUpperCase(),w=t.length*4+8;sR(4,DGC.H-12,w,9,'#1a2450');sR(4,DGC.H-12,w,1,'#e0b040');sR(4,DGC.H-4,w,1,'#0e1430');sR(4,DGC.H-12,2,9,'#e0b040');ktext(sR,t,9,DGC.H-10,1,'#f8f6f0')};
+  const live=c=>{sR(DGC.W-24,3,21,7,'rgba(10,12,24,.7)');if(Math.floor(c*2)%2)sR(DGC.W-22,5,3,3,'#e83a3a');ktext(sR,'LIVE',DGC.W-17,4,1,'#f8f6f0')};
+  const smallFlash=c=>{for(let i=0;i<6;i++){const per=.9+byH(i,150),ph=(c/per+byH(i,151))%1;if(ph>.15)continue;const x=4+Math.floor(byH(i+Math.floor(c/per)*3,152)*172),y=2+Math.floor(byH(i+Math.floor(c/per)*5,153)*26);sR(x,y,1,1,'#fff');sR(x-1,y,3,1,'rgba(255,255,255,.7)');sR(x,y-1,1,3,'rgba(255,255,255,.7)')}};
+  const hearts=(c,x,y,n=3)=>{for(let i=0;i<n;i++){const age=((c*.9+i/n)%1),hx=Math.round(x+Math.sin(c*3+i*2)*3+i*4-4),hy=Math.round(y-age*16);small.x.globalAlpha=1-age;sR(hx,hy,2,1,'#f05a7a');sR(hx+3,hy,2,1,'#f05a7a');sR(hx,hy+1,5,1,'#f05a7a');sR(hx+1,hy+2,3,1,'#f05a7a');sR(hx+2,hy+3,1,1,'#f05a7a');sR(hx,hy,1,1,'#ff9ab0');small.x.globalAlpha=1}};
+  const shot=(k)=>{const s=sol[k],ti=s.dgtr,hi=s.dghd,B=DGB[k];
+    return c=>{const u=c,TA=.9,TB=2.1;small.x.drawImage(cb.cv,0,0);smallFlash(c);
+      const dc=d=>dog(k,d);
+      /* where the dog is and how it's moving */
+      let dx,dy=0,pose=runPose(c),hidden=false,beam=false,after=null,before=null;
+      const hx=Math.min(112,(u<TA?-30+u/TA*80:u<TB?50+(u-TA)/(TB-TA)*84:134)-38);
+      if(u<TA)dx=-30+u/TA*80;
+      else if(u<TB){const v=(u-TA)/(TB-TA);
+        if(ti===0){dx=50+v*80;const h=Math.sin(v*Math.PI);dy=-Math.round(h*4)+(v>.15&&v<.85?3:0);pose=v<.15||v>.85?'run0':'fly'}
+        else if(ti===1){dx=50+v*84;hidden=dx>58&&dx<126}
+        else if(ti===2){dx=50+v*84;const tip=dx<92?1:dx>98?-1:1-2*(dx-92)/6,px=dx-92;dy=Math.abs(px)<=30?-10-Math.round(px/30*Math.round(tip*10)):0}
+        else{dx=50+v*84;dy=Math.round(Math.sin(v*Math.PI*6))}}
+      else{const v=Math.min(1,(u-TB)/.5);dx=134+snE(v)*10;if(v>=1){pose='sit';beam=true}}
+      /* the handler running behind, then cheering */
+      const hf=Math.floor(c*8)%4,cheer=u>TB+.4;dgHandlerAt(sR,Math.round(hx),G-4,hi,{v:'r',walk:!cheer,f:cheer?Math.floor(c*4)%2:hf,act:cheer?'wave':'stand',eyes:cheer?'smile':undefined,mouth:cheer?'o':'smile'});
+      /* the kit, the dog, and whatever of the kit goes in front of it */
+      if(ti===0){dgProp(sR,92,G,0,{r:13,glow:u>TA&&u<TB})}
+      if(ti===1){const v=(u-TA)/(TB-TA);dgProp(sR,92,G,1,{len:64,h:17,bump:3,bulge:hidden?Math.round(dx-60):-99,wig:hidden?c:0})}
+      if(ti===2){const tip=dx<92||u<TA?1:dx>98?-1:1-2*(dx-92)/6;dgProp(sR,92,G,2,{len:60,lift:10,tip})}
+      if(ti===3)dgProp(sR,92,G,3,{n:6,gap:11,h:26});
+      if(!hidden){const c2=dc({pose,beam,wag:Math.floor(c*8)%2});putDog(c2,dx,G+dy,small)}
+      if(ti===0){/* the near half of the hoop over the dog */const r=13,cy=G-7-r;for(let a=-10;a<=10;a++){const t=a/40*Math.PI*2,px=Math.round(92+Math.cos(t)*r),py=Math.round(cy+Math.sin(t)*r),cc=Math.floor((a+40)/4)%2?'#f8f6f0':'#e04040';sR(px,py,2,2,cc)}}
+      if(ti===3&&u>TA&&u<TB){const n=6,gap=11,x0=92-Math.round((n-1)*gap/2),idx=Math.floor((dx+8-x0)/gap);for(let i=0;i<n;i++)if((i+idx)%2===0&&i>=idx-1&&i<=idx+1){const px=x0+i*gap,h=26;sR(px,G-h,2,h-2,'#f8f6f0');sR(px+1,G-h,1,h-2,'#c8c4bc');for(let j=G-h+2;j<G-3;j+=5)sR(px,j,2,2,'#e04040')}}
+      if(u>TB+.5)hearts(c,dx+4,G-30);
+      /* dust kicked up when it lands or skids */
+      if(u>TB&&u<TB+.5){const v=(u-TB)/.5;small.x.globalAlpha=1-v;for(let i=0;i<4;i++)sR(Math.round(dx-6-i*3-v*6),G-1-Math.round(v*3)-(i%2),2,1,'#c8dcb0');small.x.globalAlpha=1}
+      /* the judge by the wall with a clipboard, holding up a 10 when it's done; the run timer on the wall; cones */
+      {const up=u>TB+.15;dgJudge(sR,166,G-10,{act:up?'wave':'read',eyes:up?'smile':undefined,mouth:up?'o':'flat'})}
+      if(u>TB+.15){const jx=170,jy=G-48+(Math.floor(c*4)%2);sR(jx-1,jy,11,9,'#f8f6f0');sR(jx-1,jy,11,1,'#d8d4cc');ktext(sR,'10',jx+1,jy+2,1,'#c83030');sR(jx+4,jy+9,1,3,'#8a6a4a')}
+      {const t=Math.min(u,TB),sec=(22+Math.floor(t*10)/10*3).toFixed(1);sR(118,37,32,10,'#10142a');sR(118,37,32,1,'#e0b040');ktext(sR,sec,121,40,1,u>TB?'#4ad070':'#f8d040');ktext(sR,'S',143,40,1,'#a8b0c8')}
+      for(const cx of[6,146]){for(let j=0;j<7;j++){const w=Math.max(1,3-Math.floor(j/2.5));sR(cx-w,G+2+j,2*w+1,1,j%4<2?'#f07a2a':'#f8f6f0')}sR(cx-3,G+9,7,1,'#d85a1a')}
+      lower(B.name,DGTR[ti].name);live(c);
+      K.x.imageSmoothingEnabled=false;K.x.drawImage(small.cv,0,0,W,H)}};
+  const SC=[[0,s0]],CHEER=['Go, go, go!','Look at that!','What a dog!','Incredible!'],SFX=['BOING!','WHOOSH!','CLACK!','ZIP ZIP!'];
+  order.forEach((k,i)=>{const t0=T0+i*SH,ti=sol[k].dgtr;SC.push([t0,(f=>c=>f(c-t0))(shot(k))]);
+    const crowd=[[90,24],[250,20],[60,30],[300,26]][i];
+    say(CHEER[i],'',t0+.35,t0+1.6,()=>crowd);
+    sfx(SFX[ti],' bang',t0+1.25,t0+2.1,()=>[184,62]);
+    say('Good dog!','',t0+2.5,t0+SH,()=>[232,70])});
+  /* ---- 5. good dogs: sitting in a row, beaming, treats and pats ---- */
+  const gb=dgCloseBack(),g5=snPainter(DGC.W,DGC.H);
+  const s5=c=>{const u=c-T5;g5.x.drawImage(gb.cv,0,0);const gR=g5.R;
+    order.slice().reverse().forEach((k,i)=>{const x=20+i*42,s=sol[k],h=s.dghd,pat=Math.floor(c*3+i)%2;
+      dgHandlerAt(gR,x+19,G-8,h,{v:'l',act:i%2?'wave':'hold',dir:-1,f:pat,eyes:'smile',mouth:'smile'});
+      const dc=dog(k,{pose:Math.floor(c*1.6+i)%3===0?'beg':'sit',beam:1,wag:Math.floor(c*8+i)%2});putDog(dc,x-4,G,g5);
+      for(let j=0;j<3;j++){const age=((c*.8+j/3+i*.25)%1),hx=x-4+Math.round(Math.sin(c*3+j*2+i)*3)+j*3,hy=Math.round(G-34-age*18);g5.x.globalAlpha=1-age;gR(hx,hy,2,1,'#f05a7a');gR(hx+3,hy,2,1,'#f05a7a');gR(hx,hy+1,5,1,'#f05a7a');gR(hx+1,hy+2,3,1,'#f05a7a');gR(hx+2,hy+3,1,1,'#f05a7a');g5.x.globalAlpha=1}});
+    for(let i=0;i<10;i++){const per=.8+byH(i,160)*.6,ph=(c/per+byH(i,161))%1;if(ph>.15)continue;const x=4+Math.floor(byH(i+Math.floor(c/per)*3,162)*172),y=2+Math.floor(byH(i+Math.floor(c/per)*5,163)*26);gR(x,y,1,1,'#fff');gR(x-1,y,3,1,'rgba(255,255,255,.7)');gR(x,y-1,1,3,'rgba(255,255,255,.7)')}
+    K.x.imageSmoothingEnabled=false;K.x.drawImage(g5.cv,0,0,W,H)};
+  SC.push([T5,s5]);
+  say('Who’s a good dog?','',T5+.5,T5+2.0,()=>[150,40]);
+  say('Awwww!','',T5+2.0,T5+3.5,()=>[300,22]);
+  /* ---- 6. the podium ---- */
+  const POD=[{x:116,w:44,h:22},{x:160,w:44,h:32},{x:204,w:44,h:16},{x:248,w:38,h:9}];   /* 2nd, 1st, 3rd, 4th */
+  const slotOf=pl=>pl===0?1:pl===1?0:pl===2?2:3;
+  const pod=snPainter();{pod.x.drawImage(ring.cv,0,0);const{R:pR}=pod;
+    POD.forEach((b,i)=>{const top=DGG-b.h,pl=[1,0,2,3][i],c=['#c0c8d4','#e8b42c','#c8783a','#e872a8'][pl];pR(b.x,top,b.w,b.h,'#f4f0e8');pR(b.x,top,b.w,2,c);pR(b.x,top+2,b.w,1,shade(c,-.25));pR(b.x+b.w-2,top,2,b.h,'#d8d2c6');pR(b.x,top,1,b.h,'#fffdf6');
+      ktext(pR,String(pl+1),b.x+b.w/2-1,top+4,1,shade(c,-.3));if(b.h>14)for(let j=0;j<3;j++)pR(b.x+6+j*14,DGG-4,6,1,'#e8e2d6')});
+    pR(110,DGG,182,2,'rgba(0,0,0,.18)');
+    for(let y=DGG;y<H;y++){const w=Math.round(70+(y-DGG)*2.2);pR(182-w,y,2*w,1,'#b8283a');pR(182-w,y,2,1,'#e0b040');pR(182+w-2,y,2,1,'#e0b040')}for(let y=DGG+2;y<H;y+=4)pR(120,y,124,1,'#a82030')}
+  const photog=(x,c,f)=>{const sk=CTSKIN[f?4:1];R(x-5,DGG+6,10,8,'#2a2a34');R(x-5,DGG+6,10,1,'#3a3a46');R(x-3,DGG-2,6,6,sk);R(x-3,DGG-3,6,2,f?'#1a1416':'#5a3418');R(x+(f?-9:3),DGG+1,7,5,'#1c1c22');R(x+(f?-10:9),DGG+2,2,3,'#3a3a46');R(x+(f?-8:4),DGG+2,2,2,'#8ab0e0');
+    if(Math.floor(c*2.3+f)%3===0){K.x.globalAlpha=.7;R(x+(f?-12:10),DGG-1,5,5,'#ffffff');K.x.globalAlpha=.3;R(x+(f?-15:8),DGG-4,11,11,'#fffbe0');K.x.globalAlpha=1}};
+  const trophy=(x,y,c)=>{const G2='#f2c838',Gd='#c89a20',Gl='#fff0a0';R(x-6,y-18,13,7,G2);R(x-5,y-11,11,2,G2);R(x-3,y-9,7,2,G2);R(x-1,y-7,3,4,Gd);R(x-4,y-3,9,3,'#6a4a2a');R(x-4,y-3,9,1,'#8a6a4a');R(x-8,y-17,2,5,G2);R(x+7,y-17,2,5,G2);R(x-9,y-17,1,4,Gd);R(x+9,y-17,1,4,Gd);R(x-5,y-18,2,6,Gl);R(x-6,y-19,13,1,Gd);if(Math.floor(c*3)%2){R(x+4,y-16,1,1,'#ffffff');R(x+3,y-15,3,1,'rgba(255,255,255,.6)')}};
+  const CONF=['#e84a5a','#f2c14e','#4aa8e0','#4ad070','#b068e8','#f8f6f0','#f08a3a'];
+  const confetti=(c,u)=>{for(let i=0;i<110;i++){const sp=18+byH(i,170)*26,x=Math.round((byH(i,171)*W+Math.sin(c*2+i)*6+u*(byH(i,172)-.5)*10+W)%W),y=Math.round(((byH(i,173)*H*1.4)+u*sp)%(H+20))-10,cc=CONF[i%7],fl=Math.floor(c*6+i)%3;R(x,y,fl===1?1:2,fl===2?1:2,cc)}};
+  const fountain=(x,c)=>{for(let i=0;i<26;i++){const age=((c*1.8+i/26)%1),a=-Math.PI/2+(byH(i,180)-.5)*.6,v=40,px=Math.round(x+Math.cos(a)*v*age),py=Math.round(DGG-3+Math.sin(a)*v*age+age*age*30);K.x.globalAlpha=1-age;R(px,py,1,1,age<.4?'#fff6c0':'#f8c040');K.x.globalAlpha=1}R(x-2,DGG-3,5,3,'#3a3040')};
+  const s6=c=>{const u=c-T6;K.x.drawImage(pod.cv,0,0);dgWavers(R,c*1.6);dgFlashes(R,c,22);
+    /* spotlights sweeping */
+    K.x.globalAlpha=.08;for(const[sx,ph]of[[60,0],[300,2]]){const ang=Math.sin(c*.9+ph)*.5;for(let y=6;y<DGG;y++){const cx=sx+Math.round((y-6)*Math.tan(ang)),w=Math.round(2+(y-6)*.18);R(cx-w,y,2*w,1,'#fff8d0')}}K.x.globalAlpha=1;
+    fountain(104,c);fountain(298,c+.4);
+    /* the handlers either side, clapping */
+    const byPl=[0,1,2,3].map(p=>sol.findIndex(s=>s.dgpl===p));
+    [[40,byPl[1]],[72,byPl[0]],[318,byPl[2]],[346,byPl[3]]].forEach(([x,k],i)=>{const h=dgHandler(sol[k].dghd,{v:x<200?'r':'l',act:'wave',f:Math.floor(c*5+i)%2,eyes:'smile',mouth:'o'});put(h,x-h.foot[0],DGG-h.foot[1])});
+    /* each dog on its step, sitting tall in its medal, beaming */
+    for(let p=0;p<4;p++){const k=byPl[p],b=POD[slotOf(p)],x=b.x+b.w/2+(p===0?-5:0),y=DGG-b.h,bob=Math.floor(c*2.4+p)%5===0?-1:0;
+      const dc=dgDog(k,{pose:'sit',beam:1,bd:sol[k].dgbd,medal:p,wag:Math.floor(c*7+p)%2});putDog(dc,x,y+bob)}
+    {const b=POD[1];trophy(b.x+b.w-8,DGG-b.h,c)}photog(30,c,0);photog(338,c,1);
+    confetti(c,u)};
+  SC.push([T6,s6]);
+  const winner=DGB[sol.findIndex(s=>s.dgpl===0)].name;
+  say(`Best in Show… the <b>${winner}</b>!`,'',T6+.6,T6+3.4,()=>[180,30]);
+  sfx('HOORAY!',' bang',T6+3.6,T6+5.0,()=>[90,40]);
+  sfx('WOOF!',' bang',T6+5.2,T6+6.4,()=>[214,80]);
+  return F.film(SC,DUR,'Good dogs, every one of them!')};
+/*DOGS-END*/
 /* ---------- Day 11's celebration: the arena and its crowd, "Climbers ready… attention…", 3, 2, 1, the race (every climber the same
    moves, hold for hold), the winner slapping the top pad at 6.13, everyone lowered off, then the podium ---------- */
 const cLine=(R,x0,y0,x1,y1,w,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let s=0;s<=n;s++){const x=x0+(x1-x0)*s/n,y=y0+(y1-y0)*s/n;R(Math.round(x-w/2+.01),Math.round(y-w/2+.01),w,w,c)}};
@@ -12030,7 +12497,7 @@ function celebrate(done){const f=CELEBRATE[S.pz.theme];
 /* ---------- results box ---------- */
 /* Simulated player times until real ones exist: a log-normal hill around a typical (median) time per puzzle,
    from about a quarter of it (fastest) to about 3.5 times it (slowest). */
-const PACE={bayou:330,cats:330,snow:300,brunch:270,climb:420,hail:450,dig:390,quest:600,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:95,tree:220,vet:180,shop:330,space:590},SIG=.5;
+const PACE={dogs:420,bayou:330,cats:330,snow:300,brunch:270,climb:420,hail:450,dig:390,quest:600,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:95,tree:220,vet:180,shop:330,space:590},SIG=.5;
 const erf=v=>{const sg=Math.sign(v),a=Math.abs(v),t=1/(1+.3275911*a);return sg*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a))};
 const nice=s=>s<120?Math.round(s/5)*5:Math.round(s/15)*15;
 function simPace(theme){const m=PACE[theme]||180;
@@ -12266,7 +12733,8 @@ const SCHEDULE=[
  {date:'2026-12-15',label:'Day 12',lv:'brunch',seed:'brunch-0',id:'day-12-brunch',diff:'Medium',size:'4×3',msg:'Warming the croissants…'},
  {date:'2026-12-16',label:'Day 13',lv:'snow',seed:'snow-0',id:'day-13-snow',diff:'Medium',size:'3 parts',msg:'Waxing the boards…'},
  {date:'2026-12-17',label:'Day 14',lv:'cats',seed:'cats-0',id:'day-14-catnap',diff:'Medium',size:'5×3',msg:'Fluffing the cat beds…'},
- {date:'2026-12-18',label:'Day 15',lv:'bayou',seed:'bayou-0',id:'day-15-bayou',diff:'Medium',size:'5×3',msg:'Tuning the banjo…'}];
+ {date:'2026-12-18',label:'Day 15',lv:'bayou',seed:'bayou-0',id:'day-15-bayou',diff:'Medium',size:'5×3',msg:'Tuning the banjo…'},
+ {date:'2026-12-19',label:'Day 16',lv:'dogs',seed:'dogs-0',id:'day-16-dogs',diff:'Hard',size:'4×4',msg:'Brushing the corgi…'}];
 /* today's date in US Central time, as YYYY-MM-DD (handles daylight saving) */
 const ctDate=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
 /* DAYS = the puzzles released so far; the last one is today's, the rest are in the Archive */
@@ -12287,7 +12755,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDa
   check();setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
 /* a day's number for its permanent link: Day 1 is logixels.io/?day=1 */
 const dayNum=id=>(SCHEDULE.find(d=>d.id===id)||{label:''}).label.replace(/\D/g,'');
-const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):d.lv==='theater'?theaterPuzzle(d):d.lv==='joust'?joustPuzzle(d):d.lv==='fridge'?fridgePuzzle(d):d.lv==='quest'?questPuzzle(d):d.lv==='dig'?digPuzzle(d):d.lv==='hail'?hailPuzzle(d):d.lv==='climb'?climbPuzzle(d):d.lv==='brunch'?brunchPuzzle(d):d.lv==='snow'?snowPuzzle(d):d.lv==='cats'?catsPuzzle(d):d.lv==='bayou'?bayouPuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;for(let p=pz;p.next;p=p.next){p.next.level=pz.level;p.next.prev=p}return pz};  /* difficulty and size, shown like the practice levels */
+const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):d.lv==='theater'?theaterPuzzle(d):d.lv==='joust'?joustPuzzle(d):d.lv==='fridge'?fridgePuzzle(d):d.lv==='quest'?questPuzzle(d):d.lv==='dig'?digPuzzle(d):d.lv==='hail'?hailPuzzle(d):d.lv==='climb'?climbPuzzle(d):d.lv==='brunch'?brunchPuzzle(d):d.lv==='snow'?snowPuzzle(d):d.lv==='cats'?catsPuzzle(d):d.lv==='bayou'?bayouPuzzle(d):d.lv==='dogs'?dogsPuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;for(let p=pz;p.next;p=p.next){p.next.level=pz.level;p.next.prev=p}return pz};  /* difficulty and size, shown like the practice levels */
 /* every new daily starts timed: the first time a player opens a new day's puzzle, cozy mode switches off
    (unless they've already begun or finished that day in cozy). They can switch it back on any time before starting. */
 let cozyNews=false;
@@ -13786,7 +14254,7 @@ document.addEventListener('visibilitychange',()=>{if(!open)return;if(document.hi
 addEventListener('resize',()=>{if(open){T.bg=null;townSize();ZEN.size()}});
 tab.querySelector('img').src=sc('tabicon',()=>G(9,9,0,(R,P)=>{R(1,3,6,5,'#fffaf0');R(2,8,4,1,'#d8ccb8');R(7,4,2,1,'#fffaf0');R(8,5,1,2,'#fffaf0');R(2,4,4,1,'#c98b4f');P(3,1,'#cdd6de');P(4,0,'#cdd6de');P(5,1,'#cdd6de')})).toDataURL();
 }
-window.PixelLogic={gridPuzzle,gridGen,THEMES,LEVELS,PRACTICE,coasterPuzzle,theaterPuzzle,joustPuzzle,fridgePuzzle,digPuzzle,hailPuzzle,brunchPuzzle,snowPuzzle,catsPuzzle,bayouPuzzle,climbPuzzle,SCHEDULE};
+window.PixelLogic={gridPuzzle,gridGen,THEMES,LEVELS,PRACTICE,coasterPuzzle,theaterPuzzle,joustPuzzle,fridgePuzzle,digPuzzle,hailPuzzle,brunchPuzzle,snowPuzzle,catsPuzzle,bayouPuzzle,dogsPuzzle,climbPuzzle,SCHEDULE};
 }
 </script>
 </body>
