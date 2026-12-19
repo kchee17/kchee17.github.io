@@ -12742,7 +12742,7 @@ function celebrate(done){const f=CELEBRATE[S.pz.theme];
 /* ---------- results box ---------- */
 /* Simulated player times until real ones exist: a log-normal hill around a typical (median) time per puzzle,
    from about a quarter of it (fastest) to about 3.5 times it (slowest). */
-const PACE={dogs:420,bayou:330,cats:330,snow:300,brunch:270,climb:420,hail:450,dig:390,quest:600,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:95,tree:220,vet:180,shop:330,space:590},SIG=.5;
+const PACE={dogs:600,bayou:330,cats:330,snow:300,brunch:270,climb:420,hail:450,dig:390,quest:600,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:95,tree:220,vet:180,shop:330,space:590},SIG=.5;
 const erf=v=>{const sg=Math.sign(v),a=Math.abs(v),t=1/(1+.3275911*a);return sg*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a))};
 const nice=s=>s<120?Math.round(s/5)*5:Math.round(s/15)*15;
 function simPace(theme){const m=PACE[theme]||180;
@@ -12979,7 +12979,7 @@ const SCHEDULE=[
  {date:'2026-12-16',label:'Day 13',lv:'snow',seed:'snow-0',id:'day-13-snow',diff:'Medium',size:'3 parts',msg:'Waxing the boards…'},
  {date:'2026-12-17',label:'Day 14',lv:'cats',seed:'cats-0',id:'day-14-catnap',diff:'Medium',size:'5×3',msg:'Fluffing the cat beds…'},
  {date:'2026-12-18',label:'Day 15',lv:'bayou',seed:'bayou-0',id:'day-15-bayou',diff:'Medium',size:'5×3',msg:'Tuning the banjo…'},
- {date:'2026-12-19',label:'Day 16',lv:'dogs',seed:'dogs-0',id:'day-16-dogs',diff:'Hard',size:'5×4',msg:'Fluffing the Poodle…'}];
+ {date:'2026-12-19',label:'Day 16',lv:'dogs',seed:'dogs-0',id:'day-16-dogs',diff:'Extreme',size:'5×4',msg:'Fluffing the Poodle…'}];
 /* today's date in US Central time, as YYYY-MM-DD (handles daylight saving) */
 const ctDate=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
 /* DAYS = the puzzles released so far; the last one is today's, the rest are in the Archive */
