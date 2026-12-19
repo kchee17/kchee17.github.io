@@ -11496,15 +11496,15 @@ const BYJAZZ=(()=>{const BPM=132,Q=60/BPM,SW=.67,LEN=64;let ctx=null,out=null,ti
    retriever, the Dalmatian and the poodle. The colour of each one's bandana, the agility trick each one did best, which handler
    showed it, and the place each one won. Each dog has a call name its handler shouts (Waffles, Ranger, Honey, Domino and Coco). */
 const DGB=[
- {id:'corgi',name:'Corgi',call:'Waffles',he:1,aria:'The corgi: a short, long dog, ginger and white, with big pointed ears and a fluffy bottom',
+ {id:'corgi',name:'Corgi',call:'Waffles',he:1,aria:'The Corgi: a short, long dog, ginger and white, with big pointed ears and a fluffy bottom',
   m:'#e08a3a',lt:'#fbf1e2',dk:'#a85a22',len:11,bh:5,leg:5,hr:6,ears:'up',tail:'nub',mz:4,mzc:'#fbf1e2',sock:'#fbf1e2',bib:1,blaze:1},
- {id:'aussie',name:'Aussie',full:'Australian Shepherd',call:'Ranger',he:1,aria:'The Australian shepherd: fluffy blue merle, grey with black patches and copper cheeks, one blue eye',
+ {id:'aussie',name:'Aussie',full:'Australian Shepherd',call:'Ranger',he:1,aria:'The Australian Shepherd: fluffy blue merle, grey with black patches and copper cheeks, one blue eye',
   m:'#9aa2b4',lt:'#f6f2ea',dk:'#2a2a36',cu:'#c8783a',len:11,bh:6,leg:9,hr:6.5,ears:'fold',tail:'bob',mz:4,mzc:'#f6f2ea',sock:'#f6f2ea',bib:1,blaze:1,merle:1,ruff:1,blue:1},
- {id:'golden',name:'Golden',full:'Golden Retriever',call:'Honey',he:0,aria:'The golden retriever: big, soft and golden, with floppy ears and a feathery tail',
+ {id:'golden',name:'Golden',full:'Golden Retriever',call:'Honey',he:0,aria:'The Golden Retriever: big, soft and golden, with floppy ears and a feathery tail',
   m:'#e3ad55',lt:'#f6d896',dk:'#b8823a',len:12,bh:6.5,leg:10,hr:7,ears:'flop',tail:'plume',mz:4.5,mzc:'#f2cc84',sock:null,feather:1},
  {id:'dalmatian',name:'Dalmatian',call:'Domino',he:1,aria:'The Dalmatian: tall and white, covered in black spots, with black floppy ears',
   m:'#f6f4ee',lt:'#ffffff',dk:'#1c1c24',len:12,bh:6,leg:12,hr:6.5,ears:'flop',tail:'long',mz:4.5,mzc:'#ffffff',sock:null,spots:1},
- {id:'poodle',name:'Poodle',call:'Coco',he:0,aria:'The poodle: a tall black standard poodle in a show clip, with a fluffy mane and topknot, pom-poms on its legs and a pom-pom tail',
+ {id:'poodle',name:'Poodle',call:'Coco',he:0,aria:'The Poodle: a tall black Standard Poodle in a show clip, with a fluffy mane and topknot, pom-poms on its legs and a pom-pom tail',
   m:'#40404e',lt:'#6a6a80',dk:'#24242e',len:11,bh:5,leg:12,hr:6,ears:'poof',tail:'pom',mz:5,mzc:'#4a4a5a',sock:null,poodle:1}];
 const DGBD=[
  {id:'red',name:'Red Bandana',aria:'A red bandana',c:'#d23a3a'},
@@ -11875,27 +11875,27 @@ LAYOUT.dogs=(k,z)=>{const s=S.slots[k],Z=dgZones(k),put=kind=>z(k,kind).replace(
   let leash='';if(s.dghd!=null){const l=dgLeash(k,s.dghd);leash=`<img class="dgleash" alt="" src="${byCv2url(l)}" style="${dgPct(l.bx,l.by,l.width,l.height)}">`}
   const[ox,oy,dc]=dgDogAt(k),dog=`<img class="dgdog" alt="" src="${byCv2url(dc)}" style="${dgPct(ox,oy,dc.width,dc.height)}">`;
   return dog+leash+['dgtr','dghd','dgpl','dgbd'].map(put).join('')+`<div class="badge qbadge bybadge" style="left:${((DGCX[k]+2)/3.6).toFixed(2)}%;top:${(160/1.7).toFixed(2)}%"><b>${DGB[k].name}</b></div>`};
-/* ---- the clues (s: the dogs, the corgi first). One answer; drop any clue and there are more; a chain with no guessing ---- */
+/* ---- the clues (s: the dogs, the Corgi first). One answer; drop any clue and there are more; a chain with no guessing ---- */
 const dgWho=(s,c,v)=>s.findIndex(x=>x[c]===v),dgPl=(s,c,v)=>s[dgWho(s,c,v)].dgpl;
 const DG_CLUES=[
   {t:'<b>Hank</b> showed the <b>Aussie</b>.',f:s=>s[1].dghd===1},
   {t:'The dog in the <b>purple bandana</b> was shown by either <b>Mia</b> or <b>Theo</b>.',f:s=>{const w=dgWho(s,'dgbd',3);return s[w].dghd===2||s[w].dghd===3}},
   {t:'<b>Mia</b>’s dog wore neither the <b>green</b> nor the <b>purple</b> bandana.',f:s=>{const b=s[dgWho(s,'dghd',2)].dgbd;return b!==2&&b!==3}},
   {t:'The dog in the <b>purple bandana</b> placed <b>5th</b>.',f:s=>dgPl(s,'dgbd',3)===4},
-  {t:'The <b>poodle</b> placed <b>somewhere ahead of</b> the dog in the <b>purple bandana</b>.',f:s=>s[4].dgpl<dgPl(s,'dgbd',3)},
+  {t:'The <b>Poodle</b> placed <b>somewhere ahead of</b> the dog in the <b>purple bandana</b>.',f:s=>s[4].dgpl<dgPl(s,'dgbd',3)},
   {t:'The <b>Aussie</b> wore either the <b>red</b> or the <b>purple</b> bandana.',f:s=>s[1].dgbd===0||s[1].dgbd===3},
   {t:'The <b>hoop jumper</b> was neither the <b>Aussie</b> nor the <b>Dalmatian</b>.',f:s=>{const w=dgWho(s,'dgtr',0);return w!==1&&w!==3}},
-  {t:'The <b>golden retriever</b> was shown by neither <b>Mia</b> nor <b>Theo</b>.',f:s=>s[2].dghd!==2&&s[2].dghd!==3},
-  {t:'The <b>corgi</b> placed <b>two places ahead of</b> <b>Rosa</b>’s dog.',f:s=>s[0].dgpl+2===dgPl(s,'dghd',0)},
+  {t:'The <b>Golden Retriever</b> was shown by neither <b>Mia</b> nor <b>Theo</b>.',f:s=>s[2].dghd!==2&&s[2].dghd!==3},
+  {t:'The <b>Corgi</b> placed <b>two places ahead of</b> <b>Rosa</b>’s dog.',f:s=>s[0].dgpl+2===dgPl(s,'dghd',0)},
   {t:'The dog that ran the <b>tunnel</b> placed <b>one place ahead of</b> the dog in the <b>orange bandana</b>.',f:s=>dgPl(s,'dgtr',1)+1===dgPl(s,'dgbd',4)},
   {t:'The dog that did the <b>weave poles</b> placed <b>two places ahead of</b> <b>Priya</b>’s dog.',f:s=>dgPl(s,'dgtr',3)+2===dgPl(s,'dghd',4)},
   {t:'The dog in the <b>red bandana</b> placed <b>two places ahead of</b> the dog that did the <b>A-frame</b>.',f:s=>dgPl(s,'dgbd',0)+2===dgPl(s,'dgtr',4)},
-  {t:'The dog that did the <b>A-frame</b> placed <b>one place ahead of</b> the <b>golden retriever</b>.',f:s=>dgPl(s,'dgtr',4)+1===s[2].dgpl}];
-const DG_RULES='<b>Five dogs</b> made the finals: the <b>corgi</b>, the <b>Aussie</b> (an Australian shepherd), the <b>golden retriever</b>, the <b>Dalmatian</b> and the <b>poodle</b>. Work out the colour of each dog’s <b>bandana</b>, the agility <b>trick</b> it did best, the <b>handler</b> who showed it and the <b>place</b> it won, from <b>1st</b> to <b>5th</b>. Each dog has exactly one of each.<ul>'+
+  {t:'The dog that did the <b>A-frame</b> placed <b>one place ahead of</b> the <b>Golden Retriever</b>.',f:s=>dgPl(s,'dgtr',4)+1===s[2].dgpl}];
+const DG_RULES='<b>Five dogs</b> made the finals: the <b>Corgi</b>, the <b>Aussie</b> (an Australian Shepherd), the <b>Golden Retriever</b>, the <b>Dalmatian</b> and the <b>Poodle</b>. Work out the colour of each dog’s <b>bandana</b>, the agility <b>trick</b> it did best, the <b>handler</b> who showed it and the <b>place</b> it won, from <b>1st</b> to <b>5th</b>. Each dog has exactly one of each.<ul>'+
   '<li><b>One place ahead of</b>: the very next place up, like 2nd one place ahead of 3rd. <b>Two places ahead of</b>: like 1st two places ahead of 3rd. <b>Somewhere ahead of</b>: any better place.</li>'+
   '<li><b>1st</b> is the best place and <b>5th</b> the last.</li></ul>';
 THEMES.dogs={theme:'dogs',place:'National Dog Show',tray:'Show Kit',slotAttr:0,make(){return{n:5,A:[]}},
-  intro:'<p>The arena is packed, the cameras are flashing and it’s the finals of the <b>National Dog Show</b>! Five dogs are waiting in the ring: the <b>corgi</b>, the <b>Aussie</b> (an Australian shepherd), the <b>golden retriever</b>, the <b>Dalmatian</b> and the <b>poodle</b>. Work out the colour of each one’s <b>bandana</b>, the agility <b>trick</b> it did best, the <b>handler</b> who showed it, and the <b>place</b> it won.</p>',
+  intro:'<p>The arena is packed, the cameras are flashing and it’s the finals of the <b>National Dog Show</b>! Five dogs are waiting in the ring: the <b>Corgi</b>, the <b>Aussie</b> (an Australian Shepherd), the <b>Golden Retriever</b>, the <b>Dalmatian</b> and the <b>Poodle</b>. Work out the colour of each one’s <b>bandana</b>, the agility <b>trick</b> it did best, the <b>handler</b> who showed it, and the <b>place</b> it won.</p>',
   rules:()=>DG_RULES};
 LEVELS.dogs={...LEVELS.hard,theme:'dogs',label:'Daily',daily:true};
 LOGO.dogs=()=>spr('dglogo',()=>dgBig(byCrop(dgDog(0,{})),6));
@@ -11904,8 +11904,8 @@ function dogsPuzzle(d){const T=THEMES.dogs;
     cats:[{key:'dgbd',label:'Bandanas',aria:'bandana',items:DGBD},{key:'dgtr',label:'Tricks',aria:'trick',items:DGTR},{key:'dghd',label:'Handlers',aria:'handler',items:DGHD},{key:'dgpl',label:'Places',aria:'place',items:DGPL}],
     slots:DGDOG,fixed:null,sol:DG_SOL,checks:null,gen:null,tables:null,logo:LOGO.dogs(),intro:T.intro,rules:T.rules(),
     clues:DG_CLUES.map(c=>c.t),
-    hints:{mega:['The <b>Aussie</b> won <b>1st</b> in the <b>red bandana</b>, doing the <b>weave poles</b>, and <b>Theo</b>’s <b>Dalmatian</b> came <b>5th</b> in <b>purple</b>.','<b>Mia</b>’s <b>corgi</b> came <b>2nd</b> and ran the <b>tunnel</b>; <b>Priya</b>’s <b>poodle</b> came <b>3rd</b> doing the <b>A-frame</b>.'],
-      mini:['The <b>purple bandana</b> went to Mia’s dog or Theo’s, but Mia’s dog didn’t wear purple. And purple came 5th. What does that make the <b>Aussie</b>’s bandana?','The <b>red bandana</b> placed two ahead of the <b>A-frame</b>, which placed one ahead of the <b>golden</b>. If red is 1st, where do they land?']}}}
+    hints:{mega:['The <b>Aussie</b> won <b>1st</b> in the <b>red bandana</b>, doing the <b>weave poles</b>, and <b>Theo</b>’s <b>Dalmatian</b> came <b>5th</b> in <b>purple</b>.','<b>Mia</b>’s <b>Corgi</b> came <b>2nd</b> and ran the <b>tunnel</b>; <b>Priya</b>’s <b>Poodle</b> came <b>3rd</b> doing the <b>A-frame</b>.'],
+      mini:['The <b>purple bandana</b> went to Mia’s dog or Theo’s, but Mia’s dog didn’t wear purple. And purple came 5th. What does that make the <b>Aussie</b>’s bandana?','The <b>red bandana</b> placed two ahead of the <b>A-frame</b>, which placed one ahead of the <b>Golden</b>. If red is 1st, where do they land?']}}}
 /* ---------- Day 16's celebration: the finals of the National Dog Show ----------
    0. The packed arena, the five dogs in the ring with their handlers. Up in the booth the announcer welcomes everyone; a fan
       leaning on the front rail shouts for the dogs.
@@ -12938,7 +12938,7 @@ const SCHEDULE=[
  {date:'2026-12-16',label:'Day 13',lv:'snow',seed:'snow-0',id:'day-13-snow',diff:'Medium',size:'3 parts',msg:'Waxing the boards…'},
  {date:'2026-12-17',label:'Day 14',lv:'cats',seed:'cats-0',id:'day-14-catnap',diff:'Medium',size:'5×3',msg:'Fluffing the cat beds…'},
  {date:'2026-12-18',label:'Day 15',lv:'bayou',seed:'bayou-0',id:'day-15-bayou',diff:'Medium',size:'5×3',msg:'Tuning the banjo…'},
- {date:'2026-12-19',label:'Day 16',lv:'dogs',seed:'dogs-0',id:'day-16-dogs',diff:'Hard',size:'5×4',msg:'Fluffing the poodle…'}];
+ {date:'2026-12-19',label:'Day 16',lv:'dogs',seed:'dogs-0',id:'day-16-dogs',diff:'Hard',size:'5×4',msg:'Fluffing the Poodle…'}];
 /* today's date in US Central time, as YYYY-MM-DD (handles daylight saving) */
 const ctDate=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
 /* DAYS = the puzzles released so far; the last one is today's, the rest are in the Archive */
