@@ -12309,33 +12309,34 @@ function btCooked(K,id,cx,cy,s=1){const{R,P,E,L}=K,q=v=>Math.round(v*s);
    toward the shopper); each returns the box it filled and where things put in it sit ---- */
 const BTCH='#c8ccd4',BTCHd='#8a8e98',BTCHl='#eef0f4',BTRED='#d83a3a',BTREDd='#a82a2a';
 function btCart(K,ci,gx,gy,o={}){const{R,P,E,L}=K;
+  /* sizes at the shoppers' scale (about 4 cm a pixel): the cart about a metre long, baskets about half a metre */
   if(ci===0){/* the regular cart: a deep wire basket with the child seat folded at the back, a bottom tray, four casters */
-    const x0=gx+2,top=gy+2,w=38,h=13;
-    R(gx-3,gy-1,7,3,BTRED);R(gx-3,gy-1,7,1,'#f06a5a');R(gx+3,gy,2,4,BTCHd);
-    for(let j=0;j<=h;j++){const inset=Math.round(j*.35),xx=x0+2+Math.round(j*.1);R(xx,top+j,w-inset-2,1,'#7a808c');R(xx,top+j,w-inset-2,1,j===0?BTCHl:j===h?BTCHd:j%3===0?BTCH:null)}
-    for(let i=0;i<w-1;i+=3){const xb=x0+2+i;R(xb,top,1,h-Math.round(Math.max(0,(i-(w-10)))*.9),BTCH)}
-    L(x0+w,top,x0+w-5,top+h,BTCHd);L(x0+2,top,x0+3,top+h,BTCHd);R(x0+2,top,w-2,1,BTCHl);R(x0+3,top+h,w-7,1,BTCHd);
-    R(x0+3,top+1,6,4,'#d8dce4');R(x0+3,top+1,6,1,BTRED);   /* the folded child seat flap */
-    L(x0+4,top+h,x0+2,gy+19,BTCHd);L(x0+w-6,top+h,x0+w-4,gy+19,BTCHd);R(x0+3,gy+16,w-6,1,BTCH);R(x0+5,gy+17,w-10,1,BTCHd);   /* legs and the bottom tray */
+    const x0=gx+2,top=gy+2,w=26,h=10;
+    R(gx-3,gy-1,7,3,BTRED);R(gx-3,gy-1,7,1,'#f06a5a');R(gx+3,gy,2,3,BTCHd);
+    for(let j=0;j<=h;j++){const inset=Math.round(j*.4),xx=x0+2+Math.round(j*.15);R(xx,top+j,w-inset-2,1,'#7a808c');R(xx,top+j,w-inset-2,1,j===0?BTCHl:j===h?BTCHd:j%3===0?BTCH:null)}
+    for(let i=0;i<w-1;i+=3){const xb=x0+2+i;R(xb,top,1,h-Math.round(Math.max(0,(i-(w-8)))*.9),BTCH)}
+    L(x0+w,top,x0+w-4,top+h,BTCHd);L(x0+2,top,x0+3,top+h,BTCHd);R(x0+2,top,w-2,1,BTCHl);R(x0+4,top+h,w-8,1,BTCHd);
+    R(x0+3,top+1,5,3,'#d8dce4');R(x0+3,top+1,5,1,BTRED);   /* the folded child seat flap */
+    L(x0+4,top+h,x0+3,gy+19,BTCHd);L(x0+w-5,top+h,x0+w-4,gy+19,BTCHd);R(x0+4,gy+16,w-8,1,BTCH);R(x0+5,gy+17,w-10,1,BTCHd);   /* legs and the bottom tray */
     for(const wx of[x0+1,x0+w-6]){R(wx,gy+19,5,1,BTCHd);E(wx+2,gy+21,1.6,1.6,'#2a2a34');P(wx+2,gy+21,'#8a8e98')}
-    if(o.logo!==false){R(x0+w-12,top+3,6,4,'#2f6a4a');P(x0+w-10,top+4,'#f2c14e');P(x0+w-9,top+5,'#f2c14e')}
-    return{box:[gx-3,gy-1,w+6,24],in:[x0+5,top+1,w-12,h-3]}}
-  if(ci===1){/* the double-decker: a slim frame with two small baskets, one over the other */
+    if(o.logo!==false){R(x0+w-10,top+3,5,3,'#2f6a4a');P(x0+w-8,top+4,'#f2c14e')}
+    return{box:[gx-3,gy-1,w+6,24],in:[x0+4,top+1,w-10,h-3]}}
+  if(ci===1){/* the double-decker: a slim upright frame with two small baskets, one over the other */
     R(gx-3,gy-1,6,3,BTRED);R(gx-3,gy-1,6,1,'#f06a5a');R(gx+1,gy+1,2,21,BTCHd);R(gx+1,gy+1,1,21,BTCH);
-    const bk=(y,w)=>{for(let j=0;j<=7;j++)R(gx+3,y+j,w-Math.round(j*.4),1,'#7a808c');for(let j=0;j<=7;j++)R(gx+3,y+j,w-Math.round(j*.4),1,j===0?BTCHl:j===7?BTCHd:j%2?null:BTCH);for(let i=0;i<w;i+=3)R(gx+3+i,y,1,7-(i>w-5?2:0),BTCH);L(gx+3+w,y,gx+w,y+7,BTCHd);R(gx+3,y,w,1,BTCHl)};
-    bk(gy+1,24);bk(gy+11,24);R(gx+4,gy+19,22,1,BTCHd);L(gx+24,gy+8,gx+24,gy+19,BTCHd);
-    for(const wx of[gx,gx+21]){E(wx+2,gy+21,1.6,1.6,'#2a2a34');P(wx+2,gy+21,'#8a8e98')}
-    return{box:[gx-3,gy-1,31,24],in:[gx+6,gy+2,18,4],in2:[gx+6,gy+12,18,4]}}
+    const bw=16,bk=y=>{for(let j=0;j<=7;j++)R(gx+3,y+j,bw-Math.round(j*.4),1,'#7a808c');for(let j=0;j<=7;j++)R(gx+3,y+j,bw-Math.round(j*.4),1,j===0?BTCHl:j===7?BTCHd:j%2?null:BTCH);for(let i=0;i<bw;i+=3)R(gx+3+i,y,1,7-(i>bw-5?2:0),BTCH);L(gx+3+bw,y,gx+bw,y+7,BTCHd);R(gx+3,y,bw,1,BTCHl)};
+    bk(gy+1);bk(gy+11);R(gx+4,gy+19,bw-2,1,BTCHd);L(gx+bw,gy+8,gx+bw,gy+19,BTCHd);
+    for(const wx of[gx,gx+bw-3]){E(wx+2,gy+21,1.6,1.6,'#2a2a34');P(wx+2,gy+21,'#8a8e98')}
+    return{box:[gx-3,gy-1,bw+7,24],in:[gx+5,gy+2,bw-5,4],in2:[gx+5,gy+12,bw-5,4]}}
   if(ci===2){/* the hand basket, hanging from the hand by its two handles */
-    const x0=gx-8,top=gy+6,c=BTRED,cd=BTREDd,cl='#f06a5a';L(gx-6,top,gx-1,gy+1,'#3a3a44');L(gx+6,top,gx+1,gy+1,'#3a3a44');R(gx-2,gy,4,2,'#2a2a34');
-    R(x0,top,17,9,c);R(x0,top,17,1,cl);R(x0+1,top+9,15,1,cd);for(let i=x0+2;i<x0+16;i+=3)R(i,top+2,2,5,cd);R(x0,top+3,17,1,c);R(x0+16,top,1,9,cd);
-    return{box:[x0,gy,17,16],in:[x0+2,top-2,13,3]}}
-  /* the rolling basket: a tall red basket on two wheels, its long handle pulled out and up to the hand */
-  const x0=gx+6,top=gy+5,c=BTRED,cd=BTREDd,cl='#f06a5a';
+    const w=13,h=8,x0=gx-6,top=gy+6,c=BTRED,cd=BTREDd,cl='#f06a5a';L(gx-5,top,gx-1,gy+1,'#3a3a44');L(gx+5,top,gx+1,gy+1,'#3a3a44');R(gx-2,gy,4,2,'#2a2a34');
+    R(x0,top,w,h,c);R(x0,top,w,1,cl);R(x0+1,top+h,w-2,1,cd);for(let i=x0+2;i<x0+w-1;i+=3)R(i,top+2,2,4,cd);R(x0,top+3,w,1,c);R(x0+w-1,top,1,h,cd);
+    return{box:[x0,gy,w,16],in:[x0+2,top-2,w-4,3]}}
+  /* the rolling basket: a red basket on two wheels, its long handle pulled out and up to the hand */
+  const w=13,h=12,x0=gx+5,top=gy+8,c=BTRED,cd=BTREDd,cl='#f06a5a';
   L(gx,gy,x0+1,top+1,'#8a8e98',2);L(gx,gy-1,x0,top,'#c8ccd4');R(gx-2,gy-1,4,3,'#2a2a34');
-  R(x0,top,16,15,c);R(x0,top,16,1,cl);R(x0+15,top,1,15,cd);R(x0,top+14,16,1,cd);for(let j=top+3;j<top+13;j+=3)for(let i=x0+2;i<x0+14;i+=3)R(i,j,2,2,cd);
-  R(x0-1,top+4,1,7,BTCHd);E(x0+2,gy+20,2.4,2.4,'#2a2a34');E(x0+2,gy+20,1.2,1.2,'#8a8e98');R(x0+12,gy+19,3,3,'#2a2a34');
-  return{box:[gx-2,gy-1,24,24],in:[x0+2,top-2,12,3]}}
+  R(x0,top,w,h,c);R(x0,top,w,1,cl);R(x0+w-1,top,1,h,cd);R(x0,top+h-1,w,1,cd);for(let j=top+3;j<top+h-2;j+=3)for(let i=x0+2;i<x0+w-2;i+=3)R(i,j,2,2,cd);
+  R(x0-1,top+3,1,6,BTCHd);E(x0+2,gy+20,2.4,2.4,'#2a2a34');E(x0+2,gy+20,1.2,1.2,'#8a8e98');R(x0+w-4,gy+19,3,3,'#2a2a34');
+  return{box:[gx-2,gy-1,w+9,24],in:[x0+2,top-2,w-4,3]}}
 
 /* ---- the price tag: a paper tag with a red border and the price in red, on a pin (onPin) or loose ---- */
 function btTag(K,pi,x,y,o={}){const{R,P}=K,s=BTP[pi].name,w=btTW(s)+5;
@@ -12562,7 +12563,7 @@ function btBox(kind,i,k){
   if(kind==='mtm'){const c=btOrderCv(i);return[btMeatX(k)-28,64,c.width,c.height]}
   if(kind==='mtp'){const c=btTagCv(i);return[btTagX(k)-1,74,c.width,c.height]}
   const c=btCartCv(i),gx=btPX(k)+10,gy=BTGRIP[1];return[gx-c.grip[0],gy-c.grip[1],c.width,c.height]}
-const btInner=(kind,it,k)=>{const list=kind==='mtm'?BTM:kind==='mtc'?BTC:BTP,i=list.indexOf(it),c=kind==='mtm'?btOrderCv(i):kind==='mtc'?btCartCv(i):btTagCv(i);
+const btInner=(kind,it,k)=>{const list=kind==='mtm'?BTM:kind==='mtc'?BTC:BTP,i=list.indexOf(it),c=kind==='mtm'?btOrderCv(i):kind==='mtc'?spr('btcc'+i,()=>byCrop(btCartCv(i))):btTagCv(i);
   return`<img src="${byCv2url(c)}" alt=""><span class="sr">${it.aria||it.name}</span>`};
 function btZones(k){const s=S.slots[k],Z={};
   Z.mtm=s.mtm!=null?btPct(...btBox('mtm',s.mtm,k)):btPct(btMeatX(k)-14,79,28,9);
