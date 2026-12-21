@@ -13613,6 +13613,13 @@ function rfNight(pt,x0,y0,x1,y1,seed){const{R}=pt,K=btKit(R),h=Math.max(1,y1-y0)
 /* clip to a polygon in screen pixels while f draws */
 function rfClip(pt,pts,f){const x=pt.x;x.save();x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.clip();f();x.restore()}
 
+/* a Santa hat on a head of half-width hw whose brow is at y: the white fur band, a red cone tapering up and leaning to one side,
+   its tip flopping over and down, the white pompom on the end; side -1 or 1 is the way it flops */
+function rfSanta(R,E,X,y,hw,q,side){const H=Math.max(3,q(5.5)),red='#d8323e',redD='#a81e2e',redL='#ee6a6a';
+  let tx=X,ty=y;for(let j=0;j<H;j++){const f=(j+1)/H,w=Math.max(1,Math.round(hw*(1-f*.78))),cx=X+Math.round(side*f*f*hw*.7);R(cx-w,y-1-j,w*2,1,red);R(side>0?cx-w:cx+w-1,y-1-j,1,1,redD);if(j>1&&j<H-1&&w>2)R(side>0?cx+w-2:cx-w+1,y-1-j,1,1,redL);tx=cx;ty=y-1-j}
+  const dl=Math.max(2,q(2.6));for(let i=1;i<=dl;i++)R(tx+side*(i+Math.round(i*.3))-(side<0?1:0),ty+i-1,Math.max(1,q(1.4)),1,i===dl?redD:red);
+  const px=tx+side*(dl+Math.round(dl*.3)+1),py=ty+dl;E(px,py,Math.max(1,q(1.3)),Math.max(1,q(1.3)),'#f8f4f0');
+  R(X-hw-q(.6),y,hw*2+q(1.2),Math.max(2,q(1.8)),'#f8f4f0');R(X-hw-q(.6),y+Math.max(2,q(1.8))-1,hw*2+q(1.2),1,'#dcd6cc')}
 /* ---- someone in a seat further back, at any size s (1: the size the people drawer draws; the friends are 2): the chest and
    shoulders in their top, the head with its hair or hat, a face when there's room for one. o from rfPaxOf ---- */
 function rfMini(K,cx,sy,s,o){const{R,E}=K,q=v=>Math.max(1,Math.round(v*s)),X=Math.round(cx),Y=Math.round(sy);
@@ -13630,7 +13637,7 @@ function rfMini(K,cx,sy,s,o){const{R,E}=K,q=v=>Math.max(1,Math.round(v*s)),X=Mat
   if(o.hs==='bald'){E(X,hy-hh+q(1),hw-q(1),q(1.4),shade(o.sk,.1))}
   else if(o.hs==='afro'||o.hs==='curly'){E(X,hy-q(2),hw+q(1.4),hh-q(.5),hr);E(X,hy+q(1),hw-q(1),hh-q(2.2),o.sk)}
   else{E(X,hy-q(2.9),hw+q(.4),q(2.7),hr);R(X-hw,hy-q(2),q(1),q(2.5),hr);R(X+hw-q(1),hy-q(2),q(1),q(2.5),hr);if(o.hs==='bun')E(X,hy-hh-q(1.6),q(2),q(1.8),hr);if(o.hs==='pony')R(X+hw-q(1),hy-q(1),q(2),q(5),hr)}
-  if(o.hat==='santa'){R(X-hw-q(.5),hy-q(4),hw*2+q(1),q(1.6),'#f8f4f0');R(X-hw+q(.5),hy-hh-q(2.6),hw*2-q(1),q(2.4),'#d8323e');R(X+q(1),hy-hh-q(4),q(3),q(2),'#d8323e');R(X+q(3.5),hy-hh-q(4.6),q(1.6),q(1.6),'#f8f4f0')}
+  if(o.hat==='santa')rfSanta(R,E,X,hy-q(4.2),hw,q,X>180?-1:1);
   else if(o.hat==='beanie'){E(X,hy-q(3),hw+q(.6),q(3.4),o.hc);R(X-hw-q(.5),hy-q(2),hw*2+q(1),q(1.4),shade(o.hc,-.2));R(X-q(1),hy-hh-q(3),q(2),q(2),'#f4f0e8')}
   else if(o.hat==='antlers'){const a='#8a5a2a';R(X-hw-q(1),hy-hh-q(3),q(1.2),q(4),a);R(X-hw-q(2.5),hy-hh-q(3),q(2),q(1),a);R(X+hw,hy-hh-q(3),q(1.2),q(4),a);R(X+hw+q(.5),hy-hh-q(3),q(2),q(1),a);if(s>.5){R(X-hw-q(2.5),hy-hh-q(4.5),q(1),q(1.5),a);R(X+hw+q(1.5),hy-hh-q(4.5),q(1),q(1.5),a)}}
   else if(o.hat==='cap'){E(X,hy-q(3),hw+q(.4),q(3),o.hc);R(X-hw,hy-q(2.4),hw*2+q(2.5),q(1.2),shade(o.hc,-.25))}
@@ -13820,7 +13827,7 @@ function rfMiniBack(K,cx,sy,s,o){const{R,E}=K,q=v=>Math.max(1,Math.round(v*s)),X
   else{E(X,hy-q(.5),hw+q(.3),hh,hr);if(o.hs==='long'||o.hs==='braids')R(X-hw+q(1),hy,hw*2-q(2),hh+q(5),hr);if(o.hs==='braids')for(let j=hy+q(2);j<hy+hh+q(5);j+=q(2))R(X-q(1),j,q(2),1,shade(hr,.25));
     if(o.hs==='bun')E(X,hy-hh-q(.6),q(2.2),q(2),hr);if(o.hs==='pony'){R(X-q(1),hy,q(2),hh+q(3),hr)}if(o.hs==='buzz'||o.hs==='short')R(X-hw+q(1),hy+hh-q(2),hw*2-q(2),q(1),shade(o.sk,-.08))}
   E(X-hw,hy+q(.5),q(1),q(1.6),o.sk);E(X+hw,hy+q(.5),q(1),q(1.6),o.sk);
-  if(o.hat==='santa'){R(X-hw-q(.5),hy-q(4),hw*2+q(1),q(1.6),'#f8f4f0');R(X-hw+q(.5),hy-hh-q(2.6),hw*2-q(1),q(2.4),'#d8323e');R(X-q(4),hy-hh-q(4),q(3),q(2),'#d8323e');R(X-q(5),hy-hh-q(4.6),q(1.6),q(1.6),'#f8f4f0')}
+  if(o.hat==='santa')rfSanta(R,E,X,hy-q(3.6),hw,q,X>180?-1:1);
   else if(o.hat==='beanie'){E(X,hy-q(2.4),hw+q(.6),q(3.4),o.hc);R(X-hw-q(.5),hy-q(1),hw*2+q(1),q(1.4),shade(o.hc,-.2));R(X-q(1),hy-hh-q(2.4),q(2),q(2),'#f4f0e8')}
   else if(o.hat==='antlers'){const a='#8a5a2a';R(X-hw-q(1),hy-hh-q(3),q(1.2),q(4),a);R(X+hw,hy-hh-q(3),q(1.2),q(4),a);R(X-hw-q(2.5),hy-hh-q(3),q(2),q(1),a);R(X+hw+q(.5),hy-hh-q(3),q(2),q(1),a)}
   else if(o.hat==='cap'){E(X,hy-q(2.5),hw+q(.4),q(3),o.hc)}
@@ -14121,7 +14128,7 @@ function rfCupAt(R,id,x,y){if(id==='coffee'){R(x-2,y-5,4,5,'#f4f2ee');R(x-2,y-3,
   const f=id==='cola'?'#4a2214':id==='ginger'?'#e8c870':'#7a1428';R(x-2,y-5,4,5,'#c8dcea');R(x-1,y-4,2,4,f);R(x+1,y-4,1,4,'#eef8fc')}
 CELEBRATE.plane=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F,R=K.R,KK=btKit(R),P=KK.P,K2=rf2(R),R2=K2.R;
   const sol=S.pz.sol,fr=k=>RFF[sol[k].rff],itm=k=>RFI[sol[k].rfi].id,drk=k=>RFD[sol[k].rfd].id;
-  const TB=4.4,TC=15.6,TD=23;
+  const TB=4.4,TC=15.6,TD=25.8;
   const HD={};const hb=key=>()=>HD[key]||[-99,-99];
   const put=(cv,x,y)=>K.x.drawImage(cv,Math.round(x),Math.round(y));
   /* the cabin full, the front view and the back view, each drawn once */
@@ -14130,34 +14137,41 @@ CELEBRATE.plane=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F,
   const roomBlit=snPainter();roomBlit.x.drawImage(roomB.cv,0,0);rfPSU2(roomBlit,1);RFCAM={f:179,eh:1.45,hy:40,x0:180};
   const ICV=RFI.map((_,i)=>rfItemCv(i)),DCV=RFD.map((_,i)=>rfDrinkCv(i));
   const put2=(cv,ux,uy)=>K.x.drawImage(cv,2*Math.round(ux)-180,2*Math.round(uy)-126,cv.width*2,cv.height*2);
-  const CUPC={cola:'#c8dcea',ginger:'#c8dcea',coffee:'#f4f2ee',wine:'#c8dcea'};
+  const CUPC={cola:'#6a2a1a',ginger:'#e8c050',coffee:'#f4f2ee',wine:'#8a1a2e'};
   /* ---- the row from the front: o.st(k) gives each friend's pose ---- */
   const row=(c,o)=>{put(room.cv,0,0);RFCAM={f:179,eh:1.45,hy:40,x0:180};RFZEND=RFZW;rfBulbs(R,c);
     /* lights down: the cabin goes night-blue and the mood lighting along the bins violet; the friends stay lit, each under the
        warm cone of a reading light from the panel overhead */
-    if(o.dimA){K.x.globalAlpha=o.dimA;R(0,0,W,H,'#0c0e2e');K.x.globalAlpha=o.dimA*.55;for(const s of[-1,1])rfS(R,s,[.8,1.98],[.68,2.05],RFZN,RFZW,'#8a6ae8');
-      K.x.globalAlpha=o.dimA*.5;RX.forEach(x=>{const[a,b]=rfU(x-3,36),[c2,d2]=rfU(x-17,140),[e2,f2]=rfU(x+17,140);rfPoly(R,[[a,b],[a+6,b],[e2,f2],[c2,d2]],'#ffe8b0');R(Math.round(a),Math.round(b)-1,6,2,'#fff8e0')});K.x.globalAlpha=1}
-    if(o.belt){for(const x of[4.6]){const[a,b]=rq(0,1.98,x);R(Math.round(a)-2,Math.round(b)-6,5,3,'#ffe890');R(Math.round(a)-1,Math.round(b)-5,3,1,'#3a3a48')}}
+    if(o.belt){const[a0,b0]=rq(0,1.98,4.6),a=Math.round(a0),b=Math.round(b0);K.x.globalAlpha=.3;KK.E(a,b-6,9,5,'#ffd860');K.x.globalAlpha=1;R(a-5,b-9,11,6,'#2a2a34');R(a-4,b-8,9,4,'#ffe890');
+      /* the seat-belt picture: a figure, a belt across */R(a-1,b-8,2,1,'#3a3a48');R(a-2,b-7,4,2,'#3a3a48');R(a-3,b-6,6,1,'#c83a3a')}
     for(let k=0;k<4;k++){const x=RX[k],st=o.st(k),rec=st.rec||0;rfSeat(K2,x,{rec});
       const g=btFolk(R2,x,RS+rec,{...fr(k).o,sit:1,act:st.act||'stand',book:'#c83a3a',mugc:st.mugc,v:st.v,eyes:st.eyes||'open',mouth:st.mouth||'smile',f:Math.floor(c*4)});
       const[hx,hy]=g.head;HD[fr(k).id]=rfU(hx,hy-6);
       if(st.phones){R2(hx-6,hy+1,2,5,'#2a2a34');R2(hx+5,hy+1,2,5,'#2a2a34');R2(hx-5,hy-4,11,1,'#2a2a34');R2(hx-6,hy-3,1,4,'#2a2a34');R2(hx+6,hy-3,1,4,'#2a2a34');P(...rfU(hx-6,hy+2),'#c8ccd4');
         if(Math.floor(c*2.5)%2){R2(hx+9,hy-2,1,1,'#ffffff');R2(hx+10,hy-4,1,1,'#ffffff')}}
-      if(st.pillow){R2(hx-7,hy+7,15,4,'#3aa0a8');R2(hx-7,hy+7,15,1,'#6ac8c8');R2(hx-2,hy+10,5,1,'#2a7a84');R2(hx-7,hy+3,3,5,'#3aa0a8');R2(hx+5,hy+3,3,5,'#3aa0a8')}
-      if(st.knit){const kx=x,ky=RS-16+rec;R2(kx-6,ky,9,4,'#d8343a');R2(kx-6,ky,9,1,'#f05a5a');for(let i=kx-6;i<kx+3;i+=2)R2(i,ky+1,1,3,'#b02a30');R2(kx-8,ky-4,1,6,'#c8a060');R2(kx+4,ky-4,1,6,'#c8a060');
-        const kn=Math.floor(c*5)%2;R2(kx-8+kn,ky-5,1,1,'#f8d040');R2(kx+4-kn,ky-5,1,1,'#f8d040');R2(kx-4,ky+4,6,4,'#d8343a');R2(kx+8,RS-6,4,4,'#2e8a4a');R2(kx+9,RS-5,2,2,'#4aaa5a')}}
+      if(st.pillow){const py=hy+11;R2(hx-8,py,17,4,'#3aa0a8');R2(hx-8,py,17,1,'#6ac8c8');R2(hx-7,py+4,15,1,'#2a7a84');R2(hx-8,py-4,3,5,'#3aa0a8');R2(hx+6,py-4,3,5,'#3aa0a8');R2(hx-8,py-4,1,4,'#6ac8c8');R2(hx-1,py+1,3,2,'#e8f8f8')}
+      if(st.knit){const kx=x-1,ky=RS-19+rec,kn=Math.floor(c*5)%2;
+        for(let j=0;j<11;j++){const w=j<2?8:7,c0=(j%4===3)?'#f4f0e8':'#d8343a';R2(kx-3,ky+j,w,1,c0);if(c0!=='#f4f0e8')for(let i=0;i<w;i+=2)R2(kx-3+i+(j%2),ky+j,1,1,'#b82a30')}
+        for(let i=0;i<8;i++){R2(kx-6+i+kn,ky-4+i,1,1,'#c8a060');R2(kx+6-i-kn,ky-4+i,1,1,'#c8a060')}R2(kx-7+kn,ky-5,1,1,'#f8d040');R2(kx+7-kn,ky-5,1,1,'#f8d040');
+        for(let i=0;i<6;i++)R2(kx+5+i,ky+3+Math.round(i*.8),1,1,'#3aa05a');R2(kx+10,ky+7,4,4,'#2e8a4a');R2(kx+11,ky+8,2,1,'#5aba6a');R2(kx+10,ky+9,4,1,'#1e6a3a')}}
+    if(o.belt2)for(let k=0;k<4;k++){const x=RX[k],e=o.belt2(k),rec=(o.st(k).rec||0),y=RS-12+rec;if(e<0)continue;const bc='#8a90a8',bd='#5a6078';
+      if(e<1){const l=Math.round(snL(1,8,e));R2(x-9,y,l,2,bc);R2(x+9-l,y,l,2,bc);R2(x-9,y+2,l,1,bd);R2(x+9-l,y+2,l,1,bd);R2(x-9+l-1,y-1,2,4,'#e0e4ec');R2(x+9-l-1,y-1,2,4,'#b8bcc8')}
+      else{R2(x-9,y,18,2,bc);R2(x-9,y+2,18,1,bd);R2(x-3,y-1,6,4,'#d8dce4');R2(x-2,y,4,2,'#f4f6fa');R2(x-3,y+2,6,1,'#9aa0ac');if(e<1.25){R2(x+4,y-3,1,1,'#ffffff');R2(x+5,y-4,1,1,'#ffffff');R2(x+4,y-1,2,1,'#ffffff')}}}
     /* the armrests, the tray tables (folding up into the armrests by o.tray), and what's on them */
     RFARMX.forEach(x=>rfArm(K2,x));
     for(let k=0;k<4;k++){const x=RX[k],u=o.tray?o.tray(k):0;if(u>=1)continue;rfTray(K2,x,Math.round(30*(1-u)),k%2===0);if(u>0)continue;
       const st=o.st(k);if(st.item!==false){const ic=ICV[sol[k].rfi];put2(ic,x-16,130-ic.height)}
       if(st.drink==='full'){const dc=DCV[sol[k].rfd];put2(dc,x+16-dc.width,131-dc.height)}
       else if(st.drink==='empty'){R2(x+3,128,12,3,'#f8f6f0');R2(x+4,127,10,1,'#f8f6f0');R2(x+7,122,5,6,CUPC[drk(k)]);R2(x+8,123,3,4,'#eef8fc')}}
-    if(o.att!=null){const ax=o.att;btFolk(R2,ax,152,{c:'#2a2e52',p:'#2a2e52',skirt:'#2a2e52',tights:'#c8a890',sh:'#1a1a22',hs:'bun',hr:'#3a2416',sk:CTSKIN[2],scarf:'#c8323e',santa:1,act:'hold',dir:1,eyes:'smile',mouth:o.attTalk?(Math.floor(c*6)%2?'o':'smile'):'smile',f:Math.floor(c*4)});
+    /* a sip: the near arm lifts their own cup from the tray to their mouth, in front of everything on the tray */
+    for(let k=0;k<4;k++){const st=o.st(k),e=st.sipE||0;if(!e)continue;const x=RX[k],h=HD[fr(k).id],[hx,hy]=[(h[0]+180)/2,(h[1]+126)/2+6];
+      const tx=Math.round(snL(x+13,hx+4,snE(e))),ty=Math.round(snL(127,hy+15,snE(e)));btArm(R2,x+7,hy+19,tx,ty,fr(k).o.c,fr(k).o.sk);rfCupAt(R2,drk(k),tx,ty-1)}
+    if(o.att!=null){const ax=o.att;btFolk(R2,ax,152,{wide:1,c:'#2a2e52',p:'#2a2e52',skirt:'#2a2e52',tights:'#c8a890',sh:'#1a1a22',hs:'bun',hr:'#3a2416',sk:CTSKIN[2],scarf:'#c8323e',santa:1,act:'hold',dir:1,eyes:'smile',mouth:o.attTalk?(Math.floor(c*6)%2?'o':'smile'):'smile',f:Math.floor(c*4)});
       HD.att=rfU(ax,152-56);if(o.attBag){R2(ax+9,128,7,10,'#e8e4ec');R2(ax+9,128,7,1,'#ffffff');R2(ax+10,126,5,2,'#c8c4cc');for(let i=0;i<3;i++)R2(ax+10+i*2,124,1,4,'#c8dcea')}}
 };
   /* A: everyone's aboard; the friends drink up, the chime */
   const sipT=k=>[.4,1.3,.85,1.8][k];
-  const sA=c=>row(c,{belt:c>2.4,st:k=>{const t=c-sipT(k),sip=t>0&&t<1.3,done=t>=1.3;return{drink:sip?'none':done?'empty':'full',act:sip?'mug':'stand',mugc:CUPC[drk(k)],eyes:sip&&t>.3?'shut':'open',mouth:c>2.6&&c<3.8&&k%2?'o':'smile',v:c>2.8?(k<2?'r':'l'):undefined}}});
+  const sA=c=>row(c,{belt:c>2.4,st:k=>{const t=c-sipT(k),sip=t>0&&t<1.3,done=t>=1.3;return{drink:sip?'none':'full',sipE:sip?Math.min(1,t/.35,(1.3-t)/.35):0,act:'stand',mugc:CUPC[drk(k)],eyes:sip&&t>.3?'shut':'open',mouth:c>2.6&&c<3.8&&k%2?'o':'smile',v:c>2.8?(k<2?'r':'l'):undefined}}});
   sfx('*ding!*',' sm',2.4,3.4,()=>{const[a,b]=rq(0,1.98,4.6);return[a,b-6]});
   say('That’s our flight!','',3.0,4.4,hb('maya'));
   /* B: turned round, looking forward: the backs of their heads, the rows ahead, the bulkhead */
@@ -14181,23 +14195,29 @@ CELEBRATE.plane=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F,
   sfx('*clink!*',' sm',TB+9.0,TB+9.9,()=>rfU((BXk(0)+BXk(1))/2,90));sfx('*clink!*',' sm',TB+9.1,TB+10.0,()=>rfU((BXk(2)+BXk(3))/2,90));say('Best trip ever.','',TB+10.1,TB+11.2,hb('bjonah'));
   /* C: back in front of them: cups collected, trays up, settling in, seats back, lights down, rolling */
   const sC=c=>{const u=c-TC;
-    const att=u<3.0?Math.round(snL(198,184,snC(u/1))):null,taken=k=>u>.9+(k%2)*.5;
-    const trayU=k=>snC((u-2.4-k*.12)/.6);const using=u>2.3;
-    const st=k=>{const it=itm(k),o={drink:taken(k)?'gone':'empty',item:!using,eyes:'open',mouth:'smile',rec:u>4.4?Math.min(2,Math.floor((u-4.4)*6)):0};
-      if(using){if(it==='book')o.act='read';else if(it==='knit'){o.act='play';o.knit=1}else if(it==='phones'){o.phones=1;o.eyes=Math.floor(c)%3?'shut':'open'}else{o.pillow=1;o.eyes=u>5.2?'shut':'open'}}
-      if(fr(k).id==='priya'&&u>5)o.v=k===0?'l':k===3?'r':undefined;
+    const taken=k=>u>.7+.32*k,trayT=k=>4.0+k*.32,trayU=k=>snC((u-trayT(k))/.5),buck=k=>5.7+k*.3,roll=u>8.0;
+    const st=k=>{const it=itm(k),using=u>trayT(k)-.05,o={drink:taken(k)?'gone':'full',item:!using,eyes:'open',mouth:'smile',rec:roll?Math.min(2,Math.floor((u-8.3)*4)):0};
+      if(using){if(it==='book')o.act='read';else if(it==='knit'){o.act='play';o.knit=1}else if(it==='phones'){o.phones=1;o.eyes=u>6.9&&Math.floor(c)%3?'shut':'open'}else{o.pillow=1;o.eyes=u>8.6?'shut':'open'}}
+      if(u>2.2&&u<3.8)o.v=k<2?'r':'l';
+      if(roll&&u<9.6&&fr(k).id==='maya')o.mouth='o';
       return o};
-    row(c,{st,tray:trayU,att,attBag:1,attTalk:u>.4&&u<1.8,dimA:snC((u-4.8)/1.2)*.42});
-    /* the lights outside sliding by in the near windows */
-    if(u>4.2){RFTAXI=Math.round((u-4.2)*(u-4.2)*7);for(const s of[-1,1])for(let k=0;k<3;k++){const zc=RFZF+.8*k-.12;if(zc<RFZN+.25)continue;const x=s*1.385,op=[[x,.97,zc-.12],[x,1.33,zc-.12],[x,1.33,zc+.12],[x,.97,zc+.12]].map(p=>rq(...p));
+    row(c,{st,tray:trayU,att:Math.round(snL(198,184,snC(u/1))),attBag:1,attTalk:(u>.4&&u<1.8)||(u>3.8&&u<5.4),belt:u>2.1,
+      belt2:k=>u<trayT(k)+.5?-1:snC((u-(buck(k)-.4))/.4)+(u>buck(k)?snC((u-buck(k))/.6)*.3:0)});
+    /* the takeoff roll: the airport's lights slide past the near windows, faster and faster */
+    if(u>7.8){RFTAXI=Math.round((u-7.8)*(u-7.8)*9);for(const s of[-1,1])for(let k=0;k<3;k++){const zc=RFZF+.8*k-.12;if(zc<RFZN+.25)continue;const x=s*1.385,op=[[x,.97,zc-.12],[x,1.33,zc-.12],[x,1.33,zc+.12],[x,.97,zc+.12]].map(p=>rq(...p));
         const bx0=Math.min(...op.map(p=>p[0])),bx1=Math.max(...op.map(p=>p[0])),by0=Math.min(...op.map(p=>p[1])),by1=Math.max(...op.map(p=>p[1]));if(byH(k,s>0?81:82)>.62)continue;
-        rfClip({x:K.x},op,()=>{rfNight({R,x:K.x},Math.floor(bx0),Math.floor(by0),Math.ceil(bx1),Math.ceil(by1),k*7+(s>0?50:0));const a=snC((u-4.8)/1.2)*.42;K.x.globalAlpha=a;R(Math.floor(bx0),Math.floor(by0),Math.ceil(bx1-bx0)+1,Math.ceil(by1-by0)+1,'#0c0e2e');K.x.globalAlpha=1})}RFTAXI=0}};
-  say('Thank you, folks!','',TC+.4,TC+1.8,hb('att'));sfx('*clack*',' sm',TC+2.5,TC+3.3,()=>rfU(152,124));sfx('*click*',' sm',TC+4.4,TC+5.2,()=>rfU(236,104));
-  say('Flight attendants, please prepare for takeoff.','',TC+5.4,TC+7.3,()=>{const[a,b]=rq(0,1.98,4.6);return[a,b-4]});
+        rfClip({x:K.x},op,()=>{rfNight({R,x:K.x},Math.floor(bx0),Math.floor(by0),Math.ceil(bx1),Math.ceil(by1),k*7+(s>0?50:0))})}RFTAXI=0}};
+  say('Thank you, folks!','',TC+.4,TC+1.8,hb('att'));
+  sfx('*ding!*',' sm',TC+2.1,TC+2.9,()=>{const[a,b]=rq(0,1.98,4.6);return[a,b-10]});
+  say('Flight attendants, please prepare for takeoff.','',TC+2.2,TC+3.9,()=>{const[a,b]=rq(0,1.98,4.6);return[a,b-10]});
+  say('Trays up and seatbelts on, please!','',TC+3.9,TC+5.5,hb('att'));
+  for(let k=0;k<4;k++){sfx('*clack*',' sm',TC+4.45+k*.32,TC+4.85+k*.32,()=>rfU(RX[k],118));sfx('*click*',' sm',TC+5.7+k*.3,TC+6.1+k*.3,()=>rfU(RX[k],124))}
+  sfx('*rumble...*',' sm',TC+8.1,TC+10.2,()=>[180,160]);
+  say('Here we go!','',TC+8.6,TC+9.9,hb('maya'));
   /* ---- D1: at Priya's window, from outside. The fuselage close up (120 px a metre): white above, the red line, the navy belly,
      panel seams and rivets; her window in the middle with her in it, the windows either side with other passengers or their
      shades down; frost in the corners; snow falling past; the beacon under the belly tinting it red as it blinks ---- */
-  const ZD=1.5,T1=TD+3.9,T2=T1+ZD+2.4,T3=T2+ZD+2.4,TE=T3,TF=TE+9.2,DUR=TF+6.8;
+  const ZD=1.5,ZD3=2.6,T1=TD+3.9,T2=T1+ZD+2.4,T3=T2+ZD+2.4,TE=T3+.6,TF=TE+9.6,DUR=TF+6.8;
   const S1=120,WW=Math.round(.34*S1),WH=Math.round(.46*S1);
   const PAXW=[rfPaxOf(911),rfPaxOf(917),null,rfPaxOf(923),rfPaxOf(929)];
   const winBust=(p,cx,cy,o,f)=>{const g0=btFolk(()=>{},20,62,{...o,bust:1}),ox=Math.round(cx)-2*g0.head[0],oy=Math.round(cy)-6-2*g0.head[1],Rk=(a,b,w,h,c)=>p.R(ox+2*a,oy+2*b,2*w,2*h,c);rfClip(p,[[cx-WW/2,cy-WH/2],[cx+WW/2,cy-WH/2],[cx+WW/2,cy+WH/2],[cx-WW/2,cy+WH/2]],()=>{
@@ -14226,13 +14246,24 @@ CELEBRATE.plane=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F,
   /* D1b: the side of the plane and its wing (28 px a metre), waiting, snow falling; Priya's face in her window */
   const PFACE=(()=>{const kk=byKit(14,18);btFolk(kk.R,7,46,{...RFF[2].o,bust:1,v:'f',act:'stand',eyes:'open',mouth:'smile'});return kk.c})();
   const S2=28,O2=[150-RFPRX*S2,70+4.15*S2];
-  const shotWing=(p,c)=>{const KP={...btKit(p.R),x:p.x};rfBackdrop(KP,150,1.6,431);rfJet(KP,O2[0],O2[1],S2,{t:c,face:PFACE});rfSnow(p.R,c,60,433,-12,20)};
+  const CBG={};const cityBg=(p,s,O)=>{const key=s;if(!CBG[key]){const cv=document.createElement('canvas');cv.width=360;cv.height=170;const x=cv.getContext('2d'),k=s/1.6,E0=[56,RFRY+1];
+      x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(rfCityWide(),O[0]-E0[0]*k,O[1]-E0[1]*k,360*k,170*k);CBG[key]=cv}p.x.drawImage(CBG[key],0,0)};
+  /* the runway and the ground round it, sharp, at s px a metre with the plane's origin at O: the same lights, lines and
+     markings as the wide picture, placed where that picture has them */
+  const rwySharp=(p,c,s,O)=>{const R=p.R,E=btKit(R).E,k=s/1.6,E0=[56,RFRY+1],mX=x=>O[0]+(x-E0[0])*k,mY=y=>O[1]+(y-E0[1])*k,rr=(x,y,w,h,col)=>{const a=Math.round(mX(x)),b=Math.round(mY(y));if(a>380||a+w<-20||b>190||b+h<-20)return;R(a,b,w,h,col)};
+    const lw=Math.max(1,Math.round(k*.5)),glow=(x,y,col,g)=>{const a=mX(x),b=mY(y);if(a<-20||a>380||b<-20||b>190)return;p.x.globalAlpha=.16;E(a,b,g*1.6,g*.8,col);p.x.globalAlpha=1;R(Math.round(a-lw/2),Math.round(b-lw/2),lw,lw,col)};
+    for(let x=0;x<360;x+=6){glow(x,124,'#4a7aff',lw*1.5);glow(x+3,128,'#4a7aff',lw*1.5)}for(let x=0;x<360;x+=3)glow(x,126,'#2aa060',lw);
+    const y0=Math.round(mY(RFRY-6)),y1=Math.round(mY(RFRY+6));R(0,y0,360,y1-y0,'#22242e');R(0,y0,360,Math.max(1,Math.round(k*.5)),'#2e3040');
+    for(let x=60;x<360;x+=14)rr(x,RFRY,Math.round(7*k),lw,'#9a9caa');
+    for(let j=0;j<5;j++)rr(16,RFRY-5+j*2,Math.round(10*k),lw,'#b8bac8');{const a=Math.round(mX(32)),b=Math.round(mY(RFRY-3));if(a>-60&&a<380)btText(R,'27',a,b,Math.max(1,Math.round(k)),'#b8bac8')}rr(44,RFRY-4,Math.round(10*k),lw,'#9a9caa');rr(44,RFRY+3,Math.round(10*k),lw,'#9a9caa');
+    for(let x=12;x<360;x+=8){glow(x,RFRY-7,'#fff8e8',lw*1.1);glow(x-2,RFRY+7,'#fff8e8',lw*1.1)}
+    const ys=Math.round(mY(RFRY+8));for(let y=Math.max(ys,y1);y<170;y++){const yc=E0[1]+(y-O[1])/k;R(0,y,360,1,rfMix('#1e2440','#46507a',(yc-RFRY-8)/26))}
+    for(let i=0;i<90;i++){const x=Math.floor(byH(i,661)*360),y=RFRY+9+Math.floor(byH(i,662)*25);rr(x,y,lw,lw,byH(i,663)>.6?'#c8d4f0':'#7a86b0')}
+    {const fy=Math.round(mY(162));if(fy<170){R(0,fy,360,lw,'#4a5070');for(let x=0;x<360;x+=6)rr(x,159,lw,Math.round(4*k),'#3a4058');for(let x=0;x<360;x+=6){const on=Math.sin(c*2+x*.7)>-.2;rr(x,160+((x/6)%2),lw,lw,on?RFBUL[(x/6)%5]:'#2a2a40')}}}};
+  const shotWing=(p,c)=>{const KP={...btKit(p.R),x:p.x};cityBg(p,S2,O2);rwySharp(p,c,S2,O2);rfJet(KP,O2[0],O2[1],S2,{t:c,face:PFACE});rfSnow(p.R,c,60,433,-12,20)};
   /* D2: the whole plane lined up on the runway (6.5 px a metre), landing lights on; edge lights in a row, the fence of lights */
   const S3=6.5,O3=[150,126];
-  const shotRwy=(p,c)=>{const R=p.R,KP={...btKit(R),x:p.x};rfBackdrop(KP,104,1.1,461);
-    for(let x=0;x<360;x+=8){R(x,112,1,1,'#4a7aff');R(x+4,118,1,1,'#4a7aff')}for(let x=2;x<360;x+=4)R(x,115,1,1,'#2aa060');
-    R(0,123,360,10,'#22242e');R(0,123,360,1,'#2e3040');for(let x=0;x<360;x+=10)R(x,128,5,1,'#8a8c9a');for(let x=4;x<360;x+=12){p.x.globalAlpha=.25;KP.E(x,122,3,1.4,'#fff8e8');KP.E(x+6,133,4,1.6,'#fff8e8');p.x.globalAlpha=1;R(x,122,1,1,'#ffffff');R(x+6,133,2,1,'#ffffff')}
-    R(0,150,360,1,'#4a5070');for(let x=0;x<360;x+=8)R(x,146,1,5,'#3a4058');for(let x=2;x<360;x+=4){const on=Math.sin(c*2+x*.6)>-.2;R(x,147+((x>>2)%2),1,1,on?RFBUL[(x>>2)%5]:'#2a2a40')}
+  const shotRwy=(p,c)=>{const R=p.R,KP={...btKit(R),x:p.x};cityBg(p,S3,O3);rwySharp(p,c,S3,O3);
     rfJet(KP,O3[0],O3[1],S3,{t:c,land:1});rfSnow(R,c,50,463,-10,16)};
   /* E: the airport under the city: the run, the lift-off, the climb away over the towers */
   const S4=1.6,E0=[56,RFRY+1];
@@ -14260,13 +14291,21 @@ CELEBRATE.plane=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F,
     if((c*1.1)%1<.15)R(Math.round(px-sc*3),Math.round(py-sc*16),1,1,'#ff3a2a');if((c*.9)%1<.05)R(Math.round(px-sc*42),Math.round(py-sc*10),1,1,'#ffffff')};
   /* the zoom-outs: the finished picture shrinks into its place in the wider one, which comes back to its own size around it */
   const pa=snPainter(),pb=snPainter(),FEA=(()=>{const c=document.createElement('canvas');c.width=360;c.height=170;const x=c.getContext('2d');for(let i=0;i<24;i++){x.fillStyle=`rgba(0,0,0,${((i+1)/24).toFixed(3)})`;x.fillRect(i,i,360-2*i,170-2*i)}return c})();
-  const ZT=(fa,fb,c,e,ratio,fx,fy)=>{pa.x.clearRect(0,0,360,170);pb.x.clearRect(0,0,360,170);fa(pa,c);fb(pb,c);pa.x.globalCompositeOperation='destination-in';pa.x.drawImage(FEA,0,0);pa.x.globalCompositeOperation='source-over';const x=K.x,m=Math.pow(ratio,-e),cx=snL(180,fx,e),cy=snL(85,fy,e),sd=m*ratio;
-    x.imageSmoothingEnabled=true;x.drawImage(pb.cv,cx-fx*sd,cy-fy*sd,360*sd,170*sd);x.globalAlpha=1-snC((e-.5)/.4);x.drawImage(pa.cv,cx-180*m,cy-85*m,360*m,170*m);x.globalAlpha=1;x.imageSmoothingEnabled=false};
+  const ZT=(fa,fb,c,e,ratio,fx,fy,soft)=>{pa.x.clearRect(0,0,360,170);pb.x.clearRect(0,0,360,170);fa(pa,c);fb(pb,c);pa.x.globalCompositeOperation='destination-in';pa.x.drawImage(FEA,0,0);pa.x.globalCompositeOperation='source-over';const x=K.x,m=Math.pow(ratio,-e),cx=snL(180,fx,e),cy=snL(85,fy,e),sd=m*ratio;
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    /* soft: the wider picture stays a little out of focus while it moves (its many small lights would shimmer otherwise) and
+       comes sharp as it settles */
+    const sh=soft?snC((e-.78)/.22):1;if(sh<1){const t=HB[0];t.x.clearRect(0,0,180,85);t.x.imageSmoothingEnabled=true;t.x.drawImage(pb.cv,0,0,180,85);x.drawImage(t.cv,0,0,180,85,cx-fx*sd,cy-fy*sd,360*sd,170*sd)}
+    if(sh>0){x.globalAlpha=sh;x.drawImage(pb.cv,cx-fx*sd,cy-fy*sd,360*sd,170*sd);x.globalAlpha=1}x.globalAlpha=1-snC((e-.5)/.4);
+    /* shrink the finished picture in halving steps, so its fine detail (lit windows, lights) doesn't shimmer as it gets small */
+    let src=pa.cv,w=360,h=170;for(let l=0;l<3&&360*m<w/2;l++){const t=HB[l];t.x.clearRect(0,0,t.cv.width,t.cv.height);t.x.imageSmoothingEnabled=true;t.x.imageSmoothingQuality='high';t.x.drawImage(src,0,0,w,h,0,0,w/2,h/2);src=t.cv;w/=2;h/=2}
+    x.drawImage(src,0,0,w,h,cx-180*m,cy-85*m,360*m,170*m);x.globalAlpha=1;x.imageSmoothingEnabled=false};
+  const HB=[180,90,45].map(w=>{const cv=document.createElement('canvas');cv.width=w;cv.height=Math.ceil(w*170/360);return{cv,x:cv.getContext('2d')}});
   const one=f=>c=>{f({R,x:K.x},c)};
   const W1=[O2[0]+RFPRX*S2,O2[1]-4.15*S2],W2=[O3[0]+RFPRX*S3,O3[1]-4.15*S3];
   const F12=[W1[0],W1[1]],F23=[W2[0]+(180-W1[0])/S2*S3,W2[1]+(85-W1[1])/S2*S3],F34=[E0[0]+(180-O3[0])/S3*S4,E0[1]+(85-O3[1])/S3*S4];
   const sD=c=>{if(c<T1)return one(shotWin)(c);if(c<T1+ZD)return ZT(shotWin,shotWing,c,snE((c-T1)/ZD),S1/S2,F12[0],F12[1]);if(c<T2)return one(shotWing)(c);
-    if(c<T2+ZD)return ZT(shotWing,shotRwy,c,snE((c-T2)/ZD),S2/S3,F23[0],F23[1]);if(c<T3)return one(shotRwy)(c);if(c<T3+ZD)return ZT(shotRwy,shotCity,c,snE((c-T3)/ZD),S3/S4,F34[0],F34[1]);return one(shotCity)(c)};
+    if(c<T2+ZD)return ZT(shotWing,shotRwy,c,snE((c-T2)/ZD),S2/S3,F23[0],F23[1]);if(c<T3)return one(shotRwy)(c);if(c<T3+ZD3)return ZT(shotRwy,shotCity,c,snE((c-T3)/ZD3),S3/S4,F34[0],F34[1],1);return one(shotCity)(c)};
   sfx('*whoosh!*',' sm',TE+3.6,TE+5.2,c=>{const[x,y]=ePos(c-TE);return[x+6,y-10]});
   const scenes=[[0,sA],[TB,sB],[TC,sC],[TD,sD],[TF,one(shotSky)]];
   return F.film(scenes,DUR,'Next stop: New York City!')};
