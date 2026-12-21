@@ -746,6 +746,28 @@ button{font:inherit;color:inherit}
 .butcher .bybadge{position:absolute;transform:translate(-50%,-50%);z-index:5;pointer-events:none;font-size:max(8px,1.05cqw);padding:.1cqw .5cqw;min-height:1.1em;white-space:nowrap}
 .butcher.fxon .bybadge,.butcher.fxon .btfolk{visibility:hidden}
 @container (max-width:620px){.butcher .bybadge{padding:0 .4em;font-size:7px}}
+/* PLANE-CSS-START */
+/* Day 18, the red-eye: each seat's slot is its column of the picture (the ::before takes the taps and drops); the friend sits in
+   the seat, what they brought and their drink on the tray table in front of them; the tray tables and armrests are a layer over
+   the friends */
+.plane .line{inset:0;display:block}
+.plane .slot{position:absolute;inset:0;display:block;padding:0;border-radius:0;pointer-events:none;background:none}
+.plane .slot::before{content:"";position:absolute;inset:0;pointer-events:auto;transition:background .1s}
+.plane .slot:nth-of-type(1)::before{clip-path:inset(50% 60.28% 0 13%)}.plane .slot:nth-of-type(2)::before{clip-path:inset(50% 50% 0 39.72%)}.plane .slot:nth-of-type(3)::before{clip-path:inset(50% 39.72% 0 50%)}.plane .slot:nth-of-type(4)::before{clip-path:inset(50% 13% 0 60.28%)}
+.plane .slot.hover{background:none}
+.plane .slot.hover::before{background:rgba(255,236,170,.16)}
+.plane .zone{position:absolute;pointer-events:auto;min-width:0;min-height:0;padding:0;z-index:3;border-radius:.6cqw;justify-content:center}
+.plane .zone.rfi{z-index:4}.plane .zone.rfd{z-index:5}
+.plane .zone img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.plane .rffolk,.plane .rffront{position:absolute;image-rendering:pixelated;pointer-events:none;z-index:1}
+.plane .rffront{z-index:2;left:0;top:0;width:100%;height:100%}
+.plane .zone:not(.full){background:rgba(255,250,235,.8);border-color:rgba(42,38,58,.8)}
+.plane .zone:not(.full) .q{color:#2a263a;font-size:max(6px,.85cqw)}
+.plane .zone.full{border:0;background:none}
+.plane .bybadge{position:absolute;transform:translate(-50%,-50%);z-index:6;pointer-events:none;font-size:max(8px,1.05cqw);padding:.1cqw .5cqw;min-height:1.1em;white-space:nowrap}
+.plane.fxon .bybadge,.plane.fxon .rffolk,.plane.fxon .rffront{visibility:hidden}
+@container (max-width:620px){.plane .bybadge{padding:0 .4em;font-size:7px}}
+/* PLANE-CSS-END */
 .token[data-kind="dghd"] img{height:44px}
 .token[data-kind="dgtr"] img{height:28px;max-width:44px}
 .token[data-kind="dgpl"] img{height:34px}
@@ -2423,7 +2445,7 @@ try{if(store.get('pixellogic:datav')!==DATA_V){const keep=new Set(['pixellogic:m
   Object.keys(localStorage).forEach(k=>{if(k.startsWith('pixellogic:')&&!keep.has(k))localStorage.removeItem(k)});store.set('pixellogic:datav',DATA_V)}}catch(e){}
 let S;
 
-function setScene(pz){stopTrain();stopHailSnow();stopSnowfall();stopBayou();stopDogs();stopButcher();$('scene').className='scene '+pz.theme+(pz.layout?' '+pz.layout:'');SCENE[pz.scene||pz.theme]()}
+function setScene(pz){stopTrain();stopHailSnow();stopSnowfall();stopBayou();stopDogs();stopButcher();stopPlane();$('scene').className='scene '+pz.theme+(pz.layout?' '+pz.layout:'');SCENE[pz.scene||pz.theme]()}
 /* a practice level solved before full records were kept: rebuilt from the best time saved then (or a cozy solve), and kept */
 function oldPractice(id){if(!id.startsWith('practice-'))return null;const q=(store.get('pixellogic:practice')||{})[id.slice(9)];if(!q||!(+q.n>0))return null;
   const r=q.best!=null?{raw:q.best,mistakes:0,hints:{mini:0,mega:0},mode:'practice',at:0}:{raw:0,mistakes:0,hints:{mini:0,mega:0},mode:'practice',at:0,cozy:true};store.set('pixellogic:'+id,r);return r}
@@ -2485,6 +2507,7 @@ function inner(kind,it,k){
   if(kind==='route'||kind==='mph')return`<span class="ptag">${it.name}</span>`;
   if(kind==='bfr'||kind==='bdish'||kind==='bdrink')return bInner(kind,it,k);  /* Day 12: drawn to sit at the table */
   if(kind==='sboard'||kind==='shelm'||kind==='sfr'||kind==='sfr2'||kind==='strick')return snInner(kind,it,k);  /* Day 13: drawn into the bench, the chair, the park */
+  if(kind==='rff'||kind==='rfi'||kind==='rfd')return rfInner(kind,it,k);  /* Day 18: the friend in the seat (drawn under the tray tables), the rest on the tray */
   if(kind==='mtm'||kind==='mtc'||kind==='mtp')return btInner(kind,it,k);  /* Day 17: on the counter, on a pin, or by the shopper */
   if(kind==='dgbd'||kind==='dgtr'||kind==='dghd'||kind==='dgpl')return dgInner(kind,it,k);  /* Day 16: on the dog, by it, or on the wall above it */
   if(kind==='ban'||kind==='bin'||kind==='bcap')return byInner(kind,it,k);  /* Day 15: standing on its lily pad with its instrument and cap */
@@ -13521,6 +13544,602 @@ CELEBRATE.butcher=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=
   scenes.push([TC,sC],[TQ,sQ]);for(let i=0;i<4;i++)scenes.push([TD+i*DS,sFe(i)],[TD+i*DS+FC,sD(i)]);scenes.push([TF,sF,1]);
   return F.film(scenes,DUR,'Dinner is served!',{after:quads})};
 /*BUTCHER-END*/
+/*PLANE-START*/
+/* ---------- Day 18: The Red-Eye (four friends in one row of a plane, three things each) ----------
+   Midnight at the gate, a few days before Christmas: four friends have the row behind the galley on the red-eye to New York.
+   We stand at the front of the cabin, in the aisle, looking back down the plane at them: two seats on each side of the aisle,
+   the window seats against the walls. Who sits where (Maya, Theo, Priya, Jonah), what each one brought on board (a neck
+   pillow, a book, headphones, their knitting) and what each one ordered from the drink cart (a cola, a ginger ale, a coffee,
+   a red wine). */
+const RFF=[
+ {id:'maya',name:'Maya',aria:'Maya: curly dark hair under a red knit beanie, in a mustard sweater',
+  o:{c:'#d89a2a',c2:'#f2efe8',p:'#3a3a52',sh:'#5a3a2a',hs:'beanie',bc:'#c8423a',pom:'#f2efe8',hr:'#2a1c14',sk:CTSKIN[3],ear:'#f2c14e'}},
+ {id:'theo',name:'Theo',aria:'Theo: buzzed hair, in a green hoodie',
+  o:{c:'#3e8a5a',pat:'hood',c2:'#e8f0ec',p:'#3a4660',jeans:1,sh:'#f2efe8',sneak:1,hs:'buzz',hr:'#5a3418',sk:CTSKIN[1]}},
+ {id:'priya',name:'Priya',aria:'Priya: a long black braid and gold earrings, in a denim jacket',
+  o:{c:'#4a6a9a',c2:'#f2efe8',p:'#2a2a3a',sh:'#2a2024',hs:'braids',hr:'#1a1416',sk:CTSKIN[2],ear:'#f2c14e'}},
+ {id:'jonah',name:'Jonah',aria:'Jonah: red hair, a short beard and glasses, in a navy Christmas sweater',
+  o:{c:'#2a3a6a',pat:'snow',c2:'#f2efe8',p:'#5a4a3a',sh:'#4a2e1e',hs:'short',hr:'#b8602a',beard:'#a8521e',sk:CTSKIN[0],gl:'#2a2a30'}}];
+const RFI=[
+ {id:'pillow',name:'Neck Pillow',aria:'A plush U-shaped travel neck pillow'},
+ {id:'book',name:'Book',aria:'A thick paperback book with a bookmark in it'},
+ {id:'phones',name:'Headphones',aria:'A pair of big over-ear headphones'},
+ {id:'knit',name:'Knitting',aria:'Knitting: a ball of yarn, two needles and a half-made scarf'}];
+const RFD=[
+ {id:'cola',name:'Cola',aria:'A cola: a red can and a cup of cola over ice'},
+ {id:'ginger',name:'Ginger Ale',aria:'A ginger ale: a green can and a fizzy pale gold cup'},
+ {id:'coffee',name:'Coffee',aria:'A coffee: a steaming white paper cup'},
+ {id:'wine',name:'Red Wine',aria:'A red wine: a little bottle and a cup of red wine'}];
+const RFSLOT=['Left window seat','Left aisle seat','Right aisle seat','Right window seat'];
+const RFSN=['Window','Aisle','Aisle','Window'];
+/* the answer, seat by seat (left window first): [friend, item, drink] */
+const RF_SOL=[[2,3,1],[1,2,0],[0,1,2],[3,0,3]].map(([rff,rfi,rfd])=>({rff,rfi,rfd}));
+const RFOL='#1e1a2a';
+/* the seats' middles and the row's floor; the friends sit on the cushion at RFSIT */
+const RFX=[114,146,214,246],RFSIT=139;
+
+/* ---- the camera: we stand at the front of the cabin; things are drawn in the friends' row's own pixels and scaled toward
+   the vanishing point by depth (d = 3 m / distance, so their row is d 1, the rows behind smaller, things near us bigger) ---- */
+let RFVX=180,RFVY=80,RFTAXI=0;   /* the vanishing point (the back view looks from higher up), and how far the night outside has slid by */
+const rfP=(x,y,d)=>[RFVX+(x-RFVX)*d,RFVY+(y-RFVY)*d];
+const rfZ=z=>3/z;
+/* a filled convex polygon, scanline by scanline, crisp */
+function rfPoly(R,pts,col){let y0=1e9,y1=-1e9;for(const p of pts){if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}
+  for(let y=Math.max(-1,Math.ceil(y0-.5));y<=Math.min(400,Math.floor(y1-.5));y++){const yc=y+.5;let a=1e9,b=-1e9;
+    for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];if((p[1]<=yc&&q[1]>yc)||(q[1]<=yc&&p[1]>yc)){const x=p[0]+(yc-p[1])/(q[1]-p[1])*(q[0]-p[0]);if(x<a)a=x;if(x>b)b=x}}
+    if(a<b){const xa=Math.round(a),xb=Math.round(b);if(xb>xa)R(xa,y,xb-xa,1,col)}}}
+/* a strip along the cabin between two depths: two cross-section points (x,y) at each end */
+const rfStrip=(R,x0,y0,x1,y1,za,zb,col)=>{const a=rfZ(za),b=rfZ(zb);rfPoly(R,[rfP(x0,y0,a),rfP(x1,y1,a),rfP(x1,y1,b),rfP(x0,y0,b)],col)};
+/* a box standing up across the cabin at depth z (a seat back, a sign): its corners in row pixels */
+const rfBox=(R,x0,y0,x1,y1,z,col)=>{const d=rfZ(z),[a,b]=rfP(x0,y0,d),[c,e]=rfP(x1,y1,d);R(Math.round(a),Math.round(b),Math.max(1,Math.round(c)-Math.round(a)),Math.max(1,Math.round(e)-Math.round(b)),col)};
+const RFZN=1.1,RFZF=11.4,RFZFAR=RFZF;   /* the nearest the cabin is drawn, and the back wall */
+const RFROWS=[1,2,3,4,5,6,7,8,9].map(k=>3+.8*k);   /* the rows behind the friends */
+
+/* the cabin's cross-section, left half (the right is its mirror): the floor, the wall up to the window belt and over it, the
+   bin's underside, its door facing the aisle, the ceiling */
+const RFW=88,RFWT=86,RFBO=78,RFBY=68,RFBI=40,RFBT=44,RFBTY=46,RFCY=40;
+const RFC={wall:'#aaa2c2',wallD:'#7a7298',wallL:'#bcb4d2',bin:'#b8b0d0',binD:'#8e86ac',binL:'#cec8e2',under:'#8a82a8',ceil:'#9c94bc',ceilD:'#7a729a',
+  carpet:'#2a3260',carpetD:'#1e2448',carpetL:'#3a4478',seat:'#2c4a8e',seatD:'#1e3468',seatL:'#3e60a8',head:'#f6f4ee',cove:'#8a6ae8',coveL:'#b8a0ff'};
+
+/* ---- outside a window: midnight at the gate. The view is drawn into a clip of the window's opening, in screen pixels:
+   the dark sky, the terminal's lit glass and its Christmas lights far off, blue taxiway lights, amber floodlights ---- */
+function rfNight(pt,x0,y0,x1,y1,seed){const{R}=pt,K=btKit(R),h=y1-y0,ww=Math.max(1,x1-x0),sx=x=>x0+(((x-x0+RFTAXI)%ww)+ww)%ww;
+  for(let y=y0;y<y1;y++){const u=(y-y0)/h;R(x0,y,x1-x0,1,u<.55?shade('#141a3a',u*.3):u<.62?'#2a2850':'#0e1226')}
+  const hz=Math.round(y0+h*.58);
+  for(let i=0;i<14;i++){const x=x0+Math.floor(byH(i,seed)*(x1-x0)),y=y0+Math.floor(byH(i,seed+1)*h*.45);R(x,y,1,1,i%4?'#8a90c0':'#ffffff')}
+  /* the terminal: a long low building, lit glass, lights along its roof */
+  R(x0,hz-6,x1-x0,6,'#1e2240');for(let x=x0;x<x1;x+=3){R(sx(x),hz-4,2,2,byH(x,seed+2)>.3?'#f8d890':'#5a6aa0')}
+  for(let x=x0;x<x1;x+=2)R(sx(x),hz-7,1,1,['#ff5a4a','#4ad070','#f8d040','#5aa0ff'][(x>>1)%4]);
+  /* the apron, floodlight pools, taxiway edge lights in blue running off, a green centre line */
+  R(x0,hz,x1-x0,y1-hz,'#141830');for(let i=0;i<4;i++){const x=sx(x0+Math.floor(byH(i,seed+3)*(x1-x0)));R(x,hz-14,1,14,'#3a3a50');R(x-2,hz-15,5,2,'#ffd890');pt.x.globalAlpha=.18;K.E(x,hz+3,9,3,'#ffd890');pt.x.globalAlpha=1}
+  for(let i=0;i<8;i++){const u=i/8,y=Math.round(hz+2+u*u*(y1-hz-2)),x=Math.round(x0+(x1-x0)*(.1+u*.5));R(x,y,1,1,'#5a8aff');R(x+Math.round((x1-x0)*.35*u)+4,y,1,1,'#5a8aff')}
+  for(let i=0;i<6;i++){const y=hz+2+i*2;R(Math.round(x0+(x1-x0)*.45+i*2),y,1,1,'#4ae080')}}
+
+/* a window in the left (s -1) or right (s 1) wall at depth zc: the bezel, the frame, the opening, its shade part way down */
+function rfWindow(pt,s,zc,seed,shadeDown){const{R}=pt,za=zc-.15,zb=zc+.15,a=rfZ(za),b=rfZ(zb),X=RFVX+s*RFW,yT=91,yB=109;
+  const q=(y,d)=>rfP(X,y,d);
+  /* the bezel: a soft frame a little bigger than the opening */
+  const ba=rfZ(za-.05),bb=rfZ(zb+.05);rfPoly(R,[q(yT-3,ba),q(yT-3,bb),q(yB+3,bb),q(yB+3,ba)],RFC.wallL);rfPoly(R,[q(yT-2,ba),q(yT-2,bb),q(yB+2,bb),q(yB+2,ba)],RFC.wallD);
+  const o=[q(yT,a),q(yT,b),q(yB,b),q(yB,a)].map(p=>[Math.round(p[0]),Math.round(p[1])]);
+  const xs=o.map(p=>p[0]),ys=o.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  if(x1-x0<1)return;
+  pt.x.save();pt.x.beginPath();pt.x.moveTo(o[0][0],o[0][1]);for(const p of o.slice(1))pt.x.lineTo(p[0],p[1]);pt.x.closePath();pt.x.clip();
+  rfNight(pt,x0,y0,x1,y1,seed);
+  if(shadeDown){const sh=Math.round(y0+(y1-y0)*shadeDown);R(x0,y0,x1-x0,sh-y0,'#e8e4ee');R(x0,sh-1,x1-x0,1,'#b8b2c8');R(x0,sh,x1-x0,1,'#8a84a0')}
+  pt.x.restore();
+  /* the inner frame round the opening, lit on the edge nearer the light */
+  rfPoly(R,[q(yT,a),q(yT,b),q(yT+1,b),q(yT+1,a)],RFC.wallD);rfPoly(R,[q(yB-1,a),q(yB-1,b),q(yB,b),q(yB,a)],RFC.wallL)}
+
+/* the PSU over a row (under the bin, above the seats): reading lights, air vents, the seat-belt sign, a call button */
+function rfPSU(pt,s,z,lit){const{R}=pt,d=rfZ(z),P=(x,y)=>rfP(RFVX+s*x,y,d);
+  rfStrip(R,RFVX+s*RFBO,RFBY,RFVX+s*RFBI,RFBY,z-.12,z+.12,'#b0aac2');rfStrip(R,RFVX+s*(RFBO-2),RFBY,RFVX+s*(RFBI+2),RFBY,z-.1,z+.1,'#cac4da');
+  const dot=(x,c,w=1)=>{const[a,b]=P(x,RFBY);const r=Math.max(1,Math.round(w*d));R(Math.round(a)-(r>>1),Math.round(b)-(d>1.4?1:0),r,Math.max(1,Math.round(r*.7)),c)};
+  dot(70,lit&1?'#fff2c0':'#8a86a0',2.4);dot(62,lit&2?'#fff2c0':'#8a86a0',2.4);dot(54,'#5a5670',2);dot(48,'#5a5670',2);
+  if(d>.5){const[a,b]=P(66,RFBY);R(Math.round(a)-1,Math.round(b),Math.max(2,Math.round(3*d)),1,'#3a3650')}}
+/* a reading light shining down on a seat: a soft warm cone */
+function rfBeam(pt,x,z,y1){const d=rfZ(z),[a,b]=rfP(x,RFBY,d),[c,e]=rfP(x,y1,d);pt.x.globalAlpha=.1;rfPoly(pt.R,[[a-1,b],[a+1,b],[c+10*d,e],[c-10*d,e]],'#fff0b0');pt.x.globalAlpha=.08;btKit(pt.R).E(c,e,10*d,3*d,'#fff0b0');pt.x.globalAlpha=1}
+
+/* ---- a seat back in the rows behind, scaled by depth: the blue fabric, the white headrest cover with the airline's red
+   stripe, the armrest by the aisle ---- */
+function rfSeatFar(pt,cx,z,o={}){const{R}=pt,d=rfZ(z);
+  rfBox(R,cx-14,104,cx+14,140,z,RFC.seatD);rfBox(R,cx-13,105,cx+13,140,z,RFC.seat);rfBox(R,cx-11,104,cx+11,109,z,'#d8d4e0');rfBox(R,cx-11,108,cx+11,109,z,'#b83a4a');
+  if(d>.45)rfBox(R,cx-12,116,cx-10,138,z,RFC.seatL)}
+/* someone in a seat behind, scaled: shoulders, a head, hair; some asleep under eye masks, some lit by a phone */
+function rfPax(pt,cx,z,seed){const{R}=pt,K=btKit(R),d=rfZ(z),h=byH(seed,71);if(h<.22)return;
+  const sk=CTSKIN[Math.floor(byH(seed,72)*6)],hr=CTHAIRC[Math.floor(byH(seed,73)*8)],top=['#7a3a4a','#3a5a7a','#5a6a3a','#8a6a3a','#4a4a5a','#a84a3a','#2a6a6a'][Math.floor(byH(seed,74)*7)];
+  const[hx,hy]=rfP(cx+(byH(seed,75)-.5)*4,111,d);rfBox(R,cx-7,119,cx+7,140,z,top);rfBox(R,cx-7,119,cx+7,120,z,shade(top,.2));
+  K.E(hx,hy,Math.max(1,4.6*d),Math.max(1,5*d),sk);K.E(hx,hy-2*d,Math.max(1,5*d),Math.max(1,3.2*d),hr);
+  if(h>.8&&d>.4)R(Math.round(hx-4*d),Math.round(hy-.5*d),Math.max(2,Math.round(8*d)),Math.max(1,Math.round(1.6*d)),'#3a3a5a');   /* an eye mask */
+  else if(h>.68&&d>.4){R(Math.round(hx+3*d),Math.round(hy+4*d),Math.max(1,Math.round(3*d)),Math.max(1,Math.round(4*d)),'#8acaf0');pt.x.globalAlpha=.15;K.E(hx+2*d,hy+2*d,6*d,6*d,'#8acaf0');pt.x.globalAlpha=1}}
+
+/* ---- the friends' own row (d 1), in full: high-backed blue seats, white headrest covers with the Snowbird logo, seat belts
+   lying open on the empty cushions, armrests with their recline buttons ---- */
+function rfSeat(K,cx,o={}){const{R,P,E}=K,x0=cx-14,x1=cx+14;
+  R(x0,104,28,36,RFC.seatD);R(x0+1,103,26,1,RFC.seatD);R(x0+1,105,26,34,RFC.seat);
+  for(let y=116;y<138;y+=3)for(let x=x0+2+((y/3)%2?1:0);x<x1-2;x+=4)P(x,y,RFC.seatL);   /* the woven fabric */
+  R(x0+1,115,1,23,RFC.seatL);R(x1-2,115,1,23,RFC.seatD);R(x0+3,114,22,1,RFC.seatD);   /* the bolsters */
+  /* the headrest cover, its red stripe and the little bird */
+  R(x0+1,103,26,11,RFC.head);R(x0+2,102,24,1,RFC.head);R(x0+1,113,26,1,'#d8d4cc');R(x0+1,110,26,2,'#c83a3a');R(x0+1,103,26,1,'#ffffff');
+  R(cx-2,105,4,2,'#2a4a8e');R(cx+2,104,2,1,'#2a4a8e');R(cx-3,106,1,1,'#2a4a8e');P(cx+3,105,'#e8a020');
+  /* the cushion, front edge */
+  R(x0,137,28,3,RFC.seatL);R(x0,140,28,5,RFC.seat);R(x0,144,28,1,RFC.seatD);for(let x=x0+2;x<x1;x+=4)P(x,142,RFC.seatL);
+  if(o.belt){R(x0+3,138,9,2,'#3a3a4a');R(x0+16,138,9,2,'#3a3a4a');R(x0+11,137,6,3,'#c8ccd4');R(x0+12,138,4,1,'#eef0f4')}}
+function rfArm(K,x,front){const{R,P}=K;if(!front){R(x-2,120,5,6,'#5a5670');R(x-2,120,5,1,'#8a86a0');return}
+  R(x-2,125,5,4,'#6a6680');R(x-2,125,5,1,'#9a96b0');R(x-2,129,5,12,'#4a4660');R(x-1,129,3,1,'#6a6680');P(x,127,'#c8ccd4')}
+
+/* the garland swagged along each bin's lip, down the whole cabin: points (screen x, y, size) and its bulbs */
+const RFGARC={};const rfGar=(zf=RFZF)=>RFGARC[RFVY+'/'+zf]||(RFGARC[RFVY+'/'+zf]=(()=>{const g=[],b=[];for(const s of[-1,1])for(let z=1.25;z<zf-.4;z+=.02){const d=rfZ(z),u=((z-1.4)%1.6)/1.6,sag=Math.sin(Math.max(0,u)*Math.PI)*5;const[x,y]=rfP(RFVX+s*(RFBI+.5),RFBY+1+sag,d);g.push([x,y,d,s,z]);
+  if(Math.abs(((z-1.4)*1000|0)%400)<20&&d>.3)b.push([x,y+Math.max(1,d*1.5),d,b.length])}return{g,b}})());
+const RFBUL=['#ff5a4a','#4ad070','#f8d040','#5aa0ff','#f080d0'];
+function rfGarland(pt,zf){const{R}=pt;for(const[x,y,d,s,z]of rfGar(zf).g){const w=Math.max(1,Math.round(1.8*d));R(Math.round(x)-(w>>1),Math.round(y)-(w>>1),w,w,'#1e5a2e');if(d>.6&&((z*50|0)%3===0))R(Math.round(x)-(w>>1)+1,Math.round(y)-(w>>1),Math.max(1,w-2),1,'#3a8a4a')}}
+function rfBulbs(R,t,zf){for(const[x,y,d,i]of rfGar(zf).b){const on=Math.sin(t*2.1+i*1.9)>-.3,c=RFBUL[i%5],w=Math.max(1,Math.round(1.4*d));R(Math.round(x),Math.round(y),w,w,on?c:shade(c,-.55));if(on&&d>.9&&Math.sin(t*2.1+i*1.9)>.7)R(Math.round(x)-1,Math.round(y)-1,w+2,w+2,'rgba(255,240,200,.25)')}}
+/* the flight attendant down the aisle, about half our size there: navy uniform, a red scarf, a Santa hat, a basket of candy canes */
+function rfAttendant(pt,z,f=0,wave=0){const{R}=pt,d=rfZ(z),[x,y]=rfP(RFVX+2,150,d),X=Math.round(x),Y=Math.round(y);
+  R(X-3,Y-2,2,2,'#1a1a22');R(X+1,Y-2,2,2,'#1a1a22');R(X-3,Y-9,6,7,'#2a2e52');R(X-3,Y-17,7,9,'#2a2e52');R(X-3,Y-17,7,1,'#3a4070');R(X-1,Y-17,2,3,'#c83a3a');R(X-5,Y-16,2,6,'#2a2e52');R(X-5,Y-10,2,2,CTSKIN[2]);
+  if(wave){const w=Math.floor(f/2)%2;R(X+4,Y-18,2,3,'#2a2e52');R(X+5+w,Y-22,2,4,'#2a2e52');R(X+5+w,Y-25,2,3,CTSKIN[2])}else{R(X+3,Y-16,2,7,'#2a2e52');R(X+4,Y-11,4,3,'#a8743a');R(X+5,Y-12,1,1,'#f8f4f0');R(X+6,Y-13,1,2,'#c83a3a');R(X+3,Y-10,2,2,CTSKIN[2])}
+  R(X-2,Y-23,5,6,CTSKIN[2]);R(X-1,Y-21,1,1,'#2a1a16');R(X+1,Y-21,1,1,'#2a1a16');R(X-3,Y-24,7,2,'#3a2416');R(X-3,Y-22,1,4,'#3a2416');R(X+3,Y-22,1,3,'#3a2416');
+  R(X-3,Y-25,7,2,'#f8f4f0');R(X-2,Y-28,5,3,'#c83a3a');R(X+2,Y-29,2,2,'#c83a3a');R(X+4,Y-30,2,2,'#f8f4f0')}
+/* ---- by us at the front, on the left: the galley, its face toward the aisle (a wall of carts, the counter with the coffee makers
+   and a little tinsel tree, the ovens and lockers up top); on the right, the door, armed for the night ---- */
+const RFGX=58,RFGZ0=1.12,RFGZ1=2.15;
+function rfGalley(pt){const{R}=pt,X=RFVX-RFGX,F=(y0,y1,za,zb,c)=>rfStrip(R,X,y0,X,y1,za,zb,c);
+  /* its top, under the bins, and the end facing back down the cabin (just its edge) */
+  rfStrip(R,RFVX-RFW,RFBY,X,RFBY,RFGZ0,RFGZ1,'#6a6488');
+  F(150,RFBY,RFGZ0,RFGZ1,'#c8c4d4');F(150,RFBY,RFGZ1-.02,RFGZ1,'#8a86a0');
+  /* the cart bays: three trolleys side by side, grey, handles across, a red latch, a sticker or two */
+  const bays=[[1.16,1.48],[1.5,1.82],[1.84,2.12]];
+  bays.forEach(([a,b],i)=>{F(149,112,a,b,'#8a8ea0');F(148,113,a+.01,b-.01,'#b8bcc8');F(148,113,b-.03,b-.01,'#9a9eac');F(116,114,a+.02,b-.02,'#d8dce4');F(120,119,a+.02,b-.02,'#8a8ea0');
+    F(131,128,a+.1,b-.1,i===1?'#e8a020':'#c83a3a');F(142,140,a+.03,b-.03,'#6a6e80');F(126,123,(a+b)/2-.02,(a+b)/2+.02,'#3a3a48')});
+  /* the counter, the coffee makers, a stack of cups, the tinsel tree, the ovens and lockers above */
+  F(112,109,RFGZ0,RFGZ1,'#9aa0b0');F(110,109,RFGZ0,RFGZ1,'#d8dce6');
+  F(108,92,1.2,1.42,'#3a3a48');F(106,94,1.23,1.39,'#5a5a6a');F(108,100,1.26,1.36,'#c8dce6');F(108,103,1.27,1.35,'#4a2a18');F(101,100,1.26,1.36,'#2a2a30');F(93,92,1.2,1.42,'#e83a3a');
+  F(108,92,1.5,1.72,'#3a3a48');F(106,94,1.53,1.69,'#5a5a6a');F(108,100,1.56,1.66,'#c8dce6');F(108,104,1.57,1.65,'#5a3418');F(101,100,1.56,1.66,'#2a2a30');F(93,92,1.5,1.72,'#4ad070');
+  for(let j=0;j<5;j++)F(108-j*2,106-j*2,1.78,1.84,j%2?'#f4f0e8':'#e2ded6');
+  {const tz=1.98,d=rfZ(tz);for(let j=0;j<10;j++){const[a,b]=rfP(X,107-j,d);const w=Math.max(1,Math.round((10-j)*.5*d));R(Math.round(a)-w,Math.round(b),w*2+1,1,j%2?'#3e9a4e':'#2e7a3e');if(j%3===1)R(Math.round(a)-w+1,Math.round(b),1,1,RFBUL[j%5])}
+    const[a,b]=rfP(X,96,d);R(Math.round(a)-1,Math.round(b)-1,3,3,'#f8d040');R(Math.round(a),Math.round(b)-2,1,1,'#fff8c0')}
+  for(const[a,b]of[[1.16,1.48],[1.5,1.82],[1.84,2.12]]){F(90,71,a,b,'#a8acbc');F(89,72,a+.01,b-.01,'#c8ccd8');F(84,76,a+.05,b-.05,'#3a3440');F(83,77,a+.06,b-.06,'#a86a2a');F(80,77,a+.06,b-.06,'#e8a040');F(88,87,(a+b)/2-.04,(a+b)/2+.04,'#3a3a48')}
+  F(150,149,RFGZ0,RFGZ1,'#4a4660')}
+function rfDoor(pt){const{R}=pt,X=RFVX+RFW,F=(y0,y1,za,zb,c)=>rfStrip(R,X,y0,X,y1,za,zb,c);
+  F(150,74,1.18,2.06,'#8e86ac');F(148,76,1.21,2.03,'#c4bcd8');F(148,76,1.21,1.24,'#e2dcee');F(148,76,2.0,2.03,'#9a92b8');
+  /* the porthole, its shade up: the night outside */
+  {const a=rfZ(1.48),b=rfZ(1.72),q=(y,d)=>rfP(X,y,d),o=[q(90,a),q(90,b),q(106,b),q(106,a)].map(p=>[Math.round(p[0]),Math.round(p[1])]);F(108,88,1.45,1.75,'#8e86ac');
+    pt.x.save();pt.x.beginPath();pt.x.moveTo(o[0][0],o[0][1]);for(const p of o.slice(1))pt.x.lineTo(p[0],p[1]);pt.x.closePath();pt.x.clip();rfNight(pt,Math.min(...o.map(p=>p[0])),Math.min(...o.map(p=>p[1])),Math.max(...o.map(p=>p[0])),Math.max(...o.map(p=>p[1])),77);pt.x.restore()}
+  /* the big handle, the arming panel with its red strap, the placard, the assist handle */
+  F(122,118,1.5,1.82,'#5a5670');F(121,119,1.52,1.8,'#d8d4e4');F(124,116,1.78,1.82,'#3a3650');
+  F(138,126,1.28,1.4,'#3a3650');F(136,128,1.3,1.38,'#e8a020');F(133,131,1.3,1.38,'#c83a3a');
+  F(116,110,1.9,1.98,'#f4f0e8');F(115,114,1.91,1.97,'#c83a3a');
+  /* the exit sign over the door */
+  F(74,68,1.45,1.8,'#2a1a1a');F(73,69,1.47,1.78,'#e82a2a')}
+/* the front bulkhead, seen from behind the friends: the galley through its curtain (lit, the carts, a coffee pot), the forward
+   lavatory's door, the exit sign, a wreath, the flight attendant standing in the aisle */
+function rfBulkhead(pt,zf){const{R}=pt,K=btKit(R),d=rfZ(zf),q=(x,y)=>rfP(x,y,d),box=(x0,y0,x1,y1,c)=>{const[a,b]=q(x0,y0),[e,f]=q(x1,y1);R(Math.round(a),Math.round(b),Math.round(e)-Math.round(a),Math.round(f)-Math.round(b),c)};
+  rfPoly(R,[q(RFVX-RFW,152),q(RFVX-RFW,RFWT),q(RFVX-RFBO,RFBY),q(RFVX-RFBI,RFBY),q(RFVX-RFBT,RFBTY),q(RFVX,RFCY),q(RFVX+RFBT,RFBTY),q(RFVX+RFBI,RFBY),q(RFVX+RFBO,RFBY),q(RFVX+RFW,RFWT),q(RFVX+RFW,152)],'#b8b0cc');
+  for(let x=RFVX-RFW+8;x<RFVX+RFW;x+=16)box(x,62,x+1,150,'#a49cbc');
+  /* the galley, through the opening on the right: lit warm, the carts, the coffee makers, a plate of cookies */
+  box(186,72,238,150,'#5a5470');box(188,74,236,150,'#f4e2b8');box(188,112,236,114,'#c8ccd8');box(188,114,236,150,'#a8acbc');for(let x=190;x<236;x+=15){box(x,116,x+13,148,'#c8ccd8');box(x+1,118,x+12,120,'#8a8ea0');box(x+5,130,x+8,132,'#c83a3a')}
+  box(192,96,202,112,'#3a3a48');box(194,100,200,110,'#c8dce6');box(194,104,200,110,'#4a2a18');box(208,96,218,112,'#3a3a48');box(210,100,216,110,'#c8dce6');box(210,105,216,110,'#5a3418');box(222,106,232,112,'#f4f0e8');box(224,104,230,107,'#c8904a');
+  for(let x=188;x<236;x+=4)box(x,76,x+3,90,'#d8c8a0');
+  /* its curtain, navy, drawn to the side in folds */
+  for(let i=0;i<5;i++)box(186+i*3,72,189+i*3,150,i%2?'#2e2e66':'#3a3a7a');box(186,72,201,74,'#5a5a8a');
+  /* the lavatory door on the left, its little sign green: vacant; the wreath; the exit sign over the galley */
+  box(128,74,168,150,'#a8a0c0');box(130,76,166,150,'#cec8e0');box(130,110,166,112,'#a8a0c0');box(160,112,164,116,'#8a86a0');box(144,84,152,88,'#3a3650');box(145,85,151,87,'#4ad070');
+  {const[wx,wy]=q(148,98),r=Math.max(2,Math.round(7*d));for(let a=0;a<6.28;a+=.25){const x=Math.round(wx+Math.cos(a)*r),y=Math.round(wy+Math.sin(a)*r);R(x,y,2,2,a*4%2<1?'#2e7a3e':'#3e9a4e')}R(Math.round(wx)-1,Math.round(wy)+r-1,3,2,'#c83a3a');for(let a=.6;a<6.28;a+=1.2)R(Math.round(wx+Math.cos(a)*r),Math.round(wy+Math.sin(a)*r),1,1,'#f8d040')}
+  box(198,62,226,70,'#2a1a1a');box(199,63,225,69,'#e82a2a');{const[a,b]=q(201,64);btText(R,'EXIT',Math.round(a),Math.round(b),1,'#fff0e8')}}
+function paintPlaneBack(pt,o={}){const{R}=pt,K=btKit(R),P=K.P,W=360,BK=!!o.back,RFZF=BK?4.7:RFZFAR;
+  R(0,0,W,170,RFC.ceil);
+  /* the back of the cabin, far off: the galley curtain, the two lavatory doors, a lit exit sign */
+  if(BK)rfBulkhead(pt,RFZF);else{const d=rfZ(RFZF),q=(x,y)=>rfP(x,y,d);const[a,b]=q(RFVX-RFW,RFCY),[c,e]=q(RFVX+RFW,150);R(Math.round(a),Math.round(b),Math.round(c-a),Math.round(e-b),'#cfc8dc');
+    const[gx,gy]=q(163,96),[gx2,gy2]=q(197,150);R(Math.round(gx),Math.round(gy),Math.round(gx2-gx),Math.round(gy2-gy),'#f4e8c8');   /* the galley, lit, through the curtain gap */
+    for(const[x0,x1,c]of[[118,166,'#3a3a7a'],[194,242,'#3a3a7a']]){const[p0,p1]=q(x0,90),[p2,p3]=q(x1,150);R(Math.round(p0),Math.round(p1),Math.round(p2-p0),Math.round(p3-p1),c);for(let x=Math.round(p0)+1;x<p2;x+=2)R(x,Math.round(p1),1,Math.round(p3-p1),'#2e2e66')}
+    const[ex,ey]=q(170,72);R(Math.round(ex),Math.round(ey),Math.round(20*d)+1,Math.max(2,Math.round(6*d)),'#c82a2a');R(Math.round(ex)+1,Math.round(ey)+1,Math.round(20*d)-1,1,'#ff8a7a')}
+  /* the floor down the aisle: navy carpet with a small pattern, the emergency path lights along each side */
+  rfStrip(R,RFVX-RFW,150,RFVX+RFW,150,RFZN,RFZF,RFC.carpet);
+  for(let z=3;z<RFZF;z+=.4){const d=rfZ(z);for(const x of[170,180,190]){const[a,b]=rfP(x+(z*7%2?3:0),150,d);P(Math.round(a),Math.round(b),RFC.carpetL)}}
+  for(let z=2.2;z<RFZF;z+=.8)for(const x of[RFVX-17,RFVX+17]){const[a,b]=rfP(x,150,rfZ(z));R(Math.round(a),Math.round(b),1,1,z%1.6<.8?'#ff6a5a':'#fff4e0')}
+  for(const s of[-1,1]){const X=v=>RFVX+s*v;
+    /* the wall below the windows, the window belt, the panel slanting in over the windows, the bin's underside, its door, the
+       ceiling to the middle */
+    rfStrip(R,X(RFW),150,X(RFW),RFWT,RFZN,RFZF,RFC.wall);rfStrip(R,X(RFW),130,X(RFW),128,RFZN,RFZF,RFC.wallD);
+    rfStrip(R,X(RFW),RFWT,X(RFBO),RFBY,RFZN,RFZF,RFC.wallL);
+    rfStrip(R,X(RFBO),RFBY,X(RFBI),RFBY,RFZN,RFZF,RFC.under);
+    rfStrip(R,X(RFBI),RFBY,X(RFBT),RFBTY,RFZN,RFZF,RFC.bin);rfStrip(R,X(RFBI),RFBY,X(RFBI+.6),RFBY-2,RFZN,RFZF,RFC.binD);
+    rfStrip(R,X(RFBT),RFBTY,X(RFBT-4),RFBTY-2,RFZN,RFZF,RFC.cove);rfStrip(R,X(RFBT-1),RFBTY-1,X(RFBT-3),RFBTY-2,RFZN,RFZF,RFC.coveL);   /* the mood light, night blue-violet */
+    rfStrip(R,X(RFBT-4),RFBTY-2,X(0),RFCY,RFZN,RFZF,RFC.ceil);
+    /* the bin doors: a seam every 1.6 m, a latch on each, the lip lit */
+    for(let z=1.4;z<RFZF;z+=1.6){rfStrip(R,X(RFBI),RFBY,X(RFBT),RFBTY,z,z+.03,RFC.binD);const d=rfZ(z+.8),[a,b]=rfP(X(RFBI+1),RFBY-6,d);R(Math.round(a)-Math.round(3*d),Math.round(b),Math.max(2,Math.round(6*d)),Math.max(1,Math.round(2*d)),'#8a86a0')}
+    /* the windows, one per row; some shades down for the night */
+    for(let i=0;i<13;i++){const zc=1.5+i*.8;if(zc>RFZF-.3)break;if(zc<2.2&&!BK)continue;rfWindow(pt,s,zc,i*7+(s>0?50:0),byH(i,s>0?81:82)>.6?.35+byH(i,83)*.4:0)}
+    /* the ceiling's light panels and speaker grilles */
+    for(let z=1.6;z<RFZF;z+=1.6){rfStrip(R,X(30),RFCY+1.4,X(12),RFCY+.4,z,z+1.1,'#aaa2c8');rfStrip(R,X(29),RFCY+1.3,X(13),RFCY+.5,z+.05,z+1.05,'#b4acd2');
+      const d=rfZ(z+1.35),[a,b]=rfP(X(20),RFCY+.8,d);for(let j=0;j<3;j++)R(Math.round(a)-Math.round(3*d),Math.round(b)+j*Math.max(1,Math.round(1.2*d)),Math.max(2,Math.round(6*d)),Math.max(1,Math.round(.6*d)),'#6a6290')}
+    /* the wall's panel seams, a seam on the bin's underside at each panel, a grille low on the wall */
+    for(let z=1.9;z<RFZF;z+=.8){rfStrip(R,X(RFW),148,X(RFW),RFWT,z,z+.02,RFC.wallD);rfStrip(R,X(RFW),RFWT,X(RFBO),RFBY,z,z+.02,RFC.wallD);rfStrip(R,X(RFW),146,X(RFW),140,z+.25,z+.55,'#6a6488')}
+    rfStrip(R,X(RFW),150,X(RFW),148,RFZN,RFZF,'#5a5478');
+  }
+  /* down the middle of the ceiling: a monitor folded up every few rows, the exit sign hanging over the aisle */
+  if(!BK)for(const z of[4.4,8.4]){rfStrip(R,RFVX-9,RFCY+.2,RFVX+9,RFCY+.2,z,z+.5,'#3a3650');rfStrip(R,RFVX-9,RFCY+.2,RFVX+9,RFCY+.2,z+.5,z+.56,'#5a5670')}
+  if(!BK){const z=6.4,d=rfZ(z),[a,b]=rfP(RFVX-9,RFCY+2,d);rfBox(R,RFVX-1,RFCY,RFVX+1,RFCY+2,z,'#5a5670');rfBox(R,RFVX-9,RFCY+2,RFVX+9,RFCY+8,z,'#3a2a2a');rfBox(R,RFVX-8,RFCY+3,RFVX+8,RFCY+7,z,'#e82a2a');const[c,e]=rfP(RFVX+9,RFCY+8,d);for(let x=Math.round(a)+2;x<c-2;x+=2)R(x,Math.round(b)+Math.round(4*d),1,1,'#ffd8d0')}
+  for(let y=146;y<170;y++){const d=(y+.5-RFVY)/70,z=3/d,xl=RFVX-(z<RFGZ1&&!BK?RFGX:RFW)*d,xr=RFVX+RFW*d,zr=Math.floor(z*14);
+    for(let x=Math.max(0,Math.ceil(xl));x<Math.min(W,xr);x++){const X=Math.floor((x-RFVX)/d/5);if((X+zr)%4===0&&(X-zr)%4===0)P(x,y,RFC.carpetL);else if((X+zr)%4===2&&(X-zr)%4===2)P(x,y,'#8a6a3a')}}
+  if(!BK){rfGalley(pt);rfDoor(pt)}
+  /* the PSUs over every row, a few reading lights on, their warm cones */
+  (BK?[3]:[3,...RFROWS]).forEach((z,k)=>{for(const s of[-1,1])rfPSU(pt,s,z-.25,k===0?3:(byH(k,s>0?91:92)>.7?1:0)|(byH(k,s>0?93:94)>.75?2:0))});
+  if(!BK)[[RFVX-RFW+18,4.6,1],[RFVX+RFW-18,6.2,1]].forEach(([x,z])=>rfBeam(pt,x,z,120));
+  /* the rows behind, back to front: seat backs and the people in them */
+  rfGarland(pt,RFZF);if(BK){if(o.mid)o.mid(pt);return}
+  const dim=z=>{const d=rfZ(z),q=(x,y)=>rfP(x,y,d);pt.x.globalAlpha=.07;rfPoly(R,[q(RFVX-RFW,152),q(RFVX-RFW,RFWT),q(RFVX-RFBO,RFBY),q(RFVX+RFBO,RFBY),q(RFVX+RFW,RFWT),q(RFVX+RFW,152)],'#1a1440');
+    rfPoly(R,[q(RFVX-RFBI,RFBY),q(RFVX-RFBT,RFBTY),q(RFVX,RFCY),q(RFVX+RFBT,RFBTY),q(RFVX+RFBI,RFBY)],'#1a1440');pt.x.globalAlpha=1};
+  for(let k=RFROWS.length-1;k>=0;k--){const z=RFROWS[k];RFX.forEach((cx,j)=>{rfSeatFar(pt,cx,z);rfPax(pt,cx,z,k*4+j)});
+    for(const x of[97,163,197,263])rfBox(R,x-2,124,x+3,140,z,'#5a5670');
+    if(k===4)rfAttendant(pt,6.6);dim(z-.4)}
+  /* the friends' row: their seats, the armrests' backs; the empty ones with the belts lying open */
+  RFX.forEach(cx=>rfSeat(K,cx,{belt:1}));for(const x of[98,130,162,198,230,262])rfArm(K,x,0);
+  RFX.forEach(cx=>{const[a,b]=rfP(RFVX+(cx<RFVX?-1:1)*(Math.abs(cx-RFVX)+8),RFBY,rfZ(2.75));pt.x.globalAlpha=.07;rfPoly(R,[[a-2,b],[a+2,b],[cx+16,140],[cx-16,140]],'#fff0b0');pt.x.globalAlpha=.1;K.E(cx,124,17,16,'#ffe8a0');pt.x.globalAlpha=1});
+  /* the floor in front of the row, toward us */
+  R(96,145,168,5,'#161a34');RFX.forEach(cx=>R(cx-12,145,24,4,'#10142a'));
+  R(104,145,9,4,'#3a4a8a');R(104,145,9,1,'#5a6aa8');R(107,146,3,1,'#c8ccd4');R(150,146,7,3,'#e8a020');R(151,146,5,1,'#f8c850');R(206,145,10,4,'#5a3a2a');R(206,145,10,1,'#7a5a3a');R(210,147,2,1,'#c8a040');R(250,146,8,3,'#c83a4a');R(251,146,6,1,'#e85a6a')}
+/* in front of the friends: the armrests' fronts, the tray tables out over their laps */
+function paintPlaneFront(pt){const{R}=pt,K=btKit(R);
+  for(const x of[98,130,162,198,230,262])rfArm(K,x,1);
+  RFX.forEach(cx=>rfTrayT(K,cx))}
+function rfTrayT(K,cx){const{R,P}=K;R(cx-15,128,30,6,'#8a8a98');R(cx-15,128,30,1,'#b8b8c4');R(cx-14,129,28,4,'#a2a2b0');R(cx-15,134,30,2,'#5a5a6a');R(cx+5,130,7,2,'#94949f')}
+
+function paintPlane(pt){paintPlaneBack(pt);paintPlaneFront(pt)}
+SCENE.plane=()=>{const pt=snPainter();paintPlaneBack(pt);const out=$('bg').getContext('2d');out.imageSmoothingEnabled=false;out.clearRect(0,0,1440,680);out.drawImage(pt.cv,0,0,1440,680);startPlane()};
+const RFFX={raf:0,cv:null};
+function stopPlane(){cancelAnimationFrame(RFFX.raf);RFFX.raf=0;if(RFFX.cv){RFFX.cv.remove();RFFX.cv=null}}
+function startPlane(){stopPlane();const cv=document.createElement('canvas');cv.className='hsnow';cv.width=360;cv.height=170;$('bg').after(cv);RFFX.cv=cv;
+  const x=cv.getContext('2d'),R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},draw=t=>{x.clearRect(0,0,360,170);rfBulbs(R,t)};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw(3);return}
+  let last=0;const loop=now=>{RFFX.raf=requestAnimationFrame(loop);if(now-last<50)return;last=now;draw(now/1000)};RFFX.raf=requestAnimationFrame(loop)}
+
+/* ---- Day 18's pieces: the friend, sitting (their own picture over the seat), what they brought and their drink on the tray ---- */
+const rfFolkCv=k=>spr('rff'+k,()=>{const kk=byKit(40,62);btFolk(kk.R,20,50,{...RFF[k].o,sit:1,act:'stand',eyes:'open',mouth:'smile'});byOutline(kk.c,RFOL);kk.c.seat=[20,50];return kk.c});
+/* what they brought, x the middle and y the tray under it */
+function rfItem(K,id,x,y){const{R,P,E}=K;
+  if(id==='pillow'){/* a plush U-shaped neck pillow, teal, its opening toward the back, stitched round the edge */
+    const c='#3aa0a8',cd='#2a7a84',cl='#6ac8c8';E(x,y-5,8,5,cd);E(x,y-6,8,4.6,c);E(x-2,y-8,4,1.6,cl);
+    R(x-2,y-11,5,5,'#a2a2b0');R(x-2,y-11,5,1,'#b8b8c4');R(x-1,y-10,3,4,'#a2a2b0');   /* the gap of the U shows the tray */
+    R(x-3,y-11,1,5,cd);R(x+3,y-11,1,5,cd);R(x-2,y-6,5,1,cd);
+    for(let i=-6;i<=6;i+=2)P(x+i,y-2+(Math.abs(i)>4?-1:0),cl);P(x-6,y-8,cl);P(x+6,y-8,cl);R(x+5,y-4,3,2,'#e8e0d0');P(x+7,y-3,'#c8c0b0');return}
+  if(id==='book'){/* a thick paperback lying a little turned, red cover with a gold title, cream pages on its edge, a ribbon */
+    R(x-7,y-6,14,5,'#e8dcc0');for(let i=x-6;i<x+7;i+=2)P(i,y-3,'#c8b898');R(x-7,y-2,14,2,'#a82a30');R(x-8,y-9,15,4,'#c83a3a');R(x-8,y-9,15,1,'#e85a5a');R(x+6,y-9,1,7,'#a82a30');
+    R(x-6,y-8,8,1,'#f8d060');R(x-5,y-6,5,1,'#f8d060');R(x+2,y-7,2,2,'#f8f0d8');R(x+3,y-2,1,4,'#2a6a4a');P(x+3,y+1,'#1e4a34');return}
+  if(id==='phones'){/* big over-ear headphones lying folded: the padded band, two round cups, a cable coiled */
+    const b='#2a2a34',bl='#4a4a5a',s='#c8ccd4';for(let i=-5;i<=5;i++){const yy=y-10+Math.round(i*i*.16);R(x+i,yy,1,2,b);if(Math.abs(i)<4)P(x+i,yy,bl)}
+    for(const d of[-1,1]){E(x+d*5,y-4,3.4,3.6,b);E(x+d*5,y-4,2.4,2.6,bl);E(x+d*5,y-4,1.4,1.4,s);P(x+d*5-1,y-6,'#8a8a9a');R(x+d*5-1,y-8,2,2,s)}
+    R(x-1,y-1,6,1,'#3a3a44');P(x+5,y-2,'#3a3a44');P(x+6,y-1,'#3a3a44');return}
+  /* knitting: a ball of green yarn, the needles crossed through a half-made red scarf, the strand between */
+  E(x+4,y-4,4,4,'#2e8a4a');E(x+4,y-4,3,3,'#4aaa5a');for(let j=-3;j<=3;j+=2)R(x+1,y-4+j,6,1,'#2a7a40');P(x+3,y-7,'#7ad08a');
+  R(x-8,y-5,8,4,'#d8343a');R(x-8,y-1,6,1,'#d8343a');for(let i=x-8;i<x;i+=2)R(i,y-5,1,4,'#b02a30');R(x-8,y-5,8,1,'#f05a5a');
+  for(let i=0;i<9;i++){P(x-9+i,y-9+i,'#c8a060');P(x-1-i,y-9+i,'#c8a060')}P(x-9,y-10,'#f8d040');P(x-1,y-10,'#f8d040');
+  for(let i=0;i<4;i++)P(x+i-1,y-2+(i%2),'#2e8a4a')}
+/* the drink, on a paper napkin with the bird on it: x its middle, y the tray */
+function rfDrink(K,id,x,y){const{R,P,E}=K;
+  R(x-7,y-3,14,3,'#f8f6f0');R(x-6,y-4,12,1,'#f8f6f0');R(x-7,y-1,14,1,'#d8d4cc');P(x-5,y-2,'#2a4a8e');P(x-4,y-3,'#2a4a8e');P(x-3,y-2,'#e8a020');
+  const cup=(cx,fill,top)=>{R(cx-3,y-9,6,7,'#c8dcea');R(cx-3,y-9,6,1,'#eef8fc');R(cx-2,y-8,4,6,fill);R(cx-2,y-8,4,1,top);R(cx+2,y-8,1,6,'#eef8fc');R(cx-3,y-2,6,1,'#9ab4c4')};
+  if(id==='cola'){cup(x-2,'#4a2214','#7a3a20');P(x-3,y-7,'#d8e4ea');P(x-1,y-6,'#d8e4ea');P(x-2,y-4,'#c8d4da');
+    R(x+2,y-11,4,9,'#c8202a');R(x+2,y-11,4,1,'#d8dce4');R(x+2,y-3,4,1,'#a8acb8');R(x+3,y-8,2,3,'#f8f4f0');P(x+5,y-10,'#ff6a6a');return}
+  if(id==='ginger'){cup(x-2,'#e8c870','#f8e4a0');P(x-2,y-6,'#ffffff');P(x-1,y-4,'#ffffff');P(x-3,y-3,'#fff8d0');
+    R(x+2,y-11,4,9,'#2e8a4a');R(x+2,y-11,4,1,'#d8dce4');R(x+2,y-3,4,1,'#a8acb8');R(x+3,y-8,2,2,'#f8d060');P(x+5,y-10,'#6ad08a');return}
+  if(id==='coffee'){/* a white paper cup with a blue band, the coffee dark inside, steam */
+    R(x-3,y-9,7,8,'#f4f2ee');R(x-3,y-9,7,1,'#ffffff');R(x-2,y-9,5,1,'#4a2a18');R(x-3,y-6,7,2,'#2a4a8e');R(x+3,y-8,1,7,'#d8d4cc');R(x-3,y-2,7,1,'#c8c4bc');
+    P(x-1,y-11,'#ffffff');P(x,y-12,'#e8eaf0');P(x+1,y-13,'#ffffff');return}
+  /* the red wine: a little bottle with its screw cap, a clear cup of wine */
+  cup(x+2,'#7a1428','#a8283a');R(x-4,y-9,3,7,'#3a1a24');R(x-4,y-12,3,3,'#3a1a24');R(x-3,y-13,1,1,'#c8a040');R(x-4,y-7,3,3,'#f4ecd8');P(x-3,y-6,'#a8283a');P(x-4,y-11,'#6a3a4a')}
+const rfItemCv=i=>spr('rfi'+i,()=>{const kk=byKit(20,14);rfItem(btKit(kk.R),RFI[i].id,10,13);byOutline(kk.c,RFOL);return byCrop(kk.c)});
+const rfDrinkCv=i=>spr('rfd'+i,()=>{const kk=byKit(16,16);rfDrink(btKit(kk.R),RFD[i].id,8,15);byOutline(kk.c,RFOL);return byCrop(kk.c)});
+SPRITE.rff=it=>spr('rffs'+it.id,()=>byBig(byCrop(rfFolkCv(RFF.indexOf(it))),5));
+SPRITE.rfi=it=>spr('rfis'+it.id,()=>byBig(rfItemCv(RFI.indexOf(it)),6));
+SPRITE.rfd=it=>spr('rfds'+it.id,()=>byBig(rfDrinkCv(RFD.indexOf(it)),6));
+EMPTY.rff='who?';EMPTY.rfi='item?';EMPTY.rfd='drink?';
+const rfFrontUrl=()=>spr('rffront',()=>{const pt=snPainter();paintPlaneFront(pt);return byCv2url(pt.cv)});
+/* each piece's box on the board, in scene pixels: the friend over their seat, the item on the left of the tray, the drink on the right */
+function rfBox2(kind,i,k){const cx=RFX[k];
+  if(kind==='rff'){const c=rfFolkCv(i);return[cx-c.seat[0],RFSIT-c.seat[1],c.width,c.height]}
+  if(kind==='rfi'){const c=rfItemCv(i);return[cx-3-c.width,130-c.height,c.width,c.height]}
+  const c=rfDrinkCv(i);return[cx+8-(c.width>>1),131-c.height,c.width,c.height]}
+const rfInner=(kind,it,k)=>{if(kind==='rff')return`<span class="sr">${it.aria||it.name}</span>`;const i=(kind==='rfi'?RFI:RFD).indexOf(it),c=kind==='rfi'?rfItemCv(i):rfDrinkCv(i);
+  return`<img src="${byCv2url(c)}" alt=""><span class="sr">${it.aria||it.name}</span>`};
+function rfZones(k){const s=S.slots[k],Z={},cx=RFX[k];
+  Z.rff=s.rff!=null?byPct(...rfBox2('rff',s.rff,k)):byPct(cx-11,112,22,10);
+  Z.rfi=s.rfi!=null?byPct(...rfBox2('rfi',s.rfi,k)):byPct(cx-15,123,16,7);
+  Z.rfd=s.rfd!=null?byPct(...rfBox2('rfd',s.rfd,k)):byPct(cx+1,123,14,7);
+  return Z}
+LAYOUT.plane=(k,z)=>{const s=S.slots[k],Z=rfZones(k),put=kind=>z(k,kind).replace('<button class="zone','<button style="'+Z[kind]+'" class="zone');
+  const folk=s.rff!=null?(()=>{const f=rfFolkCv(s.rff),cx=RFX[k];return`<img class="rffolk" alt="" src="${byCv2url(f)}" style="${byPct(cx-f.seat[0],RFSIT-f.seat[1],f.width,f.height)}">`})():'';
+  const front=k===0?`<img class="rffront" alt="" src="${rfFrontUrl()}">`:'';
+  return folk+front+['rff','rfi','rfd'].map(put).join('')+`<div class="badge qbadge bybadge" style="left:${(RFX[k]/3.6).toFixed(2)}%;top:${(157/1.7).toFixed(2)}%"><b>${RFSN[k]}</b></div>`};
+
+/* ---- the clues (s: the seats, left window first). One answer; drop any clue and there are more; one short case split ---- */
+const rfAt=(s,c,v)=>s.findIndex(x=>x[c]===v),rfWin=k=>k===0||k===3,rfSide=k=>k>>1;
+const RF_CLUES=[
+  {t:'<b>Jonah</b> has a <b>window seat</b>.',f:s=>rfWin(rfAt(s,'rff',3))},
+  {t:'The <b>coffee</b> is <b>directly across the aisle</b> from the <b>cola</b>.',f:s=>{const a=rfAt(s,'rfd',2),b=rfAt(s,'rfd',0);return a+b===3&&!rfWin(a)}},
+  {t:'Whoever brought the <b>headphones</b> is sitting <b>next to</b> <b>Priya</b>.',f:s=>{const a=rfAt(s,'rfi',2),b=rfAt(s,'rff',2);return a!==b&&rfSide(a)===rfSide(b)}},
+  {t:'<b>Theo</b> ordered a <b>soda</b>.',f:s=>s[rfAt(s,'rff',1)].rfd<2},
+  {t:'The <b>red wine</b> and the <b>knitting</b> are on <b>opposite sides of the aisle</b>.',f:s=>rfSide(rfAt(s,'rfd',3))!==rfSide(rfAt(s,'rfi',3))},
+  {t:'<b>Maya</b> is sitting on the <b>right side</b> of the plane.',f:s=>rfSide(rfAt(s,'rff',0))===1},
+  {t:'The <b>book</b> is in an <b>aisle seat</b>, but it isn’t <b>Theo’s</b>.',f:s=>{const k=rfAt(s,'rfi',1);return!rfWin(k)&&k!==rfAt(s,'rff',1)}},
+  {t:'<b>Priya</b> ordered the <b>ginger ale</b>.',f:s=>rfAt(s,'rfd',1)===rfAt(s,'rff',2)}];
+const RF_RULES='<b>Four friends</b> have one row of the plane: <b>two seats on each side of the aisle</b>. Work out <b>who sits where</b>, what each one <b>brought</b> on board and the <b>drink</b> each one <b>ordered</b>. Each seat has exactly one of each.<ul>'+
+  '<li><b>Left</b> and <b>right</b> are as you see them in the picture.</li>'+
+  '<li>A <b>window seat</b> is one of the two seats against the walls; an <b>aisle seat</b> is one of the two seats beside the aisle.</li>'+
+  '<li><b>Next to</b>: in the other seat on the same side of the aisle.</li>'+
+  '<li><b>Directly across the aisle</b>: the two aisle seats are directly across the aisle from each other.</li>'+
+  '<li><b>Opposite sides of the aisle</b>: one on the left side, one on the right side.</li>'+
+  '<li>A <b>soda</b> is the <b>cola</b> or the <b>ginger ale</b>.</li></ul>';
+THEMES.plane={theme:'plane',place:'The Red-Eye',tray:'Drink Cart',slotAttr:0,make(){return{n:4,A:[]}},
+  intro:'<p>It’s nearly midnight at the airport, a few days before Christmas, and four friends are taking the <b>red-eye to New York City</b>! <b>Maya</b>, <b>Theo</b>, <b>Priya</b> and <b>Jonah</b> have one row to themselves, two seats on each side of the aisle. Work out <b>who sits where</b>, what each one <b>brought</b> on board (a neck pillow, a book, headphones or their knitting) and the <b>drink</b> each one <b>ordered</b> from the cart.</p>',
+  rules:()=>RF_RULES};
+LEVELS.plane={...LEVELS.medium,theme:'plane',label:'Daily',daily:true};
+LOGO.plane=()=>spr('rflogo',()=>byBig(rfDrinkCv(0),6));
+function planePuzzle(d){const T=THEMES.plane;
+  return{id:d.id,label:d.label,level:null,theme:'plane',place:T.place,tray:T.tray,anchor:null,stage:0,
+    cats:[{key:'rff',label:'Friends',aria:'friend',items:RFF},{key:'rfi',label:'Brought',aria:'what they brought',items:RFI},{key:'rfd',label:'Drinks',aria:'drink',items:RFD}],
+    slots:RFSLOT,fixed:null,sol:RF_SOL,checks:null,gen:null,tables:null,logo:LOGO.plane(),intro:T.intro,rules:T.rules(),
+    clues:RF_CLUES.map(c=>c.t),
+    hints:{mega:['<b>Priya</b> has the <b>left window</b> seat, <b>Theo</b> the <b>left aisle</b>, <b>Maya</b> the <b>right aisle</b> and <b>Jonah</b> the <b>right window</b>.','<b>Theo</b> brought the <b>headphones</b>, and <b>Maya</b> the <b>book</b>.'],
+      mini:['The coffee and the cola are in the two aisle seats, so the ginger ale and the red wine are by the windows. Who ordered the ginger ale? Then who is left for the aisle seats?','The book is in Maya’s aisle seat. Could Priya sit by the <b>right</b> window and still have the headphones next to her?']}}}
+
+/* ---- outside: the plane side on, nose to the right (so we see the side Priya's window is on), drawn at any size s (pixels a
+   metre) round its main gear on the ground at (ox,oy), pitched up by o.pitch. x runs toward the nose, y up, in metres ---- */
+const RFPRX=2.4;   /* the window Priya looks out of */
+function rfMix(a,b,t){const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),f=s=>[(s>>16)&255,(s>>8)&255,s&255],x=f(A),y=f(B);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function rfJet(K,ox,oy,s,o={}){const{R,P,E}=K,ca=Math.cos(o.pitch||0),sa=Math.sin(o.pitch||0),t=o.t||0;
+  const M=(x,y)=>[ox+(x*ca-y*sa)*s,oy-(x*sa+y*ca)*s],poly=(pts,c)=>rfPoly(R,pts.map(p=>M(p[0],p[1])),c);
+  const box=(x0,y0,x1,y1,c)=>poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],c);
+  const dot=(x,y,c,r=1)=>{const[a,b]=M(x,y);const w=Math.max(1,Math.round(r));R(Math.round(a-w/2),Math.round(b-w/2),w,w,c)};
+  const glow=(x,y,c,r,al)=>{const[a,b]=M(x,y);K.x.globalAlpha=al;K.E(a,b,r,r,c);K.x.globalAlpha=1};
+  /* the fuselage's outline: nose, the long tube, the tail cone sweeping up */
+  const NO=[];for(let i=0;i<=8;i++){const a=i/8*Math.PI/2;NO.push([14+5.3*Math.sin(a),3.0+2.3*Math.cos(a)])}const NB=[];for(let i=8;i>=0;i--){const a=i/8*Math.PI/2;NB.push([14+5.3*Math.sin(a),3.0-1.5*Math.cos(a)])}
+  const FUS=[[-12,5.3],...NO,...NB,[-12,1.5],[-16,2.6],[-19.6,4.1],[-19.6,4.7],[-17,5.25]];
+  const clampY=(pts,lo,hi)=>pts.map(([x,y])=>[x,Math.max(lo,Math.min(hi,y))]);
+  const gear=1-(o.gearUp||0);
+  /* the far wing and engine, darker, just showing under the body */
+  poly([[4.4,2.0],[-3,1.9],[-7.5,2.9],[-6.4,3.0]],'#5a6070');if(s>2)poly([[1.6,1.1],[6.4,1.1],[6.6,2.2],[1.4,2.2]],'#2a3450');
+  if(gear>.05){const gl=gear;for(const[gx,r]of[[0,.62],[14.6,.45]]){const top=gx?1.6:2.0;box(gx-.12,r,gx+.12,top,'#6a6e7a');const[a,b]=M(gx+.4,r*gl+(1-gl)*1.6);if(s>3){K.E(a,b,r*s,r*s,'#1a1a1e');K.E(a,b,r*s*.45,r*s*.45,'#8a8e98')}else R(Math.round(a)-1,Math.round(b)-1,2,2,'#1a1a1e')}}
+  /* the body: white over navy, a red cheat line, the belly shaded, a sheen along the top */
+  poly(FUS,'#e8eaf2');poly(clampY(FUS,0,5.0),'#f6f7fb');poly(clampY(FUS,0,3.22),'#c8283a');poly(clampY(FUS,0,2.98),'#1e2c5a');poly(clampY(FUS,0,1.9),'#16203e');
+  if(s>4){poly([[-11,5.05],[13,5.05],[13,5.2],[-11,5.2]],'#ffffff');poly([[-11,3.5],[13.5,3.5],[13.5,3.55],[-11,3.55]],'#d8dae4')}
+  /* the windows, warm; heads in some; Priya at hers */
+  const ww=.34,wh=.46,wy=4.15;
+  for(let x=-10.4;x<12.4;x+=.8){const cx=+x.toFixed(2);if(s<2.2){if(((cx*10)|0)%2===0)dot(cx,wy,'#ffd890',1);continue}
+    const[a,b]=M(cx-ww/2,wy+wh/2),[c,d]=M(cx+ww/2,wy-wh/2);const x0=Math.round(Math.min(a,c)),y0=Math.round(Math.min(b,d)),w=Math.max(1,Math.round(Math.abs(c-a))),h=Math.max(1,Math.round(Math.abs(d-b)));
+    const isP=Math.abs(cx-RFPRX)<.1,dark=!isP&&byH(Math.round(cx*10),5)>.82;
+    R(x0,y0,w,h,dark?'#3a3e50':'#ffe2a0');
+    if(s>12&&!dark){R(x0,y0,w,Math.max(1,h>>2),'#fff4d0');if(isP&&o.face){K.x.save();K.x.beginPath();K.x.rect(x0,y0,w,h);K.x.clip();K.x.drawImage(o.face,Math.round(x0+w/2-o.face.width/2),Math.round(y0+h-o.face.height+2));K.x.restore()}else if(byH(Math.round(cx*10),6)>.45){const hc=CTHAIRC[Math.floor(byH(Math.round(cx*10),7)*8)];K.E(x0+w/2,y0+h*.8,w*.3,h*.32,hc);K.E(x0+w/2,y0+h,w*.45,h*.2,'#5a4a5a')}}
+    if(s>9){const k=Math.max(1,Math.round(s*.03));R(x0-k,y0,k,h,'#b8bcc8');R(x0+w,y0,k,h,'#b8bcc8');R(x0,y0-k,w,k,'#b8bcc8');R(x0,y0+h,w,k,'#d8dae4');if(s>16){R(x0,y0,1,1,'#b8bcc8');R(x0+w-1,y0,1,1,'#b8bcc8');R(x0,y0+h-1,1,1,'#b8bcc8');R(x0+w-1,y0+h-1,1,1,'#b8bcc8')}}}
+  /* the doors, the cockpit windows, the airline's name */
+  if(s>3){for(const[d0,d1]of[[12.6,13.5],[-11.9,-11.0]]){box(d0,1.95,d0+.06,5.0,'#9aa0b0');box(d1-.06,1.95,d1,5.0,'#9aa0b0');box(d0,4.96,d1,5.02,'#9aa0b0');if(s>10)box(d0+.3,3.3,d0+.55,3.45,'#c8ccd8')}
+    poly([[15.6,4.1],[17.9,4.1],[18.4,4.35],[17.6,4.75],[15.6,4.75]],'#1a2034');if(s>10){box(16.4,4.1,16.48,4.75,'#e8eaf2');box(17.2,4.1,17.28,4.7,'#e8eaf2')}}
+  if(s>=9){const sc=Math.max(1,Math.round(s*.11)),[a,b]=M(-6.2,5.0);btText(R,'SNOWBIRD',Math.round(a),Math.round(b)+Math.round(s*.08),sc,'#1e2c5a')}
+  /* the tail: navy fin with the white bird, lit from below by the logo light; the near tailplane */
+  poly([[-11.2,5.15],[-15.3,11.4],[-17.9,11.4],[-18.8,5.0]],'#1e2c5a');poly([[-11.2,5.15],[-12.2,6.6],[-18.5,6.6],[-18.8,5.0]],'#2a3a72');
+  if(s>2.5){const[a,b]=M(-15.6,8.6);const r=Math.max(1,s*.9);K.E(a,b,r,r*.55,'#f6f7fb');K.E(a+r*.7,b-r*.35,r*.45,r*.3,'#f6f7fb');R(Math.round(a-r*1.2),Math.round(b),Math.round(r*.8),Math.max(1,Math.round(r*.25)),'#f6f7fb');if(s>8)R(Math.round(a+r*.95),Math.round(b-r*.5),Math.max(1,Math.round(s*.12)),Math.max(1,Math.round(s*.12)),'#1e2c5a');
+    poly([[-15.5,9.9],[-17.1,9.9],[-16.9,10.3],[-15.8,10.3]],'#c8283a')}
+  poly([[-14.4,4.9],[-18.2,5.15],[-19.9,5.95],[-19.0,6.05],[-15.2,5.3]],'#c8ccd8');
+  /* the near wing, a sliver toward us, its winglet; the engine slung under it, the pylon */
+  poly([[5.2,2.4],[-2.6,2.15],[-8.9,3.35],[-7.4,3.6]],'#c8ccd8');poly([[5.2,2.4],[-2.6,2.15],[-2.6,2.05],[5.2,2.2]],'#8a8e9a');poly([[-7.6,3.5],[-8.9,3.35],[-9.6,5.2],[-9.0,5.2]],'#1e2c5a');
+  if(s>2)for(const fx of[-.5,-3,-5.5])poly([[fx,2.2+(-fx)*.15],[fx-1.3,2.3+(-fx)*.15],[fx-1.6,2.05+(-fx)*.15],[fx-.3,2.0+(-fx)*.15]],'#9aa0ac');
+  poly([[1.8,2.2],[4.4,2.35],[3.6,2.5],[1.8,2.45]],'#8a8e9a');
+  poly([[1.0,1.0],[6.2,.9],[6.7,1.2],[6.7,2.35],[6.2,2.55],[1.0,2.4],[.3,2.0],[.3,1.4]],'#2a3a72');poly([[1.0,2.05],[6.2,2.25],[6.2,2.55],[1.0,2.4]],'#3a4a8a');
+  poly([[6.2,.9],[6.7,1.2],[6.7,2.35],[6.2,2.55],[6.0,2.4],[6.0,1.05]],'#c8ccd8');poly([[.3,1.4],[.3,2.0],[-.6,1.8],[-.6,1.55]],'#5a5e6a');
+  if(s>6){const[a,b]=M(3.6,1.7);const r=Math.max(1,s*.3);K.E(a,b,r,r,'#f6f7fb');K.E(a+r*.3,b-r*.3,r*.4,r*.3,'#f6f7fb')}
+  /* the lights: red beacons blinking top and bottom, green at the wingtip and white at the tail, double white strobes, and the
+     landing lights' beams for the run */
+  const bec=(t*1.1)%1<.12,stb=((t*.9)%1<.05)||((t*.9)%1>.1&&(t*.9)%1<.15),lr=Math.max(1,s*.18);
+  dot(-1,5.45,bec?'#ff3a2a':'#7a1a1a',lr);dot(3,1.4,bec?'#ff3a2a':'#7a1a1a',lr);dot(-9.2,5.0,'#5aff7a',lr);dot(-19.6,4.4,'#ffffff',lr);
+  if(bec)glow(-1,5.45,'#ff3a2a',lr*3,.3);glow(-9.2,5.0,'#5aff7a',lr*3,.25);
+  if(stb){dot(-9.3,5.1,'#ffffff',lr*1.4);glow(-9.3,5.1,'#ffffff',lr*6,.35);dot(-19.6,4.5,'#ffffff',lr*1.4);glow(-19.6,4.5,'#ffffff',lr*5,.3)}
+  if(o.land){const[a,b]=M(5.3,2.3);K.x.globalAlpha=.08;rfPoly(R,[[a,b-1],[a,b+1],[a+Math.min(60,40*s),b+Math.min(10,6*s)],[a+Math.min(60,40*s),b-Math.min(7,4*s)]],'#fff8e0');K.x.globalAlpha=1;dot(5.3,2.3,'#ffffff',lr*1.6);glow(5.3,2.3,'#fff8e0',lr*5,.5);dot(14.8,1.7,'#ffffff',lr);glow(14.8,1.7,'#fff8e0',lr*4,.4)}
+  /* the tail lit by its logo light */
+  if(s>2){const[a,b]=M(-15.8,6.4);K.x.globalAlpha=.12;K.E(a,b-s*2,s*1.8,s*3,'#c8d8ff');K.x.globalAlpha=1}}
+
+/* ---- the city across the field: towers and blocks lit up for the holidays, red lights on the tops, drawn once at RFCS pixels
+   a metre and laid in scaled ---- */
+const RFCS=.3,RFCX0=-2600,RFCX1=4200;
+function rfCityCv(){return spr('rfcity',()=>{const W=Math.ceil((RFCX1-RFCX0)*RFCS),H=130,kk=byKit(W,H),R=kk.R,base=H-1;
+  const col=['#1a2040','#20264a','#161c38','#242a52','#1c2244'];
+  /* the back row, low and dense, then the towers */
+  for(let x=0;x<W;x+=3){const h=8+Math.floor(byH(x,601)*22);R(x,base-h,3,h,'#141a34');if(byH(x,602)>.4)R(x+1,base-h+2,1,1,'#c8a860')}
+  const towers=[];for(let i=0;i<70;i++){const x=Math.floor(byH(i,611)*W),w=6+Math.floor(byH(i,612)*14),h=24+Math.floor(byH(i,613)*byH(i,614)*90);towers.push([x,w,h,i])}
+  towers.sort((a,b)=>a[2]-b[2]).reverse();towers.sort((a,b)=>byH(a[3],615)-byH(b[3],615));
+  for(const[x,w,h,i]of towers){const c=col[i%5],top=base-h;R(x,top,w,h,c);R(x,top,1,h,shade(c,.15));R(x+w-1,top,1,h,shade(c,-.3));
+    const warm=byH(i,616)>.3,lit=warm?['#ffd890','#f8c870','#fff0c0']:['#a8d0ff','#c8e0ff','#88b8f0'];
+    for(let y=top+3;y<base-2;y+=3)for(let xx=x+1;xx<x+w-1;xx+=2)if(byH(xx*7+y,617+i)>.45)R(xx,y,1,1,lit[(xx+y)%3]);
+    if(h>60){R(x+(w>>1),top-6,1,6,'#3a3a50');R(x+(w>>1),top-7,1,1,'#ff3a2a')}else R(x+1,top-1,w-2,1,shade(c,.25));
+    if(byH(i,618)>.78){const hc=byH(i,619)>.5?'#c83a3a':'#2e9a4a';R(x,top,w,4,hc);R(x,top,w,1,shade(hc,.3))}   /* a top lit red or green for Christmas */
+    if(byH(i,620)>.85)for(let y=top+2;y<base;y+=2)R(x+(y%4?0:w-1),y,1,1,['#ff5a4a','#4ad070','#f8d040'][(y>>1)%3])}
+  /* a lit bridge low across the left of the city */
+  for(let x=Math.floor(W*.08);x<W*.3;x++){const u=(x-W*.08)/(W*.22),y=base-6-Math.round(Math.sin(u*Math.PI)*10);R(x,base-6,1,1,'#3a3a50');if(x%3===0)R(x,y,1,1,'#f8f0d0');if(x%9===0)for(let j=y;j<base-6;j+=2)R(x,j,1,1,'#6a6a80')}
+  return kk.c})}
+/* the city laid in at scale sc (pixels a metre), its base at screen y, camera at camX; soft, since it is far */
+function rfCity(K,sc,camX,y){const c=rfCityCv(),f=sc/RFCS,x=180+(RFCX0-camX*1)*sc;K.x.imageSmoothingEnabled=f<.98;K.x.drawImage(c,Math.round(x),Math.round(y-c.height*f),Math.round(c.width*f),Math.round(c.height*f));K.x.imageSmoothingEnabled=false}
+/* ---------- Day 18's celebration: boarding done, cleared for takeoff ----------
+   A. At the row, as solved: the seat-belt sign chimes on, the friends look up.
+   B. Behind them, looking forward up the cabin (the backs of their heads, the bulkhead, the attendant): the captain on the
+      speaker, the friends raise their cups across the aisle and clink.
+   C. Back at the row: the attendant takes the empties, the tray tables fold away, out come the headphones, the book, the
+      knitting and the neck pillow, the seats lean back, the lights dim to night blue, the lights outside start sliding by.
+   D. Outside: Priya's face in her window, then the camera pulls back to the whole plane rolling onto the lit runway.
+   E. The airport at midnight: the terminal and its gates, the tower, Christmas lights, the city glittering behind; the
+      plane runs down the runway and lifts off.
+   F. Over the city, climbing.
+   G. Above the clouds under the moon, the plane flies off into the night. */
+const RFCAPT=[['Good evening, folks, this is your captain speaking.',3.9,6.2],['Welcome aboard Snowbird flight 1225, nonstop to New York City!',6.3,8.8],['Merry early Christmas, and a happy New Year!',8.9,11.0]];
+/* a seat seen from behind (the view looking forward): the grey-blue shell, the screen with its flight map, the pocket, the latch */
+function rfShell(K,cx,top,c){const{R,P}=K,x0=cx-14;R(x0,top,28,152-top,'#262c48');R(x0+1,top+1,26,150-top,'#343c60');R(x0+1,top+1,26,1,'#4a5480');R(x0+1,top,26,3,RFC.head);R(x0+1,top+2,26,1,'#c83a3a');
+  /* the screen: the flight map, the route a dotted line to New York, the little plane on it */
+  const sy=top+6;R(cx-8,sy,16,10,'#14182a');R(cx-7,sy+1,14,8,'#1e3a6a');R(cx-7,sy+6,6,3,'#3a6a3a');R(cx+1,sy+5,6,4,'#3a6a3a');R(cx-2,sy+3,4,2,'#3a6a3a');
+  for(let i=0;i<5;i++)P(cx-5+i*2,sy+5-(i>>1),'#f8f4f0');P(cx+5,sy+3,'#f8d040');R(cx-6+Math.round((c*.4)%1*2),sy+4,2,1,'#ffffff');
+  R(cx-8,sy+12,16,1,'#5a6488');R(cx-2,sy+11,4,1,'#8a92b0');   /* the tray latch */
+  R(x0+3,top+21,22,8,'#2a3050');R(x0+3,top+21,22,1,'#4a5480');R(x0+5,top+19,6,3,'#e8e0c8');R(x0+13,top+20,5,2,'#c83a3a');R(x0+6,top+20,3,1,'#2a4a8e')}
+/* the drink at the hand: x,y the hand */
+function rfCupAt(R,id,x,y){if(id==='coffee'){R(x-2,y-5,4,5,'#f4f2ee');R(x-2,y-3,4,1,'#2a4a8e');R(x-1,y-5,2,1,'#4a2a18');return}
+  const f=id==='cola'?'#4a2214':id==='ginger'?'#e8c870':'#7a1428';R(x-2,y-5,4,5,'#c8dcea');R(x-1,y-4,2,4,f);R(x+1,y-4,1,4,'#eef8fc')}
+CELEBRATE.plane=({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F,R=K.R,KK=btKit(R),P=KK.P;
+  const sol=S.pz.sol,fr=k=>RFF[sol[k].rff],itm=k=>RFI[sol[k].rfi].id,drk=k=>RFD[sol[k].rfd].id,seatOf=id=>sol.findIndex(s=>RFF[s.rff].id===id);
+  const TA=3.4,TB=15.5,TC=23,TG=43,DUR=49.6;
+  const HD={};const hb=key=>()=>HD[key]||[-99,-99];
+  const put=(cv,x,y)=>K.x.drawImage(cv,Math.round(x),Math.round(y));
+  /* the front view's room, drawn once (the windows' lights slide by later, so it is redrawn when taxiing) */
+  const room=snPainter();RFVY=80;RFTAXI=0;paintPlaneBack(room);
+  const front=snPainter();paintPlaneFront(front);
+  const armsTray=snPainter();{const k2=btKit(armsTray.R);for(const x of[98,130,162,198,230,262])rfArm(k2,x,1)}
+  const ICV=RFI.map((_,i)=>rfItemCv(i)),DCV=RFD.map((_,i)=>rfDrinkCv(i));
+  /* ---- the row from the front: o per seat by time ---- */
+  const row=(c,o)=>{put(room.cv,0,0);if(o.taxi!=null){RFVY=80;RFTAXI=o.taxi;for(const s of[-1,1])for(let i=0;i<6;i++){const zc=1.5+i*.8;if(zc<2.2)continue;rfWindow(K,s,zc,i*7+(s>0?50:0),byH(i,s>0?81:82)>.6?.35+byH(i,83)*.4:0)}RFTAXI=0}rfBulbs(R,c,RFZF);
+    if(o.belt){const[a,b]=rfP(RFVX-60,RFBY,rfZ(2.75));R(Math.round(a)-2,Math.round(b)-1,5,3,'#f8e8a0');R(Math.round(a)-1,Math.round(b),3,1,'#3a3650')}
+    for(let k=0;k<4;k++){const f=fr(k),st=o.st(k),x=RFX[k];
+      const g=btFolk(R,x,RFSIT,{...f.o,sit:1,act:st.act||'stand',book:'#c83a3a',v:st.v,eyes:st.eyes||'open',mouth:st.mouth||'smile',f:Math.floor(c*4),dy:st.dy});HD[f.id]=[g.head[0],g.head[1]-3];
+      const[hx,hy]=g.head;
+      if(st.phones){R(hx-6,hy+2,2,5,'#2a2a34');R(hx+5,hy+2,2,5,'#2a2a34');R(hx-5,hy-2,11,1,'#2a2a34');R(hx-6,hy-1,1,3,'#2a2a34');R(hx+6,hy-1,1,3,'#2a2a34');P(hx-6,hy+3,'#c8ccd4');P(hx+6,hy+3,'#c8ccd4');
+        if(Math.floor(c*3)%2){P(hx+9,hy-1,'#ffffff');P(hx+10,hy-3,'#ffffff')}}
+      if(st.pillow){R(hx-7,hy+8,15,4,'#3aa0a8');R(hx-7,hy+8,15,1,'#6ac8c8');R(hx-2,hy+11,5,1,'#2a7a84');R(hx-7,hy+5,3,4,'#3aa0a8');R(hx+5,hy+5,3,4,'#3aa0a8')}
+      if(st.recline){}}
+    /* the front layer: armrests, the tray tables (folding away by o.tray), and what's on them */
+    put(armsTray.cv,0,0);
+    for(let k=0;k<4;k++){const x=RFX[k],u=o.tray?o.tray(k):0;if(u>=1)continue;const w=Math.round(30*(1-u)),x0=k%2===0?x-15:x+15-w;
+      R(x0,128,w,6,'#8a8a98');R(x0,128,w,1,'#b8b8c4');R(x0,129,Math.max(0,w-2)+1,4,'#a2a2b0');R(x0,134,w,2,'#5a5a6a');if(u>0)continue;
+      const st=o.st(k);if(st.item!==false){const ic=ICV[sol[k].rfi];put(ic,x-3-ic.width,130-ic.height)}
+      if(st.drink==='full'){const dc=DCV[sol[k].rfd];put(dc,x+8-(dc.width>>1),131-dc.height)}
+      else if(st.drink==='empty'){R(x+1,128,14,3,'#f8f6f0');R(x+2,127,12,1,'#f8f6f0');R(x+4,122,5,6,'#c8dcea');R(x+5,123,3,4,'#eef8fc')}}
+    if(o.att!=null){const ax=o.att;btFolk(R,ax,152,{c:'#2a2e52',p:'#2a2e52',skirt:'#2a2e52',tights:'#c8a890',sh:'#1a1a22',hs:'bun',hr:'#3a2416',sk:CTSKIN[2],scarf:'#c83a3a',santa:1,act:o.attAct||'hold',dir:1,eyes:'smile',mouth:o.attTalk?(Math.floor(c*6)%2?'o':'smile'):'smile',f:Math.floor(c*4)});
+      HD.att=[ax,152-48-8];if(o.attBag){R(ax+9,128,7,10,'#e8e4ec');R(ax+9,128,7,1,'#ffffff');R(ax+10,126,5,2,'#c8c4cc')}}
+    if(o.dimA){K.x.globalAlpha=o.dimA;R(0,0,W,H,'#0e1030');K.x.globalAlpha=1;
+      /* the reading lights stay on over the friends */
+      K.x.globalAlpha=o.dimA*.5;RFX.forEach(x=>KK.E(x,122,16,18,'#ffe8a0'));K.x.globalAlpha=1}};
+  /* A: the chime, everyone looks up */
+  const sA=c=>row(c,{belt:c>1,st:k=>({drink:'full',eyes:'open',mouth:c>1.2&&c<2.6&&k%2?'o':'smile',v:c>1.6?(k<2?'r':'l'):undefined})});
+  sfx('*ding!*',' sm',1,2.2,()=>{const[a,b]=rfP(RFVX-60,RFBY,rfZ(2.75));return[a,b+6]});
+  say('That’s us!','',1.8,3.3,hb('maya'));
+  /* B: from behind, looking forward */
+  const bk=snPainter();
+  const BX=k=>360-RFX[k];   /* seen from behind, left and right swap */
+  const sB=c=>{const u=c-TA;RFVY=58;RFTAXI=0;
+    paintPlaneBack(K,{back:1,mid:pt=>{
+      /* the speaker over the row, in the ceiling */
+      const[a,b]=rfP(RFVX,RFCY+1,rfZ(2.6));R(Math.round(a)-5,Math.round(b)-1,11,4,'#7a7298');for(let i=-4;i<=4;i+=2)R(Math.round(a)+i,Math.round(b),1,2,'#3a3650');HD.spk=[Math.round(a),Math.round(b)+3];
+      /* the attendant at the front, by the galley, her hand up to the friends at the end */
+      rfAttendant(pt,4.45,Math.floor(c*4),u>9.6);{const[a,b]=rfP(RFVX+2,150,rfZ(4.45));HD.att2=[Math.round(a),Math.round(b)-34]}}});
+    rfBulbs(R,c,4.7);
+    const cheer=u>8.4,clink=u>9.4&&u<10.2,sip=u>10.4;
+    for(let k=0;k<4;k++){const f=fr(k),x=BX(k);
+      const g=btFolk(R,x,RFSIT-3,{...f.o,sit:1,v:'b',act:cheer?(k%2?'armR':'armL'):'stand',f:Math.floor(c*4)});const[hx,hy]=g.head;HD['b'+f.id]=[hx,hy-4];
+      if(f.id==='theo'||itm(k)==='phones'){}
+      if(itm(k)==='phones'){R(hx-6,hy+9,13,2,'#2a2a34');R(hx-6,hy+7,2,3,'#2a2a34');R(hx+5,hy+7,2,3,'#2a2a34')}
+      if(itm(k)==='pillow'){R(hx-7,hy+8,15,4,'#3aa0a8');R(hx-7,hy+8,15,1,'#6ac8c8')}
+      if(itm(k)==='knit'){for(let i=0;i<6;i++){P(x+8+i,104+i,'#c8a060');P(x+13-i,104+i,'#c8a060')}}
+      if(itm(k)==='book'){R(x-12,111,6,8,'#c83a3a');R(x-11,112,4,6,'#f4ecd8')}}
+    for(let k=0;k<4;k++)rfShell(KK,BX(k),125,c);for(const x of[98,130,162,198,230,262])R(360-x-2,124,5,4,'#4a4660');
+    /* the cups go up, meet over the aisle and between seatmates, then to their mouths */
+    if(cheer)for(let k=0;k<4;k++){const x=BX(k),toward=k%2?-1:1,sx=x+toward*6,mid=k<2?(BX(0)+BX(1))/2:(BX(2)+BX(3))/2,lift=snC((u-8.4)/.4),
+      hy0=sip?108:Math.round(125-25*lift),hx=sip?x+toward*4:clink?Math.round(mid-toward*3):x+toward*7;btArm(R,sx,125,hx,hy0,fr(k).o.c,fr(k).o.sk);rfCupAt(R,drk(k),hx,hy0-1)}};
+  RFCAPT.forEach(([t,a,b])=>say(t,'',a,b,hb('spk')));
+  say('New York, here we come!','',11.1,12.6,hb('bmaya'));say('Cheers to that!','',12.0,13.4,hb('btheo'));
+  sfx('*clink!*',' sm',12.8,13.7,()=>[(BX(0)+BX(1))/2,88]);sfx('*clink!*',' sm',12.9,13.8,()=>[(BX(2)+BX(3))/2,88]);say('Best trip ever.','',13.8,15.2,hb('bjonah'));
+  /* C: back at the row */
+  const sC=c=>{const u=c-TB;
+    const att=u<3.2?180:null,taken=k=>u>.9+(k%2)*.5;
+    const trayU=k=>snC((u-2.6-k*.12)/.7);
+    const using=u>3.4;
+    const st=k=>{const it=itm(k),o={drink:taken(k)?'gone':'empty',item:!using,eyes:'open',mouth:'smile'};
+      if(using){if(it==='book'){o.act='read'}else if(it==='knit'){o.act='knit'}else if(it==='phones'){o.phones=1;o.eyes=Math.floor(c)%3?'shut':'open'}else{o.pillow=1;o.eyes=u>5.4?'shut':'open'}}
+      if(fr(k).id==='priya'&&u>5.2)o.v=k===0||k===3?(k===0?'l':'r'):undefined;
+      return o};
+    row(c,{belt:1,st,tray:trayU,att,attAct:'hold',attBag:1,attTalk:u>.4&&u<1.8,taxi:u>4.2?Math.round((u-4.2)*(u-4.2)*6):null,dimA:snC((u-4.6)/1.2)*.38})};
+  say('Thank you, folks!','',TB+.4,TB+1.8,hb('att'));sfx('*clack*',' sm',TB+2.7,TB+3.5,()=>[146,122]);sfx('*click*',' sm',TB+4.4,TB+5.2,()=>[246,98]);
+  say('Flight attendants, prepare for takeoff.','',TB+5.4,TB+7.3,()=>{const[a,b]=rfP(RFVX-60,RFBY,rfZ(2.75));return[a,b+4]});
+  /* ---- D to F: outside, one long camera move. The ground is laid out in metres: x along the runway, D how far beyond the
+     runway's middle (negative toward us); the camera pulls back and up from Priya's window to the whole airport and the city ---- */
+  const FC=1200,ease=snE,lerp=snL;const KX={...KK,x:K.x};
+  const face=(()=>{const kk=byKit(14,18);btFolk(kk.R,7,46,{...RFF[2].o,bust:1,v:'f',act:'stand',eyes:'open',mouth:'smile'});kk.R(0,0,14,2,'rgba(255,240,200,.3)');return kk.c})();
+  const PX=u=>{if(u<6.5)return-150+4*u;const r=u-6.5;if(u<12.6)return-124+4*r+4.5*r*r;const q=u-12.6;return-124+4*6.1+4.5*37.21+59*q+2*q*q};
+  const PY=u=>u<12.6?0:(u-12.6)*(u-12.6)*10+(u-12.6)*8;
+  const PITCH=u=>u<12?0:u<12.8?.2*ease((u-12)/.8):.2;
+  const cam=u=>{let s,h,hy,off;
+    if(u<5.5){const e=ease(u/5.5);s=Math.exp(lerp(Math.log(34),Math.log(4.2),e));h=lerp(4.15,6,e);hy=lerp(85,82,e);off=lerp(RFPRX,8,e)}
+    else if(u<10){const e=ease((u-5.5)/4.5);s=Math.exp(lerp(Math.log(4.2),Math.log(1.25),e));h=lerp(6,40,e);hy=lerp(82,70,e);off=lerp(8,60,e)}
+    else if(u<12.6){s=1.25;h=40;hy=70;off=60-(u-10)*4}
+    else{const e=ease(snC((u-12.6)/7.4));s=Math.exp(lerp(Math.log(1.25),Math.log(.34),e));h=lerp(40,260,e);hy=lerp(70,118,e);off=lerp(50,-120,e)}
+    return{s,h,hy,x:PX(u)+off}};
+  const STARS=[...Array(70)].map((_,i)=>[Math.floor(byH(i,701)*360),Math.floor(byH(i,702)*120),byH(i,703)]);
+  const sOut=c=>{const u=c-TC,C=cam(u),s=C.s,sl=D=>s/(1+D*s/FC),X=(x,D)=>180+(x-C.x)*sl(D),Y=(y,D)=>C.hy+(C.h-y)*sl(D);
+    /* the sky: deep navy to a violet glow over the city, stars, the moon */
+    {const cy=Y(0,4000);for(let y=0;y<H;y+=2){const v=snC((y-(cy-110))/110),g=snC((y-(cy-40))/40);R(0,y,W,2,rfMix(rfMix('#0a0e24','#1e1c48',v),'#3a2a5a',g*.7))}}
+    for(const[x,y,b]of STARS){const yy=y+(C.hy-85)*.4|0;if(yy<C.hy-10)R(x,yy,1,1,b>.85&&Math.sin(c*3+b*20)>0?'#ffffff':b>.5?'#c8d0f0':'#7a80b0')}
+    {const mx=300,my=Math.round(C.hy-62);KK.E(mx,my,8,8,'#f4eed8');KK.E(mx+2,my-1,6,6,'#fffaec');K.x.globalAlpha=.08;KK.E(mx,my,18,18,'#f4eed8');K.x.globalAlpha=1}
+    /* the city glow and the city */
+    rfCity(K,sl(4000),C.x,Math.round(Y(0,4000)));
+    /* the land between: dark, scattered lights of roads and houses */
+    const gb=Math.round(Y(0,4000));R(0,gb,W,H-gb,'#0c1022');for(let i=0;i<60;i++){const D=400+byH(i,711)*3400,xx=X(-2000+byH(i,712)*6000,D),yy=Y(0,D);if(yy>gb&&yy<H)R(Math.round(xx),Math.round(yy),1,1,byH(i,713)>.5?'#f8c870':'#c8d0f0')}
+    /* the terminal: a long low hall of lit glass, Christmas lights along its roof in swags, a big tree out front, gates with
+       their jet bridges and planes nosed in, floodlights over the apron, the control tower */
+    {const D=320,q=sl(D),bx0=X(-460,D),bx1=X(280,D),by=Y(0,D),bt=Y(19,D);R(Math.round(bx0),Math.round(bt),Math.round(bx1-bx0),Math.round(by-bt)+1,'#262c4a');
+      for(const[y0,y1]of[[16,11],[8,2.5]])for(let x=-456;x<276;x+=12){const a=Math.round(X(x,D)),b=Math.round(X(x+11,D)),t0=Math.round(Y(y0,D)),t1=Math.round(Y(y1,D));const lit=byH(x,751+y0)>.22;
+        R(a,t0,Math.max(1,b-a),Math.max(1,t1-t0),lit?(byH(x,752)>.5?'#f4d898':'#e8c070'):'#3a3e60');if(lit&&q>1.4&&byH(x,753)>.6)R(a+Math.round(3*q),t1-Math.max(1,Math.round(2.2*q)),Math.max(1,Math.round(1.2*q)),Math.max(1,Math.round(2*q)),'#4a3a4a')}
+      if(q>.7)for(let x=-456;x<276;x+=4){const xx=Math.round(X(x,D));if(x%12!==0)R(xx,Math.round(Y(16,D)),1,Math.max(1,Math.round(13.5*q)),'rgba(60,50,40,.35)')}
+      R(Math.round(bx0),Math.round(Y(9.5,D)),Math.round(bx1-bx0),Math.max(1,Math.round(1.4*q)),'#30365a');
+      {const sx=X(-260,D),sy=Y(18,D);R(Math.round(sx),Math.round(sy),Math.max(3,Math.round(22*q)),Math.max(2,Math.round(2.4*q)),'#2a4a9a');if(q>1.6)btText(R,'GATES',Math.round(sx+q),Math.round(sy+.2*q),1,'#ffffff')}
+      R(Math.round(bx0),Math.round(bt)-1,Math.round(bx1-bx0),1,'#3a4068');
+      const step=Math.max(2,Math.round(6*q));for(let xx=Math.round(bx0);xx<bx1;xx+=step){const ph=((xx-bx0)/(14*q+.01))%1,sg=Math.round(Math.sin(ph*Math.PI)*Math.max(1,2*q));R(xx,Math.round(bt)+sg,1,1,RFBUL[((xx/step)|0)%5])}
+      /* the tree outside the doors */
+      {const tx=X(-150,D),ty=by,th=15*q;for(let j=0;j<th;j++){const w=Math.round((th-j)*.32);R(Math.round(tx)-w,Math.round(ty-j),w*2+1,1,j%3?'#1e5a2e':'#2e7a3e');if(j%3===1&&w>1)R(Math.round(tx)-w+((j*3)%(w*2)),Math.round(ty-j),1,1,RFBUL[j%5])}R(Math.round(tx)-1,Math.round(ty-th)-1,3,2,'#f8d040')}
+      /* the control tower */
+      {const tx=X(330,D+40),q2=sl(D+40),base=Y(0,D+40),top=Y(62,D+40);R(Math.round(tx-2*q2),Math.round(top),Math.max(2,Math.round(4*q2)),Math.round(base-top),'#30365a');R(Math.round(tx-6*q2),Math.round(top-6*q2),Math.max(4,Math.round(12*q2)),Math.max(3,Math.round(6*q2)),'#1e2440');R(Math.round(tx-5*q2),Math.round(top-5*q2),Math.max(3,Math.round(10*q2)),Math.max(1,Math.round(3*q2)),'#7ad8a0');
+        const bc=(c*.8)%1<.5?'#4ad070':'#ffffff';R(Math.round(tx),Math.round(top-8*q2),1,1,bc);K.x.globalAlpha=.3;KK.E(tx,top-8*q2,3,3,bc);K.x.globalAlpha=1}
+      /* gates: jet bridges out to planes nosed in toward the terminal (seen nose-on: body, wings, engines, the fin above) */
+      for(const gx of[-380,-250,-20,110,220]){const Dg=270,q3=sl(Dg),xx=X(gx,Dg),yy=Y(0,Dg);
+        R(Math.round(X(gx,D-20)),Math.round(Y(5,D-20)),Math.max(1,Math.round(3*q3)),Math.max(1,Math.round(3*q3)),'#5a6078');
+        const fx=Math.round(xx),fr=Math.max(1,2*q3);KK.E(fx,yy-3.6*q3,fr,fr,'#e8eaf2');R(Math.round(fx-17*q3),Math.round(yy-3*q3),Math.max(2,Math.round(34*q3)),Math.max(1,Math.round(.6*q3)),'#c8ccd8');
+        for(const e of[-6,6])KK.E(fx+e*q3,yy-2*q3,Math.max(.6,.9*q3),Math.max(.6,.9*q3),'#3a4060');R(fx,Math.round(yy-11*q3),1,Math.max(1,Math.round(6*q3)),['#1e2c5a','#c83a3a','#2e7a4a','#e8a020','#5a3a8a'][Math.abs(gx/10|0)%5]);
+        if(q3>1.2)R(fx-1,Math.round(yy-4*q3),3,1,'#1a2034')}
+      /* floodlight masts, their pools on the apron */
+      for(const mx of[-300,-60,190]){const Dm=230,xx=X(mx,Dm),top=Y(28,Dm),bs=Y(0,Dm);R(Math.round(xx),Math.round(top),1,Math.round(bs-top),'#3a3e58');R(Math.round(xx)-1,Math.round(top)-1,3,2,'#ffd890');K.x.globalAlpha=.1;KK.E(xx,bs,30*sl(Dm),6*sl(Dm),'#ffd890');K.x.globalAlpha=1}}
+    /* the apron and the taxiway: blue edge lights, the green centre line */
+    {for(const D of[92,108])for(let x=-1200;x<2400;x+=30){const xx=X(x,D);if(xx<-2||xx>W+2)continue;const yy=Y(0,D);R(Math.round(xx),Math.round(yy),Math.max(1,Math.round(.6*sl(D))),Math.max(1,Math.round(.6*sl(D))),'#4a7aff')}
+      for(let x=-1200;x<2400;x+=15){const xx=X(x,100);if(xx<-2||xx>W+2)continue;R(Math.round(xx),Math.round(Y(0,100)),1,1,'#3ae07a')}}
+    /* the runway: grey asphalt, white edge lights, the centre line, green lights across the threshold at the start, red at the far end */
+    {const xa=-320,xb=2600;rfPoly(R,[[X(xa,25),Y(0,25)],[X(xb,25),Y(0,25)],[X(xb,-25),Y(0,-25)],[X(xa,-25),Y(0,-25)]],'#1e2030');
+      rfPoly(R,[[X(xa,25),Y(0,25)],[X(xb,25),Y(0,25)],[X(xb,24),Y(0,24)],[X(xa,24),Y(0,24)]],'#2a2c40');
+      for(let x=xa;x<xb;x+=24){const a=X(x,0),b=X(x+12,0);if(b<0||a>W)continue;rfPoly(R,[[a,Y(0,.4)],[b,Y(0,.4)],[b,Y(0,-.4)],[a,Y(0,-.4)]],'#8a8c9a')}
+      for(let D=-22;D<=22;D+=4){const a=X(xa+6,D),b=X(xa+36,D);rfPoly(R,[[a,Y(0,D+1.2)],[b,Y(0,D+1.2)],[b,Y(0,D-1.2)],[a,Y(0,D-1.2)]],'#b8bac8')}
+      for(const D of[25,-25])for(let x=xa;x<xb;x+=30){const xx=X(x,D);if(xx<-4||xx>W+4)continue;const yy=Y(.3,D),r=Math.max(1,Math.round(.5*sl(D)));R(Math.round(xx)-(r>>1),Math.round(yy)-(r>>1),r,r,'#fff8e8');if(r>2){K.x.globalAlpha=.25;KK.E(xx,yy,r*1.6,r*.8,'#fff8e8');K.x.globalAlpha=1}}
+      for(let x=xa;x<xb;x+=15){const xx=X(x,0);if(xx<-2||xx>W+2)continue;R(Math.round(xx),Math.round(Y(0,0)),1,1,x>xb-300?(x/15%2?'#ff4a3a':'#fff8e8'):'#fff8e8')}
+      for(let D=-24;D<=24;D+=3){const r=Math.max(1,Math.round(.4*sl(D)));R(Math.round(X(xa,D)),Math.round(Y(0,D)),r,r,'#3aff6a');R(Math.round(X(xb,D)),Math.round(Y(0,D)),r,r,'#ff3a2a')}}
+    /* the plane: its lights on the wet runway, then the plane */
+    {const px=X(PX(u),0),py=Y(PY(u),0);
+      rfJet(KX,px,py,s,{t:c,pitch:PITCH(u),gearUp:snC((u-13.6)/1.2),land:u>6&&u<16.5,face:u<3.4?face:null})}
+    /* the approach lights leading in to the start of the runway, their strobes running in toward it */
+    for(let i=1;i<=12;i++){const x=-320-i*30,xx=X(x,0),yy=Y(1,0);if(xx<-3||xx>W+3)continue;const q=Math.max(1,Math.round(.8*s));R(Math.round(xx)-q,Math.round(yy),q*2+1,1,'#fff4e0');if(Math.floor((c*2.2)%1*12)===12-i){R(Math.round(xx)-1,Math.round(yy)-1,3,3,'#ffffff');K.x.globalAlpha=.35;KK.E(xx,yy,5,3,'#ffffff');K.x.globalAlpha=1}}
+    /* the field toward us: dark grass, snow in patches, a runway sign, the windsock lit */
+    {const ok=D=>1+D*s/FC>.25,gy=Y(0,-25);if(gy<H){R(0,Math.round(gy)+1,W,H,'#0e1a1e');for(let i=0;i<30;i++){const D=-30-byH(i,721)*200;if(1+D*s/FC<.25)continue;const xx=X(-600+byH(i,722)*3000,D),yy=Y(0,D);if(yy>gy&&yy<H&&xx>-20&&xx<W+20){const w=Math.max(1,Math.min(8,4*sl(D)));K.x.globalAlpha=.45;KK.E(xx,yy,w,Math.max(.6,w*.25),'#a8b4d0');K.x.globalAlpha=1}}
+            for(let i=0;i<70;i++){const D=-60-byH(i,761)*420;if(!ok(D))continue;const xx=X(-800+byH(i,762)*3400,D),yy=Y(0,D);if(yy>gy&&yy<H&&xx>-20&&xx<W+20){const w=Math.max(1,Math.min(8,4*sl(D)));K.x.globalAlpha=.5;KK.E(xx,yy,w,Math.max(.6,w*.25),'#a8b4d0');K.x.globalAlpha=1;if(byH(i,763)>.7&&Math.sin(c*4+i)>.6)R(Math.round(xx),Math.round(yy),1,1,'#ffffff')}}
+      if(ok(-200)){const D=-200,yy=Y(0,D),q=sl(D);for(let x=-1400;x<3000;x+=8){const xx=X(x,D);if(xx<-2||xx>W+2)continue;R(Math.round(xx),Math.round(yy-2*q),1,Math.max(1,Math.round(2*q)),'#3a4058')}R(0,Math.round(yy-2*q),W,1,'#4a5070');R(0,Math.round(yy-1*q),W,1,'#3a4058');
+        for(let x=-1400;x<3000;x+=6){const xx=X(x,D);if(xx<-2||xx>W+2)continue;const on=Math.sin(c*2+x*.7)>-.2;R(Math.round(xx),Math.round(yy-2*q)+Math.round(Math.sin(x*.5)*.6),1,1,on?RFBUL[Math.abs(x/6|0)%5]:'#2a2a40')}}
+      if(ok(-300)){const D=-300,yy=Y(0,D),q=sl(D);R(0,Math.round(yy-1.4*q),W,Math.max(2,Math.round(2.8*q)),'#1a1e2a');for(let x=-1400;x<3000;x+=10){const xx=X(x,D);if(xx<-2||xx>W+2)continue;R(Math.round(xx),Math.round(yy),Math.max(1,Math.round(2*q)),1,'#8a8a70')}
+        for(let i=0;i<5;i++){const dir=i%2?1:-1,x=((i*700+c*dir*22*(1+i*.2))%4400+4400)%4400-1400,xx=X(x,D),cw=Math.max(2,Math.round(4*q));if(xx<-8||xx>W+8)continue;R(Math.round(xx),Math.round(yy-1.2*q),cw,Math.max(1,Math.round(1.2*q)),['#c83a3a','#3a5aa8','#e8e8f0','#2a2a34','#e8a020'][i]);
+          R(Math.round(xx)+(dir>0?cw:-1),Math.round(yy-.8*q),1,1,'#fff8d0');R(Math.round(xx)+(dir>0?-1:cw),Math.round(yy-.8*q),1,1,'#ff2a2a');K.x.globalAlpha=.25;KK.E(xx+(dir>0?cw+4:-5),yy-.8*q,4,1.5,'#fff8d0');K.x.globalAlpha=1}}
+      if(ok(-45)){const D=-45,xx=X(260,D),q=sl(D),yy=Y(0,D);if(yy<H+20&&xx>-40&&xx<W+40){R(Math.round(xx),Math.round(yy-3*q),Math.max(2,Math.round(4*q)),Math.max(2,Math.round(2*q)),'#14141c');if(q>2.5)btText(R,'3',Math.round(xx+q),Math.round(yy-2.6*q),1,'#ffffff')}}}}
+    /* the clouds over everything at the end, the plane climbing into them */
+    if(u>13){const a=snC((u-14)/3);for(let i=0;i<16;i++){const D=900+i*180,yy=Y(470+byH(i,731)*60,D),xx=X(-1500+byH(i,732)*4200+(c*6),D),q=sl(D);K.x.globalAlpha=a*.85;KK.E(xx,yy,90*q+18,12*q+5,'#3a3e66');KK.E(xx-10*q,yy-4*q,60*q+12,9*q+4,'#4a4e7a');KK.E(xx+20*q,yy-6*q,40*q+8,6*q+3,'#5a5e8a');K.x.globalAlpha=1}}};
+  /* G: above the clouds under the moon, the plane flies off and away */
+  const SKY2=[...Array(110)].map((_,i)=>[Math.floor(byH(i,741)*360),Math.floor(byH(i,742)*100),byH(i,743)]);
+  const sAbove=c=>{const u=c-TG;for(let y=0;y<H;y+=2){const v=y/H;R(0,y,W,2,shade('#060a20',v*.35))}
+    for(const[x,y,b]of SKY2)R(x,y,1,1,b>.9&&Math.sin(c*2.5+b*30)>0?'#ffffff':b>.6?'#c8d0f0':'#6a70a0');
+    {const mx=96,my=38;K.x.globalAlpha=.06;KK.E(mx,my,40,40,'#f4eed8');KK.E(mx,my,24,24,'#f4eed8');K.x.globalAlpha=1;KK.E(mx,my,13,13,'#e8e2cc');KK.E(mx+2,my-2,11,11,'#fffaec');KK.E(mx-4,my+3,2.4,2,'#e0dac4');KK.E(mx+4,my-5,1.6,1.4,'#e8e2cc')}
+    if(u>2.6&&u<3.4){const k=(u-2.6)/.8;for(let i=0;i<10;i++)R(Math.round(250+k*60-i*2),Math.round(20+k*20-i),1,1,i?'rgba(255,255,255,'+(1-i/10)+')':'#ffffff')}
+    /* the plane rising out of the clouds and away toward the east, smaller and smaller */
+    {const e=snC(u/6.2),s=lerp(1.7,.16,ease(e)),px=lerp(120,262,e),py=lerp(150,62,ease(e));rfJet(KX,px,py,s,{t:c,pitch:lerp(.2,.08,e),gearUp:1})}
+    /* the sea of clouds: rows of puffs, moonlit on top, the city's glow coming up through a gap */
+    K.x.globalAlpha=.35;KK.E(250,150,60,10,'#c8784a');K.x.globalAlpha=1;
+    R(0,104,W,H-104,'#22264a');
+    for(let r=0;r<6;r++){const yy=102+r*12,q=.55+r*.28,n=7+r;for(let i=0;i<n;i++){const span=W+120,xx=((byH(i,771+r)*span+c*(2.5+r*1.6))%span)-60,yy2=yy+Math.round((byH(i,772+r)-.5)*6),sz=(.7+byH(i,773+r)*.7)*q;
+      KK.E(xx,yy2,34*sz,8*sz,shade('#262a52',r*.03));KK.E(xx-6*sz,yy2-4*sz,20*sz,7*sz,shade('#3a3e6e',r*.03));KK.E(xx+10*sz,yy2-3*sz,16*sz,6*sz,shade('#3a3e6e',r*.03));KK.E(xx-10*sz,yy2-7*sz,11*sz,4*sz,'#6a70a8');KK.E(xx-13*sz,yy2-9*sz,6*sz,2*sz,'#9aa0d0');if(r<2)R(Math.round(xx-16*sz),Math.round(yy2-10*sz),Math.max(2,Math.round(7*sz)),1,'#c8ccec')}}};
+  const scenes=[[0,sA],[TA,sB],[TB,sC],[TC,sOut],[TG,sAbove]];
+  return F.film(scenes,DUR,'Next stop: New York City!')};
+/*PLANE-END*/
 /* ---------- Day 11's celebration: the arena and its crowd, "Climbers ready… attention…", 3, 2, 1, the race (every climber the same
    moves, hold for hold), the winner slapping the top pad at 6.13, everyone lowered off, then the podium ---------- */
 const cLine=(R,x0,y0,x1,y1,w,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let s=0;s<=n;s++){const x=x0+(x1-x0)*s/n,y=y0+(y1-y0)*s/n;R(Math.round(x-w/2+.01),Math.round(y-w/2+.01),w,w,c)}};
@@ -14082,7 +14701,7 @@ function celebrate(done){const f=CELEBRATE[S.pz.theme];
 /* ---------- results box ---------- */
 /* Simulated player times until real ones exist: a log-normal hill around a typical (median) time per puzzle,
    from about a quarter of it (fastest) to about 3.5 times it (slowest). */
-const PACE={butcher:300,dogs:600,bayou:330,cats:330,snow:300,brunch:270,climb:420,hail:450,dig:390,quest:600,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:95,tree:220,vet:180,shop:330,space:590},SIG=.5;
+const PACE={plane:300,butcher:300,dogs:600,bayou:330,cats:330,snow:300,brunch:270,climb:420,hail:450,dig:390,quest:600,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:95,tree:220,vet:180,shop:330,space:590},SIG=.5;
 const erf=v=>{const sg=Math.sign(v),a=Math.abs(v),t=1/(1+.3275911*a);return sg*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a))};
 const nice=s=>s<120?Math.round(s/5)*5:Math.round(s/15)*15;
 function simPace(theme){const m=PACE[theme]||180;
@@ -14320,7 +14939,8 @@ const SCHEDULE=[
  {date:'2026-12-17',label:'Day 14',lv:'cats',seed:'cats-0',id:'day-14-catnap',diff:'Medium',size:'5×3',msg:'Fluffing the cat beds…'},
  {date:'2026-12-18',label:'Day 15',lv:'bayou',seed:'bayou-0',id:'day-15-bayou',diff:'Medium',size:'5×3',msg:'Tuning the banjo…'},
  {date:'2026-12-19',label:'Day 16',lv:'dogs',seed:'dogs-0',id:'day-16-dogs',diff:'Extreme',size:'5×4',msg:'Fluffing the Poodle…'},
- {date:'2026-12-20',label:'Day 17',lv:'butcher',seed:'butcher-0',id:'day-17-butcher',diff:'Medium',size:'4×3',msg:'Sharpening the cleavers…'}];
+ {date:'2026-12-20',label:'Day 17',lv:'butcher',seed:'butcher-0',id:'day-17-butcher',diff:'Medium',size:'4×3',msg:'Sharpening the cleavers…'},
+ {date:'2026-12-21',label:'Day 18',lv:'plane',seed:'plane-0',id:'day-18-redeye',diff:'Medium',size:'4×3',msg:'Stowing the tray tables…'}];
 /* today's date in US Central time, as YYYY-MM-DD (handles daylight saving) */
 const ctDate=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
 /* DAYS = the puzzles released so far; the last one is today's, the rest are in the Archive */
@@ -14341,7 +14961,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDa
   check();setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
 /* a day's number for its permanent link: Day 1 is logixels.io/?day=1 */
 const dayNum=id=>(SCHEDULE.find(d=>d.id===id)||{label:''}).label.replace(/\D/g,'');
-const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):d.lv==='theater'?theaterPuzzle(d):d.lv==='joust'?joustPuzzle(d):d.lv==='fridge'?fridgePuzzle(d):d.lv==='quest'?questPuzzle(d):d.lv==='dig'?digPuzzle(d):d.lv==='hail'?hailPuzzle(d):d.lv==='climb'?climbPuzzle(d):d.lv==='brunch'?brunchPuzzle(d):d.lv==='snow'?snowPuzzle(d):d.lv==='cats'?catsPuzzle(d):d.lv==='bayou'?bayouPuzzle(d):d.lv==='dogs'?dogsPuzzle(d):d.lv==='butcher'?butcherPuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;for(let p=pz;p.next;p=p.next){p.next.level=pz.level;p.next.prev=p}return pz};  /* difficulty and size, shown like the practice levels */
+const dayPuzzle=d=>{const pz=d.lv==='coaster'?coasterPuzzle(d):d.lv==='theater'?theaterPuzzle(d):d.lv==='joust'?joustPuzzle(d):d.lv==='fridge'?fridgePuzzle(d):d.lv==='quest'?questPuzzle(d):d.lv==='dig'?digPuzzle(d):d.lv==='hail'?hailPuzzle(d):d.lv==='climb'?climbPuzzle(d):d.lv==='brunch'?brunchPuzzle(d):d.lv==='snow'?snowPuzzle(d):d.lv==='cats'?catsPuzzle(d):d.lv==='bayou'?bayouPuzzle(d):d.lv==='dogs'?dogsPuzzle(d):d.lv==='butcher'?butcherPuzzle(d):d.lv==='plane'?planePuzzle(d):gridPuzzle(d.lv,d.seed,d.id,d.label);pz.level=d.diff+' · '+d.size;for(let p=pz;p.next;p=p.next){p.next.level=pz.level;p.next.prev=p}return pz};  /* difficulty and size, shown like the practice levels */
 /* every new daily starts timed: the first time a player opens a new day's puzzle, cozy mode switches off
    (unless they've already begun or finished that day in cozy). They can switch it back on any time before starting. */
 let cozyNews=false;
@@ -15840,7 +16460,7 @@ document.addEventListener('visibilitychange',()=>{if(!open)return;if(document.hi
 addEventListener('resize',()=>{if(open){T.bg=null;townSize();ZEN.size()}});
 tab.querySelector('img').src=sc('tabicon',()=>G(9,9,0,(R,P)=>{R(1,3,6,5,'#fffaf0');R(2,8,4,1,'#d8ccb8');R(7,4,2,1,'#fffaf0');R(8,5,1,2,'#fffaf0');R(2,4,4,1,'#c98b4f');P(3,1,'#cdd6de');P(4,0,'#cdd6de');P(5,1,'#cdd6de')})).toDataURL();
 }
-window.PixelLogic={gridPuzzle,gridGen,THEMES,LEVELS,PRACTICE,coasterPuzzle,theaterPuzzle,joustPuzzle,fridgePuzzle,digPuzzle,hailPuzzle,brunchPuzzle,snowPuzzle,catsPuzzle,bayouPuzzle,dogsPuzzle,butcherPuzzle,climbPuzzle,SCHEDULE};
+window.PixelLogic={gridPuzzle,gridGen,THEMES,LEVELS,PRACTICE,coasterPuzzle,theaterPuzzle,joustPuzzle,fridgePuzzle,digPuzzle,hailPuzzle,brunchPuzzle,snowPuzzle,catsPuzzle,bayouPuzzle,dogsPuzzle,butcherPuzzle,planePuzzle,climbPuzzle,SCHEDULE};
 }
 </script>
 </body>
