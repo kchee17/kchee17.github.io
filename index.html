@@ -995,8 +995,8 @@ button{font:inherit;color:inherit}
 .hill .me img{width:9cqw;image-rendering:pixelated;margin-bottom:-.6cqw;animation:bob .45s steps(2) infinite alternate}
 .hillaxis{position:relative;height:20px;margin:4px 3px 0;font:600 13px "Logixels C","Pixelify Sans",sans-serif;color:#5b4a40}
 .hillaxis span{position:absolute;top:0;white-space:nowrap}
-.hillaxis .avg{transform:translateX(-50%);color:#c4553f}
-.hillaxis.two{height:38px}.hillaxis.two .avg{top:18px}  /* no room between the end labels: the average drops to its own line, still under its flag */
+.hillaxis .avg,.hillaxis .qt{transform:translateX(-50%)}.hillaxis .avg{color:#c4553f}.hillaxis .qt{color:#8a786a}
+.hillaxis.two{height:38px}.hillaxis.two .avg{top:18px}  /* no room between the labels either side: the average drops to its own line, still under its flag */
 .hillnote{margin:2px 0 0;font-size:12px;color:#8a7466}
 .rows{margin:14px 0 0;padding:0;text-align:left}
 .rows div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 2px;border-bottom:2px dashed #e6d2ab}
@@ -1474,7 +1474,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   <div class="chips" id="winChips"></div>
   <div class="final" id="winFinal"><small>FINAL TIME</small><b id="sTotal">0:00</b><span id="sRank"></span></div>
   <div class="hill" id="winHill"><canvas id="hill" width="160" height="64" aria-hidden="true"></canvas><div class="me" id="hillMe"><b>YOU</b><img id="hillBun" alt=""></div></div>
-  <div class="hillaxis" id="winAxis"><span id="axLo" style="left:0"></span><span class="avg" id="axAvg"></span><span id="axHi" style="right:0"></span></div>
+  <div class="hillaxis" id="winAxis"><span id="axLo" style="left:0"></span><span class="qt" id="axQ1"></span><span class="qt" id="axQ3"></span><span class="avg" id="axAvg"></span><span id="axHi" style="right:0"></span></div>
   <p class="hillnote" id="winNote">Other players' times are simulated for now.</p>
   <dl class="rows">
     <div class="timed"><dt>Solve time</dt><dd id="sRaw">0:00</dd></div>
@@ -14870,13 +14870,12 @@ function celebrate(done){const f=CELEBRATE[S.pz.theme];
   setTimeout(()=>runFx(f,done),350)}
 
 /* ---------- results box ---------- */
-/* Simulated player times until real ones exist: a log-normal hill around a typical (median) time per puzzle,
-   from about a quarter of it (fastest) to about 3.5 times it (slowest). */
+/* Simulated player times until real ones exist: log-normal around a typical (median) time per puzzle. */
 const PACE={plane:300,butcher:300,dogs:600,bayou:330,cats:330,snow:300,brunch:270,climb:420,hail:450,dig:390,quest:600,fridge:330,joust:540,theater:270,sleep:180,coaster:240,lab:180,potion:95,tree:220,vet:180,shop:330,space:590},SIG=.5;
 const erf=v=>{const sg=Math.sign(v),a=Math.abs(v),t=1/(1+.3275911*a);return sg*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a))};
 const nice=s=>s<120?Math.round(s/5)*5:Math.round(s/15)*15;
 function simPace(theme){const m=PACE[theme]||180;
-  return{med:m,lo:nice(m*.25),hi:nice(m*3.5),pdf:t=>Math.exp(-(Math.log(t/m)**2)/(2*SIG*SIG))/(t*SIG*Math.sqrt(2*Math.PI)),cdf:t=>.5*(1+erf(Math.log(t/m)/(SIG*Math.SQRT2))),n:0}}
+  return{med:m,lo:nice(m*Math.exp(-2*SIG)),q1:nice(m*Math.exp(-.6745*SIG)),q3:nice(m*Math.exp(.6745*SIG)),hi:nice(m*Math.exp(2*SIG)),cdf:t=>.5*(1+erf(Math.log(t/m)/(SIG*Math.SQRT2))),n:0}}
 
 /* ---------- real player times ----------
    When a timed daily puzzle is solved on its day, its total time (rounded to 5 seconds) is added to a shared tally for
@@ -14919,20 +14918,18 @@ function mySent(id){if(id.startsWith('practice-')){const q=(store.get('pixellogi
 function paceRaw(theme,id){const sim=simPace(theme),T=id&&TALLY[id];if(!T||!T.n)return sim;
   const b={...T.b},sent=mySent(id);if(sent){const k=+sent.slice(1);if(b[k]>0)b[k]--}  /* compare against everyone else */
   const keys=Object.keys(b).map(Number).filter(k=>b[k]>0).sort((x,y)=>x-y),n=keys.reduce((t,k)=>t+b[k],0);if(!n)return sim;
-  const real=n>=REAL_MIN,w=real?1:n/(n+PRIOR),bw=Math.max(6,sim.med*.12);
+  const real=n>=REAL_MIN,w=real?1:n/(n+PRIOR);
   const ecdf=t=>{let c=0;for(const k of keys){if(k+2.5<=t)c+=b[k];else if(k-2.5<t)c+=b[k]*(t-(k-2.5))/5;else break}return c/n};
-  const epdf=t=>{let p=0;for(const k of keys){const z=(t-k)/bw;if(z>-4&&z<4)p+=b[k]*Math.exp(-z*z/2)}return p/(n*bw*Math.sqrt(2*Math.PI))};
-  const cdf=t=>(1-w)*sim.cdf(t)+w*ecdf(t),pdf=t=>(1-w)*sim.pdf(t)+w*epdf(t);
+  const cdf=t=>(1-w)*sim.cdf(t)+w*ecdf(t);
   const q=p=>{let a=1,z=36000;for(let i=0;i<40;i++){const m=(a+z)/2;if(cdf(m)<p)a=m;else z=m}return(a+z)/2};
-  const lo=nice(Math.max(5,q(.02))),hi=Math.max(lo+30,nice(q(.98)));
-  return{med:Math.round(q(.5)),lo,hi,pdf,cdf,n,real}}
-/* the chart's time axis runs from 1:00 to the top of the puzzle's difficulty range (Easy 3, Medium 5, Hard 8, Extreme 12 minutes);
-   its right end moves out only when a recorded time, yours included, runs past it (a 15-minute Medium stretches it to 15:00) */
-const DIFF_RANGE={Easy:[60,180],Medium:[180,300],Hard:[300,480],Extreme:[480,720]};
-const diffOf=id=>{if(!id)return null;if(id.startsWith('practice-'))return(LEVELS[id.slice(9)]||{}).label;const d=SCHEDULE.find(x=>x.id===id);return d&&d.diff};
-function paceOf(theme,id,you){const pc=paceRaw(theme,id),R=DIFF_RANGE[diffOf(id)];if(!R)return pc;
-  const T=id&&TALLY[id],top=Math.max(+you||0,...(T&&T.b?Object.keys(T.b).filter(k=>T.b[k]>0).map(Number):[]));
-  return{...pc,lo:60,hi:top>R[1]?Math.ceil(top/30)*30:R[1]}}   /* every chart starts at 1:00; only the right end depends on the level */
+  const r5=t=>Math.round(t/5)*5,med=Math.round(q(.5)),q1=Math.min(med,r5(q(.25))),q3=Math.max(med,r5(q(.75)));
+  return{med,lo:Math.min(q1,Math.max(5,r5(q(.023)))),q1,q3,hi:Math.max(q3,nice(q(.977))),cdf,n,real}}
+/* the chart's axis goes by share of players, not by minutes: a time sits where its percentile falls on a bell curve, so the average
+   (the median) is always in the middle, the quartiles are the same distance either side of it, and a few very long times can't
+   squash everyone else into a corner. It runs HILL_Z standard deviations each way (about the 2nd to the 98th percentile) */
+const HILL_Z=2,HILL_Q=.6745/(2*HILL_Z);   /* HILL_Q: how far each quartile sits from the middle */
+const zOf=p=>{let a=-6,z=6;for(let i=0;i<40;i++){const m=(a+z)/2;if(.5*(1+erf(m/Math.SQRT2))<p)a=m;else z=m}return(a+z)/2};
+const hillAt=(pc,t)=>Math.max(0,Math.min(1,.5+zOf(pc.cdf(t))/(2*HILL_Z)));
 /* a new tally arrived: if its results box is open, redraw the comparison (the badge you earned stays as it was) */
 function onTally(id){if(S&&S.pz.id===id&&S.solved&&$('winModal').classList.contains('open'))paintRank(result())}
 function bunnySpr(){return spr('bunny',()=>{const g=grid(13,11),w='#fffaf0',p='#ff9ab0',sd='#e6dccb';
@@ -14956,22 +14953,21 @@ const TIER={
  flawless:{title:'Flawless Solve!',sub:'No hints and no wrong tries.',icon:'gem'},
  solved:{title:'Puzzle Solved!',sub:'Everything is in its place.',icon:'trophy'},
  cozy:{title:'Cozy Solve!',sub:'Everything is in its place. No clock, no rush.',icon:'trophy'}};
-function result(){const tot=total(),pc=paceOf(S.pz.theme,S.pz.id,tot),faster=Math.round(Math.min(99,Math.max(1,(1-pc.cdf(tot))*100))),
+function result(){const tot=total(),pc=paceRaw(S.pz.theme,S.pz.id),faster=Math.round(Math.min(99,Math.max(1,(1-pc.cdf(tot))*100))),
   flawless=!S.mistakes&&!used('mini')&&!used('mega');
   return{pc,tot,faster,flawless,est:!pc.real,tier:S.cozy?'cozy':faster>=90?'lightning':faster>=75?'speedy':flawless?'flawless':'solved'}}
-/* the hill is the player-time curve drawn as pixel grass; the bunny sits where your time falls */
+/* the hill is a bell curve drawn as pixel grass, the average's flag on top; the bunny sits where your time falls among the players */
 function drawHill(cv,pc){const W=160,H=64,B=56,x=cv.getContext('2d'),R=(a,b,c,d,f)=>{x.fillStyle=f;x.fillRect(a,b,c,d)},r=rngFrom('hill');
   ['#a9dcf5','#b6e2f7','#c4e8f9','#d2eefb'].forEach((c,i)=>R(0,i*14,W,14,c));
   R(141,6,8,8,'#ffe58a');R(140,7,10,6,'#ffe58a');R(143,5,4,10,'#ffe58a');R(143,8,3,3,'#fff6c9');
   const cloud=(a,b,l)=>{R(a,b,l,3,'#fff');R(a+3,b-2,l-6,2,'#fff');R(a+1,b+3,l-2,1,'#dcedf8')};cloud(14,12,16);cloud(92,18,12);
-  const tx=i=>pc.lo+(pc.hi-pc.lo)*i/(W-1),ps=[];for(let i=0;i<W;i++)ps.push(pc.pdf(tx(i)));const pm=Math.max(...ps);
-  const top=ps.map(p=>B-3-Math.round(p/pm*30));
+  const top=[];for(let i=0;i<W;i++){const z=(i/(W-1)-.5)*2*HILL_Z;top.push(B-3-Math.round(Math.exp(-z*z/2)*30))}
   for(let i=0;i<W;i++){const t=top[i];R(i,t,1,B-t,'#7cc05a');for(let y=t+3;y<B;y++)if((i+y*3)%7===0)R(i,y,1,1,'#6db04d')}
   for(let i=0;i<W;i++){const t=top[i],l=i?top[i-1]:t,n=i<W-1?top[i+1]:t,dn=Math.max(l,n,t+1);R(i,t,1,Math.max(1,dn-t),'#3c7a37');R(i,dn,1,1,'#a6d47f')}
   for(let k=0;k<46;k++){const i=ri(r,W),y=top[i]+4+ri(r,Math.max(1,B-top[i]-5));if(y<B)R(i,y,1,1,['#ff8fa3','#fff6c9','#ffffff','#f2c14e'][k%4])}
   R(0,B,W,H-B,'#9a6634');R(0,B,W,1,'#7a4b2a');for(let k=0;k<40;k++)R(ri(r,W),B+2+ri(r,H-B-3),1,1,'#b07a45');
-  const at=t=>Math.max(0,Math.min(1,(t-pc.lo)/(pc.hi-pc.lo))),col=f=>Math.round(f*(W-1));
-  const mi=col(at(pc.med)),mt=top[mi];R(mi,mt-9,1,9,'#7a4b2a');R(mi+1,mt-9,5,3,'#d9473b');R(mi+1,mt-6,3,1,'#d9473b');
+  const at=t=>t===pc.med?.5:hillAt(pc,t),col=f=>Math.round(f*(W-1));
+  const mi=col(.5),mt=top[mi];R(mi,mt-9,1,9,'#7a4b2a');R(mi+1,mt-9,5,3,'#d9473b');R(mi+1,mt-6,3,1,'#d9473b');
   return{at,y:f=>top[col(f)]/H}}
 function showWin(already){const pz=S.pz,res=result(),T=TIER[res.tier],pc=res.pc,pen=curWrongPen()+hintPen();$('winCard').classList.toggle('cozywin',!!S.cozy);
   $('winCard').dataset.tier=res.tier;$('winIcon').src=winIcon(T.icon);$('winTitle').textContent=T.title;
@@ -14989,17 +14985,17 @@ function paintRank(res){const pc=res.pc,n=pc.n||0;
   $('sRank').textContent=rankText(res);$('sRank').classList.toggle('est',res.est);$('sAvg').textContent=fmt(pc.med);$('sAvgL').textContent=res.est?'Average time (estimated)':'Average player time';
   const h=drawHill($('hill'),pc),f=h.at(res.tot),fc=Math.max(.07,Math.min(.93,f));
   $('hillBun').src=bunnySpr();$('hillMe').style.left=fc*100+'%';$('hillMe').style.top=h.y(fc)*100+'%';
-  $('axLo').textContent=fmt(pc.lo);$('axHi').textContent=fmt(pc.hi);
+  $('axLo').textContent=fmt(pc.lo);$('axHi').textContent=fmt(pc.hi);[['axQ1',pc.q1,-1],['axQ3',pc.q3,1]].forEach(([i,t,s])=>{$(i).textContent=fmt(t);$(i).style.left=(50+s*HILL_Q*100)+'%'});
   $('axAvg').textContent=`${res.est?'Est. avg':'Avg'} ${fmt(pc.med)}`;$('axAvg').dataset.f=h.at(pc.med);placeAvg();requestAnimationFrame(placeAvg);
   $('winNote').textContent=!DB_ON?"Estimated: other players' times are simulated for now."
     :!TALLY[S.pz.id]?"Estimated: couldn't reach other players' times just now, so this uses a model of typical times."
     :!n?`Estimated: you're one of the first to finish! This uses a model of typical times until ${REAL_MIN} players have finished.`
     :!pc.real?`Estimated: only ${n} other player${n>1?'s have':' has'} finished so far, so this blends their times with a model. Real comparisons start at ${REAL_MIN} players.`
     :`Real data: based on ${n.toLocaleString()} other players' times for this puzzle.`}
-/* the average's label sits under its flag on the hill; if it would touch the fastest or slowest time at the ends, it drops
+/* the average's label sits under its flag on the hill; if it would touch the quartiles' times either side, it drops
    to a line of its own below them (kept inside the box) */
 function placeAvg(){const ax=$('winAxis'),a=$('axAvg'),W=ax.clientWidth;if(!W||a.dataset.f==null)return;
-  const w=a.offsetWidth,x=+a.dataset.f*W,gap=8,fits=x-w/2>=$('axLo').offsetWidth+gap&&x+w/2<=W-$('axHi').offsetWidth-gap;
+  const w=a.offsetWidth,x=+a.dataset.f*W,gap=8,fits=HILL_Q*W>=(w+Math.max($('axQ1').offsetWidth,$('axQ3').offsetWidth))/2+gap;
   ax.classList.toggle('two',!fits);a.style.left=(fits?x:Math.max(w/2,Math.min(W-w/2,x)))+'px'}
 addEventListener('resize',placeAvg);if(document.fonts)document.fonts.ready.then(placeAvg);
 /* the comparison line, worded so an estimate never passes for real data */
@@ -15042,9 +15038,8 @@ async function resultCard(){
     const f=Math.max(.07,Math.min(.93,h.at(res.tot))),bx=hx+f*160*k,by=hy+h.y(f)*64*k;
     await pic(bunnySpr(),bx,by-62,62);txt('YOU',bx+2,by-74,'20px '+P,INK);txt('YOU',bx,by-76,'20px '+P,'#fffaf0');
     txt(fmt(res.pc.lo),hx,hy+64*k+38,'600 26px '+F,'#6b5a48','left');txt(fmt(res.pc.hi),hx+160*k,hy+64*k+38,'600 26px '+F,'#6b5a48','right');
-    {const aw=(x.font='700 26px '+F,x.measureText('Avg '+fmt(res.pc.med)).width),ax=hx+h.at(res.pc.med)*160*k;x.font='600 26px '+F;
-     const lw=x.measureText(fmt(res.pc.lo)).width,hw=x.measureText(fmt(res.pc.hi)).width,fits=ax-aw/2>=hx+lw+12&&ax+aw/2<=hx+160*k-hw-12;
-     txt('Avg '+fmt(res.pc.med),fits?ax:Math.max(hx+lw+12+aw/2,Math.min(hx+160*k-hw-12-aw/2,ax)),hy+64*k+38,'700 26px '+F,INK)}  /* nudged clear of the end labels */
+    for(const[t,s]of[[res.pc.q1,-1],[res.pc.q3,1]])txt(fmt(t),hx+(.5+s*HILL_Q)*160*k,hy+64*k+38,'600 26px '+F,'#8a786a');
+    txt('Avg '+fmt(res.pc.med),hx+80*k,hy+64*k+38,'700 26px '+F,INK);
     const hints=used('mini')+used('mega');
     [['Solve time',fmt(S.raw)],['Penalties',pen?'+'+fmt(pen):'none'],['Hints',hints?String(hints):'none'],['Wrong tries',String(S.mistakes)]].forEach(([l,v],i)=>cell(i,4,1090,96,l,v))}
   else{
