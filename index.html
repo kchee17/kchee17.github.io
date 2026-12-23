@@ -15014,7 +15014,7 @@ CELEBRATE.sushi=({layer,actor})=>{const F=snFilm(layer,actor),{K,say,sfx}=F,R=K.
     /* two cuts, clean across and straight down */const cut=(v,h)=>{if(v<=0||v>=1)return;const l=snC(v/.45),w=v<.45?5:5*(1-v)/.55;if(h)R(0,85-w/2,360*l,w,'#ffffff');else R(180-w/2,0,w,170*l,'#ffffff')};cut((c-TX)/.38,1);cut((c-TX-.26)/.38,0);if(c>TX+.38)R(0,84,360,1,'#ffffff');if(c>TX+.64)R(179,0,1,170,'#ffffff')};
   say('Four orders? I’ve got eight arms, so no problem.','',2.45,TI-.05,()=>[180,20]);
   sfx('*swish!*',' sm',3.75,4.35,()=>[74,58]);sfx('*shing!*',' sm',4.2,4.8,()=>[290,48]);sfx('*chop chop chop!*',' sm',3.9,TI,c=>[84,112+S1(c*40)]);
-  sfx('*shhhing!*',' sm',TI,TI+.5,()=>[60,72]);say('Got this.','',TI+.75,TH-.05,()=>[34,20]);sfx('*BOOM!*',' sm tkboom',TH,TH+.7,c=>[300,34-(c-TH)*14]);
+  sfx('*shhhing!*',' sm',TI,TI+.5,()=>[60,72]);say('I got this.','',TI+.75,TH-.05,()=>[42,20]);sfx('*BOOM!*',' sm tkboom',TH,TH+.7,c=>[300,34-(c-TH)*14]);
   sfx('*slash!*',' sm',TX+.02,TX+.5,()=>[60,76]);sfx('*SLASH!*',' sm',TX+.3,TB+.15,()=>[214,30]);
   /* ---- B: the four windows ---- */
   for(let i=0;i<4;i++)tkTable(i);   /* drawn before the film starts, so the windows slide in without a hitch */
