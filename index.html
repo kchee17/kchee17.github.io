@@ -16005,7 +16005,7 @@ const XM_CLUES=[
   {t:'The <b>fruitcake</b> house is <b>directly across the street</b> from the house that’s getting the <b>telescope</b>.',f:s=>Math.abs(xmN(s,'cake')-xmG(s,'scope'))===3},
   {t:'<b>Mateo</b> has been wishing for a <b>teddy bear</b> all year.',f:s=>xmG(s,'teddy')===5},
   {t:'Whoever is getting the <b>train set</b> baked <b>gingerbread</b> for Santa.',f:s=>xmG(s,'train')===xmN(s,'ginger')},
-  {t:'Santa visits <b>Mia</b>, <b>later</b> drops off the <b>bicycle</b>, and <b>later still</b> gets to the <b>fruitcake</b>.',f:s=>xmSt(s,0)<xmSt(s,xmG(s,'bike'))&&xmSt(s,xmG(s,'bike'))<xmSt(s,xmN(s,'cake'))},
+  {t:'Santa visits these three houses <b>in order</b>: <b>Mia’s</b>, the one getting the <b>bicycle</b>, then the one with the <b>fruitcake</b>.',f:s=>xmSt(s,0)<xmSt(s,xmG(s,'bike'))&&xmSt(s,xmG(s,'bike'))<xmSt(s,xmN(s,'cake'))},
   {t:'There’s <b>hot cocoa</b> steaming at a house on the <b>near side</b> of the street (the bottom row).',f:s=>xmN(s,'cocoa')>2},
   {t:'<b>Owen</b> left out <b>milk and cookies</b>.',f:s=>xmN(s,'milk')===3},
   {t:'The kid who asked for a <b>guitar</b> made Santa a mug of <b>hot cocoa</b>.',f:s=>xmG(s,'guitar')===xmN(s,'cocoa')},
