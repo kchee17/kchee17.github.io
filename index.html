@@ -792,11 +792,11 @@ button{font:inherit;color:inherit}
 .veg .line{inset:0;display:block}
 .veg .slot{position:absolute;inset:0;display:block;padding:0;border-radius:0;pointer-events:none;background:none}
 .veg .slot::before{content:"";position:absolute;inset:0;pointer-events:auto;transition:background .1s}
-.veg .slot:nth-of-type(1)::before{clip-path:inset(36% 75% 0 0)}.veg .slot:nth-of-type(2)::before{clip-path:inset(36% 50% 0 25%)}.veg .slot:nth-of-type(3)::before{clip-path:inset(36% 25% 0 50%)}.veg .slot:nth-of-type(4)::before{clip-path:inset(36% 0 0 75%)}
+.veg .slot:nth-of-type(1)::before{clip-path:inset(32% 75% 0 0)}.veg .slot:nth-of-type(2)::before{clip-path:inset(32% 50% 0 25%)}.veg .slot:nth-of-type(3)::before{clip-path:inset(32% 25% 0 50%)}.veg .slot:nth-of-type(4)::before{clip-path:inset(32% 0 0 75%)}
 .veg .slot.hover{background:none}
 .veg .slot.hover::before{background:rgba(255,246,205,.26)}
 .veg .zone{position:absolute;pointer-events:auto;min-width:0;min-height:0;padding:0;z-index:3;border-radius:.6cqw;justify-content:center}
-.veg .zone.vgv{z-index:5}
+.veg .zone.vgv{z-index:5}.veg .zone.vgh{z-index:4}
 .veg .zone img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
 .veg .zone img.vggrow{transform-origin:50% 100%;animation:vggrow .7s cubic-bezier(.3,.7,.3,1) both}
 @keyframes vggrow{0%{transform:scale(var(--vf,.5))}45%{transform:scale(1.13,1.09)}65%{transform:scale(.95,1.03)}82%{transform:scale(1.03,.98)}100%{transform:none}}
@@ -805,6 +805,7 @@ button{font:inherit;color:inherit}
 .veg .zone:not(.full){background:rgba(255,250,235,.86);border-color:rgba(74,40,32,.85)}
 .veg .zone:not(.full) .q{color:#4a2820;font-size:max(6px,.95cqw)}
 .veg .zone.full{border:0;background:none}
+@media (max-width:760px){.token[data-kind="vgh"] span{white-space:normal;overflow:visible;font-size:10px;line-height:1;letter-spacing:-.03em;text-align:center}}  /* on a phone, the headwear's names go on two lines */
 /* VEG-CSS-END */
 .token[data-kind="dghd"] img{height:44px}
 .token[data-kind="dgtr"] img{height:28px;max-width:44px}
@@ -2545,7 +2546,7 @@ function inner(kind,it,k){
   if(kind==='route'||kind==='mph')return`<span class="ptag">${it.name}</span>`;
   if(kind==='bfr'||kind==='bdish'||kind==='bdrink')return bInner(kind,it,k);  /* Day 12: drawn to sit at the table */
   if(kind==='sboard'||kind==='shelm'||kind==='sfr'||kind==='sfr2'||kind==='strick')return snInner(kind,it,k);  /* Day 13: drawn into the bench, the chair, the park */
-  if(kind==='vgv'||kind==='vgw')return vgInner(kind,it,k);  /* Day 20 */
+  if(kind==='vgh'||kind==='vgv'||kind==='vgw')return vgInner(kind,it,k);  /* Day 20 */
   if(kind==='tka'||kind==='tkd'||kind==='tkt')return tkInner(kind,it);  /* Day 19 */
   if(kind==='rff'||kind==='rfi'||kind==='rfd')return rfInner(kind,it,k);  /* Day 18: the friend in the seat (drawn under the tray tables), the rest on the tray */
   if(kind==='mtm'||kind==='mtc'||kind==='mtp')return btInner(kind,it,k);  /* Day 17: on the counter, on a pin, or by the shopper */
@@ -15130,10 +15131,10 @@ CELEBRATE.sushi=({layer,actor})=>{const F=snFilm(layer,actor),{K,say,sfx}=F,R=K.
    Every vegetable is drawn as big as it would really be at its weight, next to the farmer who grew it: a vegetable is about as heavy
    as water, so twice the weight is only a quarter wider (the cube root). Set a weight and the vegetable on that scale grows to it. */
 const VGF=[
- {id:'luke',name:'Farmer Luke',sn:'LUKE',aria:'Farmer Luke: a straw hat and denim overalls over a red plaid shirt'},
- {id:'rosie',name:'Farmer Rosie',sn:'ROSIE',aria:'Farmer Rosie: red curls under a yellow headscarf, in a green dress and an apron'},
- {id:'hank',name:'Farmer Hank',sn:'HANK',aria:'Farmer Hank: a big grey beard, a brown hat and a mustard sweater'},
- {id:'mabel',name:'Farmer Mabel',sn:'MABEL',aria:'Farmer Mabel: long dark braids, a sun hat with a sunflower, and purple overalls'}];
+ {id:'luke',name:'Farmer Luke',sn:'LUKE',aria:'Farmer Luke: denim overalls over a red plaid shirt'},
+ {id:'rosie',name:'Farmer Rosie',sn:'ROSIE',aria:'Farmer Rosie: red curls, in a green dress and an apron'},
+ {id:'hank',name:'Farmer Hank',sn:'HANK',aria:'Farmer Hank: a big grey beard and a mustard sweater'},
+ {id:'mabel',name:'Farmer Mabel',sn:'MABEL',aria:'Farmer Mabel: long dark braids and purple overalls'}];
 const VGV=[
  {id:'carrot',name:'Carrot',aria:'The Carrot: fat and orange, with feathery green tops'},
  {id:'potato',name:'Potato',aria:'The Potato: brown and lumpy, with little eyes'},
@@ -15141,8 +15142,8 @@ const VGV=[
  {id:'cabbage',name:'Cabbage',aria:'The Cabbage: round and green, in big crinkly leaves'}];
 const VGW=[50,100,150,200].map(n=>({id:'w'+n,n,name:n+' lbs',aria:n+' pounds'}));
 const VGSLOT=VGF.map(f=>f.name);
-/* the answer, farmer by farmer: [vegetable, weight] */
-const VG_SOL=[[2,0],[3,3],[1,2],[0,1]].map(([vgv,vgw])=>({vgv,vgw}));
+/* the answer, farmer by farmer: [vegetable, weight, what's on their head] */
+const VG_SOL=[[2,0,2],[3,3,0],[1,2,3],[0,1,1]].map(([vgv,vgw,vgh])=>({vgv,vgw,vgh}));
 const VGOL='#2e1a1c';
 const vgS=lb=>Math.cbrt(lb/200);
 /* a leaf with a rib: from its foot u,v, leaning to a (radians, 0 up), l long, w wide */
@@ -15231,7 +15232,9 @@ function vgP(k0,o={}){const k=o.kid?k0.at(0,0,.74):o.big?k0.at(0,0,1.06):k0,E=k.
       if(o.hs==='long')for(const g of[-1,1])p([[g*9.4,HY-3],[g*6.8,HY-2],[g*7.2,HY+13],[g*10,HY+12]],g<0?hr:hd);
       if(o.hs==='braids')for(const g of[-1,1]){for(let j=0;j<5;j++)E(g*(8.8+(j%2)*.4),HY+3+j*3,2.3,2,j%2?hd:hr);r(g*8.8-1.4,HY+16.6,2.8,1.6,'#e85a7a');E(g*8.8,HY+19,1.6,1.6,hr)}}
     else if(o.hr){for(const g of[-1,1])E(g*7.8,HY-.6,1.8,2.8,hr)}}
-  /* hats */
+  vgHat(k,HY,o,back)}
+/* what's on their head. HY is the middle of the head */
+function vgHat(k,HY,o,back){const E=k.e,r=k.r,L=k.l,p=k.p;
   const h=o.hat,hc=o.hc||'#e8c468',hcd=shade(hc,-.22),hcl=shade(hc,.28);
   if(h==='straw'||h==='sun'){const W=h==='sun'?14.6:13.2;E(0,HY-5.4,W,3.2,hcd);E(0,HY-6,W-.6,2.7,hc);for(let j=0;j<9;j++)L(-W+3+j*(2*W-6)/8,HY-6.8,-W+2+j*(2*W-4)/8,HY-4.6,hcd,.5);p([[-7.4,HY-6.4],[-6,HY-13.4],[6,HY-13.4],[7.4,HY-6.4]],hc);p([[-5.4,HY-8],[-4.6,HY-12.6],[-1,HY-12.8],[-1.4,HY-8]],hcl);for(let j=0;j<3;j++)L(-6,HY-12+j*2,6,HY-12+j*2,hcd,.4);r(-7.2,HY-8.4,14.4,2,o.hb||'#b83a34');
     if(o.fl){for(let j=0;j<9;j++){const a=j/9*6.283;E(6.4+Math.cos(a)*2.7,HY-8+Math.sin(a)*2.5,1.4,1.3,'#ffc828')}E(6.4,HY-8,1.8,1.7,'#6a3a18')}}
@@ -15240,12 +15243,23 @@ function vgP(k0,o={}){const k=o.kid?k0.at(0,0,.74):o.big?k0.at(0,0,1.06):k0,E=k.
   if(h==='cap'){p([[-8.6,HY-4],[-8,HY-9],[-3,HY-11],[4,HY-11],[8.4,HY-8.6],[8.8,HY-4]],hc);L(-5,HY-9,3,HY-10,hcl,1);if(!back)E(1.4,HY-3.6,8.4,1.8,hcd)}
   if(h==='beanie'){p([[-8.8,HY-3],[-8,HY-9],[-4,HY-11.6],[4,HY-11.6],[8,HY-9],[8.8,HY-3]],hc);r(-9,HY-5,18,2.8,hcd);for(let j=0;j<8;j++)r(-8.4+j*2.3,HY-5,.6,2.8,hc);E(0,HY-13,2.8,2.6,o.pom||'#fff4e0')}
   if(h==='top'){r(-11,HY-6.4,22,2,hcd);r(-7,HY-17,14,11.4,hc);r(-5.6,HY-16.4,1.6,10,hcl);r(-7,HY-9,14,2.4,o.hb||'#c83a3a')}
-  if(h==='chef'){r(-7,HY-10,14,6,'#e8ecf2');r(-6.4,HY-9.6,12.8,5.2,'#ffffff');E(-4.6,HY-12.6,4.4,4,'#ffffff');E(4.6,HY-12.6,4.4,4,'#e8ecf2');E(0,HY-14,5,4.4,'#ffffff')}}
+  if(h==='chef'){r(-7,HY-10,14,6,'#e8ecf2');r(-6.4,HY-9.6,12.8,5.2,'#ffffff');E(-4.6,HY-12.6,4.4,4,'#ffffff');E(4.6,HY-12.6,4.4,4,'#e8ecf2');E(0,HY-14,5,4.4,'#ffffff')}
+  if(h==='cowboy'){for(const g of[-1,1]){p([[g*8,HY-7.4],[g*15.6,HY-11.6],[g*16.2,HY-9.4],[g*11.6,HY-4.4],[g*7,HY-4.2]],hcd);p([[g*8,HY-7.6],[g*15.4,HY-11.8],[g*15.6,HY-10.4],[g*11,HY-5.6],[g*7,HY-5.2]],hc);L(g*10,HY-8.8,g*15,HY-11.6,hcl,.8)}E(0,HY-5.2,11.6,2.4,hcd);E(0,HY-5.9,11.4,2,hc);
+    p([[-7.4,HY-6.4],[-6.6,HY-14.4],[6.6,HY-14.4],[7.4,HY-6.4]],hc);E(-3.7,HY-14.6,3.1,2,hc);E(3.7,HY-14.6,3.1,2,hc);p([[3.4,HY-14],[6.4,HY-14],[7.2,HY-8],[4.4,HY-8]],hcd);L(-5,HY-14,-5.6,HY-9.4,hcl,1.2);E(0,HY-14.2,1.4,1.6,hcd);r(-7.4,HY-9,14.8,2.2,'#3a2218');r(-1.4,HY-9.2,2.8,2.6,'#f2c84a')}
+  if(h==='crown'){/* sunflowers and leaves, woven round */for(let j=0;j<9;j++){const a=(j-4)/4,x=a*9.2,y=HY-9+a*a*4.8;E(x,y+(j%2?1.2:-1),2.1,1.5,j%2?'#4e8a3a':'#6aa84a')}
+    for(let j=0;j<5;j++){const a=(j-2)/2,x=a*8.2,y=HY-9.4+a*a*4.4,q=j===2?1.25:1;for(let i=0;i<8;i++){const g=i*.785;E(x+Math.cos(g)*2.2*q,y+Math.sin(g)*2.1*q,1.15*q,1.1*q,i%2?'#ffc828':'#ffdc50')}E(x,y,1.45*q,1.35*q,'#6a3a18');k.d(x-.5,y-.6,'#a8642a')}}
+}
+/* the four things to wear */
+const VGH=[
+ {id:'straw',name:'Straw Hat',aria:'The Straw Hat: wide and golden, with a blue band',o:{hat:'straw',hc:'#ecca6c',hb:'#3a6aa8',fl:0}},
+ {id:'scarf',name:'Headscarf',aria:'The Headscarf: red with white dots, tied at the back',o:{hat:'scarf',hc:'#d8423a',fl:0}},
+ {id:'cowboy',name:'Cowboy Hat',aria:'The Cowboy Hat: brown leather with a gold buckle',o:{hat:'cowboy',hc:'#9a6236',fl:0}},
+ {id:'crown',name:'Flower Crown',aria:'The Flower Crown: sunflowers woven with green leaves',o:{hat:'crown',fl:0}}];
 const VGFO=[
- {sk:'#eec09a',hr:'#a8642a',hs:'short',hat:'straw',c:'#c8403a',pat:'plaid',ov:'#4a6ea8',bt:'#5a3420'},
- {sk:'#f6d6bc',hr:'#c8502a',hs:'curly',hat:'scarf',hc:'#f0c040',c:'#fff0d8',dr:'#4e8a4a',ap:'#fbf4e4',bt:'#7a4426'},
- {sk:'#d89a6c',hr:'#b8b2aa',hs:'short',bd:'#c8c2ba',hat:'felt',hc:'#7a5030',c:'#d89a30',pat:'knit',p:'#5a4a3e',big:1,bt:'#3a2a22'},
- {sk:'#8a5634',hr:'#2a1a16',hs:'braids',hat:'sun',hc:'#f0d48a',hb:'#5a8a4a',fl:1,c:'#f4e4c4',pat:'dots',c2:'#e87a5a',ov:'#7a5aa8',bt:'#4a2e20'}];
+ {sk:'#eec09a',hr:'#a8642a',hs:'short',...VGH[2].o,c:'#c8403a',pat:'plaid',ov:'#4a6ea8',bt:'#5a3420'},
+ {sk:'#f6d6bc',hr:'#c8502a',hs:'curly',...VGH[0].o,c:'#fff0d8',dr:'#4e8a4a',ap:'#fbf4e4',bt:'#7a4426'},
+ {sk:'#d89a6c',hr:'#b8b2aa',hs:'short',bd:'#c8c2ba',...VGH[3].o,c:'#d89a30',pat:'knit',p:'#5a4a3e',big:1,bt:'#3a2a22'},
+ {sk:'#8a5634',hr:'#2a1a16',hs:'braids',...VGH[1].o,c:'#f4e4c4',pat:'dots',c2:'#e87a5a',ov:'#7a5aa8',bt:'#4a2e20'}];
 /* the rest of the town */
 const VGT=[
  {sk:'#eec09a',hr:'#e8e4dc',hs:'short',st:'#e8e4dc',hat:'top',hc:'#3a2e4a',c:'#5a3a6a',vest:'#8a3a4a',sash:'#e8b030',big:1,p:'#3a3448'},   /* the mayor */
@@ -15333,7 +15347,7 @@ function vgStreet(k,d,lit){
   vgHouse(k,154,76,{w:42,h:28,rf:'#8a5a3a',wl:'#fbf0d8',shop:'#4e8a5a',goods:'#c8503a',dc:'#7a5a34',lit,sd:7});vgHouse(k,206,76,{w:34,h:25,rf:'#a8583a',wl:'#e8dcc4',dc:'#5a7a4a',sh:'#5a78a8',lit,sd:9});vgTree(k,250,77,.95,2,29);vgHouse(k,262,76,{w:40,h:26,rf:'#5a6a8a',wl:'#f8e0c0',shop:'#e09a2e',goods:'#f0c878',lit,sd:11});vgHouse(k,312,76,{w:36,h:28,rf:'#a8442e',wl:'#f4ead0',dc:'#4e7a8a',lit,sd:13});vgTree(k,356,78,1,4,33);vgTree(k,-14,78,1,3,35)}
 /* far off across the square: people strolling, a cider cart, hay and pumpkins */
 function vgMid(k){vgHay(k,14,95,20,10);vgPumpkin(k,29,96,.7);vgCorn(k,92,100,.9,3);vgCorn(k,268,100,.9,5);vgCorn(k,180,101,.9,8);vgHay(k,180,104,24,10);vgPumpkin(k,164,104,.65);vgHay(k,352,97,22,10);
-  for(const[x,y,i,v]of[[66,88,1,'f'],[74,88,2,'f'],[112,87,6,'b'],[150,88,4,'f'],[216,88,9,'f'],[226,88,8,'b'],[244,90,5,'f'],[290,87,10,'f'],[298,87,11,'b'],[338,89,3,'f']])vgP(k.at(x,y,.36),{...VGT[i],v})}
+  for(const[x,y,i,v]of[[66,88,1,'f'],[74,88,2,'f'],[112,87,6,'b'],[150,88,4,'f'],[216,88,9,'f'],[226,88,8,'b'],[244,90,5,'f'],[290,87,10,'f'],[298,87,11,'b'],[338,89,3,'f']])vgP(k.at(x,y,.36),{...VGT[i],v,...(i===10?{hc:'#3e7a6a'}:0)})}
 function vgSign(k){const x=180,w=168;for(const u of[-1,1]){k.r(x+u*(w/2+3)-1.6,2,3.2,96,'#6a4428');k.r(x+u*(w/2+3)-1.6,2,1.1,96,'#a87a4a');vgCorn(k,x+u*(w/2+3),99,.7,u+4)}
   k.p([[x-w/2,5],[x+w/2,5],[x+w/2,21],[x-w/2,21]],'#8a2e2a');k.r(x-w/2+1,6,w-2,14,'#c8443a');k.r(x-w/2+1,6,w-2,1,'#e87a66');k.r(x-w/2+1,19,w-2,1,'#f2c860');k.r(x-w/2+1,7.4,w-2,.6,'#f2c860');for(let i=0;i<24;i++)k.p([[x-w/2+i*7,21],[x-w/2+i*7+7,21],[x-w/2+i*7+3.5,24.4]],i%2?'#c8443a':'#f2c860');
   const T='GIANT VEGGIE CONTEST',q=Math.max(1,Math.round(2*k.s)),W=btTW(T,q),X=Math.round(k.X(x)-W/2),Y=Math.round(k.Y(13.4)-q*2.5);btText(k.R,T,X+1,Y+1,q,'#7a1e1e');btText(k.R,T,X,Y,q,'#fff4d4')}
@@ -15350,58 +15364,62 @@ const vgWtCv=n=>spr('vgwf'+n,()=>{const kk=byKit(46,42),s=.62+vgS(n)*.38,k=tkK(k
   byOutline(kk.c,VGOL);const w=btTW(String(n),2);btText(kk.R,String(n),22-(w>>1),24,2,'#fff4d4');return byCrop(kk.c)});
 SPRITE.vgv=it=>spr('vgvs'+it.id,()=>byBig(vgCvOf(it.id,130),5));
 SPRITE.vgw=it=>spr('vgws'+it.id,()=>byBig(vgWtCv(it.n),6));
-EMPTY.vgv='veggie?';EMPTY.vgw='lbs?';
+SPRITE.vgh=it=>spr('vghs'+it.id,()=>{const kk=byKit(64,56),q=tkK(kk.R,32,44,1.7);if(it.id==='crown')for(let j=0;j<9;j++){const a=(j-4)/4;q.e(a*8.4,-1.4+(1-a*a)*2.6,1.9,1.4,j%2?'#3e7030':'#548a3c')}if(it.id==='scarf'){/* a dotted kerchief, tied at the back */q.p([[7,0],[10,-1],[17,3],[14,6]],'#a8302c');q.p([[7,1],[10,0],[13,10],[9,10]],'#c83a34');q.p([[-9.6,3],[-9,-4],[-5,-8.6],[4,-8.6],[8.6,-4],[9.4,3]],'#d8423a');q.p([[4,-8.6],[8.6,-4],[9.4,3],[6.6,3]],'#b8342e');q.l(-6.4,-5.6,-3,-7.6,'#f07a6a',1);q.p([[-7,3.4],[-5.6,-.6],[-2,-2.4],[2,-2.4],[5.6,-.6],[7,3.4]],'#6a1a1c');for(const[x,y]of[[-7.6,-1],[-5.4,-4],[-2.4,-6],[1.4,-5],[4.8,-6],[6.4,-3],[12,2.6],[10.6,6]])q.r(x-.6,y-.6,1.3,1.3,'#fffbe8');q.e(9,0,2,1.9,'#a8302c')}else vgHat(q,4,it.o);byOutline(kk.c,VGOL);return byBig(byCrop(kk.c),6)});
+EMPTY.vgh='hat?';EMPTY.vgv='veggie?';EMPTY.vgw='lbs?';
 /* the dial, reading n: the needle and the number, over the scale's own face */
 const vgDialCv=(n,wob=0)=>spr('vgd'+n+'.'+wob,()=>{const kk=byKit(36,37),k=tkK(kk.R,18,-114),a=3.1416+Math.max(0,Math.min(1,n/220))*3.1416+wob*.06;k.l(0,129,Math.cos(a)*9.6,129+Math.sin(a)*9.6,'#d8302a',1.4);k.e(0,129,1.8,1.6,'#3a2a2a');const w=btTW(String(n),2);btText(kk.R,String(n),18-(w>>1),134-114,2,'#3a2222');return kk.c});
 const vgLbs=k=>{const s=S.slots[k];return s.vgw!=null?VGW[s.vgw].n:vgLb0};
 /* what each scale showed last, so a change of weight can be seen to happen: the vegetable swells or shrinks from its old size to the new one */
 const VGA=[0,1,2,3].map(()=>({key:'',lb:0,from:1,t0:-9e9}));
-const vgInner=(kind,it,k)=>{if(kind==='vgw')return`<img src="${byCv2url(vgDialCv(it.n))}" alt=""><span class="sr">${it.aria}</span>`;
+/* what each farmer had on last: something new and they're pleased with it */
+const VGHA=[0,1,2,3].map(()=>({h:null,t0:-9e9}));
+const vgInner=(kind,it,k)=>{if(kind==='vgh')return`<span class="sr">${it.aria}</span>`;if(kind==='vgw')return`<img src="${byCv2url(vgDialCv(it.n))}" alt=""><span class="sr">${it.aria}</span>`;
   const lb=k==null?130:vgLbs(k);let st='';if(k!=null){const A=VGA[k],key=it.id+lb,now=performance.now();if(A.key!==key){const same=A.key.startsWith(it.id);A.from=same?vgS(A.lb)/vgS(lb):.3;A.key=key;A.lb=lb;A.t0=now}const e=now-A.t0;if(e<700)st=` class="vggrow" style="--vf:${A.from.toFixed(3)};animation-delay:-${Math.round(e)}ms"`}
   return`<img${st} src="${byCv2url(vgCvOf(it.id,lb))}" alt=""><span class="sr">${it.aria}</span>`};
-function vgZone(kind,k){const s=S.slots[k],x=VGCX[k]+VGVX;if(kind==='vgw')return byPct(x-18,114,36,37);if(s.vgv==null){VGA[k].key='';return byPct(x-20,80,40,24)}
+function vgZone(kind,k){const s=S.slots[k],x=VGCX[k]+VGVX;if(kind==='vgh')return s.vgh==null?byPct(VGCX[k]+VGFX0-14,58,28,17):byPct(VGCX[k]+VGFX0-17,62,34,20);if(kind==='vgw')return byPct(x-18,114,36,37);if(s.vgv==null){VGA[k].key='';return byPct(x-20,80,40,24)}
   const c=vgCvOf(VGV[s.vgv].id,vgLbs(k));return byPct(x-c.ox,VGPAN-c.oy,c.width,c.height)}
-LAYOUT.veg=(k,z)=>['vgv','vgw'].map(kind=>z(k,kind).replace('<button class="zone','<button style="'+vgZone(kind,k)+'" class="zone')).join('');
+LAYOUT.veg=(k,z)=>['vgv','vgh','vgw'].map(kind=>z(k,kind).replace('<button class="zone','<button style="'+vgZone(kind,k)+'" class="zone')).join('');
 SCENE.veg=()=>{const pt=snPainter();paintVeg(tkK(pt.R,0,0));const out=$('bg').getContext('2d');out.imageSmoothingEnabled=false;out.clearRect(0,0,1440,680);out.drawImage(pt.cv,0,0,1440,680);startVeg()};
 /* the farmers, waist up behind their stalls */
 function vgFarmers(k,t,lbs,o={}){for(let j=0;j<4;j++){const L=lbs[j],m=(o.m&&o.m[j])||{},bl=((t+j*1.7)%4.6)<.14,b=Math.sin(t*1.6+j*1.4)*.35+(m.hop||0);const q=k.at(VGCX[j]+VGFX0+(m.dx||0),132-(m.up||0));vgP(q,{...VGFO[j],bob:b,lx:.7,eyes:bl?'shut':L.wow?'wow':L.lb>=150?'happy':'open',mouth:L.wow?'o':L.lb>=100?'grin':'smile',f:t,legs:0,...m})}
   }
 const VGFX={raf:0,cv:null};
 function stopVeg(){cancelAnimationFrame(VGFX.raf);VGFX.raf=0;if(VGFX.cv){VGFX.cv.remove();VGFX.cv=null}}
-function startVeg(){stopVeg();const cv=document.createElement('canvas');cv.className='hsnow';cv.width=360;cv.height=170;$('bg').after(cv);VGFX.cv=cv;for(const A of VGA)A.key='';
+function startVeg(){stopVeg();const cv=document.createElement('canvas');cv.className='hsnow';cv.width=360;cv.height=170;$('bg').after(cv);VGFX.cv=cv;for(const A of VGA)A.key='';VGHA.forEach((A,j)=>{A.h=S&&S.slots&&S.slots[j]?S.slots[j].vgh:null;A.t0=-9e9});
   const x=cv.getContext('2d'),R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},k=tkK(R,0,0),draw=(t,now)=>{x.clearRect(0,0,360,170);vgSmoke(k,51,28,t);vgSmoke(k,293,28,t+4);
     const L=VGCX.map((_,j)=>{const s=S&&S.slots&&S.slots[j]||{},on=s.vgv!=null&&s.vgw!=null;return{lb:on?VGW[s.vgw].n:0,wow:on&&now-VGA[j].t0<1500&&VGW[s.vgw].n>=100}});
-    vgFarmers(k,t,L);x.clearRect(0,VGTOP,360,58);
+    /* bareheaded until you give them something to wear */const m={};VGHA.forEach((A,j)=>{const s=S&&S.slots&&S.slots[j]||{},h=s.vgh==null?null:s.vgh;if(h!==A.h){A.h=h;A.t0=h==null?-9e9:now}const e=(now-A.t0)/900,o=h==null?{hat:0,fl:0}:{...VGH[h].o};m[j]=e<1?{...o,hop:Math.abs(Math.sin(e*6.283))*2.4*(1-e),eyes:'happy',mouth:'grin'}:o});vgFarmers(k,t,L,{m});x.clearRect(0,VGTOP,360,58);
     VGA.forEach((A,j)=>{const u=(now-A.t0)/600;if(A.key&&u>0&&u<1){const cx=VGCX[j]+VGVX;for(const g of[-1,1])for(let i=0;i<3;i++)k.e(cx+g*(12+u*20+i*3),104-i*2-u*3,2.4*(1-u)+.4,1.8*(1-u)+.4,'#fff6e0')}});
     vgAir(k,t,14)};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw(3,-9e9);return}
   let last=0;const loop=now=>{VGFX.raf=requestAnimationFrame(loop);if(now-last<50)return;last=now;draw(now/1000,now)};VGFX.raf=requestAnimationFrame(loop)}
 /* ---- the clues (s: the farmers in order). One answer; drop any clue and there are more ---- */
 const vgAt=(s,v)=>s.findIndex(x=>x.vgv===v),vgWt=(s,k)=>VGW[s[k].vgw].n,vgWv=(s,v)=>vgWt(s,vgAt(s,v));
+const vgHd=(s,h)=>s.findIndex(x=>x.vgh===h);
 const VG_CLUES=[
   {t:'The <b>carrot</b> weighs <b>twice as much</b> as <b>Farmer Luke’s</b> entry.',f:s=>vgWv(s,0)===2*vgWt(s,0)},
-  {t:'<b>Farmer Mabel</b> grew the <b>carrot</b>.',f:s=>s[3].vgv===0},
-  {t:'<b>Farmer Luke’s</b> entry and the <b>cabbage</b> add up to <b>250 lbs</b>.',f:s=>s[0].vgv!==3&&vgWt(s,0)+vgWv(s,3)===250},
-  {t:'The <b>potato</b> and the <b>cabbage</b> are only <b>50 lbs apart</b>.',f:s=>Math.abs(vgWv(s,1)-vgWv(s,3))===50},
-  {t:'<b>Farmer Hank’s</b> entry weighs exactly <b>150 lbs</b>.',f:s=>vgWt(s,2)===150},
-  {t:'<b>Farmer Rosie’s</b> entry is <b>heavier</b> than the <b>radish</b>.',f:s=>vgWt(s,1)>vgWv(s,2)}];
-const VG_RULES='<b>Four farmers</b> have each entered <b>one giant vegetable</b>. Work out <b>who grew which</b>, and <b>what it weighs</b>. Each farmer has exactly one vegetable and one weight.<ul>'+
-  '<li>The farmers stay at their own stalls. Put a <b>vegetable</b> on each scale and a <b>weight</b> on each dial.</li>'+
+  {t:'<b>Farmer Hank</b> is wearing the <b>flower crown</b>.',f:s=>s[2].vgh===3},
+  {t:'<b>Farmer Hank’s</b> entry and the <b>carrot</b> add up to <b>250 lbs</b>.',f:s=>s[2].vgv!==0&&vgWt(s,2)+vgWv(s,0)===250},
+  {t:'The <b>potato</b> weighs exactly <b>150 lbs</b>.',f:s=>vgWv(s,1)===150},
+  {t:'The farmer in the <b>straw hat</b> has an entry <b>100 lbs heavier</b> than <b>Farmer Mabel’s</b>.',f:s=>vgWt(s,vgHd(s,0))===vgWt(s,3)+100},
+  {t:'<b>Farmer Mabel</b> is wearing the <b>headscarf</b>.',f:s=>s[3].vgh===1},
+  {t:'The <b>cabbage</b> is <b>heavier</b> than the <b>radish</b>.',f:s=>vgWv(s,3)>vgWv(s,2)}];
+const VG_RULES='<b>Four farmers</b> have each entered <b>one giant vegetable</b>. Work out <b>who grew which</b>, <b>what it weighs</b>, and <b>what each farmer is wearing on their head</b>.<ul>'+
+  '<li>The farmers stay at their own stalls. Put a <b>vegetable</b> on each scale, a <b>weight</b> on each dial and <b>headwear</b> on each farmer.</li>'+
   '<li>The weights are <b>50, 100, 150 and 200 lbs</b>, one for each entry.</li>'+
-  '<li>A farmer’s <b>entry</b> is the vegetable they grew.</li>'+
-  '<li><b>50 lbs apart</b>: one weighs 50 lbs more than the other, and it could be either one.</li></ul>';
+  '<li>A farmer’s <b>entry</b> is the vegetable they grew.</li></ul>';
 THEMES.veg={theme:'veg',place:'Giant Veggie Contest',tray:'The Weigh-In',slotAttr:0,make(){return{n:4,A:[]}},
-  intro:'<p>It’s the town’s <b>fall festival</b>, and the event everybody waits for all year is about to start: the <b>Giant Veggie Contest</b>! <b>Farmer Luke</b>, <b>Farmer Rosie</b>, <b>Farmer Hank</b> and <b>Farmer Mabel</b> have each brought one enormous vegetable. Work out <b>who grew which</b>, and <b>how much each one weighs</b>. The heaviest wins the blue ribbon, and then… everybody’s hungry.</p>',
+  intro:'<p>It’s the town’s <b>fall festival</b>, and the event everybody waits for all year is about to start: the <b>Giant Veggie Contest</b>! <b>Farmer Luke</b>, <b>Farmer Rosie</b>, <b>Farmer Hank</b> and <b>Farmer Mabel</b> have each brought one enormous vegetable. Work out <b>who grew which</b>, <b>how much each one weighs</b>, and <b>what each farmer wore on their head</b> for the big day. The heaviest wins the blue ribbon, and then… everybody’s hungry.</p>',
   rules:()=>VG_RULES};
 LEVELS.veg={...LEVELS.medium,theme:'veg',label:'Daily',daily:true};
 LOGO.veg=()=>spr('vglogo',()=>byBig(vgCvOf('cabbage',200),5));
 function vegPuzzle(d){const T=THEMES.veg;
   return{id:d.id,label:d.label,level:null,theme:'veg',place:T.place,tray:T.tray,anchor:null,stage:0,
-    cats:[{key:'vgv',label:'Vegetables',aria:'vegetable',items:VGV},{key:'vgw',label:'Weights',aria:'weight',items:VGW}],
+    cats:[{key:'vgv',label:'Vegetables',aria:'vegetable',items:VGV},{key:'vgh',label:'Headwear',aria:'headwear',items:VGH},{key:'vgw',label:'Weights',aria:'weight',items:VGW}],
     slots:VGSLOT,fixed:null,sol:VG_SOL,checks:null,gen:null,tables:null,logo:LOGO.veg(),intro:T.intro,rules:T.rules(),
     clues:VG_CLUES.map(c=>c.t),
-    hints:{mega:['<b>Farmer Luke</b> brought the <b>radish</b>, and <b>Farmer Hank</b> brought the <b>potato</b>.','The <b>cabbage</b> weighs <b>200 lbs</b>, and the <b>carrot</b> weighs <b>100 lbs</b>.'],
-      mini:['The carrot is twice Farmer Luke’s entry, so Farmer Luke’s can only be 50 or 100 lbs. Which weight does that leave the cabbage each time?','Farmer Mabel has the carrot, and Farmer Rosie’s entry is heavier than the radish, so Farmer Rosie didn’t grow it. Who could have the radish?']}}}
+    hints:{mega:['<b>Farmer Mabel</b> grew the <b>carrot</b>, and it weighs <b>100 lbs</b>.','<b>Farmer Luke</b> is wearing the <b>cowboy hat</b>, and <b>Farmer Luke’s</b> entry weighs <b>50 lbs</b>.'],
+      mini:['The carrot is twice Farmer Luke’s entry, so it can only weigh 100 or 200 lbs. What would Farmer Hank’s entry weigh each time?','Farmer Hank and Farmer Mabel both have their headwear, so the straw hat is on Farmer Luke or Farmer Rosie. Whose entry could be 100 lbs heavier than Farmer Mabel’s?']}}}
 /* ================= the celebration's kettle, looked straight down into =================
    Every piece of the stew is painted once at sixteen angles, raw and cooked, dry and in the broth, and then only placed. */
 const VGPX=180,VGPY=87,VGRX=87,VGRY=77,VGBR=['#c47c3a','#b8652a','#a24f1c'];
