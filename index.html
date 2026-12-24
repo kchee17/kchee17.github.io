@@ -15690,7 +15690,7 @@ CELEBRATE.veg=({layer,actor})=>{const F=snFilm(layer,actor),{K,say,sfx}=F,R=K.R,
     if(!(u>6.9))ladle(LX,LY,pour,full,c);
     /* parsley over it, and it's done */if(u>6)for(let i=0;i<26;i++){const f=snE(snC((u-6-byH(i,981)*.7)/.7));if(!f)continue;const a=byH(i,982)*6.283,d=Math.sqrt(byH(i,983))*.86;X.drawImage(vgPc('pars',i%6,i,1,0),Math.round(BX+Math.cos(a)*d*(BRX-10)-14),Math.round(snL(-10,BY+S1(a)*d*(BRY-6),f)-14))}
     vgSteam(k,BX,BY-4,c,20,120,96,.26*snC((u-1.4)/1.2));if(u>6.6)for(let i=0;i<8;i++){const v=(c*.9+i/8)%1;if(v<.42)tkSpark(tkK(R,BX-86+byH(i,991)*172,BY-34+byH(i,992)*60),0,0,v<.2?5:3,'#fffbe0')}};
-  sfx('*glop!*',' sm',TF+1.5,TF+2.6,()=>[104,58]);sfx('*glop glop!*',' sm',TF+4.6,TF+5.7,()=>[100,56]);say('Ohhhh, look at that.','',TF+6.4,TG-.1,()=>[100,48]);
+  sfx('*glug glug…*',' sm',TF+1.2,TF+1.95,()=>[104,60]);sfx('*glop!*',' sm',TF+1.95,TF+2.6,()=>[258,84]);sfx('*plop!*',' sm',TF+2.6,TF+3.2,()=>[112,68]);sfx('*sploosh!*',' sm',TF+4.35,TF+5.1,()=>[100,58]);sfx('*glug… glop!*',' sm',TF+5.1,TF+5.8,()=>[258,82]);sfx('*plop!*',' sm',TF+5.75,TF+6.3,()=>[120,66]);say('Ohhhh, look at that.','',TF+6.4,TG-.1,()=>[100,48]);
   /* ---- G: the line ---- */
   /* everything on the ground moves by how near it is, one course of cobbles at a time; the houses, far off, move least. Whole pixels only, so nobody shimmers */
   const line=[0,1].map(j=>{const p=snPainter(),q=tkK(p.R,-360*j,0);vgBackdrop(q,{d:1,x1:760,leaves:0});for(let i=0;i<8;i++){vgLampCord(q,-6+i*100,14,94+i*100,14,11,8);q.r(92.6+i*100,8,2.8,80,'#6a4428');q.r(92.6+i*100,8,1,80,'#a87a4a')}return p.cv});
@@ -15743,7 +15743,10 @@ CELEBRATE.veg=({layer,actor})=>{const F=snFilm(layer,actor),{K,say,sfx}=F,R=K.R,
     vgAir(tkK(P.R,0,0),c,20);
     /* branches in the near corners */for(const g of[0,1])for(let i=0;i<34;i++){const a=byH(i,1021+g),b=byH(i,1031+g),x=(g?360-a*64:a*64),y=b*24*(1-a*.8)+S1(c*1.2+i)*.6,C=VGLEAF[(i+g)%3];B.E(x,y,4,2.8,rfMix(C[0],'#4a2a50',(d-1)*.6));B.E(x-1,y-1,2.6,1.6,rfMix(C[2],'#6a3a60',(d-1)*.6))}};
   vgWideCv(0);vgWideCv(1);const HZ=5,sH=c=>{const u=c-TH;sceneH(frame,c);const e=snE(snC(u/HZ)),m=Math.pow(1.5,1-e),fx=180,fy=118;if(m<=1.0005){X.drawImage(frame.cv,0,0);return}X.imageSmoothingEnabled=true;X.imageSmoothingQuality='high';X.drawImage(frame.cv,fx-fx*m,fy-fy*m,360*m,170*m);X.imageSmoothingEnabled=false};
-  say('To the veggies!','',TH+1.2,TH+2.9,c=>{const m=Math.pow(1.5,1-snE(snC((c-TH)/HZ)));return[180+(210-180)*m,118+(80-118)*m]});say('Best festival yet.','',TH+6.4,TH+8.6,()=>[318,110]);
+  /* the talk at the tables; each point follows its speaker while the picture pulls back */
+  const hz=(x,y)=>c=>{const m=Math.pow(1.5,1-snE(snC((c-TH)/HZ)));return[180+(x-180)*m,118+(y-118)*m]};
+  say('What a great day!','',TH+1.2,TH+3,hz(210,80));say('They really outdid<br>themselves this year!','',TH+3.6,TH+6,hz(60,100));say('Best stew yet!','',TH+6.5,TH+8.5,hz(322,101));
+  sfx('*munch munch*',' sm',TH+2.4,TH+3.8,hz(276,79));sfx('*munch!*',' sm',TH+4.6,TH+5.8,hz(178,131));sfx('*munch munch munch*',' sm',TH+7,TH+8.4,hz(74,78));sfx('*munch*',' sm',TH+8.9,TH+10.2,hz(218,131));
   return F.film([[0,sA],[TB,sB],[TC,sC],[TD,sD],[TE,sE],[TF,sF],[TG,sG],[TH,sH]],DUR,'Four giant veggies, one enormous stew, and nobody went home hungry!')};
 /*VEG-END*/
 /* ---------- Day 11's celebration: the arena and its crowd, "Climbers ready… attention…", 3, 2, 1, the race (every climber the same
