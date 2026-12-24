@@ -15195,7 +15195,7 @@ const vgCvOf=(id,lb)=>spr('vgv'+id+lb,()=>{const kk=byKit(100,64);vgVeg(tkK(kk.R
 function vgP(k0,o={}){const k=o.kid?k0.at(0,0,.74):o.big?k0.at(0,0,1.06):k0,E=k.e,r=k.r,L=k.l,p=k.p,sk=o.sk||'#eec09a',skd=shade(sk,-.18),c=o.c||'#c8423a',cd=shade(c,-.24),cl=shade(c,.2),hr=o.hr||'#5a3418',hd=shade(hr,-.26),hl=shade(hr,.22),pt=o.p||'#44587e',bt=o.bt||'#5a3420',back=o.v==='b',lx=o.lx||0,f=o.f||0,w=o.big?1.6:0,
     H0=o.L||[-10,-20],H1=o.R||[10,-20],bob=o.bob||0,HY=-48-bob;
   /* legs, or a dress */
-  if(o.legs!==0){const ov=o.ov||pt;for(const g of[-1,1]){r(g*4.2-3.2,-21,6.4,16,ov);r(g>0?6:-1.6,-21,1.4,16,shade(ov,-.22));r(g*4.6-3.8,-6,7.4,6,bt);r(g*4.6-3.8,-6,7.4,1.2,shade(bt,.3));r(g*4.6-4,-1.4,8,1.4,shade(bt,-.35))}
+  if(o.legs!==0){const ov=o.ov||pt;for(const g of[-1,1]){if(o.walk!=null){/* a real step: one foot forward, the other pushing off */const z=o.walk+(g>0?3.1416:0),fx=Math.cos(z)*5.8,fy=Math.max(0,Math.sin(z))*3,c1=g>0?shade(ov,-.16):ov;L(g*2.4,-20,g*1.4+fx*.5,-12-fy*.6,c1,5.4);L(g*1.4+fx*.5,-12-fy*.6,g*1.4+fx,-5-fy,c1,4.8);r(g*1.4+fx-3,-5.6-fy,7,5.4,bt);r(g*1.4+fx-3,-5.6-fy,7,1.1,shade(bt,.3));continue}r(g*4.2-3.2,-21,6.4,16,ov);r(g>0?6:-1.6,-21,1.4,16,shade(ov,-.22));r(g*4.6-3.8,-6,7.4,6,bt);r(g*4.6-3.8,-6,7.4,1.2,shade(bt,.3));r(g*4.6-4,-1.4,8,1.4,shade(bt,-.35))}
     if(o.dr){p([[-7.6,-24],[7.6,-24],[11,-7],[-11,-7]],o.dr);p([[3,-24],[7.6,-24],[11,-7],[5,-7]],shade(o.dr,-.2));r(-11,-8.6,22,1.6,shade(o.dr,.25))}}
   /* the body */
   p([[-7-w,-38-bob],[7+w,-38-bob],[8.4+w,-20],[-8.4-w,-20]],c);p([[4+w,-38-bob],[7+w,-38-bob],[8.4+w,-20],[5+w,-20]],cd);r(-6-w,-38.4-bob,12+2*w,1.2,cl);
@@ -15246,15 +15246,15 @@ function vgHat(k,HY,o,back){const E=k.e,r=k.r,L=k.l,p=k.p;
   if(h==='chef'){r(-7,HY-10,14,6,'#e8ecf2');r(-6.4,HY-9.6,12.8,5.2,'#ffffff');E(-4.6,HY-12.6,4.4,4,'#ffffff');E(4.6,HY-12.6,4.4,4,'#e8ecf2');E(0,HY-14,5,4.4,'#ffffff')}
   if(h==='cowboy'){for(const g of[-1,1]){p([[g*8,HY-7.4],[g*15.6,HY-11.6],[g*16.2,HY-9.4],[g*11.6,HY-4.4],[g*7,HY-4.2]],hcd);p([[g*8,HY-7.6],[g*15.4,HY-11.8],[g*15.6,HY-10.4],[g*11,HY-5.6],[g*7,HY-5.2]],hc);L(g*10,HY-8.8,g*15,HY-11.6,hcl,.8)}E(0,HY-5.2,11.6,2.4,hcd);E(0,HY-5.9,11.4,2,hc);
     p([[-7.4,HY-6.4],[-6.6,HY-14.4],[6.6,HY-14.4],[7.4,HY-6.4]],hc);E(-3.7,HY-14.6,3.1,2,hc);E(3.7,HY-14.6,3.1,2,hc);p([[3.4,HY-14],[6.4,HY-14],[7.2,HY-8],[4.4,HY-8]],hcd);L(-5,HY-14,-5.6,HY-9.4,hcl,1.2);E(0,HY-14.2,1.4,1.6,hcd);r(-7.4,HY-9,14.8,2.2,'#3a2218');r(-1.4,HY-9.2,2.8,2.6,'#f2c84a')}
-  if(h==='crown'){/* sunflowers and leaves, woven round */for(let j=0;j<9;j++){const a=(j-4)/4,x=a*9.2,y=HY-9+a*a*4.8;E(x,y+(j%2?1.2:-1),2.1,1.5,j%2?'#4e8a3a':'#6aa84a')}
-    for(let j=0;j<5;j++){const a=(j-2)/2,x=a*8.2,y=HY-9.4+a*a*4.4,q=j===2?1.25:1;for(let i=0;i<8;i++){const g=i*.785;E(x+Math.cos(g)*2.2*q,y+Math.sin(g)*2.1*q,1.15*q,1.1*q,i%2?'#ffc828':'#ffdc50')}E(x,y,1.45*q,1.35*q,'#6a3a18');k.d(x-.5,y-.6,'#a8642a')}}
+  if(h==='pumpkin'){/* knitted like a pumpkin, stalk, leaf and all */p([[-9,HY-3],[-8.8,HY-8],[-5.4,HY-12],[5.4,HY-12],[8.8,HY-8],[9,HY-3]],'#e8782a');p([[4.6,HY-12],[8.8,HY-8],[9,HY-3],[5.6,HY-3]],'#c85e1c');for(const x of[-5.2,0,5.2])L(x*.62,HY-12,x*1.15,HY-5.6,'#b8501a',.8);L(-6.6,HY-9.4,-3.8,HY-11.2,'#ffb46a',1.2);r(-9.4,HY-5.6,18.8,3.2,'#d0641e');for(let j=0;j<8;j++)r(-8.8+j*2.4,HY-5.6,1,3.2,'#f09040');
+    p([[-1.6,HY-11.4],[1.6,HY-11.4],[2.4,HY-15.8],[-.4,HY-16]],'#4e7a34');r(-.4,HY-15.6,1.1,4,'#7aa84e');E(4.4,HY-12.8,2.8,1.5,'#5c9a3c');E(4,HY-13.2,1.6,.8,'#8cc85e')}
 }
 /* the four things to wear */
 const VGH=[
  {id:'straw',name:'Straw Hat',aria:'The Straw Hat: wide and golden, with a blue band',o:{hat:'straw',hc:'#ecca6c',hb:'#3a6aa8',fl:0}},
- {id:'scarf',name:'Headscarf',aria:'The Headscarf: red with white dots, tied at the back',o:{hat:'scarf',hc:'#d8423a',fl:0}},
+ {id:'bandana',name:'Bandana',aria:'The Bandana: red with white dots, tied at the back',o:{hat:'scarf',hc:'#d8423a',fl:0}},
  {id:'cowboy',name:'Cowboy Hat',aria:'The Cowboy Hat: brown leather with a gold buckle',o:{hat:'cowboy',hc:'#9a6236',fl:0}},
- {id:'crown',name:'Flower Crown',aria:'The Flower Crown: sunflowers woven with green leaves',o:{hat:'crown',fl:0}}];
+ {id:'pumpkin',name:'Pumpkin Beanie',aria:'The Pumpkin Beanie: knitted and orange, with a little green stalk and a leaf',o:{hat:'pumpkin',fl:0}}];
 const VGFO=[
  {sk:'#eec09a',hr:'#a8642a',hs:'short',...VGH[2].o,c:'#c8403a',pat:'plaid',ov:'#4a6ea8',bt:'#5a3420'},
  {sk:'#f6d6bc',hr:'#c8502a',hs:'curly',...VGH[0].o,c:'#fff0d8',dr:'#4e8a4a',ap:'#fbf4e4',bt:'#7a4426'},
@@ -15364,7 +15364,7 @@ const vgWtCv=n=>spr('vgwf'+n,()=>{const kk=byKit(46,42),s=.62+vgS(n)*.38,k=tkK(k
   byOutline(kk.c,VGOL);const w=btTW(String(n),2);btText(kk.R,String(n),22-(w>>1),24,2,'#fff4d4');return byCrop(kk.c)});
 SPRITE.vgv=it=>spr('vgvs'+it.id,()=>byBig(vgCvOf(it.id,130),5));
 SPRITE.vgw=it=>spr('vgws'+it.id,()=>byBig(vgWtCv(it.n),6));
-SPRITE.vgh=it=>spr('vghs'+it.id,()=>{const kk=byKit(64,56),q=tkK(kk.R,32,44,1.7);if(it.id==='crown')for(let j=0;j<9;j++){const a=(j-4)/4;q.e(a*8.4,-1.4+(1-a*a)*2.6,1.9,1.4,j%2?'#3e7030':'#548a3c')}if(it.id==='scarf'){/* a dotted kerchief, tied at the back */q.p([[7,0],[10,-1],[17,3],[14,6]],'#a8302c');q.p([[7,1],[10,0],[13,10],[9,10]],'#c83a34');q.p([[-9.6,3],[-9,-4],[-5,-8.6],[4,-8.6],[8.6,-4],[9.4,3]],'#d8423a');q.p([[4,-8.6],[8.6,-4],[9.4,3],[6.6,3]],'#b8342e');q.l(-6.4,-5.6,-3,-7.6,'#f07a6a',1);q.p([[-7,3.4],[-5.6,-.6],[-2,-2.4],[2,-2.4],[5.6,-.6],[7,3.4]],'#6a1a1c');for(const[x,y]of[[-7.6,-1],[-5.4,-4],[-2.4,-6],[1.4,-5],[4.8,-6],[6.4,-3],[12,2.6],[10.6,6]])q.r(x-.6,y-.6,1.3,1.3,'#fffbe8');q.e(9,0,2,1.9,'#a8302c')}else vgHat(q,4,it.o);byOutline(kk.c,VGOL);return byBig(byCrop(kk.c),6)});
+SPRITE.vgh=it=>spr('vghs'+it.id,()=>{const kk=byKit(64,56),q=tkK(kk.R,32,44,1.7);if(it.id==='bandana'){/* a dotted kerchief, tied at the back */q.p([[7,0],[10,-1],[17,3],[14,6]],'#a8302c');q.p([[7,1],[10,0],[13,10],[9,10]],'#c83a34');q.p([[-9.6,3],[-9,-4],[-5,-8.6],[4,-8.6],[8.6,-4],[9.4,3]],'#d8423a');q.p([[4,-8.6],[8.6,-4],[9.4,3],[6.6,3]],'#b8342e');q.l(-6.4,-5.6,-3,-7.6,'#f07a6a',1);q.p([[-7,3.4],[-5.6,-.6],[-2,-2.4],[2,-2.4],[5.6,-.6],[7,3.4]],'#6a1a1c');for(const[x,y]of[[-7.6,-1],[-5.4,-4],[-2.4,-6],[1.4,-5],[4.8,-6],[6.4,-3],[12,2.6],[10.6,6]])q.r(x-.6,y-.6,1.3,1.3,'#fffbe8');q.e(9,0,2,1.9,'#a8302c')}else vgHat(q,4,it.o);byOutline(kk.c,VGOL);return byBig(byCrop(kk.c),6)});
 EMPTY.vgh='hat?';EMPTY.vgv='veggie?';EMPTY.vgw='lbs?';
 /* the dial, reading n: the needle and the number, over the scale's own face */
 const vgDialCv=(n,wob=0)=>spr('vgd'+n+'.'+wob,()=>{const kk=byKit(36,37),k=tkK(kk.R,18,-114),a=3.1416+Math.max(0,Math.min(1,n/220))*3.1416+wob*.06;k.l(0,129,Math.cos(a)*9.6,129+Math.sin(a)*9.6,'#d8302a',1.4);k.e(0,129,1.8,1.6,'#3a2a2a');const w=btTW(String(n),2);btText(kk.R,String(n),18-(w>>1),134-114,2,'#3a2222');return kk.c});
@@ -15398,11 +15398,11 @@ const vgAt=(s,v)=>s.findIndex(x=>x.vgv===v),vgWt=(s,k)=>VGW[s[k].vgw].n,vgWv=(s,
 const vgHd=(s,h)=>s.findIndex(x=>x.vgh===h);
 const VG_CLUES=[
   {t:'The <b>carrot</b> weighs <b>twice as much</b> as <b>Farmer Luke’s</b> entry.',f:s=>vgWv(s,0)===2*vgWt(s,0)},
-  {t:'<b>Farmer Hank</b> is wearing the <b>flower crown</b>.',f:s=>s[2].vgh===3},
+  {t:'<b>Farmer Hank</b> is wearing the <b>pumpkin beanie</b>.',f:s=>s[2].vgh===3},
   {t:'<b>Farmer Hank’s</b> entry and the <b>carrot</b> add up to <b>250 lbs</b>.',f:s=>s[2].vgv!==0&&vgWt(s,2)+vgWv(s,0)===250},
   {t:'The <b>potato</b> weighs exactly <b>150 lbs</b>.',f:s=>vgWv(s,1)===150},
   {t:'The farmer in the <b>straw hat</b> has an entry <b>100 lbs heavier</b> than <b>Farmer Mabel’s</b>.',f:s=>vgWt(s,vgHd(s,0))===vgWt(s,3)+100},
-  {t:'<b>Farmer Mabel</b> is wearing the <b>headscarf</b>.',f:s=>s[3].vgh===1},
+  {t:'<b>Farmer Mabel</b> is wearing the <b>bandana</b>.',f:s=>s[3].vgh===1},
   {t:'The <b>cabbage</b> is <b>heavier</b> than the <b>radish</b>.',f:s=>vgWv(s,3)>vgWv(s,2)}];
 const VG_RULES='<b>Four farmers</b> have each entered <b>one giant vegetable</b>. Work out <b>who grew which</b>, <b>what it weighs</b>, and <b>what each farmer is wearing on their head</b>.<ul>'+
   '<li>The farmers stay at their own stalls. Put a <b>vegetable</b> on each scale, a <b>weight</b> on each dial and <b>headwear</b> on each farmer.</li>'+
@@ -15421,11 +15421,16 @@ function vegPuzzle(d){const T=THEMES.veg;
     hints:{mega:['<b>Farmer Mabel</b> grew the <b>carrot</b>, and it weighs <b>100 lbs</b>.','<b>Farmer Luke</b> is wearing the <b>cowboy hat</b>, and <b>Farmer Luke’s</b> entry weighs <b>50 lbs</b>.'],
       mini:['The carrot is twice Farmer Luke’s entry, so it can only weigh 100 or 200 lbs. What would Farmer Hank’s entry weigh each time?','Farmer Hank and Farmer Mabel both have their headwear, so the straw hat is on Farmer Luke or Farmer Rosie. Whose entry could be 100 lbs heavier than Farmer Mabel’s?']}}}
 /* ================= the celebration's kettle, looked straight down into =================
-   Every piece of the stew is painted once at sixteen angles, raw and cooked, dry and in the broth, and then only placed. */
+   Every piece of the stew is painted once at thirty-two angles, raw and cooked, dry and in the broth, and then only placed. */
 const VGPX=180,VGPY=87,VGRX=87,VGRY=77,VGBR=['#c47c3a','#b8652a','#a24f1c'];
 const vgRot=(a,x,y)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
 const VGPC={
- beef:(q,v,ck)=>{const c=ck?['#4a2414','#74401f','#935a30','#b87a48']:['#8e2a2a','#b8443e','#d0605a','#f0b0a0'],w=6.4+v%3;q.p([[-w,-5],[-w+2,-6.6],[w-1,-6],[w,-3],[w-.6,5],[w-3,6.4],[-w+1,5.6]],c[0]);q.p([[-w+1,-4.6],[-w+2.4,-5.6],[w-2,-5],[w-1.2,3],[-w+1.6,3.6]],c[1]);q.p([[-w+2,-4],[w-4,-4],[w-5,0],[-w+2.6,.4]],c[2]);q.l(-w+3,-2.6,1,-3.4,c[3],1);q.l(-2,1.4,3,.8,c[3],.8);if(ck){q.l(-4,2.6,4,2,c[0],.8);q.l(-3,-5,3,-5,c[0],.8)}},
+ beef:(q,v,ck)=>{/* a fat cube of stewing beef. Raw: rosy, marbled, a creamy edge. Seared: a caramel crust, glossy with butter */
+   const w=7.4+(v%3)*.7,c=ck?['#6e3016','#a4541f','#c8752c','#e8a04a','#ffe0a0']:['#8a1c30','#cc3a46','#e4626a','#ffd8cc','#ffffff'],[dx,dy]=q.un(0,2.6),sh=[[-w,-4.4],[-w+2.2,-6.4],[w-2,-6.6],[w,-4.2],[w-.4,4],[w-2.4,5.8],[-w+2,5.6],[-w+.3,3.6]],sc=(m,x=0,y=0)=>sh.map(([a,b])=>[a*m+x,b*m+y]);
+   q.p(sc(1,dx,dy),c[0]);q.p(sc(1),c[1]);const[lx,ly]=q.un(-.7,-.8);q.p(sc(.74,lx,ly),c[2]);
+   if(ck){const[ax,ay]=q.un(-1.4,-1.8);q.p(sc(.4,ax,ay),c[3]);q.l(-w+1.4,-5,w-2.4,-5.4,'#f4c070',1.4);for(const[x,y]of[[-4.6,2.4],[3.6,3.4],[5,-1.6],[-1,4.2]])q.e(x,y,1.1,.8,'#7c3a16');q.l(-w+1.4,4.4,w-3.4,4.8,'#d8705a',.9)}
+   else{q.l(-w+1.4,-5.2,w-2.2,-5.6,'#ffeedd',2);q.l(-5,-1.6,-1,.2,c[3],1);q.l(-1,.2,4.6,-1.2,c[3],1);q.l(-3.4,3,1.6,2.4,c[3],.9);q.l(1.6,2.4,4.6,3.6,c[3],.8)}
+   const[hx,hy]=q.un(-2.6,-3);q.e(hx,hy,1.9,1,c[4]);const[gx,gy]=q.un(2.4,-2.2);q.d(gx,gy,c[4])},
  onion:(q,v,ck)=>{const c=ck?['#b87a34','#e0a850','#f6d690']:['#b8a0b8','#ece0ea','#ffffff'];for(let i=0;i<13;i++){const a=-.2+i/12*3.5;q.e(Math.cos(a)*6.6,Math.sin(a)*5-2,1.8,1.8,c[0])}for(let i=0;i<13;i++){const a=-.2+i/12*3.5;q.e(Math.cos(a)*6.4,Math.sin(a)*4.8-2.2,1.1,1.1,c[1]);if(i%3===0)q.e(Math.cos(a)*6.2,Math.sin(a)*4.6-2.6,.6,.6,c[2])}},
  garlic:(q,v,ck)=>{q.e(0,0,3.6,2.8,ck?'#c8924a':'#d8ccb0');q.e(-.4,-.5,2.7,1.9,ck?'#f0cc80':'#fdf6e0')},
  carrot:(q,v,ck)=>{const r=8.4-(v%3)*1.1;q.e(0,.8,r,r-.2,'#a8420e');q.e(0,0,r,r-.6,'#e8701c');q.e(0,-.2,r-1.4,r-2,ck?'#f68a2c':'#ff9234');q.e(0,-.2,r*.46,r*.42,'#ffb454');for(let i=0;i<7;i++){const a=i/7*6.283;q.l(Math.cos(a)*r*.42,Math.sin(a)*r*.38,Math.cos(a)*r*.72,Math.sin(a)*r*.68,'#ffbe68',.7)}q.e(0,-.2,r*.2,r*.18,'#f07820');q.l(-r*.6,-r*.5,-r*.1,-r*.74,'#ffd8a0',.9)},
@@ -15438,20 +15443,20 @@ const VGPC={
  bay:(q,v)=>{q.p([[-9,0],[-4,-3.4],[3,-3.2],[9,0],[3,3.2],[-4,3.4]],'#4a6a2a');q.p([[-8,-.2],[-4,-2.6],[3,-2.4],[8,-.2]],'#7a9a44');q.l(-9,0,9,0,'#c0d088',.8)},
  rosem:(q,v)=>{q.l(-9,1,9,-1,'#6a5030',1.1);for(let i=0;i<9;i++){q.l(-8+i*2,.8-i*.2,-6.4+i*2,-3,'#4a7a4a',1);q.l(-8+i*2,.8-i*.2,-6.4+i*2,4,'#6a9a5e',1)}},
  pars:(q,v)=>{q.e(-1.4,0,1.6,1.3,'#3e8a2e');q.e(1.2,-1,1.6,1.3,'#5cb040');q.e(.6,1.4,1.5,1.2,'#4a9a36');q.d(.4,-1.4,'#a4e07a')}};
-/* all sixteen angles in one go, on one sheet, then cut apart */
-const vgStrip=(id,v,ck,wet)=>spr('vgst'+id+v+(ck?'c':'r')+wet,()=>{const kk=byKit(224,56),R=kk.R,B=btKit(R);
-  for(let n=0;n<16;n++){const an=n/16*6.2832,o={},ox=14+(n%8)*28,oy=14+(n>>3)*28,T=(x,y)=>{const[u,w]=vgRot(an,x,y);return[ox+u,oy+w]};o.p=(pts,c)=>rfPoly(R,pts.map(p=>T(p[0],p[1])),c);o.e=(x,y,rx,ry,c)=>{const[u,w]=T(x,y),m=Math.abs(Math.cos(an)),z=1-m;B.E(u,w,Math.max(.6,rx*m+ry*z),Math.max(.6,ry*m+rx*z),c)};o.l=(x,y,u,w,c,th=1)=>{const[a1,b1]=T(x,y),[a2,b2]=T(u,w);B.L(a1,b1,a2,b2,c,Math.max(1,Math.round(th)))};o.d=(x,y,c)=>{const[u,w]=T(x,y);R(Math.round(u),Math.round(w),1,1,c)};VGPC[id](o,v,ck)}
-  byOutline(kk.c,wet?'#6a2c10':'#3a1e14');const x=kk.c.getContext('2d');
-  if(wet){/* sitting in the broth: its lower side under the surface, a wet shine on top */const D=x.getImageData(0,0,224,56).data;x.globalCompositeOperation='source-atop';
-    for(let n=0;n<16;n++){const ox=(n%8)*28,oy=(n>>3)*28;let a=28,b=0,t=28,m=0;for(let j=0;j<28;j++)for(let i=0;i<28;i++)if(D[((oy+j)*224+ox+i)*4+3]>40){if(i<a)a=i;if(i>b)b=i;if(j<t)t=j;if(j>m)m=j}const w=b-a+1,H=m-t+1,h=H*(.26+(v%3)*.07);
+/* all thirty-two angles in one go, on one sheet, then cut apart */
+const vgStrip=(id,v,ck,wet)=>spr('vgst'+id+v+(ck?'c':'r')+wet,()=>{const kk=byKit(224,112),R=kk.R,B=btKit(R);
+  for(let n=0;n<32;n++){const an=n/32*6.2832,o={},ox=14+(n%8)*28,oy=14+(n>>3)*28,T=(x,y)=>{const[u,w]=vgRot(an,x,y);return[ox+u,oy+w]};o.un=(x,y)=>vgRot(-an,x,y);o.p=(pts,c)=>rfPoly(R,pts.map(p=>T(p[0],p[1])),c);o.e=(x,y,rx,ry,c)=>{const[u,w]=T(x,y),m=Math.abs(Math.cos(an)),z=1-m;B.E(u,w,Math.max(.6,rx*m+ry*z),Math.max(.6,ry*m+rx*z),c)};o.l=(x,y,u,w,c,th=1)=>{const[a1,b1]=T(x,y),[a2,b2]=T(u,w);B.L(a1,b1,a2,b2,c,Math.max(1,Math.round(th)))};o.d=(x,y,c)=>{const[u,w]=T(x,y);R(Math.round(u),Math.round(w),1,1,c)};VGPC[id](o,v,ck)}
+  byOutline(kk.c,wet?'#6a2c10':id==='beef'?(ck?'#5a2610':'#5e1420'):'#3a1e14');const x=kk.c.getContext('2d');
+  if(wet){/* sitting in the broth: its lower side under the surface, a wet shine on top */const D=x.getImageData(0,0,224,112).data;x.globalCompositeOperation='source-atop';
+    for(let n=0;n<32;n++){const ox=(n%8)*28,oy=(n>>3)*28;let a=28,b=0,t=28,m=0;for(let j=0;j<28;j++)for(let i=0;i<28;i++)if(D[((oy+j)*224+ox+i)*4+3]>40){if(i<a)a=i;if(i>b)b=i;if(j<t)t=j;if(j>m)m=j}const w=b-a+1,H=m-t+1,h=H*(.26+(v%3)*.07);
       x.fillStyle=wet>1?'rgba(150,66,18,.1)':'rgba(186,104,40,.14)';x.fillRect(ox,oy,28,28);x.fillStyle=wet>1?'rgba(152,70,22,.5)':'rgba(180,98,36,.54)';x.fillRect(ox,Math.round(oy+t+H-h),28,Math.ceil(h));x.fillStyle='rgba(255,226,160,.5)';x.fillRect(Math.round(ox+a+w*.3),Math.round(oy+t+H-h)-1,Math.round(w*.4),1);x.fillStyle='rgba(255,250,225,.7)';x.fillRect(Math.round(ox+a+w*.28),oy+t+2,Math.round(w*.2),1)}}
-  return[...Array(16)].map((_,n)=>{const c=document.createElement('canvas');c.width=c.height=28;c.getContext('2d').drawImage(kk.c,-(n%8)*28,-(n>>3)*28);return c})});
-const vgPc=(id,v,a,ck,wet)=>vgStrip(id,v%4,ck,wet)[((Math.round(a/6.2832*16)%16)+16)%16];
+  return[...Array(32)].map((_,n)=>{const c=document.createElement('canvas');c.width=c.height=28;c.getContext('2d').drawImage(kk.c,-(n%8)*28,-(n>>3)*28);return c})});
+const vgPc=(id,v,a,ck,wet)=>vgStrip(id,v%4,ck,wet)[((Math.round(a/6.2832*32)%32)+32)%32];
 /* what goes in, and when: [kind, how many, first lands at, over how long, from which side (radians)] */
-const VGIN=[['beef',22,1.5,1.1,3.5],['onion',17,3.5,.7,5.6],['garlic',12,3.9,.6,5.6],['carrot',18,7.7,.8,.35],['potato',17,8.4,.8,5.9],['radish',17,9.1,.8,3.5],['cabbage',19,9.8,.8,2.75],['corn',7,12.5,.5,5.7],['shroom',9,12.8,.5,3.6],['pea',15,13.1,.6,.3],['bay',4,14.3,.4,3.7],['rosem',4,14.5,.4,3.7],['pars',34,19.2,.9,5.4]];
-const VGBITS=(()=>{const o=[];let n=0;for(const[id,m,t,dt,a]of VGIN)for(let i=0;i<m;i++,n++){const u=(i+.5)/m;o.push({id,v:i%4,t:t+u*dt,sa:a,rr:id==='pars'?Math.sqrt(byH(n,701))*.94:Math.sqrt((u*7.3+byH(n,701)*.4)%1)*.985,aa:n*2.39996+byH(n,702)*.6,r0:byH(n,703)*6.28,z:id==='pars'?9:id==='onion'||id==='garlic'?byH(n,704)*.5:id==='bay'||id==='rosem'?.9:byH(n,704)})}return o.sort((a,b)=>a.z-b.z)})();
+const VGIN=[['beef',21,2,1,0],['onion',16,4.1,.7,1],['garlic',12,4.3,.6,1],['carrot',18,7.9,.9,2],['potato',17,8.6,.9,3],['radish',17,9.3,.9,4],['cabbage',18,10,.9,5],['corn',8,12.7,.5,6],['shroom',10,13.2,.5,7],['pea',15,13.7,.6,8],['bay',4,14.6,.4,-1],['rosem',4,14.8,.4,-1],['pars',34,19.3,.9,-1]];
+const VGBITS=(()=>{const o=[];let n=0;for(const[id,m,t,dt,a]of VGIN)for(let i=0;i<m;i++,n++){const u=(i+.5)/m;{const row=Math.floor(i/5);o.push({id,v:i%4,t:t+u*dt,tp:a,tf:(id==='garlic'?6:10)-row*6.6+byH(n,705)*2.4,ts:((i%5)-2)*7.2+(row%2?1.8:-1.8)+(byH(n,706)-.5)*3,ld:15+byH(n,707)*20,rr:id==='pars'?Math.sqrt(byH(n,701))*.94:Math.sqrt((u*7.3+byH(n,701)*.4)%1)*.985,aa:n*2.39996+byH(n,702)*.6,r0:byH(n,703)*6.28,z:id==='pars'?9:id==='onion'||id==='garlic'?byH(n,704)*.5:id==='bay'||id==='rosem'?.9:byH(n,704)})}}return o.sort((a,b)=>a.z-b.z)})();
 /* how far it has all been stirred round by now */
-const VGST=[[4.4,5.7,1.2],[12.1,13.7,1.9],[13.9,15.6,2],[15.8,17.3,2.4],[17.5,19,2]];
+const VGST=[[4.9,5.9,1],[14.3,15.4,1.7],[15.5,16.8,2],[16.9,18.1,2],[18.2,19.3,1.7]];
 const vgSwirl=u=>VGST.reduce((s,[a,b,q])=>s+q*snE(snC((u-a)/(b-a+.7))),0);
 /* a forearm reaching in from the edge: the sleeve, its cuff, the hand closed round something */
 function vgReach(R,x0,y0,x1,y1,w,o){const B=btKit(R),dx=x1-x0,dy=y1-y0,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,nx=-uy,ny=ux,at=(t,s)=>[x0+dx*t+nx*s,y0+dy*t+ny*s],c=o.c,cd=shade(c,-.26),cl=shade(c,.2),sk=o.sk,sd=shade(sk,-.2);
@@ -15464,7 +15469,10 @@ function vgReach(R,x0,y0,x1,y1,w,o){const B=btKit(R),dx=x1-x0,dy=y1-y0,d=Math.hy
   rfPoly(R,[at(.66,-w*.46),at(.74,-w*.46),at(.74,w*.46),at(.66,w*.46)],o.cuff||cl);
   B.E(x1,y1,w*.38+1,w*.36+1,'#3a1e14');B.E(x1,y1,w*.38,w*.36,sk);B.E(x1-w*.08,y1-w*.1,w*.24,w*.2,shade(sk,.16));for(let i=0;i<4;i++){const s=(i-1.5)*w*.17,p=[x1+nx*s+ux*w*.28,y1+ny*s+uy*w*.28];B.E(p[0],p[1],w*.13+.8,w*.13+.8,sd);B.E(p[0]-.4,p[1]-.4,w*.11,w*.11,sk)}}
 const VGSTIR=[   /* who takes the paddle: from where, their sleeve and hand */
- {...VGFO[1],a:5.35,c:'#fff0d8',cuff:'#4e8a4a'},{...VGFO[2],a:3.75},{...VGT[4],a:5.6},{...VGFO[0],a:3.5},{...VGT[1],a:5.45}];
+ {...VGFO[1],a:5.35,c:'#fff0d8',cuff:'#4e8a4a'},{...VGFO[2],a:.5},{...VGT[4],a:5.6},{...VGFO[0],a:3.5},{...VGT[1],a:2.7}];
+/* the trays things arrive on: from which side, when it comes, when it goes, whose hands, a board or a basket */
+const VGTIP=[[3.5,.7,3.15,VGT[13],1],[5.6,3,4.95,VGFO[1],1],[.35,6.75,8.9,VGFO[3]],[5.8,7.45,9.6,VGFO[2]],[4,8.15,10.3,VGFO[0]],[2.8,8.85,11,VGFO[1]],[5.7,11.6,13.3,VGT[7]],[3.6,12.1,13.8,VGT[6]],[.3,12.55,14.4,VGT[10]]];
+const vgTray=(T,u,c)=>{const[a,t0,t1]=T,v=snE(snC((u-t0)/.55))*(1-snE(snC((u-t1)/.55))),tl=snE(snC((u-t0-.45)/.6)),r=1.15+(1-v)*.95-tl*.04,x=VGPX+Math.cos(a)*VGRX*r,y=VGPY+Math.sin(a)*VGRY*r,ux=-Math.cos(a),uy=-Math.sin(a),wb=Math.sin(c*9)*.7*tl*v;return{v,a,tl,ux,uy,P:(f,s)=>[x+ux*f*(1-.16*tl)-uy*(s+wb),y+uy*f*(1-.16*tl)+ux*(s+wb)]}};
 /* round the kettle: the hearth's stones and embers, the cobbles, and two trestle tables with everything the cooks need */
 const vgHearth=()=>spr('vghearth',()=>{const p=snPainter(),R=p.R,B=btKit(R),k=tkK(R,0,0);R(0,0,360,170,'#8a7458');for(let j=0,y=0;y<170;j++,y+=11)for(let x=-(j%2)*10;x<360;x+=20){const v=byH(x+7,j);R(x+1,y+1,18,9,['#a8906e','#b49c7a','#9c8464','#bca684'][Math.floor(v*4)]);R(x+2,y+1,14,1,'#ccb896')}
   /* the tables */const plank=(x0,x1)=>{R(x0,0,x1-x0,170,'#7a4c2c');for(let x=x0;x<x1;x+=17){R(x,0,16,170,(x/17|0)%2?'#b07a48':'#ba8450');R(x,0,1,170,'#d8a26a');for(let i=0;i<9;i++)R(x+3+byH(i,x+99)*10,byH(i,x+98)*165,1,7+byH(i,x+97)*14,'#986438')}};plank(0,78);plank(282,360);R(78,0,3,170,'#5a3620');R(279,0,3,170,'#5a3620');
@@ -15501,38 +15509,48 @@ function vgPot(pt,u,c){const{R,x:X}=pt,B=btKit(R),S1=Math.sin,E=(a,b,rx,ry,q)=>B
   const bc=i=>cook<.5?rfMix(VGBR[0],VGBR[1],cook*2):rfMix(VGBR[1],VGBR[2],cook*2-1);
   if(liq>0){const cx=VGPX+(1-liq)*30,cy=VGPY-(1-liq)*30,b=bc();E(cx,cy,VGRX*liq,VGRY*liq,shade(b,-.22));E(cx,cy,(VGRX-3)*liq,(VGRY-3)*liq,b);E(cx-6*liq,cy-5*liq,(VGRX-20)*liq,(VGRY-18)*liq,shade(b,.1));E(cx-14*liq,cy-12*liq,(VGRX-46)*liq,(VGRY-42)*liq,shade(b,.2));
     /* it turns: lines of light in it, beads of fat */for(let i=0;i<46;i++){const rr=.2+byH(i,781)*.76,a=byH(i,782)*6.283+W*(1.25-rr*.5)+c*.05;for(let j=0;j<6;j++){const q=a+j*.045;R(cx+Math.cos(q)*rr*VGRX*liq,cy+S1(q)*rr*VGRY*liq,2,1,shade(b,.34))}}}
-  /* the pieces: thrown in from the side, landing with a splash, then turning with the paddle */
-  const late=[];for(const q of VGBITS){if(u<q.t-.42)continue;const f=snC((u-q.t+.42)/.42),ck=q.id==='beef'?u>2.9+q.z*.9:q.id==='onion'||q.id==='garlic'?u>4.6+q.z*.8:u>13.8+q.z*3,rs=q.rr,a=q.aa+W*(1.25-rs*.5),bb=liq>.8?S1(c*1.7+q.aa*3)*.9:0,hx=VGPX+Math.cos(a)*rs*(VGRX-8),hy=VGPY+S1(a)*rs*(VGRY-8)+bb,wet=liq>.55&&q.id!=='pars'?(u>13.8+q.z*3?2:1):0,rot=q.r0+W*(1.25-rs*.5)*.9+(f<1?(1-f)*5:0)+(q.id==='beef'&&u<4.2?S1(c*22+q.v)*.03:0);
-    if(f<1){late.push([q,f,hx,hy,rot,ck]);continue}
-    const cv=vgPc(q.id,q.v,rot,ck?1:0,wet);X.drawImage(cv,Math.round(hx-14),Math.round(hy-14));
-    const s=(u-q.t)/.35;if(s<1&&s>=0&&liq>.8&&q.id!=='pars'){for(let j=0;j<16;j++){const g=j/16*6.283;R(hx+Math.cos(g)*(6+s*10),hy+S1(g)*(5+s*8),2,1,'#ffdca0')}for(let j=0;j<3;j++)R(hx+(byH(j,q.aa)-.5)*24*s,hy-S1(s*3.14)*13,2,2,'#e8a050')}}
-  /* sizzling: fat jumping, wisps */if(u>1.4&&u<6.2)for(let i=0;i<30;i++){const v=(c*2.4+byH(i,791))%1,a=byH(i,792)*6.283,d=Math.sqrt(byH(i+Math.floor(c*2.4+byH(i,791))*3,793))*.86,x=VGPX+Math.cos(a)*d*VGRX,y=VGPY+S1(a)*d*VGRY;R(x+(byH(i,794)-.5)*12*v,y-S1(v*3.14)*10,1.5,1.5,i%2?'#ffe9a0':'#ffffff')}
+  /* the pieces: they slide down the tray, tumble over its lip, and then the broth carries them out to their places */
+  const late=[],onTray=[],put=(cv,x,y)=>X.drawImage(cv,Math.round(x-14),Math.round(y-14)),mixPc=(q,rot,x,y,A,B2,m)=>{if(m<1)put(vgPc(q.id,q.v,rot,A[0],A[1]),x,y);if(m>0){X.globalAlpha=m;put(vgPc(q.id,q.v,rot,B2[0],B2[1]),x,y);X.globalAlpha=1}},wetA=snC((liq-.3)/.5);
+  for(const q of VGBITS){const T=q.tp>=0?VGTIP[q.tp]:null,rs=q.rr,sw=W*(1.25-rs*.5),a=q.aa+sw,fry=q.tp===0||q.tp===1,rot=q.r0+sw*.9;if(T?u<T[1]:u<q.t-.6)continue;
+    const G=T?vgTray(T,u,c):null,ts=q.t-.85,tl=q.t-.32;
+    if(T&&u<tl){const e=Math.pow(snC((u-ts)/(tl-ts)),2);onTray.push([q,G,snL(q.tf,20,e),q.ts*(1-e*.12),rot+1.3-e*.4]);continue}
+    const hx=VGPX+Math.cos(a)*rs*(VGRX-10),hy=VGPY+S1(a)*rs*(VGRY-10)+(liq>.8?S1(c*1.3+q.aa*3)*.8:0);
+    if(!T){const f=snC((u-q.t+.6)/.6);if(f<1){late.push([q,f,hx,hy,rot]);continue}}
+    let x=hx,y=hy,ro=rot;if(T){const h=snC((u-q.t)/1.25),e=1-Math.pow(1-h,3),lip=G.P(20,q.ts*.88),lx=lip[0]+G.ux*q.ld*.9,ly=lip[1]+G.uy*q.ld*.9;ro+=(1-e)*.9;if(u<q.t){late.push([q,snC((u-tl)/(q.t-tl)),lx,ly,rot+.9,lip]);continue}x=snL(lx,hx,e);y=snL(ly,hy,e)}
+    const jig=q.tp===0&&u<5?S1(c*24+q.aa*5)*.35:0;y+=jig;
+    if(q.id==='pars')put(vgPc(q.id,q.v,ro,1,0),x,y);
+    else if(fry&&wetA<=0){const m=q.tp===0?snC((u-q.t-.75-q.z*.5)/.7):snC((u-q.t-.5-q.z*.3)/.5);/* the turn: each cube lifts and flips onto its other side */mixPc(q,ro,x,y-(q.tp===0?S1(m*3.14)*3:0),[0,0],[1,0],m)}
+    else if(fry)mixPc(q,ro,x,y,u<13.8?[1,0]:[1,1],u<13.8?[1,1]:[1,2],u<13.8?wetA:snC((u-13.8-q.z*2.4)/1.2));
+    else mixPc(q,ro,x,y,[0,1],[1,2],snC((u-13.8-q.z*2.4)/1.2));
+    const s=(u-q.t)/.5;if(T&&s<1&&liq>.8){const w=1-s,x1=VGPX,sx=x;for(let j=0;j<22;j++){const g=j/22*6.283;X.globalAlpha=w*.9;R(sx+Math.cos(g)*(7+s*11),y+S1(g)*(6+s*8),2,1,'#ffdca0')}X.globalAlpha=1;for(let j=0;j<4;j++)R(sx+(byH(j,q.aa)-.5)*22*s,y-3-S1(s*3.14)*(7+byH(j,q.t)*6),1.6,1.6,j%2?'#e8a050':'#ffd898')}}
+  /* sizzling: fat jumping, wisps */if(u>2&&u<6.2)for(let i=0;i<30;i++){const v=(c*2.4+byH(i,791))%1,a=byH(i,792)*6.283,d=Math.sqrt(byH(i+Math.floor(c*2.4+byH(i,791))*3,793))*.86,x=VGPX+Math.cos(a)*d*VGRX,y=VGPY+S1(a)*d*VGRY;R(x+(byH(i,794)-.5)*12*v,y-S1(v*3.14)*10,1.5,1.5,i%2?'#ffe9a0':'#ffffff')}
   /* simmering: slow bubbles that swell and go */if(liq>.9){const n=10+Math.round(cook*12);for(let i=0;i<n;i++){const p=.5+byH(i,801)*.5,v=(c*p+byH(i,802))%1,j=Math.floor(c*p+byH(i,802)),a=byH(i+j*5,803)*6.283,d=Math.sqrt(byH(i+j*5,804))*.93,x=VGPX+Math.cos(a)*d*(VGRX-5),y=VGPY+S1(a)*d*(VGRY-5),r=1+v*3.4,b=bc();if(v<.86){E(x,y,r+.8,r*.9+.8,shade(b,-.3));E(x,y,r,r*.9,shade(b,.26));R(x-r*.5,y-r*.6,Math.max(1,r*.5),1,'#fff0c8')}else for(let g=0;g<8;g++)R(x+Math.cos(g*.785)*5,y+S1(g*.785)*4,1,1,'#ffe4b0')}
     /* a glaze of light on the near rim */for(let i=0;i<26;i++){const a=3.7+i*.045;R(VGPX+Math.cos(a)*(VGRX-3),VGPY+S1(a)*(VGRY-3),2,1,'#ffe0a8')}}
   /* the paddle, and whoever has it */
-  VGST.forEach(([a,b],i)=>{const v=snC((u-a+.25)/.3)*(1-snC((u-b)/.35));if(!v)return;const w=VGSTIR[i],an=w.a,ex=VGPX+Math.cos(an)*250,ey=VGPY+S1(an)*185,ph=(u-a)*4.4+i,tx=VGPX+Math.cos(ph)*44*v+Math.cos(an)*(1-v)*150,ty=VGPY+S1(ph)*36*v+S1(an)*(1-v)*150,hx=snL(tx,ex,.36),hy=snL(ty,ey,.36),h2x=snL(tx,ex,.56),h2y=snL(ty,ey,.56),L=(x0,y0,x1,y1,q,t)=>B.L(x0,y0,x1,y1,q,t);
+  VGST.forEach(([a,b],i)=>{const v=snE(snC((u-a+.35)/.5))*(1-snE(snC((u-b)/.5)));if(!v)return;const w=VGSTIR[i],an=w.a,ex=VGPX+Math.cos(an)*250,ey=VGPY+S1(an)*185,ph=(u-a)*3.5+i,tx=VGPX+Math.cos(ph)*44*v+Math.cos(an)*(1-v)*150,ty=VGPY+S1(ph)*36*v+S1(an)*(1-v)*150,hx=snL(tx,ex,.36),hy=snL(ty,ey,.36),h2x=snL(tx,ex,.56),h2y=snL(ty,ey,.56),L=(x0,y0,x1,y1,q,t)=>B.L(x0,y0,x1,y1,q,t);
     if(v>.8){/* the wake it leaves */for(let j=0;j<26;j++){const q=ph-j*.07;E(VGPX+Math.cos(q)*46,VGPY+S1(q)*38,1.7*(1-j/26)+.3,1*(1-j/26)+.3,shade(liq>.5?bc():'#d8a030',.26))}}
     L(tx,ty+2,ex,ey+2,'#3a1e1466',7);L(tx,ty,ex,ey,'#6a3e1e',7);L(tx,ty,ex,ey,'#b87a44',5);L(tx-1,ty-1,ex-1,ey-1,'#e0aa6c',2);const dx=(tx-ex),dy=(ty-ey),d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d;rfPoly(R,[[tx-ux*20-uy*3,ty-uy*20+ux*3],[tx-ux*8-uy*10,ty-uy*8+ux*10],[tx+ux*9-uy*9,ty+uy*9+ux*9],[tx+ux*9+uy*9,ty+uy*9-ux*9],[tx-ux*8+uy*10,ty-uy*8-ux*10],[tx-ux*20+uy*3,ty-uy*20-ux*3]],liq>.5?rfMix('#a86a38',bc(),.55):'#a86a38');rfPoly(R,[[tx-ux*20-uy*3,ty-uy*20+ux*3],[tx-ux*8-uy*9,ty-uy*8+ux*9],[tx-ux*4-uy*2,ty-uy*4+ux*2],[tx-ux*20+uy*2,ty-uy*20-ux*2]],'#c88c52');
     const kid=w.kid?.8:1;vgReach(R,ex+uy*26,ey-ux*26,h2x,h2y,34*kid,w);vgReach(R,ex-uy*40,ey+ux*40,hx,hy,34*kid,w)});
-  /* what tips it all in: a board of beef, a board of onions, then each farmer's own basket */
-  const tip=(a,t0,t1,w,kind)=>{const v=snE(snC((u-t0)/.35))*(1-snE(snC((u-t1)/.35)));if(!v)return;const ex=VGPX+Math.cos(a)*260,ey=VGPY+S1(a)*200,r=1.16+(1-v)*.95,x=VGPX+Math.cos(a)*VGRX*r,y=VGPY+S1(a)*VGRY*r+S1(c*24)*1.2*v,ux=-Math.cos(a),uy=-S1(a),nx=-uy,ny=ux,P=(f,s)=>[x+ux*f+nx*s,y+uy*f+ny*s];
-    vgReach(R,ex+nx*34,ey+ny*34,...P(-12,21),32,w);vgReach(R,ex-nx*34,ey-ny*34,...P(-12,-21),32,w);
-    if(kind==='board'){rfPoly(R,[P(-24,-23),P(18,-21),P(18,21),P(-24,23)],'#5a3620');rfPoly(R,[P(-23,-21),P(16,-19),P(16,19),P(-23,21)],'#d8a468');rfPoly(R,[P(-23,-21),P(16,-19),P(16,-14),P(-23,-16)],'#f0c890');for(let i=0;i<3;i++)B.L(...P(-20,-9+i*9),...P(13,-8+i*8),'#c08a50',1)}
-    else{rfPoly(R,[P(-26,-19),P(-20,-25),P(12,-23),P(17,-17),P(17,17),P(12,23),P(-20,25),P(-26,19)],'#5a3a1e');rfPoly(R,[P(-24,-18),P(-19,-23),P(11,-21),P(15,-16),P(15,16),P(11,21),P(-19,23),P(-24,18)],'#b8864a');for(let i=0;i<7;i++)for(let j=0;j<7;j++){const q=P(-21+i*5.4,-18+j*6);if((i+j)%2)B.E(q[0],q[1],2.6,2,'#e0b474');else B.E(q[0],q[1],2,1.6,'#8a5e30')}rfPoly(R,[P(-16,-15),P(12,-15),P(12,15),P(-16,15)],'#6a4424');
-      const id=kind,left=snC((t1-.1-u)/.8);for(let i=0;i<14*left;i++){const q=P(-12+(i%4)*7,-11+Math.floor(i/4)*7);X.drawImage(vgPc(id,i%4,i*1.7,0,0),Math.round(q[0]-14),Math.round(q[1]-14))}}};
-  tip(3.5,1.05,2.8,VGT[13],'board');tip(5.6,3.05,4.5,VGFO[1],'board');tip(.35,7.25,8.45,VGFO[3],'carrot');tip(5.9,7.95,9.15,VGFO[2],'potato');tip(3.5,8.65,9.85,VGFO[0],'radish');tip(2.75,9.35,10.6,VGFO[1],'cabbage');
-  tip(5.7,12.2,13.05,VGT[7],'corn');tip(3.6,12.5,13.35,VGT[6],'shroom');tip(.3,12.8,13.75,VGT[10],'pea');
-  /* pieces still in the air: bigger the higher they are */
-  for(const[q,f,hx,hy,rot,ck]of late){const e=1-Math.pow(1-f,1.6),sx=VGPX+Math.cos(q.sa)*VGRX*1.02,sy=VGPY+S1(q.sa)*VGRY*1.02,x=snL(sx,hx,e),y=snL(sy,hy,e)-S1(f*3.14)*20,z=q.id==='pars'?1:1+S1(f*3.14)*.4;X.globalAlpha=.25;E(x+2,snL(sy,hy,e)+3,6,4,'#1a0e08');X.globalAlpha=1;X.drawImage(vgPc(q.id,q.v,rot,ck?1:0,0),Math.round(x-14*z),Math.round(y-14*z),Math.round(28*z),Math.round(28*z))}
+  /* what tips it all in: a board of beef, a board of onions, then each farmer's own basket, heaped */
+  VGTIP.forEach((T,ti)=>{const G=vgTray(T,u,c),{v,P,ux,uy}=G,w=T[3];if(v<=0)return;const a=T[0],ex=VGPX+Math.cos(a)*265,ey=VGPY+S1(a)*205,nx=-uy,ny=ux;
+    if(v>.6){X.globalAlpha=.22*(v-.6)*2.5;rfPoly(R,[P(-18,-20),P(24,-19),P(24,21),P(-18,22)].map(p=>[p[0]+2,p[1]+6]),'#1a0c06');X.globalAlpha=1}
+    if(T[4]){rfPoly(R,[P(-25,-24),P(19,-22),P(19,22),P(-25,24)],'#5a3620');rfPoly(R,[P(-24,-22),P(17,-20),P(17,20),P(-24,22)],'#d8a468');rfPoly(R,[P(-24,-22),P(17,-20),P(17,-15),P(-24,-17)],'#f0c890');for(let i=0;i<3;i++)B.L(...P(-20,-9+i*9),...P(13,-8+i*8),'#c08a50',1);rfPoly(R,[P(15,-20),P(18,-20),P(18,20),P(15,20)],'#f4d4a0')}
+    else{rfPoly(R,[P(-27,-19),P(-21,-25),P(12,-23),P(19,-18),P(19,18),P(12,23),P(-21,25),P(-27,19)],'#5a3a1e');rfPoly(R,[P(-25,-18),P(-20,-23),P(11,-21),P(17,-17),P(17,17),P(11,21),P(-20,23),P(-25,18)],'#b8864a');for(let i=0;i<8;i++)for(let j=0;j<7;j++){const q=P(-22+i*5.2,-18+j*6);if((i+j)%2)B.E(q[0],q[1],2.6,2,'#e0b474');else B.E(q[0],q[1],2,1.6,'#8a5e30')}rfPoly(R,[P(-17,-17),P(18,-16),P(18,16),P(-17,17)],'#6a4424');rfPoly(R,[P(-15,-14),P(18,-14),P(18,14),P(-15,14)],'#7c5430')}
+    for(const[q,g,f,s,ro]of onTray)if(q.tp===ti){const p=g.P(f,s*(T[4]?1:.86));put(vgPc(q.id,q.v,ro,0,0),p[0],p[1])}
+    const g1=P(-8,24),g2=P(-8,-24);vgReach(R,ex+nx*40,ey+ny*40,...g1,32,w);vgReach(R,ex-nx*40,ey-ny*40,...g2,32,w)});
+  /* over the lip, or drifting down out of somebody's fingers */
+  for(const[q,f,hx,hy,rot,lip]of late){if(lip){const x=snL(lip[0],hx,f),y=snL(lip[1],hy,f*f*.5+f*.5)-S1(f*3.14)*3;X.globalAlpha=.24;E(hx+2,hy+4,7,4,'#1a0e08');X.globalAlpha=1;put(vgPc(q.id,q.v,rot+(1-f)*.4,0,0),x,y);continue}
+    const e=snE(f),pa=q.id==='pars',sx=pa?snL(VGPX+62,hx,.35):hx-14,sy=(pa?snL(VGPY-50,hy,.35):hy)-26,z=1+(1-e)*.35;X.globalAlpha=snC(f*4);X.drawImage(vgPc(q.id,q.v,rot+(1-e)*1.4,pa?1:0,0),Math.round(snL(sx,hx,e)+S1(f*6+q.aa)*3*(1-e)-14*z),Math.round(snL(sy,hy,e)-14*z),Math.round(28*z),Math.round(28*z));X.globalAlpha=1}
   /* the broth, poured from a big stoneware jug */
   {const v=snE(snC((u-5.4)/.4))*(1-snE(snC((u-7.1)/.35)));if(v){const x=VGPX+74+(1-v)*120,y=VGPY-56-(1-v)*80,q=v>.95,t=snC((u-5.85)/.2)*(1-snC((u-7.05)/.15));if(t){const ax=x-20,ay=y+12,bx=VGPX+30,by=VGPY-26;for(let i=0;i<30;i++){const s=i/29,w=6.5-s*1.5+S1(c*30+i)*.7;E(snL(ax,bx,s),snL(ay,by,s)-S1(s*3.14)*5,w,w*.8,i%5<3?'#c8823a':'#e8a858')}for(let i=0;i<30;i++){const s=i/29;R(snL(ax,bx,s)-2,snL(ay,by,s)-S1(s*3.14)*5-2,2,2,'#ffe0a0')}for(let j=0;j<3;j++){const r=((c*2+j/3)%1);for(let g=0;g<26;g++){const a=g/26*6.283;R(bx+Math.cos(a)*(8+r*26),by+S1(a)*(6+r*20),2,1,'#ffd898')}}for(let j=0;j<12;j++){const s=(c*3+byH(j,811))%1;R(bx+(byH(j,812)-.5)*50*s,by-S1(s*3.14)*16,2,2,'#e8a858')}}
       vgReach(R,x+90,y-70,x+24,y-14,36,VGT[13]);E(x+2,y+1,25,20,'#3a2418');E(x,y,24,19,'#a87448');E(x-2,y-2,20,14,'#d0a070');E(x-6,y-5,10,6,'#f0cc9c');rfPoly(R,[[x-28,y+6],[x-14,y-6],[x-6,y+14],[x-20,y+20]],'#8a5a34');E(x-13,y+8,9,7,'#5a2e10');E(x-14,y+9,7,5,'#c8823a');for(let i=0;i<3;i++)B.L(x+6+i*5,y-14+i*2,x+10+i*4,y+12-i*2,'#6a86a0',2)}}
   /* seasoning: a pinch of salt, the pepper mill, herbs */
   {const v=snE(snC((u-13.9)/.3))*(1-snE(snC((u-15.3)/.3)));if(v){const x=VGPX-70-(1-v)*110,y=VGPY-44-(1-v)*50+S1(c*20)*2;vgReach(R,-70,-50,x,y,34,VGT[4]);rfPoly(R,[[x+4,y-14],[x+22,y-4],[x+16,y+12],[x-2,y+2]],'#5a3620');rfPoly(R,[[x+6,y-11],[x+19,y-3],[x+16,y+2],[x+3,y-6]],'#b87a44');E(x+21,y+6,5,4.4,'#c8a050');for(let i=0;i<44;i++){const s=(c*1.9+byH(i,821))%1;R(x+22+s*(20+byH(i,822)*70),y+8+s*(10+byH(i,823)*50)-S1(s*3.14)*8,1.6,1.6,i%2?'#1a1210':'#3a2a22')}}
     const z=snE(snC((u-18.95)/.3))*(1-snE(snC((u-20.2)/.3)));if(z){const x=VGPX+62+(1-z)*110,y=VGPY-50-(1-z)*60+S1(c*16)*2;vgReach(R,430,-50,x,y,34,VGFO[3])}}
+  /* firelight, warm from the hearth */vgGlow(X,VGPX,VGPY,86,.07+.025*S1(c*6.3)+.02*S1(c*9.7),'#ffb060');
   /* steam, rising over the lot of it */const st=snC((u-1.8)/2)*(liq>.8?1:.6);for(let i=0;i<22;i++){const v=(c*.2+byH(i,831))%1,x=VGPX+(byH(i,832)-.5)*150+S1(v*5+i)*9,y=VGPY+50-v*150+byH(i,833)*30,r=6+v*15;X.globalAlpha=.105*st*S1(v*3.14);E(x,y,r*1.2,r,'#fff8ec');E(x+r*.6,y-r*.4,r*.8,r*.7,'#ffffff')}X.globalAlpha=1}
 /* painting the pieces ahead of time, a few at each frame, so none of them holds the film up */
-const vgAhead=(()=>{let q=null;return ms=>{if(!q){q=[];for(const id in VGPC)for(let v=0;v<4;v++)for(const[c,w]of[[0,0],[0,1],[1,0],[1,1],[1,2]])q.push([id,v,c,w])}
+const vgAhead=(()=>{let q=null;return ms=>{if(!q){q=[];for(const id in VGPC)for(let v=0;v<4;v++)for(const[c,w]of id==='pars'?[[0,0],[1,0]]:id==='beef'||id==='onion'||id==='garlic'?[[0,0],[1,0],[1,1],[1,2]]:[[0,0],[0,1],[1,2]])q.push([id,v,c,w])}
   const t=performance.now();while(q.length&&performance.now()-t<ms)vgStrip(...q.shift())}})();
 /* ================= the celebration ================= */
 /* the hour's light over a picture: warm at sundown, blue-violet at dusk */
@@ -15578,7 +15596,7 @@ const vgWideCv=lit=>spr('vgwide'+lit,()=>{const p=snPainter(),k=vgKit(p),q=vgKit
 const vgWho=n=>{const b=VGT[1+n%12],h=i=>byH(n,1100+i),C=['#c84a3a','#3e7a6a','#e0a030','#5a7ab0','#a85a8a','#6a8a3a','#d8703a','#7a5aa8','#3a6a8a','#b83a5a'],o={...b,c:C[Math.floor(h(1)*10)],sc:h(2)>.6?C[Math.floor(h(3)*10)]:0,pat:['knit','plaid','stripe','dots'][Math.floor(h(4)*4)],hr:['#2a1c14','#5a3418','#a8642a','#e0b860','#1a1416','#8a4a28','#c8c4c0'][Math.floor(h(5)*7)],sk:['#f6d6bc','#eec09a','#d89a6c','#b87850','#8a5634','#5e3a24'][Math.floor(h(6)*6)]};if(h(7)>.55){o.hat=['beanie','cap','straw','felt','scarf'][Math.floor(h(8)*5)];o.hc=o.hat==='straw'?'#e8c468':C[Math.floor(h(9)*10)]}else o.hat=0;if(o.bd)o.bd=o.hr;if(o.dr)o.dr=C[Math.floor(h(10)*10)];return o};
 CELEBRATE.veg=({layer,actor})=>{const F=snFilm(layer,actor),{K,say,sfx}=F,R=K.R,X=K.x,S1=Math.sin,k=vgKit(K),pa=snPainter(),pb=snPainter(),ka=vgKit(pa),kb=vgKit(pb);
   const sol=S.pz.sol,lb=j=>VGW[sol[j].vgw].n,vid=j=>VGV[sol[j].vgv].id,win=sol.findIndex(s=>VGW[s.vgw].n===200),J=id=>sol.findIndex(s=>VGV[s.vgv].id===id);
-  const TB=7.2,TC=11.1,TD=20.7,TE=26.1,TF=34.9,TG=39.7,TH=45.9,DUR=57;
+  const TB=7.2,TC=11.1,TD=24.1,TE=29.6,TF=41.6,TG=50.2,TH=59,DUR=70;
   /* ---- A: the scales groan; the ribbon ---- */
   const NZ=2,NX=180-(VGCX[win]+12)*NZ,NY=126-VGPAN*NZ;
   const far=(()=>{const p=snPainter();paintVeg(tkK(p.R,0,0),{scale:0});return p.cv})(),near=(()=>{const p=snPainter();paintVeg(tkK(p.R,NX,NY,NZ),{scale:0});return p.cv})();
@@ -15622,11 +15640,11 @@ CELEBRATE.veg=({layer,actor})=>{const F=snFilm(layer,actor),{K,say,sfx}=F,R=K.R,
   sfx('*zzzip zzzip!*',' sm',TB+.3,TB+2.6,c=>[54,92+S1(c*26)]);sfx('*chop chop!*',' sm',TB+1,TB+2.6,c=>[134,112+S1(c*30)]);sfx('*WHACK!*',' sm',TB+1.6,TB+2.6,c=>[232,84+S1(c*30)]);sfx('*chop chop chop chop!*',' sm',TB+2.3,TC-.1,c=>[304,78+S1(c*34)]);
   say('Everybody grab a knife!','',TB+.35,TB+1.9,()=>[116,66]);
   /* ---- C and E: down into the kettle ---- */
-  const U1=11/(TD-TC),U2=9.7/(TF-TE),uC=c=>(c-TC)*U1,uE=c=>12+(c-TE)*U2;
+  const U1=11.6/(TD-TC),U2=9.7/(TF-TE),uC=c=>(c-TC)*U1,uE=c=>12+(c-TE)*U2;
   const sC=c=>{vgPot(K,uC(c),c)},tC=u=>TC+u/U1,tE=u=>TE+(u-12)/U2;
-  const sE=c=>{vgPot(K,uE(c),c);vgGrade(X,snC((c-TE)/6)*.42);vgGlow(X,VGPX,VGPY,86,.1+.03*S1(c*7),'#ffb060');const u=uE(c);if(u>19.8)for(let i=0;i<8;i++){const v=(c*.9+i/8)%1;if(v<.4)tkSpark(tkK(R,VGPX+(byH(i,881)-.5)*130,VGPY+(byH(i,882)-.5)*110),0,0,v<.2?4:2.4,'#fffbe0')}};
-  sfx('*tssss*',' sm',tC(.5),tC(1.4),c=>[180,60+S1(c*40)]);sfx('*SIZZLE!*',' sm',tC(1.7),tC(3.3),c=>[190,44+S1(c*40)]);sfx('*hisssss*',' sm',tC(3.7),tC(5.2),c=>[150,40+S1(c*36)]);sfx('*glug glug glug*',' sm',tC(5.7),tC(7.1),c=>[170,56+S1(c*18)*1.5]);
-  sfx('*plop! plop!*',' sm',tC(7.8),tC(8.7),c=>[196,40]);sfx('*plunk!*',' sm',tC(8.7),tC(9.4),()=>[180,50]);sfx('*splish!*',' sm',tC(9.3),tC(10),()=>[150,44]);sfx('*fwump!*',' sm',tC(10),tC(10.9),()=>[180,60]);
+  const sE=c=>{vgPot(K,uE(c),c);vgGrade(X,snC((c-TE)/6)*.42);const u=uE(c);if(u>19.8)for(let i=0;i<8;i++){const v=(c*.9+i/8)%1;if(v<.4)tkSpark(tkK(R,VGPX+(byH(i,881)-.5)*130,VGPY+(byH(i,882)-.5)*110),0,0,v<.2?4:2.4,'#fffbe0')}};
+  sfx('*tssss*',' sm',tC(.5),tC(1.5),c=>[180,60+S1(c*40)]);sfx('*SIZZLE!*',' sm',tC(2.3),tC(3.9),c=>[190,44+S1(c*40)]);sfx('*hisssss*',' sm',tC(4.3),tC(5.4),c=>[150,40+S1(c*36)]);sfx('*glug glug glug*',' sm',tC(5.8),tC(7.1),c=>[170,56+S1(c*18)*1.5]);
+  sfx('*plop! plop!*',' sm',tC(8),tC(8.8),c=>[196,40]);sfx('*plunk!*',' sm',tC(8.9),tC(9.5),()=>[180,50]);sfx('*splish!*',' sm',tC(9.6),tC(10.2),()=>[150,44]);sfx('*fwump!*',' sm',tC(10.3),tC(11.2),()=>[180,60]);
   sfx('*crik crik crik*',' sm',tE(14),tE(15.2),c=>[128,26+S1(c*30)]);sfx('*blub… blub…*',' sm',tE(15.8),tE(17.6),c=>[214,120-((c*6)%6)]);sfx('*sprinkle sprinkle*',' sm',tE(19),tE(20.1),()=>[196,40]);
   /* ---- D: turns at the paddle, the sun getting low ---- */
   const LQ=[VGT[4],VGT[6],VGFO[1]],RQ=[VGT[5],VGT[10],VGT[7]],PER=1.75;
@@ -15646,32 +15664,50 @@ CELEBRATE.veg=({layer,actor})=>{const F=snFilm(layer,actor),{K,say,sfx}=F,R=K.R,
     p.R(0,112,360,58,'#6a4026');for(let i=0;i<5;i++){p.R(0,112+i*12,360,11,i%2?'#a8703e':'#b47c48');p.R(0,112+i*12,360,1,'#d8a468');for(let j=0;j<22;j++)p.R(byH(j,i+901)*360,114+i*12+byH(j,i+911)*7,12+byH(j,i+921)*18,1,'#94602f')}for(let y=0;y<44;y++)for(let x=0;x<27;x++){const a=x%2,b=Math.floor(y/8)%2;p.R(74+x*(8+y*.04)-y*.55,126+y,8.5,1,a&&b?'#c8443a':a||b?'#e8a08a':'#fbf0dc')}
     /* bread, cider, a candle, gourds and leaves */vgPumpkin(q,28,136,2.1);vgPumpkin(q,58,128,1.3,'#f4e0b8');vgPumpkin(q,6,150,1.6,'#f0a040');B.E(318,150,30,9,'#5a3620');B.E(318,148,29,8.4,'#c89058');for(let i=0;i<3;i++){B.E(302+i*15,138-i*1.4,13,12,'#8a4e20');B.E(302+i*15,138-i*1.4,11.6,10.6,'#fbe4b4');for(let j=0;j<9;j++)p.R(294+i*15+byH(j,i+931)*15,130+byH(j,i+941)*14,2,1,'#e0c088');B.E(299+i*15,135-i*1.4,5,3,'#fff6dc')}
     p.R(328,94,5,24,'#fbf4e0');p.R(332,94,1,24,'#d8ccb0');B.E(330,119,11,3,'#c89a3a');for(let i=0;i<13;i++){const x=byH(i,951)*360,y=146+byH(i,952)*22,C=VGLEAF[i%5];if(x>80&&x<280)continue;B.E(x,y,5,2.6,C[1]);B.L(x-5,y,x+6,y-1,C[3],1)}return p.cv})();
-  const BX=176,BY=98,BRX=82,BRY=31,FB=(()=>{const T=['potato','carrot','beef','radish','cabbage','carrot','potato','onion','radish','beef','cabbage','pea','shroom','carrot'],o=[];for(let i=0;i<74;i++){const a=i*2.39996,r=Math.sqrt((i+.5)/74);o.push({id:T[i%14],v:i%6,x:Math.cos(a)*r*(BRX-15),y:S1(a)*r*(BRY-7),n:byH(i,961)})}const ord=o.map((q,i)=>[q,byH(i,962)]).sort((a,b)=>a[1]-b[1]);ord.forEach(([q],i)=>q.t=i<40?.95+i/40*.5:2.15+(i-40)/34*.5);return o.sort((a,b)=>a.y-b.y)})();
-  const ladle=(x,y,tilt,full,c)=>{const B=btKit(R);k.l(x+16,y-8,x+122,y-112,'#26262f',8);k.l(x+16,y-9,x+122,y-113,'#5a5e6e',5);k.l(x+15,y-11,x+120,y-114,'#a8aec0',1.6);B.E(x,y+4,31,19,'#16161c');B.E(x,y+3,29.6,17.6,'#3a3c48');B.E(x-10,y+9,12,6,'#6a6e82');rfPoly(R,[[x-33,y-3+tilt*9],[x+31,y-6-tilt*4],[x+29,y+5],[x-30,y+8]],'#26262f');for(const[rx,ry,q]of[[32,10,'#8a8ea4'],[29.6,8.4,full?'#8a4418':'#24242c'],[27,6.8,full?'#b8652a':'#33343f']])B.E(x,y-3+tilt*2,rx,ry,q);if(full)for(let i=0;i<9;i++){const id=['carrot','potato','cabbage','radish','beef'][i%5],q=vgPc(id,i%6,i*1.1,1,1);X.drawImage(q,Math.round(x-20+(i%5)*10-14),Math.round(y-6+(i>4?3:0)-14))}};
-  const sF=c=>{const u=c-TF;X.drawImage(softF,0,0);const B=btKit(R),fl=snE(snC((u-.9)/.7))*.6+snE(snC((u-2.1)/.7))*.4;
+  const BX=176,BY=98,BRX=82,BRY=31,FB=(()=>{const T=['potato','carrot','beef','radish','cabbage','carrot','potato','onion','radish','beef','cabbage','pea','shroom','carrot'],o=[];for(let i=0;i<74;i++){const a=i*2.39996,r=Math.sqrt((i+.5)/74);o.push({id:T[i%14],v:i%6,x:Math.cos(a)*r*(BRX-15),y:S1(a)*r*(BRY-7),n:byH(i,961)})}const ord=o.map((q,i)=>[q,byH(i,962)]).sort((a,b)=>a[1]-b[1]);ord.forEach(([q],i)=>q.t=i<40?1.42+i/40*1.12:4.5+(i-40)/34*1);return o.sort((a,b)=>a.y-b.y)})();
+  /* the ladle really tips: everything on it leans, the lip on the left going down */
+  const ladle=(x,y,tilt,full,c)=>{const K1=tilt*.42,yy=(px,py)=>py-(px-x)*K1,EE=(cx,cy,rx,ry,q)=>{for(let d=-Math.floor(rx);d<=rx;d++){const h=ry*Math.sqrt(Math.max(0,1-d*d/rx/rx));R(Math.round(cx+d),Math.round(yy(cx+d,cy)-h),1,Math.max(1,Math.round(h*2)),q)}},hl=(a,b,p,q,cc,t)=>k.l(a,yy(a,b),p,yy(p,q)+tilt*20,cc,t);
+    hl(x+16,y-8,x+122,y-112,'#26262f',8);hl(x+16,y-9,x+122,y-113,'#5a5e6e',5);hl(x+15,y-11,x+120,y-114,'#a8aec0',1.6);EE(x,y+4,31,19,'#16161c');EE(x,y+3,29.6,17.6,'#3a3c48');EE(x-10,y+9,12,6,'#6a6e82');
+    for(const[rx,ry,q]of[[32,10,'#26262f'],[32,9,'#8a8ea4'],[29.6,7.8,full>.04?'#8a4418':'#24242c'],[27,6.4,full>.04?'#b8652a':'#33343f']])EE(x,y-3,rx,ry,q);
+    for(let i=0;i<Math.round(full*11);i++){const id=['carrot','potato','beef','cabbage','radish'][i%5],q=vgPc(id,i%4,i*1.1,1,2),px=x-20+(i%5)*10-tilt*3;X.drawImage(q,Math.round(px-14),Math.round(yy(px,y-6+(i>9?-3:i>4?3:0))-14))}};
+  const sF=c=>{const u=c-TF;X.drawImage(softF,0,0);const B=btKit(R),fl=snE(snC((u-1.47)/1.5))*.6+snE(snC((u-4.55)/1.4))*.4;
     vgGlow(X,330,90,26,.8+.1*S1(c*13));k.p([[327,94],[330+S1(c*9)*.8,83],[333,94]],'#ff9a2a');k.p([[328.4,94],[330,87],[331.8,94]],'#fff0a0');
     X.globalAlpha=.3;B.E(BX,BY+58,74,9,'#2a1208');X.globalAlpha=1;
     /* the bowl: turned maple, rings and all */for(let j=0;j<54;j++){const v=j/54,w=(BRX+3)*Math.sqrt(1-v*v*.72);R(BX-w,BY+j,2*w,1.2,rfMix('#a8683a','#6a3a1e',v));R(BX-w*.93,BY+j,w*.74,1.2,rfMix('#b8763f','#744222',v));R(BX-w*.86,BY+j,w*.5,1.2,rfMix('#c8864c','#7e4a28',v));R(BX-w*.76,BY+j,w*.24,1.2,rfMix('#dca066','#8a5230',v));R(BX+w*.62,BY+j,w*.38,1.2,rfMix('#8e5430','#5a3018',v));if(j%9===5)R(BX-w,BY+j,2*w,1,'#7a4626')}B.E(BX,BY+53,46,5,'#5a3018');
     B.E(BX,BY,BRX+4,BRY+4,'#5a3018');B.E(BX,BY-.6,BRX+3,BRY+3,'#d89a60');B.E(BX-1,BY-1,BRX+1,BRY+1,'#f0c088');B.E(BX,BY,BRX-1,BRY-1,'#7a4626');B.E(BX,BY+3,BRX-8,BRY-6,'#94582e');
     if(fl>0){const rx=(BRX-22)*(.5+.5*fl)+21*fl,ry=(BRY-11)*(.5+.5*fl)+10*fl;B.E(BX,BY+(1-fl)*7,rx,ry,'#8a4418');B.E(BX,BY+(1-fl)*7-.5,rx-2,ry-1.4,'#b8652a');B.E(BX-12,BY+(1-fl)*7-4,rx*.62,ry*.5,'#d08440');for(let i=0;i<30;i++){const a=byH(i,971)*6.283,d=.4+byH(i,972)*.56;B.E(BX+Math.cos(a)*d*rx,BY+(1-fl)*7+S1(a)*d*ry,1.8,1,'#ffc870')}}
-    const lt=u<2?[1,.15]:[1,1.35],lp=u<2.02?[snE(snC((u-.05)/.7)),snC((u-.75)/.25)*(1-snC((u-1.5)/.2)),snE(snC((u-1.55)/.4))]:[snE(snC((u-1.95)/.35)),snC((u-2.1)/.2)*(1-snC((u-2.72)/.2)),snE(snC((u-2.75)/.45))],LX=BX+44+(1-lp[0])*90+lp[2]*96,LY=BY-52-(1-lp[0])*80-lp[2]*84;
-    for(const q of FB){if(u<q.t)continue;const f=snC((u-q.t)/.24),x=snL(LX-26,BX+q.x,f),y=snL(LY+4,BY+q.y+(1-fl)*6,f*f)+(f>=1?S1(c*1.5+q.n*9)*.4:0),s=vgPc(q.id,q.v,q.n*6.28+(1-f)*3,1,f>=1?1:0);X.drawImage(s,Math.round(x-14),Math.round(y-14))}
-    if(lp[1]>.05)for(let i=0;i<20;i++){const v=i/19;B.E(LX-30-v*8,LY+6+v*(BY-LY-8),7-v*2+S1(c*30+i)*.7,3,i%4?'#c8763a':'#ffc070')}
-    if(lp[2]<1||u<2.1)ladle(LX,LY,lp[1],u<2.02?lp[1]<.6&&u<1.3:u<2.4,c);
-    /* parsley over it, and it's done */if(u>3.1)for(let i=0;i<26;i++){const f=snC((u-3.1-byH(i,981)*.5)/.4);if(!f)continue;const a=byH(i,982)*6.283,d=Math.sqrt(byH(i,983))*.86;X.drawImage(vgPc('pars',i%6,i,1,0),Math.round(BX+Math.cos(a)*d*(BRX-10)-14),Math.round(snL(-10,BY+S1(a)*d*(BRY-6),f)-14))}
-    vgSteam(k,BX,BY-4,c,20,120,96,.26*snC((u-.9)/.8));if(u>3.4)for(let i=0;i<8;i++){const v=(c*.9+i/8)%1;if(v<.42)tkSpark(tkK(R,BX-86+byH(i,991)*172,BY-34+byH(i,992)*60),0,0,v<.2?5:3,'#fffbe0')}};
-  sfx('*glop!*',' sm',TF+.95,TF+1.7,()=>[132,64]);sfx('*glop glop!*',' sm',TF+2.2,TF+2.95,()=>[132,60]);say('Ohhhh, look at that.','',TF+3.3,TG-.15,()=>[100,48]);
+    /* two slow ladlefuls. The broth goes first and the good bits tumble along inside it; the last of it thins to a drip */
+    const one=u<3.45,u2=one?u:u-3.1,iN=one?snE(snC((u-.1)/.95)):snE(snC((u-3.45)/.75)),out=one?snE(snC((u-2.85)/.6)):snE(snC((u-5.95)/.9)),pour=snE(snC((u2-1.05)/.45))*(1-snE(snC((u2-2.6)/.4))),LX=BX+44+(1-iN)*92+out*92,LY=BY-52-(1-iN)*84-out*84+S1(c*1.8)*.8,full=1-snE(snC((u2-1.3)/1.3)),LIPX=LX-31,LIPY=LY-1+pour*13,HXX=LX-40,HYY=BY+(1-fl)*7;
+    const s0=snC((u2-2.55)/.4),s1=snC((u2-1.2)/.28),path=v=>[snL(LIPX,HXX,1-(1-v)*(1-v)),snL(LIPY,HYY,v*v*.75+v*.25)];
+    const pc=(q,x,y,ro)=>X.drawImage(vgPc(q.id,q.v,ro,1,2),Math.round(x-14),Math.round(y-14)),fall=[];
+    /* rings where it lands, under everything */if(s1>=1&&s0<1)for(let j=0;j<3;j++){const r=(c*1.1+j/3)%1;X.globalAlpha=(1-r)*.8;for(let g=0;g<40;g++){const a=g/40*6.283,x=HXX+Math.cos(a)*(12+r*34),y=HYY+S1(a)*(4+r*12);if(((x-BX)/(BRX-6))**2+((y-BY)/(BRY-4))**2<1)R(x,y,2,1,'#ffd898')}X.globalAlpha=1}
+    for(const q of FB){if(u<q.t)continue;const f=snC((u-q.t)/.42);if(f<1){fall.push([q,f]);continue}const h=snC((u-q.t-.42)/.95),e=1-Math.pow(1-h,3);pc(q,snL(HXX,BX+q.x,e),snL(HYY,BY+q.y+(1-fl)*6,e)+S1(c*1.5+q.n*9)*.4,q.n*6.28+(1-e)*.8)}
+    if(s1>0&&s0<1){const n=34,w0=pour*.55+.45;for(const[dw,col]of[[1.6,'#7a3a14'],[0,'#b8652a'],[-2.6,'#d08440']])for(let i=0;i<=n;i++){const v=i/n;if(v>s1||v<s0)continue;const[x,y]=path(v),w=((11-v*4)*w0+S1(c*14-v*9)*.7)*(1-s0*.6)+dw;if(w>.5)B.E(x-(dw<0?1.6:0),y,w,2.6,col)}
+      for(let i=0;i<16;i++){const v=(c*1.6+i/16)%1;if(v>s1||v<s0)continue;const[x,y]=path(v);R(x-5+(i%3)*3.4,y-2,1.4,4,'#ffd08a')}
+      if(s1>=1){B.E(HXX,HYY,13,4.4,'#c8763a');B.E(HXX-1,HYY-.6,9,2.8,'#e09a50');for(let j=0;j<9;j++){const v=(c*1.7+byH(j,1041))%1;R(HXX+(byH(j,1042)-.5)*52*v,HYY-S1(v*3.14)*(8+byH(j,1043)*9),2,2,j%2?'#e8a050':'#ffd898')}}}
+    for(const[q,f]of fall){const[x,y]=path(f);pc(q,x+(q.n-.5)*9,y,q.n*6.28+.8+(1-f)*.7)}
+    /* a last drip or two */if(s0>=1&&out<.5)for(let j=0;j<2;j++){const v=snC((u2-3-j*.22)/.3);if(v>0&&v<1)B.E(LIPX,snL(LIPY+3,HYY,v*v),1.6,2.4,'#d08440')}
+    if(!(u>6.9))ladle(LX,LY,pour,full,c);
+    /* parsley over it, and it's done */if(u>6)for(let i=0;i<26;i++){const f=snE(snC((u-6-byH(i,981)*.7)/.7));if(!f)continue;const a=byH(i,982)*6.283,d=Math.sqrt(byH(i,983))*.86;X.drawImage(vgPc('pars',i%6,i,1,0),Math.round(BX+Math.cos(a)*d*(BRX-10)-14),Math.round(snL(-10,BY+S1(a)*d*(BRY-6),f)-14))}
+    vgSteam(k,BX,BY-4,c,20,120,96,.26*snC((u-1.4)/1.2));if(u>6.6)for(let i=0;i<8;i++){const v=(c*.9+i/8)%1;if(v<.42)tkSpark(tkK(R,BX-86+byH(i,991)*172,BY-34+byH(i,992)*60),0,0,v<.2?5:3,'#fffbe0')}};
+  sfx('*glop!*',' sm',TF+1.5,TF+2.6,()=>[104,58]);sfx('*glop glop!*',' sm',TF+4.6,TF+5.7,()=>[100,56]);say('Ohhhh, look at that.','',TF+6.4,TG-.1,()=>[100,48]);
   /* ---- G: the line ---- */
-  const line=[0,1].map(j=>{const p=snPainter(),q=tkK(p.R,-360*j,0);vgBackdrop(q,{d:1,x1:760,leaves:220});for(let i=0;i<8;i++){vgLampCord(q,-6+i*100,14,94+i*100,14,11,8);q.r(92.6+i*100,8,2.8,80,'#6a4428');q.r(92.6+i*100,8,1,80,'#a87a4a')}for(let i=0;i<16;i++)vgP(q.at(20+i*46+byH(i,995)*14,90,.42),{...vgWho(i+60),v:i%3?'f':'b'});for(let i=0;i<9;i++){vgHay(q,40+i*86,104,24,11);vgPumpkin(q,58+i*86,105,.7,i%2?'#f0a040':'#e8782a')}return p.cv});
-  const LN=[VGT[2],VGT[8],VGT[3],VGFO[0],VGT[5],VGT[7],VGFO[2],VGT[4],VGT[12],VGT[10],VGFO[3],VGT[9],VGT[11],VGT[6],VGFO[1],VGT[1],VGT[0]],LX0=176,LDX=42;
-  const camG=c=>{const u=c-TG;return 520*snE(snC((u-1.3)/4.1))};
-  const sG=c=>{const u=c-TG,cam=camG(c),bg=cam*.42;for(let j=0;j<2;j++)X.drawImage(line[j],Math.round(360*j-bg),0);const q=kR(K,vgKit(K,-cam,0)),GY=152,rim=GY-79*.9;
-    if(cam<300){vgDeck(q,40,GY,40,40);vgKettleB(q,104,GY,.9,c);const s=(u*.9)%1,up=S1(s*3.14);vgP(q.at(36,GY-40),{...VGT[13],f:c,lx:1,eyes:'happy',mouth:'grin',R:[19+up*8,-30-up*12],L:[-9,-22],hold:(z,a,b)=>{z.l(b[0]-2,b[1]-1,b[0]+30,b[1]+4+up*3,'#5a5e6e',2.4);z.p([[b[0]+26,b[1]+2],[b[0]+40,b[1]+2],[b[0]+37,b[1]+10],[b[0]+29,b[1]+10]],'#3a3c48');z.e(b[0]+33,b[1]+2,7,1.8,'#c8763a')}});vgKettleF(q,104,GY,.9,c);vgSteam(q,104,rim,c,14,70,60,.32)}
-    /* everyone in town, bowl in hand, shuffling up */LN.forEach((w,i)=>{const x=LX0+i*LDX-Math.min(1,(u*.55+i*.05)%1.2)*3;if(x-cam<-30||x-cam>390)return;const big=i===4?13:8,b=Math.abs(S1(c*3+i*1.3))*1.1;vgP(q.at(x,GY+4+(i%2)*2,.98),{...w,f:c+i,lx:i%5===3?1:-1,bob:b,eyes:i%3===1?'happy':i===4?'wow':((c+i)%4<.14?'shut':'open'),mouth:i%4===0?'grin':'smile',L:[-big*.8,-24],R:[big*.8,-24],hold:vgBowlT(i<1&&u>.8,big)})});
-    /* those already served, on their way to a seat */for(const[a,i,sp]of[[-10,8,46],[-70,3,40],[150,11,44],[330,7,42]]){const x=a+u*sp+100,b=Math.abs(S1(c*8+i))*1.8;if(x-cam<-30||x-cam>390)continue;vgP(q.at(x,176-b,1.04),{...vgWho(70+i),f:c,lx:1,eyes:'happy',mouth:'grin',L:[-6,-26],R:[6,-26],hold:vgBowlT(1,9)});vgSteam(q,x,146-b,c+i,4,8,18,.4)}
-    for(let i=0;i<9;i++){vgPumpkin(q,150+i*92,170,1.1,i%2?'#e8782a':'#f0a040');vgPumpkin(q,163+i*92,172,.8,'#f4e0b8')}
+  /* everything on the ground moves by how near it is, one course of cobbles at a time; the houses, far off, move least. Whole pixels only, so nobody shimmers */
+  const line=[0,1].map(j=>{const p=snPainter(),q=tkK(p.R,-360*j,0);vgBackdrop(q,{d:1,x1:760,leaves:0});for(let i=0;i<8;i++){vgLampCord(q,-6+i*100,14,94+i*100,14,11,8);q.r(92.6+i*100,8,2.8,80,'#6a4428');q.r(92.6+i*100,8,1,80,'#a87a4a')}return p.cv});
+  const folk=[0,1].map(j=>{const p=snPainter(),q=tkK(p.R,-360*j,0);for(let i=0;i<14;i++)vgP(q.at(20+i*46+byH(i,995)*14,90,.42),{...vgWho(i+60),v:i%3?'f':'b'});return p.cv});
+  const GY0=88,nrY=y=>.42+.58*(y-GY0)/(152-GY0),grd=[0,1,2].map(j=>{const p=snPainter();vgPlaza(tkK(p.R,-360*j,0),0,1080,GY0,172,{leaves:0});return p.cv}),crs=(()=>{const o=[];let y=GY0;while(y<170){const h=1.3+(y-GY0)/100*4;o.push([Math.round(y),Math.round(y+h),nrY(y+h/2)]);y+=h}return o.filter(q=>q[1]>q[0])})();
+  const LN=[VGT[2],VGT[8],VGT[3],VGFO[0],VGT[5],VGT[7],VGFO[2],VGT[4],VGT[10],VGFO[3],VGT[9],VGFO[1],VGT[1],VGT[0]],LX0=176,LDX=42,CAM=400;
+  /* the camera strolls along beside somebody carrying their supper: eases off, keeps one steady pace, eases to a stop */
+  const camG=c=>{const T=6.9,r=.26,t=snC((c-TG-1.1)/T),v=1/(1-r);return Math.round(CAM*(t<r?v*t*t/(2*r):t>1-r?1-v*(1-t)*(1-t)/(2*r):v*(t-r/2)))};
+  const sG=c=>{const u=c-TG,cam=camG(c),bg=Math.round(cam*.42);for(let j=0;j<2;j++)X.drawImage(line[j],360*j-bg,0);for(const[y0,y1,f]of crs){const o=Math.round(cam*f);for(let j=0;j<3;j++){const x=360*j-o;if(x>-360&&x<360)X.drawImage(grd[j],0,y0,360,y1-y0,x,y0,360,y1-y0)}}for(let j=0;j<2;j++)X.drawImage(folk[j],360*j-bg,0);
+    const q=kR(K,vgKit(K,-cam,0)),GY=152,rim=GY-79*.9,at=(x,y)=>x-Math.round(cam*nrY(y));for(let i=0;i<9;i++){const x=at(44+i*70,104);if(x>-30&&x<390){vgHay(k,x,104,24,11);vgPumpkin(k,x+18,105,.7,i%2?'#f0a040':'#e8782a')}}for(let i=0;i<70;i++){const y=92+byH(i,1051)*78,x=at(byH(i,1052)*860,y);if(x>-4&&x<364){const C=VGLEAF[i%5],s=.5+(y-88)/70;k.e(x,y,1.6*s,.8*s,C[1]);k.d(x-.3,y-.4,C[3])}}
+    if(cam<300){vgDeck(q,40,GY,40,40);vgKettleB(q,104,GY,.9,c);const up=(1-Math.cos(u*3.6))/2;vgP(q.at(36,GY-40),{...VGT[13],f:c,lx:1,eyes:'happy',mouth:'grin',R:[19+up*8,-30-up*12],L:[-9,-22],hold:(z,a,b)=>{z.l(b[0]-2,b[1]-1,b[0]+30,b[1]+4+up*3,'#5a5e6e',2.4);z.p([[b[0]+26,b[1]+2],[b[0]+40,b[1]+2],[b[0]+37,b[1]+10],[b[0]+29,b[1]+10]],'#3a3c48');z.e(b[0]+33,b[1]+2,7,1.8,'#c8763a')}});vgKettleF(q,104,GY,.9,c);vgSteam(q,104,rim,c,14,70,60,.32)}
+    /* everyone in town, bowl in hand */LN.forEach((w,i)=>{const x=LX0+i*LDX;if(x-cam<-30||x-cam>390)return;const big=i===4?13:8,b=S1(c*2+i*1.3)*.5+.5;vgP(q.at(x,GY+4+(i%2)*2,.98),{...w,f:c+i,lx:i%5===3?1:-1,bob:b,eyes:i%3===1?'happy':i===4?'wow':((c+i)%4<.14?'shut':'open'),mouth:i%4===0?'grin':'smile',L:[-big*.8,-24],R:[big*.8,-24],hold:vgBowlT(i<1&&u>.8,big)})});
+    /* a little one with a full bowl trots along in step with us, stopping when we stop */
+    {const x=Math.round(118+u*7+cam),go=snC((camG(c+.12)-camG(c-.12))/6),st=x/17*3.1416,b=Math.abs(S1(st))*1.6*go;vgP(q.at(x,168,1.08),{...VGT[12],f:c,lx:1,...(go>.05?{walk:-st}:{}),bob:b,eyes:'happy',mouth:'grin',L:[-6,-26],R:[6,-26],hold:vgBowlT(1,9)});vgSteam(q,x,140-b,c,4,8,16,.4)}
+    for(let i=0;i<8;i++){const x=at(150+i*98,171);if(x>-24&&x<384){vgPumpkin(k,x,171,1.1,i%2?'#e8782a':'#f0a040');vgPumpkin(k,x+13,173,.8,'#f4e0b8')}}
     vgAir(k,c,18);vgGrade(X,.86);if(cam<300)vgFireGlow(X,104-cam,GY,.9,c);for(let i=0;i<8;i++)for(const[x,y]of vgLampPts(-6+i*100,14,94+i*100,14,11,8)){const z=x-bg;if(z>-10&&z<370)vgGlow(X,z,y,9,.75)}};
-  const gx=i=>c=>[LX0+i*LDX-camG(c),150-66*(LN[i].kid?.78:1)];say('Next!','',TG+.3,TG+1.5,c=>[42-camG(c),46]);say('I brought my biggest bowl!','',TG+1.3,TG+2.7,gx(4));say('Extra cabbage, please!','',TG+2.9,TG+4.2,gx(9));say('…Is this the line for seconds?','',TG+4.5,TH-.1,gx(16));
+  const gx=i=>c=>[LX0+i*LDX-camG(c),150-66*(LN[i].kid?.78:1)];say('Next!','',TG+.4,TG+1.8,c=>[42-camG(c),46]);say('I brought my biggest bowl!','',TG+2.3,TG+4,gx(4));say('Extra cabbage, please!','',TG+4.4,TG+6,gx(8));say('…Is this the line for seconds?','',TG+6.6,TH-.1,gx(13));
   /* ---- H: the whole town at supper, and the sun going down ---- */
   const skyH=[1,1.5,2].map(d=>{const p=snPainter(),q=tkK(p.R,0,0);vgSky(q,d,0,360,66);vgCloud(q,70,16,1.1,d);vgCloud(q,286,12,1,d);vgCloud(q,214,25,.7,d);vgCloud(q,24,30,.6,d);return p.cv});
   const TBL=[[26,122,102,.5,'#d85a4a',0],[238,334,102,.5,'#4e8a5a',1],[4,116,130,.66,'#e09a2e',2],[244,356,130,.66,'#5a78a8',3]],off=snPainter(),kO=vgKit(off),mask=snPainter(),frame=snPainter();
