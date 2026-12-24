@@ -15398,12 +15398,13 @@ const vgAt=(s,v)=>s.findIndex(x=>x.vgv===v),vgWt=(s,k)=>VGW[s[k].vgw].n,vgWv=(s,
 const vgHd=(s,h)=>s.findIndex(x=>x.vgh===h);
 const VG_CLUES=[
   {t:'The <b>carrot</b> weighs <b>twice as much</b> as <b>Farmer Luke’s</b> entry.',f:s=>vgWv(s,0)===2*vgWt(s,0)},
-  {t:'<b>Farmer Hank</b> is wearing the <b>pumpkin beanie</b>.',f:s=>s[2].vgh===3},
-  {t:'<b>Farmer Hank’s</b> entry and the <b>carrot</b> add up to <b>250 lbs</b>.',f:s=>s[2].vgv!==0&&vgWt(s,2)+vgWv(s,0)===250},
-  {t:'The <b>potato</b> weighs exactly <b>150 lbs</b>.',f:s=>vgWv(s,1)===150},
-  {t:'The farmer in the <b>straw hat</b> has an entry <b>100 lbs heavier</b> than <b>Farmer Mabel’s</b>.',f:s=>vgWt(s,vgHd(s,0))===vgWt(s,3)+100},
+  {t:'The farmer in the <b>straw hat</b>, <b>Farmer Luke</b>, and the farmer who grew the <b>carrot</b> are <b>three different people</b>.',f:s=>new Set([vgHd(s,0),0,vgAt(s,0)]).size===3},
+  {t:'<b>Farmer Hank’s</b> entry and the <b>radish</b> add up to <b>200 lbs</b>.',f:s=>s[2].vgv!==2&&vgWt(s,2)+vgWv(s,2)===200},
+  {t:'The <b>potato</b> is <b>neither the heaviest nor the lightest</b> entry.',f:s=>vgWv(s,1)===100||vgWv(s,1)===150},
   {t:'<b>Farmer Mabel</b> is wearing the <b>bandana</b>.',f:s=>s[3].vgh===1},
-  {t:'The <b>cabbage</b> is <b>heavier</b> than the <b>radish</b>.',f:s=>vgWv(s,3)>vgWv(s,2)}];
+  {t:'The <b>cabbage</b> weighs <b>50 lbs more</b> than <b>Farmer Hank’s</b> entry.',f:s=>vgWv(s,3)===vgWt(s,2)+50},
+  {t:'Whoever is wearing the <b>cowboy hat</b> grew the <b>radish</b>.',f:s=>vgHd(s,2)===vgAt(s,2)},
+  {t:'There’s a <b>50 lb difference</b> between <b>Farmer Rosie’s</b> entry and the entry of the farmer in the <b>pumpkin beanie</b>.',f:s=>Math.abs(vgWt(s,1)-vgWt(s,vgHd(s,3)))===50}];
 const VG_RULES='<b>Four farmers</b> have each entered <b>one giant vegetable</b>. Work out <b>who grew which</b>, <b>what it weighs</b>, and <b>what each farmer is wearing on their head</b>.<ul>'+
   '<li>The farmers stay at their own stalls. Put a <b>vegetable</b> on each scale, a <b>weight</b> on each dial and <b>headwear</b> on each farmer.</li>'+
   '<li>The weights are <b>50, 100, 150 and 200 lbs</b>, one for each entry.</li>'+
@@ -15418,8 +15419,8 @@ function vegPuzzle(d){const T=THEMES.veg;
     cats:[{key:'vgv',label:'Vegetables',aria:'vegetable',items:VGV},{key:'vgh',label:'Headwear',aria:'headwear',items:VGH},{key:'vgw',label:'Weights',aria:'weight',items:VGW}],
     slots:VGSLOT,fixed:null,sol:VG_SOL,checks:null,gen:null,tables:null,logo:LOGO.veg(),intro:T.intro,rules:T.rules(),
     clues:VG_CLUES.map(c=>c.t),
-    hints:{mega:['<b>Farmer Mabel</b> grew the <b>carrot</b>, and it weighs <b>100 lbs</b>.','<b>Farmer Luke</b> is wearing the <b>cowboy hat</b>, and <b>Farmer Luke’s</b> entry weighs <b>50 lbs</b>.'],
-      mini:['The carrot is twice Farmer Luke’s entry, so it can only weigh 100 or 200 lbs. What would Farmer Hank’s entry weigh each time?','Farmer Hank and Farmer Mabel both have their headwear, so the straw hat is on Farmer Luke or Farmer Rosie. Whose entry could be 100 lbs heavier than Farmer Mabel’s?']}}}
+    hints:{mega:['<b>Farmer Hank</b> grew the <b>potato</b>, and it weighs <b>150 lbs</b>.','<b>Farmer Luke</b> is wearing the <b>cowboy hat</b>, and <b>Farmer Rosie</b> is wearing the <b>straw hat</b>.'],
+      mini:['Farmer Hank’s entry and the radish add up to 200 lbs, so one of them weighs 50 and the other 150. Try it each way: what would the cabbage weigh, then the carrot, and what’s left for the potato?','Farmer Mabel has the bandana, and the pumpkin beanie can’t be on Farmer Rosie. Once you know who grew the radish, who’s left to wear it?']}}}
 /* ================= the celebration's kettle, looked straight down into =================
    Every piece of the stew is painted once at thirty-two angles, raw and cooked, dry and in the broth, and then only placed. */
 const VGPX=180,VGPY=87,VGRX=87,VGRY=77,VGBR=['#c47c3a','#b8652a','#a24f1c'];
