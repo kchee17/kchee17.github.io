@@ -16527,25 +16527,25 @@ document.querySelectorAll('[data-practice]').forEach(b=>b.onclick=()=>{track('di
    so it can be uploaded early. Never change or remove an existing line's id: players' saved results, streaks and
    badges are stored under it. */
 const SCHEDULE=[
- {date:'2026-12-03',label:'Day 1',lv:'daily',seed:'daily-15',id:'day-1-vet-v2',diff:'Medium',size:'4×3',msg:'Lining everyone up…'},
+ {date:'2026-12-03',label:'Day 1',lv:'daily',seed:'daily-15',id:'day-1-vet-v2',diff:'Easy',size:'4×3',msg:'Lining everyone up…'},
  {date:'2026-12-04',label:'Day 2',lv:'lab',seed:'lab-17',id:'day-2-lab',diff:'Medium',size:'4×3',msg:'Prepping the lab…'},
- {date:'2026-12-05',label:'Day 3',lv:'coaster',seed:'coaster-16',id:'day-3-coaster',diff:'Hard',size:'2 parts',msg:'Queuing for the coaster…'},
+ {date:'2026-12-05',label:'Day 3',lv:'coaster',seed:'coaster-16',id:'day-3-coaster',diff:'Medium',size:'2 parts',msg:'Queuing for the coaster…'},
  {date:'2026-12-06',label:'Day 4',lv:'sleep',seed:'sleep-0',id:'day-4-sleepover',diff:'Medium',size:'4×3',msg:'Fluffing the pillows…'},
- {date:'2026-12-07',label:'Day 5',lv:'theater',seed:'theater-0',id:'day-5-theater',diff:'Hard',size:'2 parts',msg:'Popping the popcorn…'},
+ {date:'2026-12-07',label:'Day 5',lv:'theater',seed:'theater-0',id:'day-5-theater',diff:'Medium',size:'2 parts',msg:'Popping the popcorn…'},
  {date:'2026-12-08',label:'Day 6',lv:'joust',seed:'joust-0',id:'day-6-joust',diff:'Extreme',size:'5×4',msg:'Polishing the armor…'},
  {date:'2026-12-09',label:'Day 7',lv:'fridge',seed:'fridge-0',id:'day-7-fridge',diff:'Medium',size:'3×4',msg:'Chilling the wine…'},
- {date:'2026-12-10',label:'Day 8',lv:'quest',seed:'quest-0',id:'day-8-quest',diff:'Extreme',size:'4×4',msg:'Sharpening the swords…'},
+ {date:'2026-12-10',label:'Day 8',lv:'quest',seed:'quest-0',id:'day-8-quest',diff:'Hard',size:'4×4',msg:'Sharpening the swords…'},
  {date:'2026-12-11',label:'Day 9',lv:'dig',seed:'dig-0',id:'day-9-dig',diff:'Hard',size:'4×4',msg:'Dusting off the bones…'},
  {date:'2026-12-12',label:'Day 10',lv:'hail',seed:'hail-0',id:'day-10-hailmary',diff:'Hard',size:'2 parts',msg:'Lacing up the cleats…'},
  {date:'2026-12-13',label:'Day 11',lv:'climb',seed:'climb-0',id:'day-11-speed',diff:'Hard',size:'5×3',msg:'Chalking up…'},
- {date:'2026-12-15',label:'Day 12',lv:'brunch',seed:'brunch-0',id:'day-12-brunch',diff:'Medium',size:'4×3',msg:'Warming the croissants…'},
+ {date:'2026-12-15',label:'Day 12',lv:'brunch',seed:'brunch-0',id:'day-12-brunch',diff:'Easy',size:'4×3',msg:'Warming the croissants…'},
  {date:'2026-12-16',label:'Day 13',lv:'snow',seed:'snow-0',id:'day-13-snow',diff:'Medium',size:'3 parts',msg:'Waxing the boards…'},
  {date:'2026-12-17',label:'Day 14',lv:'cats',seed:'cats-0',id:'day-14-catnap',diff:'Medium',size:'5×3',msg:'Fluffing the cat beds…'},
  {date:'2026-12-18',label:'Day 15',lv:'bayou',seed:'bayou-0',id:'day-15-bayou',diff:'Medium',size:'5×3',msg:'Tuning the banjo…'},
  {date:'2026-12-19',label:'Day 16',lv:'dogs',seed:'dogs-0',id:'day-16-dogs',diff:'Extreme',size:'5×4',msg:'Fluffing the Poodle…'},
  {date:'2026-12-20',label:'Day 17',lv:'butcher',seed:'butcher-0',id:'day-17-butcher',diff:'Medium',size:'4×3',msg:'Sharpening the cleavers…'},
  {date:'2026-12-21',label:'Day 18',lv:'plane',seed:'plane-0',id:'day-18-redeye',diff:'Medium',size:'4×3',msg:'Stowing the tray tables…'},
- {date:'2026-12-23',label:'Day 19',lv:'sushi',seed:'sushi-0',id:'day-19-sushi',diff:'Medium',size:'4×3',msg:'Sharpening eight knives…'},
+ {date:'2026-12-23',label:'Day 19',lv:'sushi',seed:'sushi-0',id:'day-19-sushi',diff:'Hard',size:'4×3',msg:'Sharpening eight knives…'},
  {date:'2026-12-24',label:'Day 20',lv:'veg',seed:'veg-0',id:'day-20-giant-veggies',diff:'Medium',size:'4×3',msg:'Oiling the big scales…'}];
 /* today's date in US Central time, as YYYY-MM-DD (handles daylight saving) */
 const ctDate=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
