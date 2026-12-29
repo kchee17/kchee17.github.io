@@ -17861,7 +17861,7 @@ CELEBRATE.onsen=({layer,actor})=>{const F=snFilm(layer,actor),{say,sfx}=F,S1=Mat
   sfx('*zzz*',' sm',TN+2.4,TN+4.4,at(128,36));sfx('*zzz… hrrmph*',' sm',TN+4.8,TN+7,at(266,58));sfx('*zzz*',' sm',TN+7.4,TN+9.6,at(180,112));
   const sc=[[TA,sA],[TB,sB],[TC,sC],[TD,sD],[TE,sE],[TF,sF],[TG,sG],[TH,sH],[TN,sN]];
   const show=c=>{let i=0;while(i<sc.length-1&&c>=sc[i+1][0])i++;const v=c-sc[i][0],CT=i===4||i===3?.2:.5;X.globalAlpha=1;X.globalCompositeOperation='source-over';if(i&&v<CT){sc[i-1][1](c);hx.globalAlpha=1;hx.drawImage(P.cv,0,0)}sc[i][1](c);vx.globalAlpha=1;vx.drawImage(P.cv,0,0);if(i&&v<CT){vx.globalAlpha=1-v/CT;vx.drawImage(held,0,0);vx.globalAlpha=1}kbView(2,0,0);if(i===1)kbView(3,camB((c-TB)*BR),48)};
-  return F.film([[0,()=>{}]],DUR,'Nobody has anywhere to be.',{after:show})};
+  /* everything a tad quicker than it was drawn */const PC=.82,FL=F.film([[0,()=>{}]],DUR,'Nobody has anywhere to be.',{after:show});return{...FL,dur:DUR*PC,step:c=>FL.step(c/PC)}};
 /*ONSEN-END*/
 /* ---------- Day 11's celebration: the arena and its crowd, "Climbers ready… attention…", 3, 2, 1, the race (every climber the same
    moves, hold for hold), the winner slapping the top pad at 6.13, everyone lowered off, then the podium ---------- */
