@@ -1106,6 +1106,7 @@ button{font:inherit;color:inherit}
   --o:max(1px,.14cqw);text-shadow:var(--o) 0 0 #3a2622,calc(-1*var(--o)) 0 0 #3a2622,0 var(--o) 0 #3a2622,0 calc(-1*var(--o)) 0 #3a2622}  /* quiet sounds (purr, munch, tap): plain white pixel text with a thin edge, not comic lettering */
 @keyframes fxwig{to{transform:rotate(-3deg) scale(1.06)}}
 .actor.tk{pointer-events:none}.actor.tk .bub.sb{margin-bottom:0}.actor.tk .bub.sb::before,.actor.tk .bub.sb::after{display:none}  /* a line with its speaker's mouth worked out: the tail is drawn by snTail */
+.bub.sb.cap::before,.bub.sb.cap::after{display:none}
 .fxtail{position:absolute;inset:0;z-index:7;pointer-events:none}
 .bub.sb.laugh{animation:bubwig .28s steps(2) infinite alternate}
 .bub.sb.bang{border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' shape-rendering='crispEdges'%3E%3Cpath fill='%233a2622' d='M2 0h5v1h1v1h1v5h-1v1h-1v1h-5v-1h-1v-1h-1v-5h1v-1h1z'/%3E%3Cpath fill='%23fff3c4' d='M2 1h5v1h1v5h-1v1h-5v-1h-1v-5h1z'/%3E%3C/svg%3E") 3 fill stretch;color:#8a5a12}.bub.sb.bang::after{background:#fff3c4}
@@ -3027,7 +3028,7 @@ lab({layer,actor}){
   const ch=actor(chanSpr('stand'),SW,wrap);ch.img=ch.firstChild;
   const ss=stu.map((p,k)=>{const ts=.9+k*1.3,ta=ts+(HX+14)/V,te=ta+SHAKE,fx=296-k*24,tf=te+(fx-HX)/V2,a=actor(gradSpr(p,'walk'),SW,wrap);a.img=a.firstChild;
     return{p,k,ts,ta,te,fx,tf,a,dip:actor(diplomaSpr(),7,wrap),name:actor(`<b class="bub sb">${p.name}!</b>`,0,wrap)}});
-  const tEnd=Math.max(...ss.map(s=>s.tf))+.2,dur=tEnd+1.4;
+  const tails=snTailCv(wrap);tails.canvas.style.zIndex=299;const tEnd=Math.max(...ss.map(s=>s.tf))+.2,dur=tEnd+1.4;
   const r=rngFrom('crowd'),HAIR=['#1c1a20','#3b2417','#7a4a2a','#e8c45a','#c0582c','#cfd0d8','#5a3825'],SKIN=['#f1c7a0','#d9a273','#a8714a','#7b4a2f','#f8dcc4','#efc9a0'],
     SHIRT=['#3fa7a0','#ef8a3a','#8e5bc4','#f2c14e','#ee8fb0','#5aa55a','#4f86c6','#d9473b'],STY=['short','bun','long','pony','short','long'];
   const crowd=[];[[13,152,22,20,14],[12,171,26,8,30]].forEach(([cnt,y,w,x0,dx],row)=>{for(let i=0;i<cnt;i++){
@@ -3038,7 +3039,7 @@ lab({layer,actor}){
   const setSrc=(o,src)=>{if(o.src!==src){o.src=src;o.img.src=src}};
   return{msg:"Graduation day for Professor Cheese's class!",dur,loop:true,step(t){
     wrap.style.opacity=cl01(t/.7).toFixed(3);
-    let shaking=null;
+    let shaking=null;tails.clearRect(0,0,W,H);
     ss.forEach(s=>{let x,y=GY,pose='walk',m=false;
       if(t<s.ts){x=-14}
       else if(t<s.ta){x=lerp(-14,HX,(t-s.ts)/(s.ta-s.ts));m=true}
@@ -3048,7 +3049,7 @@ lab({layer,actor}){
       const src=gradSpr(s.p,pose);if(s.a.src!==src){s.a.src=src;s.a.img.src=src}
       s.a.at(Math.round(x),Math.round(y),{m,z:120+s.k});
       s.dip.at(Math.round(x)-8,Math.round(y)-8,{o:t>=s.te-.35?1:0,z:121+s.k});
-      const nu=t-s.ta;s.name.at(HX+2,GY-46,{o:nu>-.1&&nu<SHAKE+.25?1:0,z:300})});
+      const nu=t-s.ta;if(nu>.12&&nu<SHAKE)snTail(tails,s.name,wrap,[CHX+(-1),GY-19],1,{h:9,d:16,z:300});else s.name.at(-99,-99,{o:0})});
     setSrc(ch,chanSpr(shaking?'reach':t>tEnd?(Math.floor(t/.35)%2?'cheer':'stand'):'stand'));
     ch.at(CHX,shaking?GY-(Math.floor((t-shaking.ta)/.13)%2):GY,{z:110});
     /* the crowd bobs along, and cheers after each handshake and at the end */
@@ -3374,16 +3375,16 @@ const boardFx=(ride,swap)=>({sc,layer,P:at,actor})=>{const W=360,H=170,wrap=docu
   const spots=[...ln.querySelectorAll('.slot')].map(el=>{const p=at(el.querySelector('.carimg'));return{x:p.x-28,y:p.y}});
   ln.innerHTML=keep[0];sc.className=keep[1];$('trayRows').innerHTML=keep[2];
   const TA=2,TS=3.9,FEET=170,V=120,RX=i=>264-i*52,rst=i=>.4+i*.3,rend=i=>rst(i)+(RX(i)+40)/V,HOP=4.15,TSW=5.3,DUR=6.15;
-  const bub=actor('<b class="bub sb">All aboard!</b>',0,wrap),yay=actor('<b class="bub sb laugh">Let\'s ride!</b>',0,wrap);let swapped=false;
-  return{dur:DUR,msg:'All aboard!',step(t){
+  const bub=actor('<b class="bub sb">All aboard!</b>',0,wrap),yay=actor('<b class="bub sb laugh">Let\'s ride!</b>',0,wrap);let swapped=false;const tails=snTailCv(wrap);
+  return{dur:DUR,msg:'All aboard!',step(t){tails.clearRect(0,0,W,H);
     x.drawImage(bg,0,0);
     const u=cl01((t-TA)/(TS-TA)),off=-Math.pow(1-u,3)*380;  /* glides in and eases to a stop */
     spots.forEach((p,k)=>{const cx=p.x+off;if(cx<-60)return;putSpr(x,back,cx,p.y-46);putSpr(x,fronts[k],cx,p.y-30)});
     ride.forEach((p,i)=>{if(t<rst(i))return;const walking=t<rend(i),px=walking?-40+(t-rst(i))*V:RX(i);
       const bob=walking&&Math.floor(t/.12)%2?2:0,hop=t>HOP&&t<HOP+.5?Math.round(Math.abs(Math.sin((t-HOP)/.25*Math.PI))*3)*2:0;
       putSpr(x,rs[i],px,FEET-sprH(rs[i])-bob-hop)});
-    bub.at(RX(0)+18,FEET-sprH(rs[0])-8,{o:t>TS-.1&&t<HOP?1:0,z:5});   /* the rider at the front calls it, then the one in the middle */
-    yay.at(RX(2)+18,FEET-sprH(rs[2])-8,{o:t>HOP+.05&&t<TSW?1:0,z:5});
+    if(t>TS-.85&&t<HOP)snTail(tails,bub,wrap,[RX(0)+20,FEET-sprH(rs[0])+28],1,{h:17,d:38,k:.5});else bub.at(-99,-99,{o:0});   /* the rider at the front calls it, then the one in the middle */
+    if(t>HOP+.05&&t<TSW)snTail(tails,yay,wrap,[RX(2)+20,FEET-sprH(rs[2])+28-(t<HOP+.5?Math.round(Math.abs(Math.sin((t-HOP)/.25*Math.PI))*3)*2:0)],1,{h:17,d:38,k:.5});else yay.at(-99,-99,{o:0});
     if(t>=TSW&&!swapped){swapped=true;swap()}  /* Part 2's board goes in underneath, ready to show through */
     dissolve(vis,f,t<.8?t/.8:t>=TSW?1-(t-TSW)/.8:1)}}};
 
@@ -3424,15 +3425,15 @@ CELEBRATE.coaster=({layer,actor})=>{const W=360,H=170,wrap=document.createElemen
   let tExit=12;for(let tt=0;tt<20;tt+=1/60)if(P.at(sim.at(tt)-4*GAP)[0]>374){tExit=tt;break}
   const fw=[[84,40,'#ffd35a'],[262,30,'#ff8fb0'],[178,58,'#8fe3d0'],[318,62,'#ffd35a']].map(([fx,fy,c],i)=>({fx,fy,c,t:T0+tExit-.2+i*.42}));
   const bubs=[['WOOHOO!',0,0],['WHEEE!',1.5,2],['YAAAY!',2.9,4]].map(([txt,dt,car])=>({a:actor(`<b class="bub sb laugh">${txt}</b>`,0,wrap),t0:T0+sim.tCrest+dt,car}));
-  const dur=T0+tExit+2.2;
-  return{dur,msg:'Woohoo! What a ride!',step(t){const rt=Math.max(0,t-T0),s=sim.at(rt),up=rt>=sim.tCrest-.1;
+  const dur=T0+tExit+2.2,tails=snTailCv(wrap);
+  return{dur,msg:'Woohoo! What a ride!',step(t){tails.clearRect(0,0,W,H);const rt=Math.max(0,t-T0),s=sim.at(rt),up=rt>=sim.tCrest-.1;
     x.drawImage(bg,0,0);
     bulbs.forEach(([bx,by],i)=>{x.fillStyle=(i+Math.floor(t*5))%3===0?'#ffe08a':'#7a3f6a';x.fillRect(bx,by,1,1)});
     for(let k=0;k<5;k++){const[px,py,an]=P.at(s-k*GAP);if(px>-24&&px<384)drawCar(x,(up?gUp:gDown)[k],px,py,an,2)}
     fw.forEach(b=>{const u=(t-b.t)/1.3;if(u<0||u>1)return;x.fillStyle=b.c;
       for(let i=0;i<16;i++){const a=i/16*Math.PI*2,rad=30*(1-Math.pow(1-u,2)),fx=Math.round(b.fx+Math.cos(a)*rad),fy=Math.round(b.fy+Math.sin(a)*rad+10*u*u),sz=u<.55?2:1;
         x.fillRect(fx,fy,sz,sz);if(u<.7)x.fillRect(Math.round(b.fx+Math.cos(a)*rad*.6),Math.round(b.fy+Math.sin(a)*rad*.6+6*u*u),1,1)}});
-    bubs.forEach(b=>{const on=t>=b.t0&&t<b.t0+1.15,[bx,by]=P.at(s-b.car*GAP);b.a.at(Math.round(Math.max(28,Math.min(332,bx))),Math.round(Math.max(16,by-26)),{o:on?1:0,z:5})});
+    bubs.forEach(b=>{if(t>=b.t0&&t<b.t0+1.15){const[bx,by,an]=P.at(s-b.car*GAP);snTail(tails,b.a,wrap,[bx+Math.sin(an)*12,by-Math.cos(an)*12],b.side||1,{h:9,d:9,g:1})}else b.a.at(-99,-99,{o:0})});
     dissolve(vis,f,cl01(t/.7))}}};
 /* ---------- Day 4: the slumber party ----------
    The board and the celebration share one geometry, in pixels of the 360x170 scene. Bunk k: 0 top left, 1 top right,
@@ -3614,11 +3615,11 @@ CELEBRATE.sleep=({layer,actor})=>{const W=360,H=170,wrap=document.createElement(
   const sit=gs.map((g,k)=>({g,x:SEAT[k][0],y:SEAT[k][1],sp:[imgOf(sitSpr(g.c,false)),imgOf(sitSpr(g.c,true))],px:PSEAT[k][0],py:PSEAT[k][1],
     ha:actor(`<b class="bub sb laugh">${['hehe!','haha!','hee hee!','lol!'][k]}</b>`)}));
   const rp=rngFrom('pile'),RK=Object.keys(RANK_PX),pile=[...Array(16)].map((_,i)=>[ri(rp,11)-5,ri(rp,7)-3,imgOf(cardSpr(RK[ri(rp,RK.length)],'hdsc'[i%4]))]);
-  const dur=TB+DIS+CYC;
+  const dur=TB+DIS+CYC,tails=snTailCv(wrap);
   const cardAt=(cx,cy,im)=>putSpr(xb,im,cx-14,cy-18,2);
   const pos=(g,t)=>{const L=g.legs.find(l=>t<l.t1)||g.legs[g.legs.length-1],u=cl01((t-L.t0)/(L.t1-L.t0));
     return{x:lerp(L.x0,L.x1,L.m==='hop'?ease(u):u),y:L.m==='climb'?L.y0+Math.min(L.y1-L.y0,Math.floor(u*6.999)*12+(u*7%1>.5?6:0)):lerp(L.y0,L.y1,u)-(L.m==='hop'?arc(u,8):0),m:L.m,dir:Math.sign(L.x1-L.x0),u}};
-  return{msg:'Lights out… flashlights on!',dur,loop:true,step(t){
+  return{msg:'Lights out… flashlights on!',dur,loop:true,step(t){tails.clearRect(0,0,W,H);
     /* part 1: the bedroom */
     if(t<TB+DIS){x.drawImage(t<T_OFF?lit:dark,0,0);
       const beams=[];
@@ -3636,7 +3637,7 @@ CELEBRATE.sleep=({layer,actor})=>{const W=360,H=170,wrap=document.createElement(
         x.fillStyle='rgba(255,226,140,.16)';beams.forEach(b=>beam(x,...b))}
       lampClick.at(180,88,{o:t>=T_OFF&&t<T_OFF+.7?1:0,z:5});
       gs.forEach(g=>g.click.at(g.hx,g.hy-6,{o:t>=g.on&&t<g.on+.5?1:0,z:5}));
-      chat[0].at(SPOT[2],108,{o:t>=TB-1.6&&t<TB-.3?1:0,z:5});chat[1].at(SPOT[3]+6,96,{o:t>=TB-.9&&t<TB?1:0,z:5})}
+      if(t>=TB-1.9&&t<TB-.95)snTail(tails,chat[0],wrap,[SPOT[2],136],-1,{h:14,d:14});else chat[0].at(-99,-99,{o:0});if(t>=TB-.9&&t<TB)snTail(tails,chat[1],wrap,[SPOT[3],136],1,{h:14,d:14});else chat[1].at(-99,-99,{o:0})}
     else[lampClick,...gs.map(g=>g.click)].forEach(b=>b.at(0,0,{o:0}));
     /* part 2: the card game on the rug */
     if(t>=TB){const u=t-TB-.4,cy=Math.floor(Math.max(0,u)/CYC),cu=u-cy*CYC,laugh=u>0&&cu>=2.75,plays=u<0?0:cy*4+[.2,.9,1.6,2.3].filter(v=>cu>=v+.3).length;
@@ -3646,7 +3647,7 @@ CELEBRATE.sleep=({layer,actor})=>{const W=360,H=170,wrap=document.createElement(
       if(u>0){const fi=[.2,.9,1.6,2.3].findIndex(v=>cu>=v&&cu<v+.3);if(fi>=0){const s=sit[ORD[fi]],v=(cu-[.2,.9,1.6,2.3][fi])/.3,[,,c]=pile[(cy*4+fi)%16];
         cardAt(Math.round(lerp(s.x,180,v)),Math.round(lerp(s.y-30,128,v)-arc(v,12)),c)}}
       sit.forEach((s,k)=>{const hop=laugh&&Math.floor((cu-2.75)/.12+k)%2?3:0;putSpr(xb,s.sp[laugh?1:0],s.x-27,s.y-78-hop,3);
-        s.ha.at(s.x+(k%2?10:-10),s.y-80-(k&1)*4,{o:laugh&&cu>=2.8+k*.12?1:0,z:5})});
+        if(laugh&&cu>=2.8+k*.12)snTail(tails,s.ha,wrap,[s.x-1,s.y-40-hop],k%2?1:-1,{h:20,d:14});else s.ha.at(-99,-99,{o:0})});
       chat.forEach(c=>c.at(0,0,{o:0}));
       if(t<TB+DIS){const v=(t-TB)/DIS;vis.drawImage(fa,0,0);
         for(let by=0;by*10<H;by++)for(let bx=0;bx*10<W;bx++)if((BAYER4[(bx&3)+(by&3)*4]+.5)/16<v)vis.drawImage(fb,bx*10,by*10,10,10,bx*10,by*10,10,10)}
@@ -3954,11 +3955,11 @@ const ticketFx=(done,swap)=>({layer,actor})=>{const W=360,H=170,wrap=document.cr
   const TSW=sim.tEnd,DUR=TSW+.8;let cam=0;const R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a-cam),Math.round(b),w,h)};
   const tix=(cx,cy,half)=>{if(half!==1){R(cx-4,cy-3,4,6,'#3a2622');R(cx-3,cy-2,3,4,'#fffaf0');R(cx-3,cy-2,3,1,'#d9473b')}
     if(half!==0){R(cx,cy-3,4,6,'#3a2622');R(cx,cy-2,3,4,'#fff3c4');R(cx,cy-2,3,1,'#d9473b')}};  /* a ticket; half 0 is the stub */
-  let swapped=false;
+  let swapped=false;const tails=snTailCv(wrap);
   const beep=actor('<b class="bub fxs sm">*beep!*</b>',0,wrap),rip=actor('<b class="bub fxs sm">*rip!*</b>',0,wrap);
   const say=actor('<b class="bub sb">Theater 3, down the hall!</b>',0,wrap),bye=actor('<b class="bub sb">Enjoy the show!</b>',0,wrap);
-  const sniff=actor('<b class="bub sb laugh">sniff…</b>',0,wrap),pow=actor('<b class="bub sb bang">kapow!</b>',0,wrap),boom=actor('<b class="bub sb bang">boom!</b>',0,wrap);
-  return{dur:DUR,msg:'Tickets, please!',step(t){const F=sim.fr[Math.min(sim.fr.length-1,Math.floor(t*60))],fr=F.s;cam=Math.round(F.cam);
+  const sniff=actor('<b class="bub fxs sm">*sniff…*</b>',0,wrap),pow=actor('<b class="bub fxs">*kapow!*</b>',0,wrap),boom=actor('<b class="bub fxs">*boom!*</b>',0,wrap);
+  return{dur:DUR,msg:'Tickets, please!',step(t){tails.clearRect(0,0,W,H);const F=sim.fr[Math.min(sim.fr.length-1,Math.floor(t*60))],fr=F.s;cam=Math.round(F.cam);
     x.drawImage(F.open?open:shut,-cam,0);
     putSpr(x,usher,UX-22-cam,106);
     R(UX-16,144,32,22,'#8a5a2b');R(UX-18,142,36,3,'#c98b4f');R(UX-18,142,36,1,'#e2ad70');R(UX-12,148,24,14,'#6b4220');R(UX-6,152,12,2,'#2b2233');  /* the ticket stand, with a stub slot */
@@ -3974,7 +3975,7 @@ const ticketFx=(done,swap)=>({layer,actor})=>{const W=360,H=170,wrap=document.cr
         if(u>.3&&u<.75)bp=true;if(u>.55&&u<1)rp=true}
       else if(s.ph>=2&&s.ph<5)tix(s.x-15,s.y-14-bob,0)});  /* the stub, in hand */
     beep.at(M[0]-cam,M[1]-8,{o:bp?1:0,z:5});rip.at(M[0]-cam,M[1]-8,{o:rp&&!bp?1:0,z:5});
-    say.at(UX-8-cam,104,{o:t>sim.ts[0]+.85&&t<sim.ts[0]+2.6?1:0,z:5});bye.at(UX-8-cam,104,{o:t>sim.ts[4]+.9&&t<sim.ts[4]+2.6?1:0,z:5});
+    [[say,t>sim.ts[0]+.45&&t<sim.ts[0]+1.45],[bye,t>sim.ts[4]+.45&&t<sim.ts[4]+1.45]].forEach(([a,on])=>{if(on)snTail(tails,a,wrap,[UX-1-cam,136],1,{h:13,d:22});else a.at(-99,-99,{o:0})});
     sniff.at(T[0]+28-cam,70,{o:t>sim.ts[2]+1.4&&t<sim.ts[2]+2.7?1:0,z:5});
     const c=t>sim.ts[4]+2?fr.reduce((m,s)=>m+s.x,0)/5:0;pow.at(T[1]+16-cam,70,{o:c>T[1]-70&&c<T[1]+10?1:0,z:5});boom.at(T[1]+42-cam,86,{o:c>T[1]-30&&c<T[1]+50?1:0,z:5});
     if(t>=TSW&&!swapped){swapped=true;swap()}
@@ -4051,9 +4052,9 @@ CELEBRATE.theater=({layer,P,actor})=>{const W=360,H=170,wrap=document.createElem
   const sg=seatGrid(),seatIm=imgOf(seatBackSpr()),seatSil=imgOf(toImg(silGrid(sg,'#1a0e1c'),8,'#1a0e1c')),seatRim=imgOf(toImg(silGrid(sg,'#1a0e1c','#a8606a'),8,'#1a0e1c'));
   const fr=S.slots.map(s=>{const it=S.pz.cats[0].items[s.friend],g=palBackGrid(PALS[it.i],it.jk,it.sn);
     return{lit:imgOf(friendBackSpr(it)),sil:imgOf(toImg(silGrid(g,'#140c1c'),8,'#140c1c')),rim:imgOf(toImg(silGrid(g,'#140c1c','#ffcf8a'),8,'#140c1c'))}});
-  const bub=(k,txt,t0,t1,dy=0,cls='')=>({k,a:actor(cls===' sm'?`<b class="bub fxs sm">${txt}</b>`:`<b class="bub sb${cls}">${txt}</b>`,0,wrap),t0,t1,dy});   /* ' sm': a little noise, plain white text, not a speech bubble */
-  const bubs=[bub(3,'Shhh!',1.7,3.0),bub(2,"It's starting!",2.2,3.6,-8),bub(0,"Let's go!",2.8,3.9),bub(4,'Ooh! Ooh!',4.1,5.3),bub(1,'*munch*',4.5,5.4,4,' sm')];
-  const T_ON=3.9,CU=5.4,Z0=7.6,Z1=10.6,DUR=13.4,dk=t=>t<1?0:t<1.3?.3:t<1.6?.55:.8;
+  const bub=(k,txt,t0,t1,dy=0,cls='')=>({k,sm:!!cls,sd:k===4||k===3?-1:1,a:actor(cls===' sm'?`<b class="bub fxs sm">${txt}</b>`:`<b class="bub sb${cls}">${txt}</b>`,0,wrap),t0,t1,dy});   /* ' sm': a little noise, plain white text, not a speech bubble */
+  const bubs=[bub(3,'Shhh!',1.2,2.15),bub(2,"It's starting!",2.2,3.6,-8),bub(0,"Let's go!",2.8,3.9),bub(4,'Ooh! Ooh!',4.1,5.3),bub(1,'*munch*',4.5,5.4,4,' sm')];
+  const tails=snTailCv(wrap),T_ON=3.9,CU=5.4,Z0=7.6,Z1=10.6,DUR=13.4,dk=t=>t<1?0:t<1.3?.3:t<1.6?.55:.8;
   const screen=(c,ox,oy,sc,m)=>{c.save();c.beginPath();c.rect(ox,oy,120*sc,40*sc);c.clip();drawMovie((a,b,w,h,col)=>{c.fillStyle=col;c.fillRect(ox+Math.round(a)*sc,oy+Math.round(b)*sc,w*sc,h*sc)},m);c.restore()};
   const glow=m=>m<0?0:m<.35?m/.35:.75+.25*Math.sin(m*5.3)*Math.sin(m*2.1);
   return{msg:'Shhh… it\'s starting!',dur:DUR,loop:true,step(t){const m=t-T_ON,g=glow(m);
@@ -4065,7 +4066,7 @@ CELEBRATE.theater=({layer,P,actor})=>{const W=360,H=170,wrap=document.createElem
       if(m>0){x.fillStyle=`rgba(255,196,130,${(.1*g).toFixed(3)})`;x.fillRect(0,SCR.y+SCR.h,W,H)}
       if(t>=1.7)seats.forEach((s,k)=>{putSpr(x,fr[k].sil,s.x-18,s.y-78);if(m>0){x.globalAlpha=g;putSpr(x,fr[k].rim,s.x-18,s.y-78);x.globalAlpha=1}
         putSpr(x,seatSil,s.x-28,s.y-36);if(m>0){x.globalAlpha=g*.7;putSpr(x,seatRim,s.x-28,s.y-36);x.globalAlpha=1}})}
-    bubs.forEach(b=>{const s=seats[b.k];b.a.at(s.x,s.y-80+b.dy,{o:t>=b.t0&&t<b.t1&&t<CU?1:0,z:5})});
+    tails.clearRect(0,0,W,H);bubs.forEach(b=>{const s=seats[b.k],on=t>=b.t0&&t<b.t1&&t<CU;if(on&&!b.sm)snTail(tails,b.a,wrap,[s.x+b.sd*11,s.y-50],b.sd,{h:4,d:20-b.dy,g:0});else b.a.at(on?s.x:-99,on?s.y-80+b.dy:-99,{o:on?1:0,z:5})});
     /* close up: the screen fills the view with their heads in front of it, then the camera eases back (3x to 2.5x) until the
        whole screen shows, framed by the curtains. All of it at double resolution: scene unit u is 2 pixels here */
     if(t>=CU){const u=Math.max(0,Math.min(1,(t-Z0)/(Z1-Z0))),e=u*u*(3-2*u),sc=3-.5*e,cy=46+8*e,sw=120*sc,sh=40*sc,ox=180-sw/2,oy=cy-sh/2;
@@ -4461,9 +4462,9 @@ im(`nh${i}a`,jousterSpr({...m,legs:'a',rider:false}));im(`nh${i}b`,jousterSpr({.
     {a:sil({...team[4],legs:'a'}),b:sil(guest(2,{legs:'a'})),a2:sil({...team[4],legs:'b'}),b2:sil(guest(2,{legs:'b'})),ar:sil({...team[4],legs:'c',lance:'up'})}];
   im('guard',guardSpr());const king=im('king',kingSpr()),queen=im('queen',queenSpr()),bard=[im('bd0',bardSpr(0)),im('bd1',bardSpr(1))],helm=im('helm',toImg((()=>{const g=grid(6,7),{s,l}=STEEL;g.r(0,0,6,7,s);g.p(0,0,null);g.p(5,0,null);g.r(1,3,4,1,K);g.r(1,1,1,2,l);return g})()));
   /* speech: bubbles over the canvas */
-  const B=(txt,cls='')=>actor(`<b class="bub sb${cls}">${txt}</b>`,0,wrap),card=t=>actor(`<b class="bub sb">${t}</b>`,0,wrap);
+  const B=(txt,cls='')=>actor(`<b class="bub sb${cls}">${txt}</b>`,0,wrap),card=t=>actor(`<b class="bub sb cap">${t}</b>`,0,wrap);
   const T0=[0,5,9.6,14.2,19,26.4],DUR=31.2,SC=t=>T0.reduce((a,v,i)=>t>=v?i:a,0);
-  const bubs=[],say=(txt,cls,t0,t1,pos)=>bubs.push({a:B(txt,cls),t0,t1,pos});
+  const bubs=[],MO=SNMOUTH.joust||[],tails=snTailCv(wrap);let said=0;const say=(txt,cls,t0,t1,pos)=>bubs.push({a:B(txt,cls),t0,t1,pos,m:MO[said++]});
   const FXS=(txt,cls='')=>actor(`<b class="bub fxs${cls}">${txt}</b>`,0,wrap),sfx=(txt,cls,t0,t1,pos)=>bubs.push({a:FXS(txt,cls),t0,t1,pos});
   const cards=[[card(`${team[0].k.name} vs ${team[1].k.name}`),T0[1]+.2,T0[2]-.3],[card(`${team[2].k.name} vs ${team[3].k.name}`),T0[2]+.2,T0[3]-.3]];
   let par=[];  /* positions set by the scenes as they draw, for the bubbles to follow */
@@ -4473,9 +4474,9 @@ im(`nh${i}a`,jousterSpr({...m,legs:'a',rider:false}));im(`nh${i}b`,jousterSpr({.
   say('Hear ye, hear ye!','',T0[4]+.3,T0[4]+1.6,()=>par.king||[0,0]);say('These five shall join my Royal Guard!','',T0[4]+1.6,T0[4]+3.1,()=>par.king||[0,0]);
   for(let i=0;i<5;i++)sfx('*tap*',' sm',T0[4]+3.45+i*.62,T0[4]+3.85+i*.62,()=>par.kn?[par.kn[i]-6,par.kny]:[0,0]);
   /* the banquet's chatter, on a 6.4s cycle: who is a seat (0-2 knights, 3 king, 4 queen, 5-6 knights), 'crowd' or 'band' */
-  const FEAST=[['*TA-RAAA!*',' fxs',0,1.3,'band'],['Huzzah!','',.3,1.7,0],['Long live the King!','',1.3,2.9,'crowd'],['To my Royal Guard!','',2.6,4.2,3],
-    ['*clink*',' fxs sm',4.0,4.7,5],['Shall we dance?','',4.4,5.8,4],['Huzzah!','',5.2,6.4,6],['*munch munch*',' fxs sm',1.6,3.2,'cat']];
-  FEAST.forEach(([txt,cls,a,b,who])=>{const fx=cls.startsWith(' fxs');bubs.push({a:fx?FXS(txt,cls.slice(4)):B(txt,cls),feast:true,t0:a,t1:b,pos:()=>{
+  const FEAST=[['*TA-RAAA!*',' fxs',0,1.3,'band'],['Huzzah!','',.3,1.7,0],['Long live the King!','',1.3,2.9,'crowd'],['To my Royal Guard!','',2.5,3.85,3],
+    ['*clink*',' fxs sm',4.0,4.7,5],['Shall we dance?','',3.9,5.15,4],['Huzzah!','',5.2,6.4,6],['*munch munch*',' fxs sm',1.6,3.2,'cat']];
+  FEAST.forEach(([txt,cls,a,b,who])=>{const fx=cls.startsWith(' fxs');bubs.push({a:fx?FXS(txt,cls.slice(4)):B(txt,cls),feast:true,m:fx?0:MO[said++],t0:a,t1:b,pos:()=>{
     if(!par.fk)return[0,0];if(who==='band')return[42,40];if(who==='cat')return[332,104];if(who==='crowd')return[186,50];
     return[par.fk[who]+(fx?12:0),(who===3||who===4?par.fky-8:par.fky)+(fx?12:0)]}})});
   /* splinters for the broken lances and the split shield */
@@ -4722,7 +4723,7 @@ im(`nh${i}a`,jousterSpr({...m,legs:'a',rider:false}));im(`nh${i}b`,jousterSpr({.
     else if(sc===0&&t<.4)dissolve(vis,buf,t/.4);
     else{vis.clearRect(0,0,W,H);vis.drawImage(buf,0,0)}
     const ft=(t-T0[5])%6.4;
-    bubs.forEach(b=>{let on,p;if(b.feast){on=t>=T0[5]+.4&&ft>=b.t0&&ft<b.t1}else on=t>=b.t0&&t<b.t1;p=on?b.pos():[0,0];b.a.at(p[0],p[1],{o:on?1:0,z:5})});
+    tails.clearRect(0,0,360,170);bubs.forEach(b=>{let on,p;if(b.feast){on=t>=T0[5]+.4&&ft>=b.t0&&ft<b.t1}else on=t>=b.t0&&t<b.t1;p=on?b.pos():[0,0];if(on&&b.m){snSay(tails,b,wrap,p,t);return}b.a.at(p[0],p[1],{o:on?1:0,z:5})});
     cards.forEach(([a,t0,t1])=>a.at(180,22,{o:t>=t0&&t<t1?1:0,z:5}))};
   return{msg:'Huzzah! Welcome to the Royal Guard!',dur:DUR,loop:true,step}};
 /* ---------- Day 7: Stocking the Fridge ----------
@@ -5129,7 +5130,7 @@ CELEBRATE.fridge=({layer,actor})=>{const W=360,H=170,wrap=document.createElement
   const arm=(i,ax,ay,bx,by,w)=>{const c=shade(DINERS[i].shirt,-.12),n=Math.max(Math.abs(bx-ax),Math.abs(by-ay));for(let k=0;k<=n;k++)R(Math.round(ax+(bx-ax)*k/n)-(w>>1),Math.round(ay+(by-ay)*k/n)-(w>>1),w,w,c);R(bx-(w>>1),by-(w>>1),w,w,DINERS[i].skin)};
   /* speech and sound effects over the canvas */
   const SB=(t,c='')=>actor(`<b class="bub sb${c}">${t}</b>`,0,wrap),FXS=(t,c='')=>actor(`<b class="bub fxs${c}">${t}</b>`,0,wrap);
-  const T0=[0,4.6,21.4],DUR=32.4,FC=6.4,u1=T0[1],u2=T0[2];const bubs=[],say=(t,c,a,b,pos)=>bubs.push({a:SB(t,c),t0:a,t1:b,pos}),sfx=(t,c,a,b,pos)=>bubs.push({a:FXS(t,c),t0:a,t1:b,pos});
+  const T0=[0,4.6,21.4],DUR=32.4,FC=6.4,u1=T0[1],u2=T0[2];const bubs=[],MO=SNMOUTH.fridge||[],tails=snTailCv(wrap);let said=0;const say=(t,c,a,b,pos)=>bubs.push({a:SB(t,c),t0:a,t1:b,pos,m:MO[said++]}),sfx=(t,c,a,b,pos)=>bubs.push({a:FXS(t,c),t0:a,t1:b,pos});
   const P={},V={cam:0};
   const headW=i=>{const f=DFAR.indexOf(i);return f>=0?[DSW[f]-V.cam,90]:[DSW[DNEAR.indexOf(i)]-V.cam,128]};
   const headC=i=>{const f=DFAR.indexOf(i);return f>=0?[CSEAT[f],54]:[CSEAT[DNEAR.indexOf(i)],118]};
@@ -5143,9 +5144,9 @@ CELEBRATE.fridge=({layer,actor})=>{const W=360,H=170,wrap=document.createElement
   GL.forEach((g,i)=>sfx('*glug glug*',' sm',u2+PS+i*PD+.45,u2+PS+i*PD+.9,()=>[g.x+12,g.b-24]));
   say('Thank you!','',u2+PS+.6,u2+PS+1.6,()=>headC(1));say('Ooh, fancy!','',u2+PS+PD+.6,u2+PS+PD+1.6,()=>headC(2));say('Perfect!','',u2+PS+2*PD+.6,u2+PS+2*PD+1.5,()=>headC(0));say('Just a splash!','',u2+PS+5*PD+.6,u2+PS+5*PD+1.6,()=>headC(4));
   const CH=7.0;say('Cheers, everyone!','',u2+CH,u2+CH+1.4,()=>headC(0));say('Cheers!','',u2+CH+.5,u2+CH+1.7,()=>headC(3));sfx('*clink!*','',u2+CH+.8,u2+CH+1.8,()=>[222,84]);   /* by the raised glasses, not up on the wall */say('To the chef!','',u2+CH+1.1,u2+CH+2.5,()=>headC(5));
-  const FEAST=[['This roast is incredible!','',0,1.7,2],['*nom nom*','fx',.5,1.5,1],['Pass the bread?','',1.6,3,4],['Hahaha!',' laugh',2.8,4,5],
-    ['Save room for jello!','',3.3,4.8,0],['*clink*','fx',4.5,5.1,3],['Cheers, everyone!','',4.9,6.3,1]];
-  const fstart=u2+9.6;FEAST.forEach(([t,c,a,b,who])=>{const fx=c==='fx';bubs.push({a:fx?FXS(t,' sm'):SB(t,c),feast:true,t0:a,t1:b,pos:()=>{const h=headC(who);return fx?[h[0]+20,h[1]+18]:h}})});
+  const FEAST=[['This roast is incredible!','',0,1.7,2],['*nom nom*','fx',.5,1.5,1],['Pass the bread?','',1.6,3,4],['Hahaha!',' laugh',2.5,3.45,5],
+    ['Save room for jello!','',3.5,4.85,0],['*clink*','fx',4.5,5.1,3],['Cheers, everyone!','',4.9,6.3,1]];
+  const fstart=u2+9.6;FEAST.forEach(([t,c,a,b,who])=>{const fx=c==='fx';bubs.push({a:fx?FXS(t,' sm'):SB(t,c),feast:true,m:fx?0:MO[said++],t0:a,t1:b,pos:()=>{const h=headC(who);return fx?[h[0]+20,h[1]+18]:h}})});
   const talking=(i,t)=>{if(t<fstart)return null;const f=(t-fstart)%FC,e=FEAST.find(e=>e[4]===i&&e[1]!=='fx'&&f>=e[2]&&f<e[3]);return e?(e[1]===' laugh'?'laugh':'talk'):null};
   /* scene 0: the board's fridge, the doors swing shut toward us */
   function scene0(t){x.drawImage(shelfImg,0,0);x.drawImage(inside,0,0);
@@ -5282,7 +5283,7 @@ CELEBRATE.fridge=({layer,actor})=>{const W=360,H=170,wrap=document.createElement
     else if(sc===0&&t<.4)dissolve(vis,buf,t/.4);
     else{vis.clearRect(0,0,W,H);vis.drawImage(buf,0,0)}
     const ft=(t-fstart)%FC;
-    bubs.forEach(b=>{const on=b.feast?t>=fstart&&ft>=b.t0&&ft<b.t1:t>=b.t0&&t<b.t1,p=on?(b.pos()||[0,0]):[0,0];b.a.at(p[0],p[1],{o:on?1:0,z:5})})};
+    tails.clearRect(0,0,360,170);bubs.forEach(b=>{const on=b.feast?t>=fstart&&ft>=b.t0&&ft<b.t1:t>=b.t0&&t<b.t1,p=on?(b.pos()||[0,0]):[0,0];if(on&&b.m){snSay(tails,b,wrap,p,t);return}b.a.at(p[0],p[1],{o:on?1:0,z:5})})};
   return{msg:'Dinner is served! Cheers!',dur:DUR,loop:true,step}};
 
 /* ---------- Day 8: the Dragon Hunt. Four champions in a row, each to be given an element, a weapon and a damage per second ----------
@@ -5701,7 +5702,7 @@ function paintCampfire(R,circ,ell,t){const{x:fx,y:fy}=FIRE;
   R(rx+12,ry-2,6,3,'#f6ecd8');R(rx+17,ry-3,3,5,'#ffffff');R(rx-18,ry-1,6,2,'#f6ecd8');R(rx-20,ry-2,3,4,'#ffffff');                      /* the bone ends */
   steam(R,rx,ry-10,t,3,6);if(Math.floor(t*3)%3===0)R(rx+3,ry+9,1,2,'#ffb347')}                                                            /* a drip of fat */
 /* the dragon's dinner: a heap of lettuce, cabbages, carrots, apples, a pumpkin, grapes, a melon */
-function paintVeg(R,circ,ell,vx,vy){ell(vx,vy+2,30,6,'#3a2a22');
+function paintQVeg(R,circ,ell,vx,vy){ell(vx,vy+2,30,6,'#3a2a22');
   ell(vx+12,vy-6,11,9,'#e8862a');for(let i=-8;i<=8;i+=4)R(vx+12+i,vy-14,1,16,'#c86a1a');R(vx+11,vy-17,3,4,'#5a7a2a');                       /* pumpkin */
   ell(vx-14,vy-4,10,7,'#3f8a3a');ell(vx-14,vy-5,8,5,'#6abf4a');R(vx-20,vy-6,12,1,'#2a6a2a');R(vx-17,vy-9,1,8,'#2a6a2a');                       /* melon */
   [[-4,-10],[4,-14],[-12,-14]].forEach(([a,b])=>{circ(vx+a,vy+b,6,'#5aa83a');circ(vx+a-1,vy+b-1,4,'#9cd86a');R(vx+a-3,vy+b,6,1,'#3f8a3a');R(vx+a,vy+b-4,1,3,'#3f8a3a')});   /* lettuces */
@@ -5726,7 +5727,7 @@ CELEBRATE.quest=({layer,actor})=>{const W=360,H=170,wrap=document.createElement(
   [0,1,2,3,4].forEach(r=>[0,4].forEach(j=>[0,1].forEach(fl=>dFar(r,j,fl))));['chew','talk','laugh'].forEach(p=>[0,1,2].forEach(m=>dDen(p,m)));
   const pp=(key,cx,top,sc=2)=>{const m=IM[key];if(m&&m.complete&&m.naturalWidth)x.drawImage(m,Math.round(cx-m.naturalWidth/16*sc),Math.round(top),m.naturalWidth/8*sc,m.naturalHeight/8*sc)};
   const SB=(t,c='')=>actor(`<b class="bub sb${c}">${t}</b>`,0,wrap),FXS=(t,c='')=>actor(`<b class="bub fxs${c}">${t}</b>`,0,wrap);
-  const bubs=[],say=(t,c,a,b,pos)=>bubs.push({a:SB(t,c),t0:a,t1:b,pos}),sfx=(t,c,a,b,pos)=>bubs.push({a:FXS(t,c),t0:a,t1:b,pos});
+  const bubs=[],MO=SNMOUTH.quest||[],tails=snTailCv(wrap);let said=0;const say=(t,c,a,b,pos)=>bubs.push({a:SB(t,c),t0:a,t1:b,pos,m:MO[said++]}),sfx=(t,c,a,b,pos)=>bubs.push({a:FXS(t,c),t0:a,t1:b,pos});
   const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=p=>{p=cl(p);return p*p*(3-2*p)};
   /* ----- scene 0: the charge ----- */
   const X0=[46,134,226,314],RUN=2.7,RUND=4.6,DX=192,DY=101,REAR=5.9,FB=6.7,FBD=.85,HIT=FB+FBD,FADE=HIT+1.7,T1=FADE+1.3;
@@ -5770,10 +5771,10 @@ CELEBRATE.quest=({layer,actor})=>{const W=360,H=170,wrap=document.createElement(
     if(t>FADE){const d=cl((t-FADE)/.9);x.fillStyle='#120c14';for(let by=0;by*6<H;by++)for(let bx=0;bx*6<W;bx++)if((BAYER4[(bx&3)+(by&3)*4]+.5)/16<d)x.fillRect(bx*6,by*6,6,6)}}
   const headF=(k,dy=0)=>{const c=champ(k,Math.min(champ.tt||0,FB));return[c.cx,c.feet-58+dy]};
   say('For honor and glory…','',.7,2.1,()=>[X0[0]+4,166-56]);say('CHARGE!!','',2.1,3.3,()=>headF(0,-4));
-  say('Raaah!','',2.7,3.8,()=>headF(2,-4));say('Hyaaa!','',3.2,4.3,()=>headF(3,-4));say('For glory!','',3.7,4.9,()=>headF(1,-4));
+  say('Raaah!','',2.3,3.2,()=>headF(2,-4));say('Hyaaa!','',3.2,4.3,()=>headF(3,-4));say('For glory!','',3.7,4.9,()=>headF(1,-4));
   sfx('*twang*',' sm',3.5,4.1,()=>{const i=CH.findIndex(c=>c.w===2),h=headF(i,-36);return[h[0]-30,h[1]]});sfx('*fwoosh*',' sm',4.4,5.1,()=>{const i=CH.findIndex(c=>c.w===0),h=headF(i,-36);return[h[0]+34,h[1]]});
-  say('Uh oh…','',FB-.2,FB+.7,()=>headF(2,-4));sfx('ROOOAR!','',REAR+.1,REAR+1.1,()=>[DX+70,DY-60]);
-  sfx('BOOM!',' bang',HIT,HIT+1,()=>[180,96]);say('Aaah!','',HIT+.3,HIT+1.2,()=>[96,88]);sfx('*clang!*',' sm',HIT+.6,HIT+1.1,()=>[262,64]);
+  say('Uh oh…','',FB-.55,FB+.4,()=>headF(2,-4));sfx('*ROOOAR!*','',REAR+.1,REAR+1.1,()=>[DX+70,DY-60]);
+  sfx('*BOOM!*',' lg',HIT,HIT+1,()=>[180,96]);say('Aaah!','',HIT+.3,HIT+1.2,()=>[96,88]);sfx('*clang!*',' sm',HIT+.6,HIT+1.1,()=>[262,64]);
   say('Hot hot hot!','',HIT+.9,HIT+1.8,()=>[250,118]);sfx('*cough cough*',' sm',HIT+1.1,HIT+1.8,()=>[110,132]);sfx('*whoosh*',' sm',HIT+1.3,HIT+1.9,()=>[200,40]);
   /* ----- scene 1: the dragon's den ----- */
   const SEAT=[{k:0,x:42,back:true},{k:1,x:78,front:true},{k:2,x:146,front:true},{k:3,x:170,back:true}];   /* two facing us behind the fire, two with their backs to us */
@@ -5785,7 +5786,7 @@ CELEBRATE.quest=({layer,actor})=>{const W=360,H=170,wrap=document.createElement(
     ['Thanks! It\'s mostly gold.','',4.2,5.6,'D'],['Hahaha!',' laugh',5.6,6.6,3],['Pass the roast!','',6.6,7.9,0],['*crackle*',' sm',7.2,7.8,'fire'],['Best. Quest. Ever.','',8.2,9.6,3],['*nom*',' sm',9.6,10,'V']];
   const headD=w=>{if(w==='fire')return[FIRE.x+16,FIRE.y-30];if(w==='V')return[196,112];if(w==='D')return[204,42];const s=SEAT.find(s=>s.k===w);return s.front?[s.x,76]:[s.x,120]};
   DLN.forEach(([t,c,a,b,w])=>(c===' sm'?sfx:say)(t,c,T1+a,T1+b,()=>headD(w)));
-  LOOP.forEach(([t,c,a,b,w])=>bubs.push({a:c===' sm'?FXS(t,c):SB(t,c),loop:true,t0:a,t1:b,pos:()=>headD(w)}));
+  LOOP.forEach(([t,c,a,b,w])=>bubs.push({a:c===' sm'?FXS(t,c):SB(t,c),loop:true,m:c===' sm'?0:MO[said++],t0:a,t1:b,pos:()=>headD(w)}));
   const talking=(w,u)=>{const lp=u+T1>=FST?(u+T1-FST)%FC:-1,L=lp>=0?LOOP.filter(e=>lp>=e[2]&&lp<e[3]):DLN.filter(e=>u>=e[2]&&u<e[3]);const e=L.find(e=>e[4]===w);return e?e[1]:null};
   function scene1(t){const u=t-T1;x.drawImage(den,0,0);
     /* the dragon: talking, laughing, munching from the pile */
@@ -5794,7 +5795,7 @@ CELEBRATE.quest=({layer,actor})=>{const W=360,H=170,wrap=document.createElement(
     else if(u<DL1){pose='talk';m=0}
     x.drawImage(dDen(pose,m),0,0);
     HOARD_GLINT.forEach(([a,b],i)=>{const ph=(u*.9+i*.37)%1;if(ph<.18){R(a,b-2,1,5,'#fffbe0');R(a-2,b,5,1,'#fffbe0')}});   /* glints on the gold */
-    paintVeg(R,circ,ell,214,154);
+    paintQVeg(R,circ,ell,214,154);
     /* the champions round the fire */
     SEAT.filter(s=>s.front).forEach(s=>{const tk=talking(s.k,u),lg=tk===' laugh'||(u>=LAUGH&&u<LAUGH+1.9),p=lg?'laugh':tk!==null?'talk':'smile';pp(`f${s.k}${p}`,s.x,124-80+(lg&&Math.floor(u*8)%2?-2:0))});
     paintCampfire(R,circ,ell,u);
@@ -5809,7 +5810,7 @@ CELEBRATE.quest=({layer,actor})=>{const W=360,H=170,wrap=document.createElement(
     else if(sc===0&&t<.4)dissolve(vis,buf,t/.4);
     else{vis.clearRect(0,0,W,H);vis.drawImage(buf,0,0)}
     const lt=(t-FST)%FC;
-    bubs.forEach(b=>{const on=b.loop?t>=FST&&lt>=b.t0&&lt<b.t1:t>=b.t0&&t<b.t1,p=on?(b.pos()||[0,0]):[0,0];b.a.at(p[0],p[1],{o:on?1:0,z:5})})};
+    tails.clearRect(0,0,360,170);bubs.forEach(b=>{const on=b.loop?t>=FST&&lt>=b.t0&&lt<b.t1:t>=b.t0&&t<b.t1,p=on?(b.pos()||[0,0]):[0,0];if(on&&b.m){snSay(tails,b,wrap,p,t);return}b.a.at(p[0],p[1],{o:on?1:0,z:5})})};
   return{msg:'The dragon was a friend all along!',dur:DUR,loop:true,step}};
 /* ---------- Day 9: the Dig Site. A stegosaurus skeleton lies on its side in a deep pit; four archaeologists, one at each part of it,
    each to be given a hat, a tool and a role. The slots are the parts of the skeleton, head to tail (left to right as you face it).
@@ -6122,7 +6123,7 @@ CELEBRATE.dig=({layer,actor})=>{const W=360,H=170,wrap=document.createElement('d
   CROWD.forEach((_,i)=>{im(`cr${i}`,crowdSpr(i));if(CROWD[i].kid)im(`crp${i}`,crowdSpr(i,1));[0,1].forEach(c=>im(`v${i}${c}`,visSpr(i,c)))});
   const pp=(key,cx,top,sc=2)=>{const m=IM[key];if(m&&m.complete&&m.naturalWidth)x.drawImage(m,Math.round(cx-m.naturalWidth/16*sc),Math.round(top),m.naturalWidth/8*sc,m.naturalHeight/8*sc)};
   const SB=(t,c='')=>actor(`<b class="bub sb${c}">${t}</b>`,0,wrap),FXS=(t,c='')=>actor(`<b class="bub fxs${c}">${t}</b>`,0,wrap);
-  const bubs=[],say=(t,c,a,b,pos)=>bubs.push({a:SB(t,c),t0:a,t1:b,pos}),sfx=(t,c,a,b,pos)=>bubs.push({a:FXS(t,c),t0:a,t1:b,pos});
+  const bubs=[],MO=SNMOUTH.dig||[],tails=snTailCv(wrap);let said=0;const say=(t,c,a,b,pos)=>bubs.push({a:SB(t,c),t0:a,t1:b,pos,m:MO[said++]}),sfx=(t,c,a,b,pos)=>bubs.push({a:FXS(t,c),t0:a,t1:b,pos});
   const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
   /* ----- scene 0: everybody digs as fast as they can, and the dust rises until it fills the screen ----- */
   const X0=[58,138,222,302],FEET=167,DUST=2.2,FULL=4.6,T1=5.6,CLEAR=1.8;
@@ -6189,7 +6190,7 @@ CELEBRATE.dig=({layer,actor})=>{const W=360,H=170,wrap=document.createElement('d
   const LOOP=[['Whoa!','',0,1.2,at(40,118)],['*click*',' sm',.8,1.4,at(150,112)],['It\'s HUGE!','',1.3,2.7,at(176,100)],['Look at the spikes!','',2.6,4,at(96,118)],
     ['Worth every speck of dust!','',3.8,5.4,at(SIDE[1][0]-14,90)],['Ooooh!','',5.2,6.4,at(214,120)],['*clap clap*',' sm',5.6,6.4,at(110,126)],['Mom, look!','',6.4,7.6,at(60,100)],
     ['Ahhh!','',7.4,8.6,at(132,116)],['Best. Dig. Ever.','',8.2,9.6,at(SIDE[2][0]-6,78)],['*click*',' sm',9,9.6,at(236,112)]];
-  LOOP.forEach(([t,c,a,b,pos])=>bubs.push({a:c===' sm'?FXS(t,c):SB(t,c),loop:true,t0:a,t1:b,pos}));
+  LOOP.forEach(([t,c,a,b,pos])=>bubs.push({a:c===' sm'?FXS(t,c):SB(t,c),loop:true,m:c===' sm'?0:MO[said++],t0:a,t1:b,pos}));
   let lastSc=0;
   const step=t=>{const sc=t>=T2?2:t>=T1?1:0;if(sc!==lastSc){pv.getContext('2d').clearRect(0,0,W,H);pv.getContext('2d').drawImage(cv,0,0);lastSc=sc}
     x.clearRect(0,0,W,H);(sc===0?scene0:sc===1?scene1:scene2)(t);
@@ -6198,7 +6199,7 @@ CELEBRATE.dig=({layer,actor})=>{const W=360,H=170,wrap=document.createElement('d
     else if(sc===0&&t<.4)dissolve(vis,buf,t/.4);
     else{vis.clearRect(0,0,W,H);vis.drawImage(buf,0,0)}
     const lt=(t-FST)%FC;
-    bubs.forEach(b=>{const on=b.loop?t>=FST&&lt>=b.t0&&lt<b.t1:t>=b.t0&&t<b.t1,p=on?(b.pos()||[0,0]):[0,0];b.a.at(p[0],p[1],{o:on?1:0,z:5})})};
+    tails.clearRect(0,0,360,170);bubs.forEach(b=>{const on=b.loop?t>=FST&&lt>=b.t0&&lt<b.t1:t>=b.t0&&t<b.t1,p=on?(b.pos()||[0,0]):[0,0];if(on&&b.m){snSay(tails,b,wrap,p,t);return}b.a.at(p[0],p[1],{o:on?1:0,z:5})})};
   return{msg:'A dino-mite discovery!',dur:DUR,loop:true,step}};
 /* ==================== Day 10: the Hail Mary ==================== */
 /* ---------- Day 10: The Hail Mary (a two-part daily, and a shout-out to the Chicago Bears) ----------
@@ -6811,7 +6812,7 @@ const hailSnapFx=(done,swap)=>({layer,actor,P})=>{const W=360,H=170,wrap=documen
   figs.forEach((f,k)=>{const s=done[k],c=hCanvas(hBackGrid(s.bplayer,s.jersey,s.cleat),'#3a2622'),sc=f.w/c.width,h=c.height*sc;k1.x.drawImage(c,Math.round(f.x-f.w/2),Math.round(f.y-h),Math.round(f.w),Math.round(h))});
   const cast=hCast(done.map(s=>({...s}))),buf=mk(),kb=kit(buf),fr=mk(),kf=kit(fr),FZ=HSNAP.freeze,DUR=FZ+1.25;let swapped=false;
   const SB=(t,c='')=>actor(`<b class="bub sb${c}">${t}</b>`,0,wrap),FXS=(t,c='')=>actor(`<b class="bub fxs${c}">${t}</b>`,0,wrap);
-  const bubs=[],say=(t,c,a,b,pos)=>bubs.push({a:SB(t,c),t0:a,t1:b,pos}),sfx=(t,c,a,b,pos)=>bubs.push({a:FXS(t,c),t0:a,t1:b,pos});
+  const bubs=[],MO=SNMOUTH.hailsnap||[],tails=snTailCv(wrap);let said=0;const say=(t,c,a,b,pos)=>bubs.push({a:SB(t,c),t0:a,t1:b,pos,m:MO[said++]}),sfx=(t,c,a,b,pos)=>bubs.push({a:FXS(t,c),t0:a,t1:b,pos});
   const qbPos=t=>{const q=hAt(cast.C.find(a=>a.id==='qb').s,Math.max(1,t));return[hSX(q.X),hSY(q.Y,0)-26]};
   say('Hail Mary, on one!','',1.15,1.68,qbPos);say('Ready… BREAK!','',1.7,2.4,qbPos);sfx('*clap!*',' sm',1.78,2.2,()=>[222,150]);
   say('Blue 80! Blue 80!','',3.45,4.05,qbPos);say('Set… HUT!','',4.05,4.53,qbPos);sfx('*thwack!*',' sm',4.55,5.0,()=>[180,112]);sfx('*the crowd roars*',' sm',4.5,5.6,()=>[180,24]);
@@ -6827,7 +6828,7 @@ const hailSnapFx=(done,swap)=>({layer,actor,P})=>{const W=360,H=170,wrap=documen
     if(t>=FZ&&t<FZ+.35){kb.x.fillStyle=`rgba(255,255,255,${.7*(1-(t-FZ)/.35)})`;kb.x.fillRect(0,0,W,H)}
     if(t>=FZ){kb.x.fillStyle='rgba(255,243,196,.10)';kb.x.fillRect(0,0,W,3);kb.x.fillRect(0,H-3,W,3)}
     vis.clearRect(0,0,W,H);vis.drawImage(buf,0,0);
-    bubs.forEach(b=>{const on=t>=b.t0&&t<b.t1;if(!on){b.a.at(-99,-99,{o:0});return}const[x,y]=b.pos(t);b.a.at(x,y,{o:1,z:6})});
+    tails.clearRect(0,0,360,170);bubs.forEach(b=>{const on=t>=b.t0&&t<b.t1;if(!on){b.a.at(-99,-99,{o:0});return}if(b.m){snSay(tails,b,wrap,b.pos(t),t);return}const[x,y]=b.pos(t);b.a.at(x,y,{o:1,z:6})});
     if(t>=FZ+.75&&!swapped){swapped=true;swap()}
     if(t>=FZ+.75)dissolve(vis,buf,1-(t-FZ-.75)/.5)}}};
 /* ---------- Day 10's celebration ----------
@@ -7136,14 +7137,14 @@ CELEBRATE.hail=({layer,actor})=>{const W=360,H=170,wrap=document.createElement('
     const ell=(cx,cy,rx,ry,col)=>{x.fillStyle=col;for(let j=-ry;j<=ry;j++){const w=Math.floor(rx*Math.sqrt(1-j*j/(ry*ry||1)));x.fillRect(Math.round(cx)-w,Math.round(cy)+j,2*w+1,1)}};return{x,R,circ,ell}};
   const p1=S.pz.prev?S.pz.prev.sol:HAIL_SOL1,cast=hCast(p1.map(s=>({...s}))),buf=mk(),K=kit(buf);
   const SB=(t,c='')=>actor(`<b class="bub sb${c}">${t}</b>`,0,wrap),FXS=(t,c='')=>actor(`<b class="bub fxs${c}">${t}</b>`,0,wrap);
-  const bubs=[],say=(t,c,a,b,pos)=>bubs.push({a:SB(t,c),t0:a,t1:b,pos}),sfx=(t,c,a,b,pos)=>bubs.push({a:FXS(t,c),t0:a,t1:b,pos});
+  const bubs=[],MO=SNMOUTH.hail||[],tails=snTailCv(wrap);let said=0;const say=(t,c,a,b,pos)=>bubs.push({a:SB(t,c),t0:a,t1:b,pos,m:MO[said++]}),sfx=(t,c,a,b,pos)=>bubs.push({a:FXS(t,c),t0:a,t1:b,pos});
   /* ----- 1. the play ----- */
   const T1=7.2,camAt=c=>c<2.3?0:c<5.0?lerp(0,41,ease((c-2.3)/2.7)):41;
   const posOf=(id,c)=>{const a=cast.C.find(q=>q.id===id),p=hAt(a.c,c);return[hSX(p.X),hSY(p.Y,camAt(c))]};
   sfx('*the crowd roars*',' sm',.15,1.3,()=>[180,22]);sfx('*grunt!*',' sm',.7,1.4,c=>{const[x,y]=posOf('dl3',c);return[x,y-24]});
   say('Go get it!','',2.3,3.3,c=>{const[x,y]=posOf('qb',c);return[x,Math.min(160,y-26)]});
   sfx('*thud!*',' sm',5.15,5.9,c=>{const[x,y]=posOf('r0',c);return[x+14,y-12]});
-  say('TOUCHDOWN!!',' bang laugh',5.75,T1,()=>[180,46]);sfx('*ROAR!*',' sm',5.6,T1,()=>[290,20]);
+  say('TOUCHDOWN!!','',5.75,T1,c=>posOf('bj',c));sfx('*ROAR!*',' sm',5.6,T1,()=>[290,20]);
   function scene1(c){K.x.clearRect(0,0,W,H);hDrawPlay(K.x,K.R,cast,'c',c,camAt(c),{tt:c,wild:c>5.6?1:0});
     if(c>5.7)for(let i=0;i<40;i++){const q=(c-5.7)*.9+i*.05;K.R((i*47)%W+Math.sin(q*5+i)*4,(q*80+i*19)%H,2,2,['#e0621e','#f6f3ec','#1b2742','#ffb347'][i%4])}   /* confetti */
     hSnow(K.R,80,'playsnow',c)}
@@ -7244,7 +7245,7 @@ CELEBRATE.hail=({layer,actor})=>{const W=360,H=170,wrap=document.createElement('
     if(c<T1)scene1(c);else if(c<T2)scene2(c);else if(c<T3)scene3(c);else if(c<T4)scene4(c);else scene5(c);
     const cut=[T1,T2,T3,T4].find(v=>c>=v&&c<v+.4);vis.clearRect(0,0,W,H);
     if(cut!=null)dissolve(vis,buf,(c-cut)/.4);else vis.drawImage(buf,0,0);
-    bubs.forEach(b=>{const on=c>=b.t0&&c<b.t1;if(!on){b.a.at(-99,-99,{o:0});return}const[x,y]=b.pos(c);b.a.at(x,y,{o:1,z:6})})}}};
+    tails.clearRect(0,0,360,170);bubs.forEach(b=>{const on=c>=b.t0&&c<b.t1;if(!on){b.a.at(-99,-99,{o:0});return}if(b.m){snSay(tails,b,wrap,b.pos(c),c);return}const[x,y]=b.pos(c);b.a.at(x,y,{o:1,z:6})})}}};
 /* ---------- Day 11: The Speed Final, a speed-climbing race ----------
    Five climbers at the foot of a 50-foot speed wall, one to a lane, lanes 1 to 5 left to right, the same route bolted into every lane
    hold for hold. Each one has a sponsor (dropped on the blank shirt, it becomes that brand's shirt, the last name still on the upper
@@ -7949,7 +7950,7 @@ CELEBRATE.brunch=({layer,actor})=>{const W=360,H=170,wrap=document.createElement
   const sol=S.pz.sol,who=sol.map(s=>s.bfr),dish=sol.map(s=>s.bdish),drink=sol.map(s=>s.bdrink);
   const buf=mk(),K=kit(buf),prev=mk();
   const SB=(t,c='')=>actor(`<b class="bub sb${c}">${t}</b>`,0,wrap),FXS=(t,c='')=>actor(`<b class="bub fxs${c}">${t}</b>`,0,wrap);
-  const bubs=[],say=(t,c,a,b,pos)=>bubs.push({a:SB(t,c),t0:a,t1:b,pos}),sfx=(t,c,a,b,pos)=>bubs.push({a:FXS(t,c),t0:a,t1:b,pos});
+  const bubs=[],MO=SNMOUTH.brunch||[],tails=snTailCv(wrap);let said=0;const say=(t,c,a,b,pos)=>bubs.push({a:SB(t,c),t0:a,t1:b,pos,m:MO[said++]}),sfx=(t,c,a,b,pos)=>bubs.push({a:FXS(t,c),t0:a,t1:b,pos});
   const T2=3.9,TM=7.5,TM2=8.9,T3=11.9,T4=14.8,DUR=20.8,CUT=.45;
 
   /* ----- 1. the table: the board as it was (everyone in their chair, their dish in front of them), then closer ----- */
@@ -8489,7 +8490,7 @@ CELEBRATE.brunch=({layer,actor})=>{const W=360,H=170,wrap=document.createElement
     if(si>0&&c<t0+CUT){if(heldFor!==si){scenes[si-1][1](t0-.001);HK.clearRect(0,0,W,H);HK.drawImage(buf,0,0);heldFor=si}
       scenes[si][1](c);vis.clearRect(0,0,W,H);vis.drawImage(held,0,0);const u=(c-t0)/CUT;for(let by=0;by*5<H;by++)for(let bx=0;bx*5<W;bx++)if((BAYER4[(bx&3)+(by&3)*4]+.5)/16<u)vis.drawImage(buf,bx*5,by*5,5,5,bx*5,by*5,5,5)}
     else{scenes[si][1](c);vis.clearRect(0,0,W,H);vis.drawImage(buf,0,0)}
-    bubs.forEach(b=>{const on=c>=b.t0&&c<b.t1;if(!on){b.a.at(-99,-99,{o:0});return}const[x,y]=b.pos(c);b.a.at(x,y,{o:1,z:6})})}}};
+    tails.clearRect(0,0,360,170);bubs.forEach(b=>{const on=c>=b.t0&&c<b.t1;if(!on){b.a.at(-99,-99,{o:0});return}if(b.m){snSay(tails,b,wrap,b.pos(c),c);return}const[x,y]=b.pos(c);b.a.at(x,y,{o:1,z:6})})}}};
 /*BRUNCH-END*/
 /*SNOW-START*/
 /* ---------- Day 13: Shred Day (snowboarding, three parts) ----------
@@ -9285,13 +9286,24 @@ const SNMOUTH={
   butcher:[[-1,12.5,1,{h:9,d:9,g:4}],[3.5,8.5,1,{h:10,d:12,g:4}],[-.5,8.5,1,{h:10,d:12,g:4}],[.5,9.5,1,{h:10,d:12,g:4}],[-.5,6,-1,{h:10,d:12,g:4}],[.5,11,-1,{h:9,d:10,g:4}],[2.5,4.5,1,{h:10,d:12,g:4}],[0,12,1,{h:10,d:14,g:4}],[-.5,9.5,1,{h:10,d:12,g:4}],[-.5,10,1,{h:10,d:12,g:4}],[-.5,10,-1,{h:10,d:12,g:4}],[2,10.5,1,{h:8,d:10,g:4}],[.5,10,-1,{h:8,d:8,g:4}],[-.5,12.7,1,{h:10,d:10,g:4}],[2,9,1,{h:8,d:12,g:4}],[-.5,10.5,-1,{h:10,d:12,g:4}],[.5,9.7,1,{h:10,d:14,g:4}],[0,10,-1,{h:10,d:14,g:4}],[-1,5.8,1,{h:9,d:20,k:.4,g:4}],[-.2,8.5,-1,{h:9,d:12,g:4}],[-.5,8.5,1,{h:9,d:12,g:4}],[0,6.5,1,{h:9,d:12,g:4}],[-.5,6.5,-1,{h:9,d:12,g:4}],[0,8,1,{h:8,d:12,g:4}],[0,7.8,1,{h:9,d:18,k:.4,g:4}],[-.5,8.7,-1,{h:8,d:12,g:4}],[-.5,9,1,{h:9,d:19,k:.2,g:4}],[0,9,-1,{h:9,d:20,k:.3,g:4}],[0,8,1,{h:8,d:12,g:4}],[0,6.2,1,{h:3,d:14,k:.6,g:2}],[0,6.2,1,{h:4,d:8,g:2}],[0,6,1,{h:4,d:12,k:.5,g:2}],[0,6.5,1,{h:3,d:12,k:.5,g:2}]],
   plane:[[.5,30,1,{h:14,d:34,k:.4}],[-11,-4,1,{h:12,d:-7,g:2}],[-11,-4,1,{h:12,d:-7,g:2}],[-11,-4,1,{h:12,d:-7,g:2}],[10,28,1,{h:6,d:14,g:3}],[14,29,1,{h:4,d:54,k:.6,g:3}],[12,24,1,{h:6,d:14,g:3}],[2,47,1,{h:15,d:32,k:.4}],[4,31.6,1,{h:10,d:17,k:0,g:4}],[1.7,46.8,1,{h:15,d:34,k:.4}],[0,31,1,{h:14,d:34,k:.4}]],
   sushi:[[0,0,1,{h:38,d:56,k:1,g:8}],[122,74,-1,{h:42,d:-26,g:6}],[0,68.4,1,{h:32,d:36,g:8}],[2.5,69.4,1,{h:36,d:67,k:-.4,g:7}],[37,29,1,{h:4,d:14,g:3}],[0,61.5,1,{h:44,d:42,k:1,g:9}],[3,27.5,1,{h:22,d:14,g:6}],[33,34.5,1,{h:5,d:48,k:.6,g:3}],[-22,20,1,{h:16,d:22,g:5}]],
-  veg:[[-3,41,-1,{h:22,d:20,g:6}],[3,39,1,{h:22,d:28,g:7}],[1.5,28,-1,{h:10,d:14,g:4}],[-4.5,32,-1,{h:10,d:14,g:4}],[-1,19,1,{h:12,d:12,g:4}],[5.7,37,1,{h:9,d:12,g:4}],[-70,124,1,{h:2,d:22}],[-3,23.5,1,{h:11,d:12,g:4}],[0,27,1,{h:10,d:40,k:.6,g:4}],[0,27,1,{h:10,d:28,k:.6,g:4}],[-1,27.6,-1,{h:10,d:32,k:.6,g:4}],[0,0,1,{h:12,d:14,g:4}],[0,0,1,{h:0,d:42,k:.3,g:2}],[0,0,-1,{h:5,d:40,k:.3,g:2}]]};
+  veg:[[-3,41,-1,{h:22,d:20,g:6}],[3,39,1,{h:22,d:28,g:7}],[1.5,28,-1,{h:10,d:14,g:4}],[-4.5,32,-1,{h:10,d:14,g:4}],[-1,19,1,{h:12,d:12,g:4}],[5.7,37,1,{h:9,d:12,g:4}],[-70,124,1,{h:2,d:22}],[-3,23.5,1,{h:11,d:12,g:4}],[0,27,1,{h:10,d:40,k:.6,g:4}],[0,27,1,{h:10,d:28,k:.6,g:4}],[-1,27.6,-1,{h:10,d:32,k:.6,g:4}],[0,0,1,{h:12,d:14,g:4}],[0,0,1,{h:0,d:42,k:.3,g:2}],[0,0,-1,{h:5,d:40,k:.3,g:2}]],
+  joust:[[5,3,1,{h:4,d:8,g:3}],[-4,3,-1,{h:4,d:8,g:3}],[0,38,1,{h:17,d:20}],[0,38,1,{h:17,d:20}],[0,32,1,{h:14,d:14}],[7,20,-1,{h:8,d:10,g:3}],[0,38,-1,{h:14,d:16}],[0,38,1,{h:14,d:16}],[0,32,-1,{h:14,d:14}]],
+  fridge:[[0,22,1,{h:16,d:12}],[0,26,-1,{h:13,d:12}],[9,18,1,{h:4,d:6,g:1}],[9,18,1,{h:4,d:6,g:1}],[0,23,1,{h:17,d:12}],[0,26,-1,{h:13,d:12}],[0,23,-1,{h:17,d:14}],[-9,18,-1,{h:4,d:6,g:1}],[0,38,1,{h:20,d:14}],[14,26,1,{h:6,d:10,g:1}],[0,38,1,{h:20,d:14}],[-14,26,-1,{h:6,d:10,g:1}],[0,38,-1,{h:20,d:14}],[14,26,1,{h:6,d:10,g:1}],[0,38,-1,{h:22,d:14}],[14,26,1,{h:6,d:10,g:1}],[-14,26,-1,{h:6,d:10,g:1}],[0,38,-1,{h:22,d:14}],[0,38,1,{h:20,d:14}],[0,38,1,{h:20,d:14}]],
+  quest:[[8,18,1,{h:6,d:10,g:1}],[8,18,1,{h:6,d:10,g:1}],[8,18,1,{h:6,d:10,g:1}],[-8,18,-1,{h:6,d:10,g:1}],[8,18,1,{h:6,d:10,g:1}],[8,18,1,{h:6,d:10,g:1}],[3,5,1,{h:6,d:10}],[18,-20,-1,{h:6,d:10}],[-7,19,1,{h:16,d:16}],[-7,42,-1,{h:4,d:34,k:.5,g:4}],[-7,42,-1,{h:4,d:34,k:.5,g:4}],[-7,42,-1,{h:4,d:34,k:.5,g:4}],[-7,19,1,{h:16,d:16}],[9,20,1,{h:5,d:10,g:1}],[9,20,1,{h:5,d:10,g:1}],[-5,21,1,{h:16,d:16}],[-7,19,1,{h:16,d:16}],[-7,42,-1,{h:4,d:34,k:.5,g:4}],[9,20,1,{h:5,d:10,g:1}],[9,20,1,{h:5,d:10,g:1}],[9,20,1,{h:5,d:10,g:1}]],
+  dig:[[-7,34,1,{h:12,d:14}],[-7,34,1,{h:12,d:14}],[-7,34,-1,{h:12,d:14}],[15,79,1,{h:12,d:14}],[2,29,1,{h:4,d:10,g:1}],[-16,29,-1,{h:4,d:10,g:1}],[-16,29,-1,{h:4,d:10,g:1}],[-7,31,1,{h:12,d:14}],[-7,31,1,{h:12,d:14}],[-7,31,-1,{h:12,d:14}],[9,8,1,{h:4,d:10,g:1}],[0,20,1,{h:4,d:10,g:1}],[-7,29,-1,{h:12,d:14}],[12,10,-1,{h:4,d:10,g:1}],[7,26,1,{h:4,d:10,g:1}],[-14,24,1,{h:4,d:10,g:1}],[7,30,-1,{h:14,d:37,k:.5}],[-14,20,1,{h:4,d:10,g:1}],[9,28,1,{h:4,d:10,g:1}],[-6,25,-1,{h:4,d:10,g:1}],[-1,59,-1,{h:14,d:-6,k:1}]],
+  hailsnap:[[0,8,1,{h:7,d:10}],[0,8,1,{h:7,d:10}],[0,8,1,{h:7,d:10}],[0,8,1,{h:7,d:10}]],
+  hail:[[0,8,1,{h:7,d:10}],[0,-16,-1,{h:7,d:10}],[0,23,1,{h:14,d:14}],[0,23,-1,{h:14,d:14}],[-3,28,1,{h:14,d:16}],[0,10,1,{h:12,d:10}]],
+  brunch:[[-66,113,1,{h:4,d:16,g:2}],[54,113,1,{h:4,d:16,g:2}],[4,21,1,{h:6,d:10,g:1}],[34,12,-1,{h:10,d:10}],[9,15,1,{h:5,d:14,g:1}],[9,17,1,{h:5,d:14,g:1}],[9,17,1,{h:5,d:14,g:1}],[9,17,-1,{h:5,d:14,g:1}],[0,17,-1,{h:12,d:14}],[6,14,1,{h:3,d:10,g:1}],[4,18,1,{h:6,d:10,g:1}]],
+  climb:[[0,24,1,{h:20,d:10}],[0,24,1,{h:20,d:10}],[0,-15,1,{h:5,d:10,g:4}],[-1,11.5,1,{h:11,d:12}],[-18,15,-1,{h:11,d:12}]],
+  snowgear:[[2,25,-1,{h:12,d:14}],[-1,25,1,{h:12,d:14}],[-1,13,1,{h:12,d:10}],[0,12,-1,{h:14,d:26}]],
+  snowlift:[[0,20,1,{h:12,d:10}],[0,0,1,{h:4,d:10,g:2}],[0,10,1,{h:12,d:10}],[28,4,1,{h:12,d:-2,k:1}],[-3,14,1,{h:12,d:16}],[-2,27,1,{h:12,d:16}]]};
 const snTailCv=wrap=>{const c=document.createElement('canvas');c.className='fxbg fxtail';c.width=360;c.height=170;wrap.append(c);return c.getContext('2d')};
 function snTail(X,a,wrap,M,s,o={}){const pw=wrap.clientWidth,ph=wrap.clientHeight;if(!pw||!ph)return;if(a._pw!==pw){a.classList.add('tk');a._pw=pw;a._tw=a.offsetWidth*360/pw;a._th=a.offsetHeight*170/ph}
-  const w=a._tw,h=a._th,hh=o.h??12,C=(v,p,q)=>Math.max(p,Math.min(q,v)),[mx,my]=M,cx=C(mx+s*(hh+w/2*(o.k??.75)),w/2+2,358-w/2),y=Math.max(h+2,my-(o.d??8));a.at(cx,y,{o:1,z:6});
+  const w=a._tw,h=a._th,hh=o.h??12,C=(v,p,q)=>Math.max(p,Math.min(q,v)),[mx,my]=M,cx=C(mx+s*(hh+w/2*(o.k??.75)),w/2+2,358-w/2),y=Math.max(h+2,my-(o.d??8));a.at(cx,y,{o:1,z:o.z??6});
   const l=cx-w/2,r=cx+w/2,tx=mx+s*(o.g??5),low=y>my-4,bx=low?(s>0?l+1:r-1):C(mx+s*(hh+2),Math.min(l+6,cx),Math.max(r-6,cx)),by=low?C(my-1,y-h+4,y-4):y-1,qx=low?(bx+tx)/2:bx+(tx-bx)*.12,qy=low?by:by+(my-by)*.72,n=Math.ceil((Math.abs(tx-bx)+Math.abs(my-by))*1.4)+4;
   const run=(e,col)=>{X.fillStyle=col;for(let i=0;i<=n;i++){const u=i/n,v=1-u,q=Math.max(1,Math.round(5*Math.pow(v,.8))),x=v*v*bx+2*u*v*qx+u*u*tx,z=v*v*by+2*u*v*qy+u*u*my;X.fillRect(Math.round(x-q/2)-e,Math.round(z-q/2)-e,q+e*2,q+e*2)}};
   run(1,'#3a2622');X.clearRect(Math.ceil(l+.6),Math.ceil(y-h+.6),Math.floor(w-1.2),Math.floor(h-1.6));run(0,'#ffffff')}
+const snSay=(X,b,wrap,p,c)=>{const m=b.m,f=typeof m[0]==='function';snTail(X,b.a,wrap,f?m[0](c):[p[0]+m[0],p[1]+m[1]],f?m[1]:m[2],f?m[2]:m[3])};   /* one spoken line, wherever its speaker has got to */
 function snFilm(layer,actor,key){const W=360,H=170,wrap=document.createElement('div');wrap.className='gradwrap';layer.append(wrap);
   const cv=document.createElement('canvas');cv.className='fxbg';cv.width=W;cv.height=H;wrap.append(cv);const vis=cv.getContext('2d');vis.imageSmoothingEnabled=false;
   const K=snPainter(),buf=K.cv,held=snPainter();
@@ -9428,7 +9440,7 @@ function snLoopAt(s){const[cx,cy,r]=SNWH,L1=200,L2=Math.PI*r,L3=200,T=L1+L2+L3;s
 
 /* ---- Part 1 to Part 2: gear up in the boot room, strap in and push over to the lift, then the line: four strangers ahead load
    onto the chair as it swings round, the chair pulls away, and the four friends shuffle up to the load line ---- */
-const snGearFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F;
+const snGearFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor,'snowgear'),{W,H,K,say,sfx}=F;
   const sol=done.map(s=>({...s})),HE=k=>sol[k].shelm,BO=k=>sol[k].sboard;
   const T1=1.5,T2=7.3,T3=11.7,DUR=16.6;let swapped=false;
   /* 1. the bench, as solved */
@@ -9541,7 +9553,7 @@ function paintSunsetFar(pt){const{R,circ,ell,W,H}=pt;
   for(let k=1;k<9;k++){const[x,y]=snSunFar(k/9);R(Math.round(x),Math.round(y),2,Math.round(14-k*.8),'#3a3450');R(Math.round(x)-3,Math.round(y),8,1,'#3a3450')}}
 const snSunFar=t=>[548-t*292,166-t*98];
 const SNSUNRUNS=[[70,5],[170,4],[300,6],[430,4],[530,5]].map(([rx],i)=>{const p=[];for(let y=92;y<=232;y+=10)p.push([rx+(y-80)*(i%2?.45:-.35)+Math.sin(y/9+i)*4,y]);return p});
-const snLiftFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K,say,sfx}=F;
+const snLiftFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor,'snowlift'),{W,H,K,say,sfx}=F;
   const seat=done.map(s=>s.sfr),HE=fi=>SN_SOL1[fi].shelm,BO=fi=>SN_SOL1[fi].sboard;
   const T1=3.8,TF=7.2,T2=11.2,T3=15.4,DUR=19.8;let swapped=false;
   /* 1. the chair as solved: the bar down, then away up the line */
@@ -9554,7 +9566,7 @@ const snLiftFx=(done,swap)=>({layer,actor})=>{const F=snFilm(layer,actor),{W,H,K
     else{/* the chair eases off from rest, then picks up speed up the line: its distance grows slowly at first, and it shrinks with distance */
       const q=snC((c-1.15)/(T1-1.15)),d=13.3*q*q*q,s=1/(1+d),sway=Math.sin((c-1.15)*3.2)*Math.max(0,1-q*1.6)*1.5;putChair(chDn,180+sway*s*4,22*(1-s)/.93,s)}
     if(c>.55&&c<.95){/* the bar on its way down: drawn swinging between up and down */const y=Math.round(snL(40,104,(c-.55)/.4));K.R(62,y,236,3,'#3a3a44');K.R(62,y,236,1,'#6a6a78')}}
-  sfx('*clunk*',' sm',.9,1.4,()=>[180,98]);say('Bar coming down!','',.35,1.1,()=>[SN2X[0],62]);say('Here we go!',' laugh',1.9,3.3,c=>{const q=snC((c-1.15)/(T1-1.15)),s=1/(1+13.3*q*q*q);return[180,Math.round(22*(1-s)/.93+SN2Y*s)]});
+  sfx('*clunk*',' sm',.9,1.4,()=>[180,98]);say('Bar coming down!','',.35,1.1,()=>[SN2X[0],62]);say('Here we go!',' laugh',1.9,3.3,c=>{const q=snC((c-1.15)/(T1-1.15)),s=1/(1+13.3*q*q*q);return[180+40*s,22*(1-s)/.93+SN2Y*s+13*s]});
   /* 2. the long ride up at sunset: the whole valley, the camera drifting across it, the chair creeping up the line */
   const sun=snPainter(600,240);paintSunset(sun);const wide=snPainter(600,170);paintSunsetFar(wide);
   const MTs=x=>Math.round(118-Math.abs(Math.sin(x/71+1.2))*52-Math.abs(Math.sin(x/19))*6),MTf=MTs;
@@ -19554,7 +19566,7 @@ CELEBRATE.climb=({layer,actor})=>{const W=360,H=170,wrap=document.createElement(
   const rank=[...Array(5).keys()].sort((a,b)=>hts[b]-hts[a]);
   const buf=mk(),K=kit(buf);
   const SB=(t,c='')=>actor(`<b class="bub sb${c}">${t}</b>`,0,wrap),FXS=(t,c='')=>actor(`<b class="bub fxs${c}">${t}</b>`,0,wrap);
-  const bubs=[],say=(t,c,a,b,pos)=>bubs.push({a:SB(t,c),t0:a,t1:b,pos}),sfx=(t,c,a,b,pos)=>bubs.push({a:FXS(t,c),t0:a,t1:b,pos});
+  const bubs=[],MO=SNMOUTH.climb||[],tails=snTailCv(wrap);let said=0;const say=(t,c,a,b,pos)=>bubs.push({a:SB(t,c),t0:a,t1:b,pos,m:MO[said++]}),sfx=(t,c,a,b,pos)=>bubs.push({a:FXS(t,c),t0:a,t1:b,pos});
   /* the race is drawn a little smaller than the board (RG), so the crowd fits along the bottom, the wall still the main thing */
   const RG={x0:60,lw:48,base:108,fp:1.76},withG=(G,f)=>{const sv={...CG};Object.assign(CG,G);try{return f()}finally{Object.assign(CG,sv)}};
   const [winX,topY]=withG(RG,()=>[CLX(win),Math.round(CFY(50))-8]);
@@ -19638,7 +19650,7 @@ CELEBRATE.climb=({layer,actor})=>{const W=360,H=170,wrap=document.createElement(
     if(c<T1)scene1(c);else if(c<T2)scene2(c);else scene3(c);
     const cut=[T1,T2].find(v=>c>=v&&c<v+.4);vis.clearRect(0,0,W,H);
     if(cut!=null)dissolve(vis,buf,(c-cut)/.4);else vis.drawImage(buf,0,0);
-    bubs.forEach(b=>{const on=c>=b.t0&&c<b.t1;if(!on){b.a.at(-99,-99,{o:0});return}const[x,y]=b.pos(c);b.a.at(x,y,{o:1,z:6})})}}};
+    tails.clearRect(0,0,360,170);bubs.forEach(b=>{const on=c>=b.t0&&c<b.t1;if(!on){b.a.at(-99,-99,{o:0});return}if(b.m){snSay(tails,b,wrap,b.pos(c),c);return}const[x,y]=b.pos(c);b.a.at(x,y,{o:1,z:6})})}}};
 
 /* ---------- Day 1's celebration: into the clinic, four exam rooms, then four cozy homes ----------
    Everyone keeps the size they have on the board's own scale (people and pets at 2x), so nothing shrinks or zooms:
